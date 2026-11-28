@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/03-madera-fondo-b",
+  "profile": "texturamapa",
+  "prompt": "Seamless tileable texture, flat top view, edge to edge: one continuous surface of very dark aged wood, nearly black brown #1b130c, with faint fine straight grain in #241a10 and sparse hairline streaks in #332415. Matte, calm, very low contrast, dark brown wood only, the same dark tone and the same brightness in every corner. Even, soft, diffuse light, shadowless. Physically plausible wood, fine detail, no haze.",
+  "seed": 4511,
+  "draft": false,
+  "count": 3
+}
