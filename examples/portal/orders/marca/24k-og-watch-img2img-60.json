@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/24k-og-watch-img2img-60",
+  "profile": "social",
+  "seed": 5566,
+  "count": 2,
+  "prompt": "Antique steel engraving of a calm sea, flat printed sheet seen straight on. Exactly the layout of the source image: same positions, same sizes, same shapes, same empty areas. Two-ink print on off-white paper #fbfcfd: cerulean blue #0072a8 in tints and shades, plus fine ink-grey #13212b line art. The calm sea fills the whole image edge to edge and is drawn with fine parallel engraved wave lines and light hatching, in a light, clear cerulean, a little deeper towards the left. The whole left half of the image is only quiet engraved water: even parallel wave lines, no object, no ripple, no foam, nothing else. In the right third, one small spyglass floats flat on the water, seen from directly above, lying level and pointing to the right, drawn in off-white with a crisp engraved ink-grey outline and light hatching along its lower edge: three straight tube sections in a row, each a little narrower than the one before it. One narrow band around its wide left end is filled solid warm orange #e8801a, clearly warmer and brighter than the sea; only the band is orange. Around the spyglass, two or three soft concentric ripples drawn as fine engraved off-white lines, wide flattened ovals that fade out well before the middle of the image. Open water surrounds the motif on every side; nothing touches the edges. Flat graphic print, crisp dark lines of several weights, visible engraving texture, clean and calm. Not a photograph, not a painting, no horizon, no sky, no cast shadows, no reflections, no glow, no gradient. No second spyglass, no eye, no boats, no person, no animal, no text, no letters, no numbers, no compass rose, no border, no frame.",
+  "initImage": "referencias/24j-og-watch-qPENDIENTE.png",
+  "strength": 0.6
+}

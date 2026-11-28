@@ -682,3 +682,163 @@ partida con siete esquirlas; versión plana en `tarkor-b-lockup-r7a.svg`). La pe
 eligió estos: la Semilla rota con la estrella, oro tallado sobre madera y noche, Cinzel. Sus archivos (`logos/tarkor-b-lockup*.svg`,
 `orders/r7-lapiz*.json`, `plantillas/og.svg`, el `compose` de `og`) quedan en git como historia; el bloque completo está en
 `git show ef94330:docs/marcas/tarkor/hoja.md` (sección «r7 (2026-11-04)»).
+
+<!-- gimg brand md: start (generated from marca.json; do not edit by hand: gimg brand md --write) -->
+
+### Datos de la hoja
+
+#### Ficha
+
+- Nombre: `tarkor`
+- Versión: `1fac98f56302`
+- Herencia: tarkor
+
+#### Paleta por papeles
+
+| Papel | hex | Nombre en el prompt | Origen |
+| --- | --- | --- | --- |
+| paper | `#0f1428` | near-black indigo night | propio |
+| ink | `#f1e4d0` | warm bone | propio |
+| accent | `#b8862b` | old carved gold | propio |
+| halo | `#1f4a55` | deep crystal blue-green | propio |
+| grid | `#332415` | aged dark wood | propio |
+
+- Tonos del acento (profundo / oscuro): `#b8862b` / `#b8862b`
+
+- Versión oscura: paper `#1b130c`, ink `#f1e4d0` (propio)
+
+- Solo para medir: `#1a2140`, `#46311d`, `#171310`, `#7a5a1e`, `#f2c45a`, `#3a342d`, `#4aa8d8`, `#a8d8f0` (propio)
+
+- Frase de paleta montada (propio):
+
+```
+Palette limited to aged dark wood #332415, dark forged iron, dark cracked stone and old carved gold #b8862b as the only bright colour.
+```
+
+#### Registros
+
+##### `matter`: Materia tallada (bloque común M10) (propio)
+
+```
+Epic fantasy game asset. Materials: aged dark wood planks with raised grain in #332415 and #46311d, dark forged iron in #171310, old carved gold in #b8862b with dark patina #7a5a1e in the recesses and bright worn edges in #f2c45a, dark cracked stone in #3a342d. Warm raking light from the upper left, deep cool shadows in every groove. A thin dark bronze outline separates gold from background. Physically plausible materials, crisp edges, high contrast, no haze.
+```
+
+##### `night`: Escena de noche (bloque de noche) (propio)
+
+```
+Epic fantasy matte painting, physically plausible, crisp edges, high contrast, clear air, no haze. Deep indigo blue night sky #1a2140, slightly green-leaning, near black #0f1428 at the top. A slanted belt of pale shimmering stardust in #4aa8d8 and #a8d8f0 crosses the sky and is the only light in it.
+```
+
+##### `map-terrain`: Mapa de Helek: terreno pintado (propio)
+
+```
+Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze.
+```
+
+##### `map-icon`: Mapa de Helek: icono pintado (propio)
+
+```
+Hand-painted fantasy map icon. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, calm and readable, no haze.
+```
+
+- Cierre (propio):
+
+```
+The image is completely textless.
+```
+
+- Palabras del prompt: 60-320 palabras (propio)
+
+#### Vetos
+
+##### `canon-sky`: Cielo del canon (propio)
+
+Motivo: Hoja de Tarkor §2 y §6: Berig no tiene luna (un cinturón de polvo brilla de noche); «sun» pinta el disco; `mundo.json` veta «heavens» y «crystal dust»
+
+Términos: `moon`, `moons`, `moonlit`, `moonlight`, `sun`, `heavens`, `crystal dust`
+
+##### `wounds`: Heridas (propio)
+
+Motivo: Hoja de Tarkor §6, vetadas del juego (`mundo.json`)
+
+Términos: `scar`, `scars`, `scarred`, `wound`, `wounds`, `gash`, `gashes`
+
+##### `humans`: Humanos y pólvora (propio)
+
+Motivo: Hoja de Tarkor §2 y §6: en Berig no hay humanos ni pólvora; ninguna persona en las piezas de marca
+
+Términos: `human`, `man`, `woman`, `people`, `person`, `face`, `hand`, `gunpowder`, `musket`, `cannon`
+
+##### `reserved-light`: Luz reservada y marca (propio)
+
+Motivo: Hoja de Tarkor §3 y §6: morado y violeta son la luz reservada del canon; «castle» lo decidió la persona (2026-11-12); «like» es comparación
+
+Términos: `purple`, `violet`, `castle`, `like`
+
+##### `painted-logo`: Texto y logo pintados (propio)
+
+Motivo: Hoja de Tarkor §4 y §6: ningún modelo pinta el emblema real (e04 «emblema falso»); la zona libre se describe como lo que es, nunca por lo que irá encima
+
+Términos: `text`, `letters`, `logo`, `watermark`, `caption`, `sign`, `emblem`, `title`
+
+##### `painted-star`: Estrella pintada (propio)
+
+Motivo: Hoja de Tarkor §6: en e02 q349 la estrella pintada compitió con el logo; la estrella es la del emblema, que llega por composición
+
+Términos: `star`, `stars`
+
+##### `glow`: Brillo (M2) (propio)
+
+Motivo: Hoja de Tarkor §6 (M2): el oro es la única luz y el brillo no pasa del 5 %
+
+Términos: `glowing`, `pouring light`, `flare`, `neon`, `chrome`
+
+##### `leaking-negations`: Negaciones que se cuelan (propio)
+
+Motivo: Hoja de Tarkor §6: lo que no se quiere no se nombra ni negado (e02 «no stars» pintó una estrella; e06 «no fires and no lamps»)
+
+Términos: `never`, `none`, `nothing`, `nobody`
+
+##### Excepciones
+
+| Término | Piezas | Origen |
+| --- | --- | --- |
+| star | divider, map-icon, map-terrain | propio |
+| stars | divider, map-icon, map-terrain | propio |
+| emblem | icon | propio |
+| like | icon | propio |
+
+- `neverWrite` (propio): `reserved for`, `muted`, `golden hour`
+
+- `colorWords` (propio): `black`, `white`, `pink`, `magenta`, `clay`, `terracotta`
+
+#### Tipos de pieza
+
+| Pieza | Perfil | Registro | Croma | seed | count | Taller | Entrega | Cierre propio | Frase propia | cleanZone | promptWords | Origen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `og` (og (E3)) | og | night | — | — | 2 | crop | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `header` (Cabecera (E2)) | cabecera | night | — | — | 2 | crop | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `capsule` (Cápsula de Steam (E4)) | capsula | night | — | — | 2 | crop | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `loading` (Pantalla de carga (E6)) | carga | night | — | — | 2 | crop | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `sky` (Cielo de interfaz (#6)) | cielo | night | — | — | 2 | — | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `avatar` (Avatar (E1)) | avatar | night | — | — | 2 | — | — | — | Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent} | — | — | propio |
+| `texture` (Textura (tablones, fondo)) | textura | matter | — | — | 3 | — | — | — | — | — | — | propio |
+| `band` (Banda de hierro) | banda | matter | — | — | 2 | — | — | — | — | — | — | propio |
+| `strip` (Tira y separador liso) | tira | matter | — | — | 2 | — | — | — | — | — | — | propio |
+| `divider` (Separador con estrella (#9)) | tira | matter | #00ff00 | — | 2 | matte | — | — | — | — | — | propio |
+| `icon` (Icono de interfaz) | icono | matter | #00ff00 | — | 2 | matte | — | — | — | — | — | propio |
+| `frame` (Marco (E11)) | marco | matter | #00ff00 | — | 2 | matte | — | — | — | — | — | propio |
+| `map-terrain` (Mapa: textura de terreno) | texturamapa | map-terrain | — | — | 2 | — | — | — | — | — | — | propio |
+| `map-icon` (Mapa: icono) | iconomapa | map-icon | #00ff00 | — | 3 | matte | — | — | — | — | — | propio |
+
+#### Aceptación
+
+- Sin medir (lo juzga una persona) (propio):
+  - `proportion`: Proporción 60/30/10: oro ≤ 10 %, brillo ≤ 5 %
+  - `counts`: Recuentos correctos (seis gajos, cuatro puntas)
+  - `fake-emblem`: Emblema, logo o letras pintados por el modelo
+  - `flat-vector`: Icono o textura de mapa como vector plano
+  - `small-size`: Icono legible a 24 px en gris
+- autoDiscard (propio): false
+
+<!-- gimg brand md: end -->

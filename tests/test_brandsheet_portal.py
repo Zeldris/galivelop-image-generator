@@ -13,6 +13,8 @@ from tests.test_brandsheet import Env
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 PRODUCTS = ("galivelop-developer", "galivelop-image-generator", "galivelop-voice-generator", "galivelop-workflow")
+# Hojas sin pedidos aprobados detrás todavía (2026-11-28): validan y se resuelven, pero no reproducen nada.
+OTHERS = ("galivelop-evaluator", "tarkor", "toveriai")
 SHEETS = sorted(p.parent.name for p in EXAMPLES.glob("*/marca.json"))
 FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "portal-pedidos.json").read_text(encoding="utf-8"))
 ORDERS = EXAMPLES / "portal" / "orders" / "marca"
@@ -27,7 +29,7 @@ TONE_SCRIPTS = {
 class PortalEnv(Env):
     def setUp(self):
         super().setUp()
-        self.register(("portal",) + PRODUCTS)
+        self.register(("portal",) + PRODUCTS + OTHERS)
 
     def register(self, names):
         from gimg import projects
@@ -49,7 +51,7 @@ class PortalEnv(Env):
 
 class ExamplesTests(PortalEnv):
     def test_every_example_sheet_validates_and_is_the_one_its_project_declares(self):
-        self.assertEqual(SHEETS, sorted(("portal",) + PRODUCTS))
+        self.assertEqual(SHEETS, sorted(("portal",) + PRODUCTS + OTHERS))
         schema = S.load_schema("brand-sheet")
         for name in SHEETS:
             data = json.loads((EXAMPLES / name / "marca.json").read_text(encoding="utf-8"))
