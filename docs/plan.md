@@ -76,7 +76,7 @@ Cada fase es una rama y un pull request a `main`, con las tres fases de revisió
 | F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina (memoria, `--max-vram`, tope, cancelar, progreso); `instalar.sh` con versiones fijas y checksum; catálogo de modelos, borradores, composición de texto y logo, medida de marca; **piloto de contenido corporativo** (Portal, Tarkor, toVeriAI, Galivelop-workflow) con configuraciones de ejemplo en este repo *(aprobado 2026-10-26)* | Un pedido real generado en la Deck y la primera ronda de piezas definitivas de los cuatro proyectos elegidas por la persona (comprobación manual) |
 | F3 API y arranque | API HTTP (D17, D25) y arranque bajo demanda; unidad `systemd --user` opcional *(F3 mínima, D39: hecha en 0.3.0 con `docs/api.md`; la unidad `systemd` queda fuera; pendiente manual en la Deck: `gimg ui` abre el navegador y el servicio se para a los 15 min)* | Tests de la API; `gimg` arranca el servicio solo |
 | F4 Interfaz | Las tres pantallas de D22, es/en, más plantillas elegibles y editor de elementos (D39), con la hoja de estilo de este proyecto; se adelanta al cierre del piloto. **F4a-F4d hechas (0.4.0) salvo la prueba en navegador** (`gimg/ui/`, `docs/interfaz/f4a.md`, `tests/test_ui.py`); pendiente de la persona: recorrido completo en el navegador de la Deck y en escritorio, con teclado y con mando | Recorrido completo en el navegador |
-| FM Proceso de marca | Hoja como datos, pieza de marca e imagen libre, tandas, contador de fallos y troubleshooting, recortar, taller enlazado, entrega por carpetas, nota y descarte, bandeja del agente (D41); va en 0.6.0-0.11.0, antes de F5-F7, y la bandeja es la entrada de F6 *(propuesta del 2026-11-16, decisiones abiertas en su «en detalle»)* | El «pasa si» de cada versión de «FM en detalle» |
+| FM Proceso de marca | Hoja como datos, pieza de marca e imagen libre, tandas, contador de fallos y troubleshooting, recortar, taller enlazado, entrega por carpetas, nota y descarte, bandeja del agente (D41); va en 0.6.0-0.11.0, antes de F5-F7, y la bandeja es la entrada de F6. **0.6.0, 0.7.0 y 0.8.0 publicadas**; quedan 0.9.0-0.11.0 (`docs/plan/fm.md`, «Versiones») *(propuesta del 2026-11-16, decisiones abiertas en su «en detalle»)* | El «pasa si» de cada versión de «FM en detalle» |
 | F5 Piloto WMF | Configuración de ejemplo para WMF, guía de integración y propuesta de migración para su repo; medida base con `opt-ai` y comparación `sd-server` (D14); LUT por marca si F2 la deja pendiente; stable-diffusion.cpp `master-1039` o posterior con LoRA (`--lora-model-dir`, nueva versión fija en `instalar.sh`); bocetos paramétricos, planos y encuadre de Tarkor (`bocetos/plantilla.py`, `planos.sh`, `encuadre.py`); LoRA en el perfil (`style.lora`: archivo, peso, palabra disparadora y sha256; `--lora-model-dir` y la etiqueta en el prompt; todo en el registro, D34), para que WMF use su `wmf-estilo` sin código propio *(aprobado 2026-10-26: el piloto corporativo pasa a F2 y WMF sigue aquí; ampliado 2026-11-02; LoRA en el perfil aprobado 2026-11-04, `docs/records/lectura-2026-11-04-tarkor.md`)* | WMF genera y recibe una elegida sin copia a mano |
 | F6 Director local | Paso **opcional** con un LLM local de Ollama (D37): redacta y mejora prompts desde la hoja de estilo y la biblia del proyecto, propone variantes para la plantilla y elige entre los intentos con `gimg measure` y su lectura de la imagen (modelo con visión si cabe en la máquina); sin Ollama todo sigue con prompts a mano; nada de API externas ni cuotas | Tests con un Ollama falso; una ronda del piloto hecha de principio a fin sin agentes, con la nota de la persona |
 | F7 Compatibilidad | **Última fase** (pedido de la persona del 2026-11-05; D4 deja la Deck primero): que `gimg` funcione en cualquier equipo, no solo con Vulkan. **Motor:** elegir el `sd-cli` según lo que haya (Vulkan, CUDA, ROCm/HIP, Metal o solo CPU), cada uno con versión fija y sha256, detectado por `instalar.sh`/`gimg doctor` y declarado en el perfil de máquina; perfiles de máquina genéricos (CPU, GPU pequeña, GPU grande) además de `steam-deck`. **Linux variados:** sin Vulkan ni GPU, otras distribuciones, sin `rsvg-convert` o con un ffmpeg distinto (avisos claros en `doctor`). **Windows:** instalador propio (`instalar.ps1` o similar), parada del proceso sin `os.killpg` probada de verdad, rutas y fuentes de Windows, lanzador `arrancar.cmd` (sin `.exe`: nada que instalar, D6). **macOS** si cabe (Metal). Navegador: el predeterminado del sistema, con `BROWSER` para forzar otro | **Manual persona:** en un Linux sin Vulkan (solo CPU) y en un equipo Windows: instalar, `gimg doctor` en verde, un pedido generado y elegido desde la interfaz |
@@ -91,7 +91,7 @@ proyecto desde GitHub. Se empieza con **0.4.0 al cerrar F4**, y en el mismo paso
 `releases.py notes X.Y.Z` saca las notas de los dos CHANGELOG. La **0.2.0 no existió**: la versión pasó de 0.1.0 (F0,
 `1ae8d67`) a 0.3.0 (F3, `5d9585c`); la sección «Antes de 0.3.0» pasa a ser `[0.1.0]`. La 0.3.0 se etiqueta en
 `5d9585c`, no en la fusión `624f7a9`, que ya trae F4. v0.1.0 y v0.3.0 publicadas el 2026-11-05 por la sesión, con
-permiso de la persona; falta v0.4.0, cuando `plan-piezas` llegue a `main`.)*
+permiso de la persona. Publicadas después de la v0.4.0 a la v0.8.0; la 0.7.0 y la 0.8.0, el 2026-11-27.)*
 
 **Cómo se publica una versión (como Galivelop-workflow):** SemVer en 0.x: la menor es una fase o una capacidad nueva
 (puede romper en 0.x), el parche son arreglos y la mayor rompe el config del proyecto, el pedido o la API y obliga a
@@ -1135,7 +1135,7 @@ esquema (`schema.format_error`). Idioma: `?lang=es|en`, si no el primero soporta
 | 409 | `compose.busy`, `measure.busy`, `compose.nothing_to_do`, `compose.no_attempts`, `order.choose_*`, `order.discard_chosen`, `order.undo_*`, `order.history_empty`, `queue.not_cancellable`, `delivery.target_taken` |
 | 500 | antes de los patrones de 400, los fallos del lado del servidor: `engine.unknown`, `engine.bad_delay`, `machine.invalid`, `machine.bad_path`, `machine.bad_name`, `model.catalog_invalid`, `png.invalid`, `png.bad_key`, `order.spec_invalid`, `queue.bad_progress`, `compose.bad_fit`, `compose.bad_size`, `project.config_invalid`; y el resto de `GimgError` (corruptos, herramientas, escritura) y cualquier otra excepción como `api.unexpected` con `{"message": "Tipo: texto"}` (traza a `serve.log` solo con `GIMG_DEBUG=1`) |
 
-La tabla vive en `server.py` como lista de prefijos y sufijos; un código sin entrada da 500 y un test recorre las claves
+La tabla vive en `server.py` como lista de prefijos y sufijos; un código sin entrada da 500, salvo `brandsheet.*`, que da 422 (contenido de la hoja; un test exige que cada código `brandsheet.*` que se lanza tenga estado elegido), y un test recorre las claves
 `error.*` de `es.json` para que ninguna caiga en 500 sin querer. Claves nuevas (es/en): `api.bad_host`, `api.bad_origin`,
 `api.content_type`, `api.length_required`, `api.body_too_large`, `api.bad_json`, `api.bad_param`, `api.not_found`,
 `api.method_not_allowed`, `api.unexpected`, `measure.busy`, `serve.port_busy`, `serve.already_running`, `serve.start_failed`,
@@ -1356,145 +1356,7 @@ de `contain` se recorta a la imagen); la interfaz mide así la zona y los elemen
 
 ## FM en detalle (proceso de marca, D41)
 
-Pedido de la persona del 2026-11-16: que todo lo que se genera en un proyecto vaya bajo su marca u hoja de estilo,
-con el mismo proceso que se sigue hoy a mano con el agente (hoja, prompt en su orden, cola, intentos, troubleshooting),
-lo más determinista posible y dejando al agente solo lo que pide criterio. Contrastado el 2026-11-16 con la auditoría
-del código, una búsqueda en la web (DTCG 2025.10, CIEDE2000, despill de croma, patrón de interrupción humano/agente),
-los repos del Portal y del flujo, y un diseño de interfaz (`docs/interfaz/marca.md`). **Borrador:** las decisiones
-marcadas «(abierta)» son de la persona.
-
-### Qué cambia
-
-1. **La hoja como datos.** Cada proyecto puede declarar `brand.sheet` en `galivelop-images.json`: ruta a un
-   `marca.json` dentro de su raíz (D25), con esquema propio `gimg/schemas/brand-sheet.schema.json` y `schemaVersion`,
-   que reutiliza los `$defs` compartidos (`tests/test_examples.py`). Lleva:
-   - **paleta por papeles** (papel, tinta, acento, halo, retícula), en forma DTCG (`$value`, `$type`); los tonos
-     hondo y oscuro del acento no se guardan, se calculan como `tonos.ts` del Portal (OKLCH, 4,5:1), con un test
-     cruzado contra sus valores; `brand.palette` pasa a derivarse de la hoja cuando la hay;
-   - **registros** (grabado, línea simple): bloque de prompt, frase de cierre y frase de paleta con hex;
-   - **vetos**: palabras, motivos y colores fuera de tinta, con **excepciones atadas al tipo de pieza** (el faro solo
-     en las 06, el barco solo en la 19);
-   - **tipos de pieza** (logo, icono, portada, fondo, marco…): perfil, registro, croma sí/no y color, seed y count por
-     defecto, paso de taller siguiente y destino de entrega;
-   - **aceptación**: rasgos medibles con peso y referencias aprobadas, `autoDiscard` (apagado por defecto) y
-     `unmeasured`, la lista de rasgos que solo juzga alguien (horizonte, motivo repetido, glifos) con rótulo es/en;
-   - **herencia** `extends: "<proyecto registrado>"`: por nombre, no por ruta; gimg lee la hoja del padre dentro de la
-     raíz del padre con la misma guarda (D25). Los productos declaran solo acento y motivo.
-   El Markdown (`docs/marcas/<p>/hoja.md`) queda como lectura humana y un test comprueba que coincide con los datos.
-2. **Dos modos sobre el mismo motor, no dos sistemas.** El modo es del pedido y cada intento guarda el suyo.
-   - **Pieza de marca** (por defecto si hay hoja): la persona escribe solo el sujeto y la zona limpia y elige el tipo
-     de pieza; gimg monta el prompt en el orden de la hoja (sujeto → zona limpia → registro → cierre → paleta), lo
-     comprueba y **bloquea** con el motivo, pone croma, seed y count, mide y cuenta fallos. El `style` del perfil no se
-     añade: el registro lo sustituye. No hay «encolar de todos modos»: la salida es «Pasar a imagen libre», que copia
-     el prompt montado y queda apuntada.
-   - **Imagen libre**: como hoy (`prompt` + `style` del perfil); la comprobación de la hoja **avisa sin bloquear**.
-3. **El pedido** gana `mode`, `piece` y `subject` opcionales; `prompt` sigue valiendo (los pedidos de hoy son
-   libres). El prompt montado se guarda en el intento con `sheetVersion` (hash de la hoja resuelta), para repetirlo.
-4. **Tanda = una entrada de la cola con su count.** No hace falta otro concepto: los intentos llevan el id de la
-   entrada que los generó y la cola y la galería los agrupan; mover y vaciar ya trabajan por entrada.
-5. **Fallo y contador** (persona, 2026-11-16: valen **los dos criterios**). Hay fallo cuando la persona dice «Ninguno
-   vale» o descarta todos los intentos de una tanda, con motivo, **o** cuando un intento saca **menos de 5** de nota
-   (desde que exista la nota). Al **tercer fallo seguido** el pedido se bloquea hasta apuntar una fila de troubleshooting (motivo, cambio de sujeto), que pone
-   el contador a cero; un intento de 5 o más también lo pone a cero. El contador vive en `order.json`. Al escribir el
-   sujeto, la comprobación avisa si coincide con uno que ya falló. El «No» a mano lleva motivo (los `unmeasured` más
-   «colores», «marco», «otro»). Umbrales, número de fallos y el resto de valores de una pieza son **configurables con
-   valores por defecto** (persona): la hoja los fija por tipo de pieza y el pedido puede cambiarlos, y la interfaz
-   marca lo que difiere de la hoja.
-6. **Nota 0-10 (punto 10).** Sobre `measure()`: ajuste a paleta con CIEDE2000 (stdlib), luminancia y saturación frente
-   a las referencias, marco en el borde y densidad de grabado; desglose por rasgo y los `unmeasured` como «No
-   medido». Se calcula en el trabajador al terminar el intento. Primero se investiga si separa: pasa si las aprobadas
-   del Portal (q311, q628, q635) sacan 7 o más y los descartes del troubleshooting menos. Hasta entonces, **descarte
-   propuesto** («Descartar los N»), no automático (persona, 2026-11-16). Una tanda **se para sola en cuanto un intento
-   saca 9 o más** (persona): los intentos que quedan de esa entrada de la cola se cancelan.
-7. **Descartar mueve el archivo** a `discarded/` del pedido, con nota y motivo, recuperable; vale para el descarte a
-   mano. El manifiesto y `chosenHistory` no se tocan: un intento elegido no se puede descartar sin deshacer antes.
-8. **Recursos del proyecto** (persona, 2026-11-16): lo ya generado y aprobado (de gimg o archivos de la persona) se
-   puede usar en el diseño de cada proyecto: como referencia de la nota, como capa de una composición y, desde la
-   interfaz, añadido a la hoja con «Usar como referencia». La hoja se edita también desde la interfaz.
-9. **Recortar (punto 9) y taller enlazado:** el tipo de pieza dice qué paso sigue (recortar, quitar fondo, pasar a
-   SVG) y el taller (`brand-workshop.js`) se abre con `?piece=`.
-10. **Entrega por tipo de pieza** (también para los pedidos libres de un proyecto con hoja, persona): destino `<raíz>/<carpeta>/<slug>/` con `aprobadas/`, `pendiente/`, `descartes/` y
-   `svg/` y su LEEME, como `piloto/portal-marca/`; ancho, formato y postproceso del tipo. Sustituir una aprobada
-   guarda la anterior en `aprobadas/` (como `reemplaza.sh`). Nunca en `public/` del Portal: lo copia su sesión.
-11. **Bandeja del agente:** lo que pide criterio sale como tarea (`id`, `kind`, entrada, esquema de respuesta,
-    estado, `resolvedBy`), validada al contestar: escribir el sujeto desde un encargo, juzgar los `unmeasured`,
-    rediseñar tras tres fallos, elegir entre candidatos ≥ 7, escribir la hoja inicial desde la biblia. `gimg agent
-    todo` da JSON y `gimg agent answer` contesta; la persona siempre puede «Responder yo». Hoy la atiende Claude;
-    con F6, Ollama sobre el mismo contrato. Nada se aplica solo: la persona confirma.
-
-### Reparto: qué es determinista y qué no
-
-| gimg (script, con test) | Agente o persona (criterio) |
-|---|---|
-| Resolver la hoja y su herencia; derivar paleta y tonos | Escribir la hoja inicial desde la biblia del proyecto |
-| Montar el prompt; comprobarlo (vetos, colores, orden, longitud 120-200 palabras, negaciones solo en el cierre) | Escribir el sujeto y la zona limpia |
-| Croma, seed y count por tipo; agrupar la tanda | Juzgar horizonte, motivo repetido, glifos |
-| Medir, nota, descarte propuesto, mover a `discarded/` | Elegir entre candidatos que pasan |
-| Contar fallos, bloquear al tercero, avisar de sujetos fallidos | Rediseñar tras tres fallos (fila de troubleshooting) |
-| Recortar, quitar fondo, SVG, entrega con LEEME | Decidir qué se sustituye en la entrega |
-
-### Versiones
-
-Cada versión trae CLI + API + su parte de interfaz (`docs/interfaz/marca.md` §5, que sigue el orden anterior),
-CHANGELOG es/en, README «Versión», `docs/api.md` y su release (`releases.py bump`). Orden (2026-11-16, tras las
-respuestas de la persona): recortar primero, porque no depende de la hoja y hoy se hace a mano; la pieza de marca
-antes que la nota, porque el contador ya funciona con el fallo a mano y la nota solo le añade el criterio de «menor
-que 5». La nota se calibra con lo que ya hay (aprobadas y descartes del Portal) y con lo que junten 0.8.0 y antes.
-
-| Versión | Qué trae | Pasa si |
-|---|---|---|
-| **0.6.0 Recortar** | Punto 9: `gimg crop`, intento derivado, «Llevar a otro pedido», `crop-editor.js` | Las portadas 06 y los iconos 07 de una hoja 2×2 salen recortados sin tocar archivos a mano |
-| **0.7.0 Hoja como datos** | Esquema `brand-sheet` con `extends`; `gimg/brandsheet.py`; `gimg brand init`, `gimg brand prompt` y `gimg brand lint`; migrar el Portal y sus productos (y corregir la retícula de `hoja.md`, que no coincide con el CSS del Portal); hoja.md ↔ datos; pestaña Marca con Hoja y Comprobación, «Probar un sujeto», Piezas por tipo | `brand prompt` reproduce los prompts aprobados del Portal desde su sujeto; `brand lint` rechaza los descartes de vetos del troubleshooting por su motivo |
-| **0.8.0 Pieza de marca** | Modo en el pedido y en el retoque; montaje y comprobación en el servidor; tandas agrupadas y parada con 9; contador de fallos a mano, bloqueo y troubleshooting; esquema de la tarea de bandeja fijado | Un pedido de marca del Portal hecho de principio a fin desde la interfaz, sin escribir el prompt entero |
-| **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio «nota menor que 5» | El «pasa si» del punto 10 |
-| **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
-| **0.11.0 Bandeja** | `gimg agent todo/answer`, API y pestaña Bandeja; F6 la atiende con Ollama después | Una tanda con un juicio pedido y contestado desde la bandeja |
-
-### Decisiones de la persona (2026-11-16)
-
-1. Fallo: los dos criterios, «Ninguno vale» o tanda descartada entera (a mano) y nota menor que 5. 2. Bloqueo: al tercer fallo seguido. 3. Descarte por debajo de 7:
-propuesto hasta calibrar. 4. Modelo, count y umbrales: configurables, con valores por defecto. 5. Recortar: cuándo, a
-criterio del agente (va primero, 0.6.0). 6. La entrega por carpetas vale también para lo libre. 7. La tanda se para
-sola con un 9 o más. 8. La hoja se edita desde la interfaz y lo ya generado se usa como recurso del proyecto.
-
-Segunda ronda (2026-11-16):
-
-- **Contador:** fallo a mano (una tanda) y fallo por nota (como mucho uno por tanda) suman en la misma cuenta; un
-  intento de 5 o más, cambiar el sujeto o una fila de troubleshooting la ponen a cero. Por pedido. Al tercero se puede
-  seguir con «una tanda más», que queda apuntada. El troubleshooting vive en `order.json` y gimg genera el `.md`.
-- **Nota:** de 5 a 6,9 no es fallo, pero se propone descartar. La parada con 9 cancela solo lo que queda de esa
-  tanda, también con rasgos sin juzgar (avisa de cuáles). Lo libre de un proyecto con hoja lleva nota informativa,
-  sin fallos ni parada. El descarte automático lo enciende la persona con un botón que solo se activa si la
-  calibración pasa.
-- **Hoja:** `marca.json` es la fuente y gimg genera `hoja.md`. Padre: Portal; heredan Galivelop-workflow,
-  galivelop-developer, galivelop-voice-generator y galivelop-evaluator (por dar de alta en gimg si no lo están). Tarkor y toVeriAI son independientes, con hoja propia.
-  `marca.json` se escribe donde declare el proyecto, como las plantillas (D40). Desde la interfaz se edita todo
-  menos la herencia, avisando de los hijos afectados. **Manda la hoja de cada proyecto**, no el CSS: si el CSS del
-  Portal no coincide (la retícula), se avisa al Portal. Cambiar la hoja deja las notas desactualizadas: la interfaz
-  dice «La marca ha cambiado, ¿recalcular las notas?» y, si se dice que no, el botón «Recalcular notas» sigue
-  disponible.
-- **Pieza de marca:** el sujeto se escribe en inglés o en español (más idiomas, más adelante); el español pasa por la
-  bandeja para traducirlo, con confirmación; mientras no haya F6, la interfaz avisa al escribirlo («en español:
-  espera traducción») y deja encolarlo igualmente en inglés. Seed fija en la primera tanda y +1 en cada siguiente. «Pasar a imagen
-  libre» cambia el pedido entero, apuntado. El fondo de croma se quita solo al terminar, con copia.
-- **Pedidos existentes:** quedan libres; los del Portal y los de Tarkor se centralizan y reestructuran con la persona
-  en su equipo, viendo lo que hay, al llegar 0.7.0 (con sus hojas ya hechas).
-- **Entrega:** lo libre va a la carpeta que marque gimg por defecto, con la ruta cambiable y «Guardar como»; al
-  sustituir una aprobada, la anterior pasa a `aprobadas/` con fecha.
-- **Bandeja:** nada se aplica sin confirmar hasta F6; por proyecto, con contador global en la cabecera; el agente la
-  mira al empezar cada sesión y lo dice en una línea.
-- **Orden:** la cola parada la reanuda el agente en la próxima sesión en local, con la persona y FM sigue en paralelo; los leves, después de
-  0.7.0. Una versión, un PR y una release cada vez. El recorrido con mando queda pendiente de la persona, sin
-  bloquear. El diseño de interfaz de `docs/interfaz/marca.md` queda aprobado, con los cambios de este plan.
-
-### Riesgos
-
-- El mando en la Deck sigue sin probarse y FM añade formulario: el recorrido con mando, antes de 0.8.0.
-- Escribir el sujeto con el teclado en pantalla es lento; lo alivian «Copiar de…» y la bandeja.
-- La nota puede no separar lo bueno de lo malo: entonces 0.9.0 se queda en desglose informativo.
-- Con tandas de ~40 min, el bloqueo al tercer fallo llega tarde; el aviso al segundo y el de sujeto fallido frenan
-  antes.
-- Hoja y Markdown que se separan: en Comprobación es un fallo, no un aviso.
+En `docs/plan/fm.md` (sacado el 2026-11-18 para no releer el plan entero en cada paso).
 
 ## Pendiente
 
