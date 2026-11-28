@@ -1,6 +1,6 @@
 # Familia Galivelop: acento y motivo de los siete repos nuevos (2026-11-28)
 
-**Estado:** elegido por el agente (delegado), pendiente de la persona. Nada de esto está generado ni encolado.
+**Estado:** acentos y motivos elegidos por el agente (delegado) y **aprobados por la persona el 2026-11-28**. Encolados: iconos 23 y og etapa 1 (24j) en la cola de gimg, entradas 1520-1568; la etapa 2 (24k) espera a elegir la mejor de cada 24j.
 
 Los siete repos no tienen hoja ni piezas. Como el resto de `galivelop-*`, heredan la hoja del Portal
 (`examples/portal/marca.json`): mar cerúleo `#0072a8`, papel `#fbfcfd`, tinta `#13212b`; solo cambia el acento, que
