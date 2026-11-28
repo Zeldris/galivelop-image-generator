@@ -90,6 +90,10 @@ class UiBase(unittest.TestCase):
         (cls.root / "plantillas" / "claro.svg").write_text(CLARO_SVG)
         path = cls.root / "galivelop-images.json"
         cfg = json.loads(path.read_text())
+        # El ejemplo trae su hoja real desde el 2026-11-28; aquí se parte de un proyecto sin hoja y las clases que
+        # la necesitan añaden la de prueba (add_brand_sheet).
+        cfg.get("brand", {}).pop("sheet", None)
+        (cls.root / "marca.json").unlink(missing_ok=True)
         compose = cfg["profiles"][PROFILE]["compose"]
         compose["fields"] = ["title1", "subtitle"]  # los huecos de ELEMENTS_SVG (el ejemplo real solo lleva `lema`)
         compose["templates"] = {"claro": {"template": "plantillas/claro.svg", "fields": ["title1"]}}
