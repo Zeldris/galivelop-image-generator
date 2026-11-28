@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `gimg brand fit`: reframes an image so the motif falls in a zone and the rest is paper with feathered edges (`--anchor`, `--min-x`/`--max-x`, `--margin`, `--paper`, `--tol`, `--feather`, `--max-scale`, `--json`).
+- `gimg brand overlay`: centres one SVG over another (`--fit`, `--box`, `--recolor`, `--skip-rect`).
+- `gimg brand rose`: compass rose drawn by code with a single stroke weight (`--points 4|8|16`, `--ink`, `--accent`, `--paper`, `--ticks`).
+- `gimg brand trace --ink-only [--paper #HEX]`: keeps only the ink and drops the paper from the traced SVG.
+
 ## [0.8.0] - 2026-11-26
 
 ### Added

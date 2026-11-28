@@ -9,6 +9,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- `gimg brand fit`: reencuadra una imagen para que el motivo caiga en una zona y el resto sea papel con los bordes fundidos (`--anchor`, `--min-x`/`--max-x`, `--margin`, `--paper`, `--tol`, `--feather`, `--max-scale`, `--json`).
+- `gimg brand overlay`: centra un SVG sobre otro (`--fit`, `--box`, `--recolor`, `--skip-rect`).
+- `gimg brand rose`: rosa de los vientos dibujada por código, de un solo grosor (`--points 4|8|16`, `--ink`, `--accent`, `--paper`, `--ticks`).
+- `gimg brand trace --ink-only [--paper #HEX]`: deja solo la tinta y quita el papel del SVG trazado.
+
 ## [0.8.0] - 2026-11-26
 
 ### Añadido
