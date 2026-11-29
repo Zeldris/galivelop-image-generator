@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ux41/23-og-cielo-a9",
+  "profile": "og",
+  "prompt": "Epic fantasy matte painting, physically plausible, crisp edges, high contrast, clear air, no haze. Deep indigo blue night sky #1a2140, slightly green-leaning, near black #0f1428 at the top. A slanted belt of pale shimmering stardust in #4aa8d8 and #a8d8f0 crosses the sky and is the only light in it. Wide panoramic view, the sky fills the upper two thirds. The belt is the Milky Way: a broad irregular cloudy band a fifth of the frame's height wide, made of thousands of separate crisp pale blue points of light with darker gaps and brighter knots, rising in a gentle slant from the lower left corner to the upper right corner across the whole width of the sky. It is a wide grainy river of stars with ragged soft sides, not a thin line: no comet, no trail, no beam, no streak, no shooting star, no bright head. Along the bottom third, seen from far away as one dark silhouette against the sky, a long timber palisade of pointed stakes on a low hill between jagged dark rock spires in #0e0b08, taller spires at the left and right edges. The centre of the frame between the belt and the silhouettes is calm sky in #1a2140 with only a few faint stars.",
+  "seed": 9118,
+  "draft": false,
+  "count": 3
+}
