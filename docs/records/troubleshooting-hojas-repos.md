@@ -131,3 +131,4 @@ ux41 (iconos de Tarkor):
   quiere aunque el prompt pida «upper right quarter» (models 38c, 38d, 39c, 39d, 7-7,5: fila centrada, desnivelada,
   tamaños cambiados). Prueba 38e/39e: se pintan antes los tres círculos en su sitio sobre la referencia (`ffmpeg -vf
   geq` con `hypot`, `referencias/38e-…` y `39e-…`) y se genera a 0,6 para que el modelo los convierta en boyas.
+  **Funciona:** 38e q1913 sacó 9 con la fila justo donde estaban los círculos. Se usa en las piezas siguientes (script en `docs/records/coloca-formas.py`; formas: círculo, elipse y rectángulo con su color).

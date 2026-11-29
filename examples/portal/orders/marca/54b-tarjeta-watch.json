@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/54b-tarjeta-watch",
+  "profile": "portada",
+  "seed": 7554,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place and size: one small lighthouse on a tiny low rock, a short stout tower a little narrower at the top, with a small off-white lantern room, thin ink grey bars and a little pointed cap; the lamp is unlit. The tower has three equal bands: bottom and top flat tangerine orange #e8801a, middle off-white, with fine hatching for roundness. The rock is ink grey hatching with a thin line of foam. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. Everything else, the left half and the lower half, is only calm engraved water, unchanged. Never sky, horizon, mast, flag, boat or text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, tangerine orange #e8801a on the two tower bands only.",
+  "initImage": "referencias/54b-tarjeta-watch-colocado-q1670.png",
+  "strength": 0.6
+}

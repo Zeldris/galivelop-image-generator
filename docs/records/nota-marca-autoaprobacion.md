@@ -95,6 +95,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | portada models 38d (boyas arriba a la derecha) | q1910 | 7,5 | fila más a la derecha y reflejo más leve, pero bolas desniveladas y a media altura, no en el tercio superior; el modelo no respeta la posición pedida con img2img 0,65 |
 | 2026-11-29 | og models 39d (boyas arriba a la derecha) | q1911 | 7 | tamaños desordenados, fila desnivelada a media altura, reflejo y una firma diminuta abajo a la izquierda; ronda siguiente 38e/39e: tres círculos ya pintados en su sitio sobre el mar q1670 (ffmpeg geq), img2img 0,6 |
 | 2026-11-29 | tarjeta runtime 44 (esclusa, prompt largo) | q1710 | 5 | cielo y horizonte, mar pintado, cuatro boyas todas en ámbar, esclusa enorme y banderín; ronda 2: 44b, prompt corto (Opus) sobre el mar q1670, ámbar en la boya más cercana a la compuerta |
+| 2026-11-29 | portada models 38e (círculos pintados en la referencia) | q1913 | 9 | fila nivelada en el sitio exacto de los círculos, tamaños en orden, orquídea en la pequeña, mar grabado, sin reflejo: **autoaprobada** y entregada; el truco de los círculos se usa en las piezas siguientes |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
