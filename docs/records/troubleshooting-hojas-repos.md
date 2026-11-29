@@ -122,3 +122,8 @@ ux41 (iconos de Tarkor):
 
 - **2026-11-29, icono watch 23e:** el pedido pidió silueta rellena («flat solid icon») y la serie de iconos es de línea; un pedido de icono copia siempre el registro de `23-icono-forge.json`. Se rehace en 23f.
 - **2026-11-29, icono de worlds (aro + arco + punto):** 23e q1776-1777 (7): el arco no toca el aro y con el punto se lee como una cara que guiña. Cuatro rondas (23b-23e) sin pasar de 7,5 con isla, globo y aro: se cambia el motivo a una cordillera de dos picos en contorno con banderín (23f), sin círculos ni puntos.
+- **2026-11-29, portada 38 y og 39 de models (atlas abierto en el mar):** cuatro intentos sin 8,5 (q1701 6, q1704 6,5,
+  38b q1905 7, 39b q1906 7,5). Sin img2img el atlas sale enorme y el mar pintado; con img2img 0,65 sobre el mar q1670
+  el mar sale grabado, pero el modelo añade un segundo libro, pinta las páginas de azul, clava el banderín en el libro
+  y baja el atlas a la mitad inferior. Un libro sobre el agua no lo compone bien: rediseño 38c/39c sin libro (encargo a
+  Fable), con prompt de 120-200 palabras (los de 38/39 tenían unas 600).
