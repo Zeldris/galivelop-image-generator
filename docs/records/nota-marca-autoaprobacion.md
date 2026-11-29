@@ -1,7 +1,8 @@
 # Nota de marca y autoaprobación (desde 2026-11-29)
 
-Regla de la persona (2026-11-29): **toda imagen que saque 8/10 o más sobre la nota de la marca se aprueba sin
-preguntar**; por debajo, se rehace o se le presenta. gimg no da nota (`gimg measure` solo da números, sin veredicto):
+Regla de la persona (2026-11-29): **toda imagen que saque 9/10 o más sobre la nota de la marca se aprueba sin
+preguntar**; por debajo, se rehace o se le presenta. El corte empezó en 8 y la persona lo subió a 9 el mismo día; lo
+ya aprobado con 8 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da nota (`gimg measure` solo da números, sin veredicto):
 la pone el agente con esta rúbrica, sacada de §12 «Aceptación» y §14 de cada `docs/marcas/<marca>/hoja.md` y de
 «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
