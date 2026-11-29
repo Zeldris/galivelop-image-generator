@@ -135,3 +135,8 @@ ux41 (iconos de Tarkor):
 - **Tarjeta runtime, esclusa (44, 44b; 2026-11-29):** dos rondas (5 y 7,5): cielo y horizonte, luego muros de lado a lado
   que hacen de horizonte y el ámbar en la boya equivocada. Se cambia el motivo por el de la og 50b (tres boyas iguales
   con cabo, la de la derecha en ámbar), con las formas pintadas antes en la referencia (44c, `coloca-formas.py`).
+- **Tarjeta 46b y og 52b de worlds, esfera armilar (2026-11-30):** q1917 y q1920 (7): sale un globo de mesa con peana o un
+  ojo con aros, y el islote suave parece el lomo de una ballena. Se cambia al motivo del icono aprobado: islote de dos
+  picos con banderín verde, pintado con triángulos (`coloca-formas.py`, forma `v`) en 46c y 52c.
+- **Portada 55 de Tarkor, colmillos (2026-11-30):** q1921 (6,5): un tercer colmillo suelto abajo, raíces anudadas y la
+  cuenta roja. 55b: fuerza 0,5 (más fiel a las formas), «exactamente dos colmillos» y cuenta naranja mate.

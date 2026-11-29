@@ -104,6 +104,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | og forge 48b (yunque colocado) | q1919 | 9 | yunque en pilotes con lingote bermellón, arriba a la derecha, tercio izquierdo tranquilo: **autoaprobada** (`galivelop-forge/48-og-forge.png`) |
 | 2026-11-30 | og runtime 50b (boyas colocadas) | q1918 | 8,5 | motivo bien y ámbar a la derecha, pero reflejo oscuro bajo cada boya; ronda 2: 50c, otra semilla y «no reflection» |
 | 2026-11-30 | og worlds 52b (esfera armilar colocada) | q1917 | 7 | sale un globo de mesa con peana, bola grande y sombra larga; además no casa con el icono aprobado (cordillera con banderín): se decide con la 46b |
+| 2026-11-30 | og runtime 50c (boyas, sin reflejo) | q1947 | 9 | tres boyas en el cabo, ámbar a la derecha, sin reflejo oscuro: **autoaprobada** (`galivelop-runtime/50-og-runtime.png`) |
+| 2026-11-30 | tarjeta worlds 46b (islote y esfera armilar) | q1920 | 7 | el islote sale como el lomo de una ballena y la esfera es un ojo con aros; no casa con el icono aprobado: **cambio de motivo** a la cordillera con banderín verde (46c y 52c, triángulos colocados) |
+| 2026-11-30 | portada Tarkor 55 (colmillos atados) | q1921 | 6,5 | un tercer colmillo suelto abajo, los dos de arriba con las raíces anudadas y la cuenta roja brillante, no naranja: 55b con fuerza 0,5, «exactamente dos» y cuenta mate |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
