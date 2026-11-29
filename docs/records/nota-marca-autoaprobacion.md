@@ -92,6 +92,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og models 39c (tres boyas de bola) | q1908 | 7,5 | aros grabados buenos y motivo bien leído; fila cruzando el centro, reflejo bajo las bolas y filete de marco; ronda 2: 39d, como 38d y sin filete |
 | 2026-11-29 | tarjeta forge 42b (yunque, img2img, prompt corto) | q1909 | 8,5 | mar grabado rico, yunque limpio, lingote bermellón y sin banderín; plataforma algo grande y cerca del centro, reflejo leve de los pilotes; dos rondas en 8,5: se presenta a la persona |
 | 2026-11-29 | tarjeta forge 42b | q1909 | — | **aprobada por la persona** (8,5); entregada en galivelop-forge/42-tarjeta-forge.png |
+| 2026-11-29 | portada models 38d (boyas arriba a la derecha) | q1910 | 7,5 | fila más a la derecha y reflejo más leve, pero bolas desniveladas y a media altura, no en el tercio superior; el modelo no respeta la posición pedida con img2img 0,65 |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
