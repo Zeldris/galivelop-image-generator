@@ -60,6 +60,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og watch 24t | q1758 / q1759 / q1760 | 7 / 7 / 7,5 | q1759 igual, el naranja solo en la punta; q1760 aros naranjas, mismo tubo; tanda sin 9, catalejo a troubleshooting; q1758 se lee como un tubo flotando, de grosor uniforme, no catalejo; naranja solo en dos aros; casi centrado; reflejos bajo el tubo |
 | 2026-11-29 | icono watch 23d | q1761 / q1762 / q1763 | 8,5 / 7,5 / 6,5 | q1763 silueta de botella, sin tramos; q1762 cono liso con dos aros, como megáfono, amarillo; q1761 tramos escalonados y lente vaciada, un solo naranja; le sale un buscador encima y un sombreado leve en 3D |
 | 2026-11-29 | icono worlds 23d | q1764 / q1765 / q1766 | 7,5 / 7,5 / 7,5 | q1765 y q1766 igual; tanda sin 9; q1764 sin cuadrícula, tres elementos y punto bien puesto; pero el óvalo sale relleno y sin tocar el anillo: parece un ojo de gato; verde aún vivo |
+| 2026-11-29 | og watch 24u (faro) | q1767 | 8,5 | el faro se lee al instante, grabado, a la derecha con el tercio izquierdo tranquilo; naranja algo óxido, reflejo bajo el islote y filete de marco |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
