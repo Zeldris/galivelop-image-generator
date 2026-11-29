@@ -21,7 +21,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 
 | Fecha | Pieza | Intento | Nota | Resultado |
 |---|---|---|---|---|
-| 2026-11-29 | og GVIG etapa 2 (24i) | q1573 | 8,5 | aprobada; q1148 a `aprobadas/` |
+| 2026-11-29 | og GVIG etapa 2 (24i) | q1573 | 8,5 | aprobada y retirada a `pendiente/` (estilo plano, ver abajo); vuelve q1148 |
 | 2026-11-29 | og GVIG etapa 2 | q1575 / q1574 / q1576 | 8 / 7,5 / 7 | en gimg (q1574 sombra difusa, q1576 artefacto) |
 | 2026-11-29 | og Developer etapa 2 (24g) | q1569-1572 | 7 | no: banderín verde bosque (`#0b5a3a`), no el acento `#0e9a93`; rehecho en 24g-70 (fuerza 0,7, prompt del color) |
 | 2026-11-29 | icono artifacts (23) | q1520 | 8 | aprobado; PNG 512² y SVG en cobre `#b0683a` (matte `--holes`, trace color) |
@@ -29,7 +29,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og client-catcher etapa 1 (24j) | q1530 | elegida para la etapa 2 | 24k 1587-1590 |
 | 2026-11-29 | icono client-catcher | q1527-1529 | 0 | verde sobre croma verde; rehecho en magenta (1577-1579) |
 | 2026-11-29 | og Developer 24g-70 | q1591 / q1592 | 8 / 8 | banderín ya turquesa, pero reflejo bajo el casco; rehecho en 24g-65 (sin reflejo) |
-| 2026-11-29 | og artifacts etapa 2 (24k) | q1585 | 9 | aprobada (corte 9) |
+| 2026-11-29 | og artifacts etapa 2 (24k) | q1585 | 9 | aprobada y retirada a `pendiente/` (estilo plano) |
 | 2026-11-29 | og artifacts etapa 2 | q1583 / q1584 / q1586 | 8 / 7,5 / 8,5 | arcos sueltos fuera de los aros |
 | 2026-11-29 | og client-catcher etapa 2 (24k) | q1587-1590 | 7,5 | flotador verde bosque, no esmeralda; rehecho en 24k-70 |
 | 2026-11-29 | icono client-catcher (magenta) | q1578 | 9 | aprobado; q1577 con relleno (6), q1579 olas fundidas (8) |
@@ -40,3 +40,5 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds | q1580-1582 | 7 | relleno y halo; rediseño 23b (dos curvas y punto) |
 | 2026-11-29 | og etapa 1 (24j) | forge q1537, models q1544, runtime q1552, watch q1558, worlds q1566 | elegidas | etapas 2 (24k) en cola; worlds: las demás parecían un huevo frito |
 | 2026-11-29 | Tarkor ronda -b (q1484-1519, 36) | mejores: madera q1516 8,5; reputación q1508 8; riel q1510 8; resto 6-7,5 | < 9 | ninguna aprobada (puntuó un subagente sonnet con hojas y mosaicos 2×2); rediseño -c por Fable: oro como línea incrustada y no moneda, todo plano, en positivo; 16 pedidos -c en cola |
+
+**2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
