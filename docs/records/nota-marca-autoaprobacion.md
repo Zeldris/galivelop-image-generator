@@ -98,6 +98,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | portada models 38e (círculos pintados en la referencia) | q1913 | 9 | fila nivelada en el sitio exacto de los círculos, tamaños en orden, orquídea en la pequeña, mar grabado, sin reflejo: **autoaprobada** y entregada; el truco de los círculos se usa en las piezas siguientes |
 | 2026-11-29 | og models 39e (círculos pintados en la referencia) | q1912 | 9 | igual que la portada 38e: fila nivelada arriba a la derecha, tamaños en orden, orquídea en la pequeña, mar grabado: **autoaprobada** y entregada (`galivelop-models/39-og-models.png`) |
 | 2026-11-29 | tarjeta runtime 44b (esclusa, prompt corto sobre q1670) | q1914 | 7,5 | muros de lado a lado que hacen de horizonte; ámbar en la boya más lejana a la compuerta; dos rondas sin 8,5: se cambia la esclusa por el motivo de la og 50b (tres boyas iguales con cabo, ámbar a la derecha), formas colocadas (44c) |
+| 2026-11-30 | tarjeta watch 54b (faro colocado) | q1915 | 9 | faro de bandas naranjas legible, grabado, arriba a la derecha; solo reflejo muy tenue: **autoaprobada** (`galivelop-watch/54-tarjeta-watch.png`) |
+| 2026-11-30 | tarjeta artifacts 53b (botella colocada) | q1916 | 9 | botella tumbada con tapón de cobre, como la og q1737; aros de onda: **autoaprobada** (`galivelop-artifacts/53-tarjeta-artifacts.png`) |
+| 2026-11-30 | tarjeta runtime 44c (boyas colocadas) | q1946 | 9 | tres boyas en fila arriba a la derecha, ámbar en la de la derecha, mar grabado: **autoaprobada** (`galivelop-runtime/44-tarjeta-runtime.png`) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
