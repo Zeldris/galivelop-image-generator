@@ -51,7 +51,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og developer 24s | q1732 (recortado el marco) | 8,5 | verde azulado correcto y grabado; queda una franja de cielo arriba y un reflejo tenue; q1731 y q1733 con marco y cielo |
 | 2026-11-29 | og gvig 24s | q1734 / q1735 | 8 / 7,5 | grabado y violeta bien; tarjetas en rombo de pie y centradas, sin tercio izquierdo libre; q1736 cancelado (mismo fallo de prompt) |
 | 2026-11-29 | og artifacts 24s | q1737 (marco recortado) | 9 | aprobada: grabado rico, tapón cobre, sin reflejo oscuro; q1738-1739 cancelados |
-| 2026-11-29 | og client-catcher 24s | q1740 / q1741 | 7,5 / 8 | esmeralda bien y grabado; reflejo verde y sombra oscura bajo la boya, marco ancho |
+| 2026-11-29 | og client-catcher 24s | q1740 / q1741 / q1742 | 7,5 / 8 / 7,5 | esmeralda bien y grabado; reflejo verde y sombra oscura bajo la boya, marco ancho; tanda sin 9, a rediseño |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
