@@ -71,9 +71,70 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds 23e (arco) | q1777 | 7 | mismo fallo que q1776: arco suelto + punto = cara que guiña. q1778 cancelada; cuarta ronda sin 9, cambio de motivo (23f) |
 | 2026-11-29 | icono watch 23f (faro en línea) | q1782 | 8 | línea de un grosor como la serie y cúpula clara; pero torre de dos rieles con travesaños: se lee también como escalera o torre eléctrica; naranja tirando a ámbar (el trazado lo iguala) |
 | 2026-11-29 | icono watch 23f (faro en línea) | q1783 | 9 | **aprobado** (comparado con forge y runtime): faro legible con galería, linterna, cúpula y base de losa, línea de un grosor, naranja justo; q1784 cancelado |
+| 2026-11-29 | icono worlds 23f (cordillera) | q1785 | 8,5 | dos picos y banderín legibles, trazo de un grosor como forge y watch; el banderín va relleno (la serie es solo línea) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
 **2026-11-29, parar al primer 9:** cuando un intento llega a 9, se cancelan los que quedan de su tanda (`gimg queue cancel --batch`), para ahorrar cola.
 
 **2026-11-29, 8,5 tras dos rondas:** el corte sigue en 9 (la persona). Si tras dos rondas lo mejor de una pieza es un 8,5, no se lanza una tercera: se le presenta en una hoja para que apruebe o rechace. Por debajo de 8,5, se rediseña el motivo y se apunta en troubleshooting. Motivo: entre 8,5 y 9 hay menos que el margen de la nota (±0,5), y en las og flotantes la tercera ronda casi nunca mejora.
+
+## Auditoría de lo entregado (2026-11-29)
+
+A petición de la persona, todo lo ya entregado del Portal (`portal-web-final/portal/` y `tarkor/`; las variantes
+`-oscura` y `-64` siguen a su pieza) y de Tarkor (`tarkor-final/`, raíz) se puntúa con la misma rúbrica. Lo que
+queda por debajo de 9 vuelve a la cola con pedido nuevo (sufijo `-a9`), escrito tras diagnosticar el fallo; la pieza
+entregada sigue en su sitio hasta que la nueva saque 9 (o 8,5 tras dos rondas, que ve la persona).
+
+**Portal, 9:** 04b rosa-vientos, 05b sello-taller, 07a código, 07e mundos, 08a candado, 08b mira, 08c historial,
+09a ramas, 09c terminal, 12 separador (y transparente), 18-404, 25a-25e iconos de pestaña, 26a hecho, 26b en curso.
+
+| Pieza | Nota | Fallo |
+|---|---|---|
+| 06-portada-desarrollo | 7,5 | estilo antiguo: cielo, horizonte y brújula en la esquina |
+| 06-portada-diseno | 7 | mar casi plano con horizonte y motas verdes |
+| 06-portada-publicado | 8,5 | buen grabado, pero banda de cielo |
+| 07b icono papel-ventana | 8,5 | borde interior doble |
+| 07c icono documento-check | 8,5 | trazo pesado, bordes algo borrosos |
+| 07d icono compás | 6,5 | cabeza rellena encima de una rejilla: no se lee |
+| 08d icono ramas-unidas | 8,5 | tallo desproporcionado |
+| 09b icono bombilla | 7 | halo cuadrado de fondo y bordes borrosos |
+| 10-como-funciona | 8,5 | correcto, sin la riqueza del grabado de la familia |
+| 13-cabecera-productos | 7 | placa de circuito saturada con remolinos: fuera de la marca |
+| 17-marco-retrato | 8,5 | esquina en diagonal que no casa con la regla |
+| 19-enviado | 8,5 | barco bien grabado, pero cielo y horizonte |
+| 24-og-portal | 7,5 | mar casi fotográfico, no grabado rico |
+| 26c marcador pendiente | 8 | sobre crema y en pizarra, cuando 26a y 26b van transparentes y casi negros |
+| 27-estado-vacio | 7,5 | ventana con interior emborronado; hoja verde en la esquina |
+| 28-aviso-error | 7,5 | interior emborronado; cables en azul saturado |
+| 29-banda-participar | 8,5 | cuerda muy pequeña en una banda casi vacía |
+| 30-cabecera-novedades | 8 | botella sobre mar casi fotográfico |
+| tarkor/23-icono-tarkor | 8 | trazo irregular y borde difuso; no casa con la serie de iconos |
+| tarkor/24-og-tarkor | 7 | cerúleo plano, sin grabado |
+
+**Tarkor, 9:** 06 cielo, 10 marco-ranura, pestañas compañeros, diario, equipo, inventario y reino, barras de energía,
+fases (combate, dinámico, encuentro, muerte, pensando), 14 dado, categorías arma, armadura, documento, especial,
+herramienta, hueso, ropa y valor, 17 en curso, e02, e05, e06, e07 (pista y relleno), e11 (los dos marcos), e12, i1, i3,
+i6 y de ux41: aviso, error, ocupado, elección, medicinal, mapa, leyendas, energía, fin, bebida, comida, hierba,
+ingrediente, mena, montura, mueble, munición, poción, semilla, veneno y las tres barras.
+
+| Pieza | Nota | Fallo |
+|---|---|---|
+| 08-esquina-oro | 8,5 | extremos de estaca y espinas: recargada |
+| 11-pestana-habilidades | 8,5 | disco dorado de fondo: rompe la serie de madera |
+| 12-barra-sed | 8,5 | igual: disco dorado de fondo |
+| 15-categoria-accesorio | 8,5 | anillo pequeño que pisa el borde |
+| 15-categoria-consumible | 8 | se lee como reloj de bolsillo, no como frasco |
+| 15-categoria-cosmetico | 8,5 | olla de cocina, no tarro de afeite |
+| 15-categoria-madera | 8,5 | troncos que se salen del medallón |
+| e01-avatar | 8,5 | viñeta plana con la vía láctea, sin el horizonte de la serie |
+| e04-capsula | 8 | casi vacía: degradado sin motivo |
+| e09-sello | 8,5 | lacre liso sin marca |
+| e10-insignia | 8 | estandarte diminuto en un lienzo ancho |
+| ux41-03-estado-hecho | 8,5 | fondo verdoso y borde dentado: fuera de la serie |
+| ux41-07-pestana-enciclopedia | 8 | ojo en la tapa: se lee raro |
+| ux41-10-pestana-personaje | 8,5 | capucha vacía, abstracta |
+| ux41-13-pestana-misiones | 8,5 | estandarte que se sale del medallón; diana sin sentido de misión |
+| ux41-16-hud-hambre | 8,5 | muslo deforme |
+| ux41-17-categoria-gema | 8 | diamante raro con gema pequeña debajo |
+| ux41-23-og-cielo | 8 | estela de cometa en vez de vía láctea |
