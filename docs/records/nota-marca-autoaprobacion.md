@@ -28,3 +28,14 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono artifacts | q1521 / q1522 | 7,5 / 6 | esquinas redondeadas / relleno |
 | 2026-11-29 | og client-catcher etapa 1 (24j) | q1530 | elegida para la etapa 2 | 24k 1587-1590 |
 | 2026-11-29 | icono client-catcher | q1527-1529 | 0 | verde sobre croma verde; rehecho en magenta (1577-1579) |
+| 2026-11-29 | og Developer 24g-70 | q1591 / q1592 | 8 / 8 | banderín ya turquesa, pero reflejo bajo el casco; rehecho en 24g-65 (sin reflejo) |
+| 2026-11-29 | og artifacts etapa 2 (24k) | q1585 | 9 | aprobada (corte 9) |
+| 2026-11-29 | og artifacts etapa 2 | q1583 / q1584 / q1586 | 8 / 7,5 / 8,5 | arcos sueltos fuera de los aros |
+| 2026-11-29 | og client-catcher etapa 2 (24k) | q1587-1590 | 7,5 | flotador verde bosque, no esmeralda; rehecho en 24k-70 |
+| 2026-11-29 | icono client-catcher (magenta) | q1578 | 9 | aprobado; q1577 con relleno (6), q1579 olas fundidas (8) |
+| 2026-11-29 | icono forge | q1536 | 9 | aprobado; q1534-1535 macizos (6) |
+| 2026-11-29 | icono models | q1541 | 9 | aprobado (con cinta); q1542-1543 sin cinta (7,5) |
+| 2026-11-29 | icono runtime | q1550 | 9 | aprobado; q1548-1549 con relleno (6) |
+| 2026-11-29 | icono watch | q1555-1557 | ≤ 8 | parece una escalera; rediseño 23b (un tubo que se estrecha) |
+| 2026-11-29 | icono worlds | q1580-1582 | 7 | relleno y halo; rediseño 23b (dos curvas y punto) |
+| 2026-11-29 | og etapa 1 (24j) | forge q1537, models q1544, runtime q1552, watch q1558, worlds q1566 | elegidas | etapas 2 (24k) en cola; worlds: las demás parecían un huevo frito |

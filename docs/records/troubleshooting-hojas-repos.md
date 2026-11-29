@@ -102,3 +102,9 @@ ux41 (iconos de Tarkor):
   primero; dado por SVG; esquina por código; gema azul según la decisión del símbolo.
 
 - **2026-11-29, iconos 23 de la familia con acento verde:** client-catcher (esmeralda `#159a5c`) salió en verde sobre croma verde `#00ff00` (q1527-q1529, sin recorte posible). Regla: acento verde → croma magenta `#ff00ff`, como 23b-icono-gve. Cambiados client-catcher y worlds; client-catcher reencolado (1577-1579) y la tanda de worlds 1562 cancelada y reencolada (1580-1582).
+
+- **2026-11-29, iconos 23 de watch y worlds:** el catalejo de «tres tramos que se estrechan» sale como una escalera, y
+  la isla de «tres curvas de nivel» sale rellena y con halo (q1555-1557, q1580-1582). Rediseño 23b: un solo tubo
+  cónico con dos líneas que lo dividen y ocular; dos curvas con hueco ancho y punto, sin relleno ni halo dicho en
+  positivo. Los acentos verdes en los og (Developer, client-catcher) tiran a verde bosque en img2img: el prompt
+  nombra el tono con una comparación («laguna», «joya») y «never forest green».
