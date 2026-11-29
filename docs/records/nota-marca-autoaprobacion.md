@@ -6,6 +6,10 @@ ya aprobado con 8 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da no
 la pone el agente con esta rúbrica, sacada de §12 «Aceptación» y §14 de cada `docs/marcas/<marca>/hoja.md` y de
 «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
+**Un intento por pedido** (la persona, 2026-11-29): con la nota, tres intentos por tanda ya no compensan; se cancelaron
+los intentos segundo y tercero de todo lo que estaba en cola (127) y los pedidos nuevos llevan una sola semilla. Una
+«ronda» es ahora un intento: tras dos sin 9, lo mejor en 8,5 se presenta a la persona.
+
 | Criterio | Puntos | Qué se mira |
 |---|---|---|
 | Composición pedida | 3 | elementos y cuentas del pedido, posición, zonas vacías donde el pedido las pide |
