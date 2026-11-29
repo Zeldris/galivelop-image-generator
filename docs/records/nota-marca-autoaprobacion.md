@@ -40,5 +40,12 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds | q1580-1582 | 7 | relleno y halo; rediseño 23b (dos curvas y punto) |
 | 2026-11-29 | og etapa 1 (24j) | forge q1537, models q1544, runtime q1552, watch q1558, worlds q1566 | elegidas | etapas 2 (24k) en cola; worlds: las demás parecían un huevo frito |
 | 2026-11-29 | Tarkor ronda -b (q1484-1519, 36) | mejores: madera q1516 8,5; reputación q1508 8; riel q1510 8; resto 6-7,5 | < 9 | ninguna aprobada (puntuó un subagente sonnet con hojas y mosaicos 2×2); rediseño -c por Fable: oro como línea incrustada y no moneda, todo plano, en positivo; 16 pedidos -c en cola |
+| 2026-11-29 | portada 32, mar 32i (img2img 0,45 sobre q984) | q1670 | 9 | aprobada: línea grabada más fina y limpia que q984; q1672 con manchas blancas |
+| 2026-11-29 | og developer 24r | q1674-1676 | 7 | banderín verde hierba (no verde azulado), reflejo del barco, agua pintada |
+| 2026-11-29 | og gvig 24r | q1677-1679 | 6 | tarjetas planas sobre agua casi foto; sin grabado |
+| 2026-11-29 | og artifacts 24r | q1681 | 8 | grabado rico; sombra y reflejo bajo la botella |
+| 2026-11-29 | og client-catcher 24r | q1684 / q1683 | 7,5 / 6 | reflejo de la boya; q1683 con marco |
+| 2026-11-29 | icono watch 23b | q1594 | 8 | se lee como tubo o pila, no como catalejo |
+| 2026-11-29 | icono worlds 23b | q1596-1598 | 6 | manchas; además el Portal pide esfera con meridiano y punto (fila 45) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
