@@ -116,3 +116,6 @@ ux41 (iconos de Tarkor):
 - **2026-11-29, icono de watch (catalejo):** tres rondas sin 9 (23b q1594 8; 23c mejor q1745 8,5; 23d mejor q1761
   8,5, con buscador y sombreado). El catalejo plano oscila entre cono, megáfono y botella. Si el faro de la og 24u
   sale bien, el icono pasa también a faro (23e); si no, se presenta q1761 a la persona.
+- **2026-11-29, icono de worlds:** sin «globe» desaparece la cuadrícula (23d q1764-1766, 7,5), pero el óvalo interior
+  sale siempre relleno y suelto del anillo: ojo de gato. Rediseño 23e: el meridiano como un solo arco de trazo (media
+  elipse) o una barra recta que toque el anillo arriba y abajo, que el modelo sí dibuja como línea.
