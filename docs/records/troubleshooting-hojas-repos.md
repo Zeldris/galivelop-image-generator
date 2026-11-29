@@ -113,3 +113,6 @@ ux41 (iconos de Tarkor):
   de vigilancia que el modelo dibuja bien sobre el agua, sin catalejo (encargo a Fable). El reflejo bajo los objetos
   que flotan (boya de client-catcher en 24r, 24s y 24t) persiste con cualquier prompt; el barco de developer pasó con
   un reflejo muy tenue (q1756, 9).
+- **2026-11-29, icono de watch (catalejo):** tres rondas sin 9 (23b q1594 8; 23c mejor q1745 8,5; 23d mejor q1761
+  8,5, con buscador y sombreado). El catalejo plano oscila entre cono, megáfono y botella. Si el faro de la og 24u
+  sale bien, el icono pasa también a faro (23e); si no, se presenta q1761 a la persona.
