@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/26c-marcador-pendiente-a9",
+  "profile": "cuadrado",
+  "seed": 11239,
+  "count": 3,
+  "prompt": "A single simple line icon of a step not started yet, centred in the square frame: one large circle drawn as a thick outlined ring, a single continuous solid ring, perfectly round, completely empty inside. The ring is as wide as six tenths of the square and its line is thick, about one fourteenth of the ring's width. The inside of the ring is the same plain off-white as the outside, no fill, no dot, no mark, no second ring. Nothing else. Simple line icon style: one very thick heavy uniform stroke width, rounded caps and joins, no shading, no hatching, no texture, crisp sharp edges, bold and clear enough to read at 16 pixels, generous empty margin around the icon, a single ink colour, a very dark ink, almost black, blue-black #13212b, as dark as printer's black, on a plain flat off-white #fbfcfd background, the same even off-white inside the ring and outside it. Flat vector pictogram, minimal, geometric. No slate blue, no mid grey, no pale ink, no photographic rendering, no gradients, no vignette, no glow, no text, no letters, no numbers, no watermark, no border, no frame."
+}

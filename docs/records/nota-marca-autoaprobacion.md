@@ -73,6 +73,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono watch 23f (faro en línea) | q1783 | 9 | **aprobado** (comparado con forge y runtime): faro legible con galería, linterna, cúpula y base de losa, línea de un grosor, naranja justo; q1784 cancelado |
 | 2026-11-29 | icono worlds 23f (cordillera) | q1785 | 8,5 | dos picos y banderín legibles, trazo de un grosor como forge y watch; el banderín va relleno (la serie es solo línea) |
 | 2026-11-29 | icono worlds 23f (cordillera) | q1786 | 7 | silueta rellena en verde con contorno oscuro: fuera de la serie de línea |
+| 2026-11-29 | icono worlds 23f (cordillera) | q1787 | 8 | más fina que la serie y banderín relleno; ronda sin 9 (mejor q1785, 8,5): 23g pide el banderín hueco |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
