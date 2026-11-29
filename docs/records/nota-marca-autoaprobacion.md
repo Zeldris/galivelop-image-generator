@@ -39,3 +39,4 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono watch | q1555-1557 | ≤ 8 | parece una escalera; rediseño 23b (un tubo que se estrecha) |
 | 2026-11-29 | icono worlds | q1580-1582 | 7 | relleno y halo; rediseño 23b (dos curvas y punto) |
 | 2026-11-29 | og etapa 1 (24j) | forge q1537, models q1544, runtime q1552, watch q1558, worlds q1566 | elegidas | etapas 2 (24k) en cola; worlds: las demás parecían un huevo frito |
+| 2026-11-29 | Tarkor ronda -b (q1484-1519, 36) | mejores: madera q1516 8,5; reputación q1508 8; riel q1510 8; resto 6-7,5 | < 9 | ninguna aprobada (puntuó un subagente sonnet con hojas y mosaicos 2×2); rediseño -c por Fable: oro como línea incrustada y no moneda, todo plano, en positivo; 16 pedidos -c en cola |
