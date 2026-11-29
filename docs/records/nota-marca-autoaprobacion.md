@@ -87,6 +87,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og models 39 (atlas en el mar) | q1704 | 6,5 | atlas a la derecha pero grande, banderín clavado en el libro y no en la boya, mar pintado y sombra; ronda 2: 39b, img2img 0,65 sobre el mar og q1670 |
 | 2026-11-29 | portada models 38b (atlas, img2img) | q1905 | 7 | mar grabado, aros y tamaño bien; pero un segundo libro (prohibido), banderín otra vez en un libro y páginas en azul; dos rondas sin 8,5: rediseño del motivo |
 | 2026-11-29 | og models 39b (atlas, img2img) | q1906 | 7,5 | mar grabado, un libro y banderín en la boya; pero atlas centrado en la mitad baja (se pedía arriba a la derecha, tercio inferior libre) y sombra del banderín; dos rondas sin 8,5: rediseño del motivo |
+| 2026-11-29 | tarjeta forge 42 (yunque en pilotes) | q1707 | 8 | yunque, lingote y bermellón como se pidió, a la derecha; reflejo bajo la plataforma, mar medio pintado y banderín grande; ronda 2: 42b, img2img 0,65 sobre el mar q1670, prompt corto (Opus), el bermellón pasa al lingote y sin banderín |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
