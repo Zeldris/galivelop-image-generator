@@ -100,3 +100,5 @@ ux41 (iconos de Tarkor):
 - **Gema azul y favicon (21, 22):** a `pendiente/` hasta que la persona decida el símbolo.
 - Rediseños propuestos: cuerda, piedra, otro, libro, instrumento, joya, fibra y reputación sin «percent» y con el motivo
   primero; dado por SVG; esquina por código; gema azul según la decisión del símbolo.
+
+- **2026-11-29, iconos 23 de la familia con acento verde:** client-catcher (esmeralda `#159a5c`) salió en verde sobre croma verde `#00ff00` (q1527-q1529, sin recorte posible). Regla: acento verde → croma magenta `#ff00ff`, como 23b-icono-gve. Cambiados client-catcher y worlds; client-catcher reencolado (1577-1579) y la tanda de worlds 1562 cancelada y reencolada (1580-1582).
