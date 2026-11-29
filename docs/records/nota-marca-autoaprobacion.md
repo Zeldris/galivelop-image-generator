@@ -67,3 +67,5 @@ clara de los productos; para Tarkor, los suyos de §12.
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
 **2026-11-29, parar al primer 9:** cuando un intento llega a 9, se cancelan los que quedan de su tanda (`gimg queue cancel --batch`), para ahorrar cola.
+
+**2026-11-29, 8,5 tras dos rondas:** el corte sigue en 9 (la persona). Si tras dos rondas lo mejor de una pieza es un 8,5, no se lanza una tercera: se le presenta en una hoja para que apruebe o rechace. Por debajo de 8,5, se rediseña el motivo y se apunta en troubleshooting. Motivo: entre 8,5 y 9 hay menos que el margen de la nota (±0,5), y en las og flotantes la tercera ronda casi nunca mejora.
