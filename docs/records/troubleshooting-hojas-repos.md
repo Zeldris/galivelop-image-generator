@@ -121,3 +121,4 @@ ux41 (iconos de Tarkor):
   elipse) o una barra recta que toque el anillo arriba y abajo, que el modelo sí dibuja como línea.
 
 - **2026-11-29, icono watch 23e:** el pedido pidió silueta rellena («flat solid icon») y la serie de iconos es de línea; un pedido de icono copia siempre el registro de `23-icono-forge.json`. Se rehace en 23f.
+- **2026-11-29, icono de worlds (aro + arco + punto):** 23e q1776-1777 (7): el arco no toca el aro y con el punto se lee como una cara que guiña. Cuatro rondas (23b-23e) sin pasar de 7,5 con isla, globo y aro: se cambia el motivo a una cordillera de dos picos en contorno con banderín (23f), sin círculos ni puntos.
