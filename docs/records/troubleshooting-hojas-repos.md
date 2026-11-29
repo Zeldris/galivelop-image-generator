@@ -108,3 +108,8 @@ ux41 (iconos de Tarkor):
   cónico con dos líneas que lo dividen y ocular; dos curvas con hueco ancho y punto, sin relleno ni halo dicho en
   positivo. Los acentos verdes en los og (Developer, client-catcher) tiran a verde bosque en img2img: el prompt
   nombra el tono con una comparación («laguna», «joya») y «never forest green».
+- **2026-11-29, og de watch con catalejo:** el catalejo sobre el mar sale como un tubo de grosor uniforme flotando,
+  con el naranja solo en los aros y reflejos debajo (24r q1695 7,5; 24t q1758-1760 7-7,5). Rediseño 24u: otro objeto
+  de vigilancia que el modelo dibuja bien sobre el agua, sin catalejo (encargo a Fable). El reflejo bajo los objetos
+  que flotan (boya de client-catcher en 24r, 24s y 24t) persiste con cualquier prompt; el barco de developer pasó con
+  un reflejo muy tenue (q1756, 9).
