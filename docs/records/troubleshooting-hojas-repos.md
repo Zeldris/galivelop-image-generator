@@ -127,3 +127,7 @@ ux41 (iconos de Tarkor):
   el mar sale grabado, pero el modelo añade un segundo libro, pinta las páginas de azul, clava el banderín en el libro
   y baja el atlas a la mitad inferior. Un libro sobre el agua no lo compone bien: rediseño 38c/39c sin libro (encargo a
   Fable), con prompt de 120-200 palabras (los de 38/39 tenían unas 600).
+- **2026-11-29, posición en img2img sobre el mar liso:** con el mar q1670 de partida, el modelo coloca el motivo donde
+  quiere aunque el prompt pida «upper right quarter» (models 38c, 38d, 39c, 39d, 7-7,5: fila centrada, desnivelada,
+  tamaños cambiados). Prueba 38e/39e: se pintan antes los tres círculos en su sitio sobre la referencia (`ffmpeg -vf
+  geq` con `hypot`, `referencias/38e-…` y `39e-…`) y se genera a 0,6 para que el modelo los convierta en boyas.
