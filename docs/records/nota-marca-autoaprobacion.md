@@ -53,7 +53,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og artifacts 24s | q1737 (marco recortado) | 9 | aprobada: grabado rico, tapón cobre, sin reflejo oscuro; q1738-1739 cancelados |
 | 2026-11-29 | og client-catcher 24s | q1740 / q1741 / q1742 | 7,5 / 8 / 7,5 | esmeralda bien y grabado; reflejo verde y sombra oscura bajo la boya, marco ancho; tanda sin 9, a rediseño |
 | 2026-11-29 | icono watch 23c | q1743 / q1744 / q1745 | 8 / 7,5 / 8,5 | q1743 catalejo con relleno amarillo (segundo color); q1744 sombreado 3D, parece trompeta; q1745 plano de un color y limpio, pero un cono con anillos, sin tramos escalonados ni lente; tanda sin 9 |
-| 2026-11-29 | icono worlds 23c | q1746 | 6,5 | globo de cuadrícula completa (tres paralelos, dos meridianos) en lugar de anillo, un meridiano y punto; el punto, diminuto sobre una línea; verde neón |
+| 2026-11-29 | icono worlds 23c | q1746 / q1747 | 6,5 / 6,5 | globo de cuadrícula completa (tres paralelos, dos meridianos) en lugar de anillo, un meridiano y punto; el punto, diminuto o pegado al anillo; verde neón; la palabra «globe» arrastra la cuadrícula: rediseño sin ella |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
