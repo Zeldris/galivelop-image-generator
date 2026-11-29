@@ -49,6 +49,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds 23b | q1596-1598 | 6 | manchas; además el Portal pide esfera con meridiano y punto (fila 45) |
 | 2026-11-29 | og watch 24r | q1695 | 7,5 | catalejo pintado, reflejo oscuro |
 | 2026-11-29 | og developer 24s | q1732 (recortado el marco) | 8,5 | verde azulado correcto y grabado; queda una franja de cielo arriba y un reflejo tenue; q1731 y q1733 con marco y cielo |
+| 2026-11-29 | og gvig 24s | q1734 / q1735 | 8 / 7,5 | grabado y violeta bien; tarjetas en rombo de pie y centradas, sin tercio izquierdo libre; q1736 cancelado (mismo fallo de prompt) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
