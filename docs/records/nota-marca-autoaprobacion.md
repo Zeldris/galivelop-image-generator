@@ -101,6 +101,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | tarjeta watch 54b (faro colocado) | q1915 | 9 | faro de bandas naranjas legible, grabado, arriba a la derecha; solo reflejo muy tenue: **autoaprobada** (`galivelop-watch/54-tarjeta-watch.png`) |
 | 2026-11-30 | tarjeta artifacts 53b (botella colocada) | q1916 | 9 | botella tumbada con tapón de cobre, como la og q1737; aros de onda: **autoaprobada** (`galivelop-artifacts/53-tarjeta-artifacts.png`) |
 | 2026-11-30 | tarjeta runtime 44c (boyas colocadas) | q1946 | 9 | tres boyas en fila arriba a la derecha, ámbar en la de la derecha, mar grabado: **autoaprobada** (`galivelop-runtime/44-tarjeta-runtime.png`) |
+| 2026-11-30 | og forge 48b (yunque colocado) | q1919 | 9 | yunque en pilotes con lingote bermellón, arriba a la derecha, tercio izquierdo tranquilo: **autoaprobada** (`galivelop-forge/48-og-forge.png`) |
+| 2026-11-30 | og runtime 50b (boyas colocadas) | q1918 | 8,5 | motivo bien y ámbar a la derecha, pero reflejo oscuro bajo cada boya; ronda 2: 50c, otra semilla y «no reflection» |
+| 2026-11-30 | og worlds 52b (esfera armilar colocada) | q1917 | 7 | sale un globo de mesa con peana, bola grande y sombra larga; además no casa con el icono aprobado (cordillera con banderín): se decide con la 46b |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
