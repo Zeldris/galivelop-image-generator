@@ -6,6 +6,9 @@ def cond(s):
     if k=='c': _,cx,cy,r,_c=s; return f"lt(hypot(X-{cx},Y-{cy}),{r})"
     if k=='e': _,cx,cy,rx,ry,_c=s; return f"lt(hypot((X-{cx})/{rx},(Y-{cy})/{ry}),1)"
     if k=='r': _,x0,y0,x1,y1,_c=s; return f"between(X,{x0},{x1})*between(Y,{y0},{y1})"
+    if k=='t':  # colmillo: arco de parábola de x0 a x1, flecha h (hacia abajo si h>0), grosor de r0 a r1
+        _,x0,y0,x1,h,r0,r1,_c=s; t=f"((X-{x0})/{x1-x0})"
+        return f"between(X,{x0},{x1})*lt(abs(Y-({y0}+{h}*(1-pow(2*{t}-1,2)))),{r0}+({r1-r0})*{t})"
 def expr(shapes,ch,i):
     e=f"{ch}(X,Y)"
     for s in shapes: e=f"if({cond(s)},{s[-1][i]},{e})"
