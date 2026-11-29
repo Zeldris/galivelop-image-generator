@@ -66,6 +66,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | og client-catcher 24u (boya hundida) | q1770 | 8,5 | agua grabada rica, verde justo y boya a la derecha con el tercio izquierdo tranquilo; reflejo tenue, media luna de sombra oscura junto a la boya y filete de marco |
 | 2026-11-29 | og client-catcher 24u (boya hundida) | q1771 | 8,5 | sin marco y agua grabada rica hasta los bordes, verde justo; reflejo rayado bajo la boya más visible que en q1770 |
 | 2026-11-29 | og client-catcher 24u (boya hundida) | q1772 | 7,5 | boya centrada (sin tercio izquierdo libre) y reflejo verde marcado. Tanda 24u sin 9: segunda ronda en 8,5, se presenta a la persona (q1770, q1771) |
+| 2026-11-29 | icono watch 23e (faro) | q1773 | 7,5 | faro limpio y legible en naranja justo, pero silueta rellena: la serie es de línea de un grosor sin relleno (forge, models, runtime). Primero se le dio 9 y se cortó la tanda; se corrigió al compararlo con la serie. Sigue 23f en línea |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 

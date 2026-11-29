@@ -119,3 +119,5 @@ ux41 (iconos de Tarkor):
 - **2026-11-29, icono de worlds:** sin «globe» desaparece la cuadrícula (23d q1764-1766, 7,5), pero el óvalo interior
   sale siempre relleno y suelto del anillo: ojo de gato. Rediseño 23e: el meridiano como un solo arco de trazo (media
   elipse) o una barra recta que toque el anillo arriba y abajo, que el modelo sí dibuja como línea.
+
+- **2026-11-29, icono watch 23e:** el pedido pidió silueta rellena («flat solid icon») y la serie de iconos es de línea; un pedido de icono copia siempre el registro de `23-icono-forge.json`. Se rehace en 23f.
