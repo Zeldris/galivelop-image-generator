@@ -132,3 +132,6 @@ ux41 (iconos de Tarkor):
   tamaños cambiados). Prueba 38e/39e: se pintan antes los tres círculos en su sitio sobre la referencia (`ffmpeg -vf
   geq` con `hypot`, `referencias/38e-…` y `39e-…`) y se genera a 0,6 para que el modelo los convierta en boyas.
   **Funciona:** 38e q1913 sacó 9 con la fila justo donde estaban los círculos. Se usa en las piezas siguientes (script en `docs/records/coloca-formas.py`; formas: círculo, elipse y rectángulo con su color).
+- **Tarjeta runtime, esclusa (44, 44b; 2026-11-29):** dos rondas (5 y 7,5): cielo y horizonte, luego muros de lado a lado
+  que hacen de horizonte y el ámbar en la boya equivocada. Se cambia el motivo por el de la og 50b (tres boyas iguales
+  con cabo, la de la derecha en ámbar), con las formas pintadas antes en la referencia (44c, `coloca-formas.py`).
