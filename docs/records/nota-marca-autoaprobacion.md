@@ -70,6 +70,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds 23e (arco) | q1776 | 7 | línea de un grosor como la serie, pero el arco no toca el aro y con el punto se lee como una cara que guiña; verde más vivo que #5aa832 (el trazado lo iguala) |
 | 2026-11-29 | icono worlds 23e (arco) | q1777 | 7 | mismo fallo que q1776: arco suelto + punto = cara que guiña. q1778 cancelada; cuarta ronda sin 9, cambio de motivo (23f) |
 | 2026-11-29 | icono watch 23f (faro en línea) | q1782 | 8 | línea de un grosor como la serie y cúpula clara; pero torre de dos rieles con travesaños: se lee también como escalera o torre eléctrica; naranja tirando a ámbar (el trazado lo iguala) |
+| 2026-11-29 | icono watch 23f (faro en línea) | q1783 | 9 | **aprobado** (comparado con forge y runtime): faro legible con galería, linterna, cúpula y base de losa, línea de un grosor, naranja justo; q1784 cancelado |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
