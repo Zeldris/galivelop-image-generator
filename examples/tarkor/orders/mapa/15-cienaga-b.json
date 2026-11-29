@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/15-cienaga-b",
+  "profile": "texturamapa",
+  "prompt": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze. Seamless tileable texture of a wetland seen from directly above, still dark green water #2f4a34 between green reed beds #4a5e3a, a few fallen trunks, muted reflections #5a7a6a, evenly spread, edge to edge. Green reeds: no straw yellow, no dry brown grass.",
+  "seed": 12015,
+  "draft": false,
+  "count": 1
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/05-mar-costero-b",
+  "profile": "texturamapa",
+  "prompt": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze. Seamless tileable texture of shallow coastal water only, seen from directly above, nothing but water from edge to edge: blue green #2f5a70 with soft lighter patches of sandy sea floor #5a7a7a showing through the water and fine ripple lines, uniform. No land, no islands, no beach, no rivers anywhere.",
+  "seed": 12005,
+  "draft": false,
+  "count": 1
+}

@@ -162,3 +162,43 @@ ingrediente, mena, montura, mueble, munición, poción, semilla, veneno y las tr
 | ux41-16-hud-hambre | 8,5 | muslo deforme |
 | ux41-17-categoria-gema | 8 | diamante raro con gema pequeña debajo |
 | ux41-23-og-cielo | 8 | estela de cometa en vez de vía láctea |
+
+## Mapa de Helek (2026-11-29, noche)
+
+Pedido de WMF `MAP-19` (`docs/marcas/tarkor/pedido-mapa.md`): los 48 pedidos se generaron el 2026-11-12 (q667-778)
+y nadie los había puntuado. Puntuados con hojas de contactos por bloque, con el criterio del propio pedido (acabado
+pintado, paleta de la tabla de biomas, sin luna, letras ni criaturas; fichas en la materia de la hoja). El pedido dice
+que la nota la pone Álvaro y que se juzga dentro del mapa: estas notas son de la pieza suelta, con la regla del 9 de la
+persona; la prueba dentro del mapa sigue siendo suya.
+
+**9, entregadas** (`examples/tarkor/entrega/mapa/` y copia en `piloto/tarkor-final/mapa/`): 01 arena roja q668,
+02 hielo q669, 07 sabana q683, 08 pradera q685, 10 caducifolio q689, 11 selva q692, 03 montaña q675, 16 cordillera
+q706, 18 colina pedregosa q709, 20 pico helado q714, 21 árbol caducifolio q716, 22 conífera q718, 25 roca q724,
+26 ficha base q725, 27 capital q731, 29 puerto q735, 30 ruinas q737, 31 hito q739, 32 refugio q741, 33 puesto de
+control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q755, 40 cartela q758, 46 peligro q774,
+48 estandarte q778.
+
+| Pieza | Mejor | Nota | Fallo → pedido `-b` (una semilla, en cola) |
+|---|---|---|---|
+| 04 mar profundo | q677 | 5 | islas y costa: no es textura de agua → «solo agua, sin tierra» |
+| 05 mar costero | q679 | 5 | tierra con ríos → igual |
+| 06 pedregal | q682 | 7,5 | placas de barro, sin grava → grava suelta, sin ríos |
+| 09 bosque tropical | q687 | 8,5 | copas amarillas y pardas → todo verde |
+| 12 bosque lluvioso | q693 | 6,5 | amarillento y hojas en estrella → musgo verde |
+| 13 taiga | q695 | 6,5 | coníferas marrones, muertas → verde oscuro |
+| 14 tundra | q697 | 7,5 | casi blanca, con ríos → líquen pardo con grietas |
+| 15 ciénaga | q700 | 8 | juncos color paja → verdes |
+| 17 colina | q708 | 8,5 | mata de hierba, no colina → cúpula de tierra |
+| 19 duna | q711 | 3 | sale una **luna** (prohibida) → cresta alargada, «not crescent» |
+| 23 árbol tropical | q720 | 8 | robles, no tropicales → palmeras |
+| 24 juncos | q721 | 7 | parcela de tierra recortada → mata sobre charca pequeña |
+| 28 asentamiento | q733 | 8,5 | se lee como caja → casas tras empalizada |
+| 34 mirador | q745 | 7 | bulto de roca → atalaya sobre peñasco |
+| 37 cruce de paso | q751 | 5 | huesos cruzados → poste con dos flechas |
+| 38 pasto de caza | q753 | 8,5 | cuerno parece colmillo → asta de ciervo |
+| 41 barra de escala | q764 | 7,5 | segmentos desiguales → cinco tramos alternos hierro/oro |
+| 42 marco lado | q765 | 7,5 | manchas de oro, no filete → filete de oro continuo |
+| 43 marco esquina | q767 | 7,5 | bloque cuadrado, no esquina → escuadra en L |
+| 44 trazo de costa | q769 | 4 | mapa con tierra → solo agua con líneas |
+| 45 tormenta | q772 | 8 | vetas de mármol, sin ojos → espirales con ojos |
+| 47 niebla | q775 | 8,5 | manchas de bordes duros → bordes difuminados |
