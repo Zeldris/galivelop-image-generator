@@ -78,6 +78,7 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-29 | icono worlds 23f | q1785 | 8,5 | **aprobado por la persona** (8,5 tras dos rondas); entregado en `galivelop-worlds/` con su SVG |
 | 2026-11-29 | portada workflow 31h (cadena de discos, grabado rico) | q1779 | 8,5 | mar grabado de borde a borde y cinco discos en cadena; el disco cobalto final apenas destaca y el visto es diminuto |
 | 2026-11-29 | portada workflow 31h (cadena de discos, grabado rico) | q1780 | 8,5 | cadena en diagonal, más grande; el disco cobalto destaca más que en q1779, pero el visto sigue siendo diminuto y los discos parecen platos |
+| 2026-11-29 | portada workflow 31h | q1779 | — | **aprobada por la persona** (8,5); tanda 1779 cancelada con q1781 en marcha |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
