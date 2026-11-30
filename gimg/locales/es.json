@@ -1357,6 +1357,7 @@
   "ui.ts.filter": "Pieza",
   "ui.ts.allPieces": "Todas las piezas",
   "ui.ts.count": "{n} filas",
+  "ui.ts.countOne": "{n} fila",
   "ui.ts.empty": "Aún no hay filas de troubleshooting.",
   "ui.ts.noneForPiece": "Ninguna fila para esa pieza.",
   "ui.ts.retry": "Reintentar",

@@ -1357,6 +1357,7 @@
   "ui.ts.filter": "Piece",
   "ui.ts.allPieces": "All pieces",
   "ui.ts.count": "{n} rows",
+  "ui.ts.countOne": "{n} row",
   "ui.ts.empty": "There are no troubleshooting rows yet.",
   "ui.ts.noneForPiece": "No row for that piece.",
   "ui.ts.retry": "Retry",

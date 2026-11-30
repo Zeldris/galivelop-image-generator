@@ -33,6 +33,7 @@ export function troubleshootForm(ctx, { onSave, onExtend }) {
   const errorHost = h('div', { data: { slot: 'ts-error' } });
   const title = h('h2', { id: 'ts-title', tabindex: '-1' }, t('ui.ts.title'));
   let busy = false;
+  let refocus = null;
   const buttons = [];
   const run = async (fn) => {
     if (busy) return;
@@ -40,11 +41,13 @@ export function troubleshootForm(ctx, { onSave, onExtend }) {
     buttons.forEach((b) => { b.disabled = true; });
     replace(errorHost);
     try { await fn(); } catch (e) {
-      replace(errorHost, h('p.notice.notice-bad', { role: 'alert' }, describeError(e, t)));
-    } finally { busy = false; buttons.forEach((b) => { b.disabled = false; }); if (used) more.disabled = true; }
+      replace(errorHost, h('p.notice.notice-bad', { role: 'alert' }, e && e.plain ? e.message : describeError(e, t)));
+    } finally { busy = false; buttons.forEach((b) => { b.disabled = false; }); if (used) more.disabled = true;
+      if (refocus && refocus.isConnected && !refocus.disabled && (!document.activeElement || document.activeElement === document.body)) refocus.focus();
+      refocus = null; }
   };
   const save = h('button.btn.btn-primary', { type: 'button', data: { slot: 'ts-save' }, onclick: () => run(async () => {
-    if (!problem.value.trim()) { problem.focus(); throw new Error(t('ui.ts.problemRequired')); }
+    if (!problem.value.trim()) { problem.focus(); throw Object.assign(new Error(t('ui.ts.problemRequired')), { plain: true }); }
     const body = { key: order.key, profile: order.profile, problem: problem.value.trim(), attempts: parseIds(attempts.value), by: 'person' };
     if (redesign.value.trim()) body.redesign = redesign.value.trim();
     const list = parseTerms(terms.value);
@@ -53,6 +56,7 @@ export function troubleshootForm(ctx, { onSave, onExtend }) {
   }) }, t('ui.ts.save'));
   const used = !!(order.troubleshooting && order.troubleshooting.extensionUsed);
   const more = h('button.btn', { type: 'button', data: { slot: 'ts-extend' }, disabled: used, title: used ? t('ui.ts.extendUsed') : undefined, onclick: (ev) => run(async () => {
+    refocus = ev.currentTarget;
     const ok = await confirmAction({ title: t('ui.ts.extendTitle'), message: t('ui.ts.extendMessage'), confirmLabel: t('ui.ts.extend'), opener: ev.currentTarget });
     if (ok) await onExtend();
   }) }, t('ui.ts.extend'));
@@ -73,7 +77,7 @@ export function troubleshootForm(ctx, { onSave, onExtend }) {
 
 /** La tabla del registro de un proyecto: GET …/troubleshooting, con filtro por pieza; cargando / vacío / error con «Reintentar». */
 export function troubleshootTable(project) {
-  const body = h('div.stack', { aria: { live: 'polite' } });
+  const body = h('div.stack');
   let rows = [];
   let piece = '';
   const pieceOf = (r) => r.piece || r.key;
@@ -84,7 +88,7 @@ export function troubleshootTable(project) {
       h('option', { value: '' }, t('ui.ts.allPieces')), pieces.map((p) => h('option', { value: p, selected: p === piece }, p)));
     const ctxFocus = () => { const el = document.getElementById('ts-filter'); if (el) el.focus(); };
     replace(body,
-      h('div.row', {}, h('label', { for: 'ts-filter' }, t('ui.ts.filter')), filter, h('span.hint', {}, t('ui.ts.count', { n: shown.length }))),
+      h('div.row', {}, h('label', { for: 'ts-filter' }, t('ui.ts.filter')), filter, h('span.hint', { role: 'status' }, t(shown.length === 1 ? 'ui.ts.countOne' : 'ui.ts.count', { n: shown.length }))),
       shown.length ? h('div.table-wrap', {}, h('table.tbl', { data: { slot: 'ts-table' } },
         h('thead', {}, h('tr', {}, ['piece', 'order', 'problem', 'attempts', 'redesign', 'terms', 'at'].map((c) => h('th', { scope: 'col' }, t(`ui.ts.col.${c}`))))),
         h('tbody', {}, shown.map((r) => h('tr', { data: { piece: pieceOf(r) } },
