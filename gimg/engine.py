@@ -50,6 +50,7 @@ class EngineResult:
     sample_ms: Optional[int] = None
     decode_ms: Optional[int] = None
     min_free_mb: Optional[int] = None
+    gpu: Optional[dict] = None  # AMD GPU readings of the run: gpu_temp_max_c, gpu_mhz_min, gpu_mhz_avg, gpu_power_cap_w (only those read)
     command: Optional[list] = None  # argv of the engine for the log (D34); model files relative to the models folder
     log_path: Optional[str] = None  # the engine's log of this run; the worker keeps it as ``attempts/q<entry>.log``
     model_files: Optional[dict] = None  # file names (no folder) by kind: ``{"diffusion", "text", "vae"}`` (D34)
