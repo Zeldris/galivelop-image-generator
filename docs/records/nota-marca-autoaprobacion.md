@@ -168,6 +168,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | categoría cosmético Tarkor ui/15-a9 | q1809 | **9** | espejo de mano y tarro de ungüento: se lee como cosmético (el entregado, un puchero, parecía de cocina). **Autoaprobada** (`tarkor-final/15-categoria-cosmetico-q1809.png`; q1081 a aprobadas/) |
 | 2026-11-30 | categoría madera Tarkor ui/15-a9 | q1812 | 7 | troncos pequeños bajo una mancha de oro con forma de mapa; peor que la entregada. **Se queda la entregada** (q1091) |
 | 2026-11-30 | sello Tarkor ui/e09-a9 | q1815 | **9** | lacre rojo con relieve y estrella de oro sobre madera (el entregado era un disco liso). **Autoaprobada** (`tarkor-final/e09-sello-q1815.png`; q1112 a aprobadas/) |
+| 2026-11-30 | insignia Tarkor ui/e10-a9 | q1818 | 7 | banda alargada con manchas de oro y placa gris; ni estandarte ni insignia. **Se queda la entregada** (q1115) |
+| 2026-11-30 | estado hecho UX-41 03-a9 | q1821 | 8,5 | aro liso y redondo, tablas sin musgo, como pedía; la punta larga sale en flecha con muesca, no roma. **A la persona** (`tarkor-final/pendiente/ux41-03-estado-hecho-q1821.png`; sigue valiendo q1217) |
+| 2026-11-30 | pestaña enciclopedia UX-41 07-a9 | q1824 | **9** | libro abierto de oro en V con tres líneas por página y cinta, sin ojo; se lee a cualquier tamaño. **Autoaprobada** (`tarkor-final/ux41-07-pestana-enciclopedia-q1824.png` + SVG; q1329 a aprobadas/) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
