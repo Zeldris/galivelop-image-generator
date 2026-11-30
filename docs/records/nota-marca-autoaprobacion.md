@@ -138,6 +138,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | marco 17-a9 (regla) | q1872 | 8 | cuatro lados con regla, pero otra vez esquinas con un trazo en diagonal. Dos rondas sin 9 (8,5 y 8): **rediseño** 17-b, el marco dibujado con `drawbox` de ffmpeg sobre blanco e img2img a 0,3 |
 | 2026-11-30 | formulario 19-a9 (barco que se aleja) | q1875 | 8 | sin cielo, barco grabado, pero sombra oscura bajo el casco y espuma gruesa abajo. **Rediseño** 19-b: barco pintado con agua clara debajo sobre el mar sin espuma |
 | 2026-11-30 | cabecera 13-b (islas lisas) | q1967 | 7,5 | islas lisas sin patas y ruta discontinua, pero cinco islas, un halo azul oscuro saturado en cada costa y marco con regla. 13-c: contornos pálidos sin halo; el marco se recorta |
+| 2026-11-30 | icono Tarkor 23-a9 (Portal) | q1878 | 6 | colmillo macizo y torcido, sin cordón ni cuenta. Se queda q1417, **aprobada por la persona** el 2026-11-17: no hay más rondas |
+| 2026-11-30 | formulario 19-b (barco pintado) | q1969 | **9** | barco de papel grabado que se aleja con estela fina, sin sombra ni cielo; franja clara arriba, recortada. **Autoaprobada** (`portal/19-enviado.png`; q339 a aprobadas/) |
+| 2026-11-30 | marco 17-b (drawbox) | q1970 | **9** | regla igual en los cuatro lados, esquinas rectas; el panel más claro del centro se aplana a #fbfcfd. **Autoaprobada** (`portal/17-marco-retrato.png`; q539 a aprobadas/) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
