@@ -294,3 +294,5 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-11-30 | categoría piel UX-41 17-c | q1650 | 6 | pinta un toro en vez de la piel estirada. Sin entregar; a troubleshooting |
 | 2026-11-30 | categoría trampa UX-41 17-c | q1653 | 8,5 | cepo cerrado de frente; se lee como aro dentado. **A la persona** (`tarkor-final/pendiente/ux41-17-categoria-trampa-q1653.png`) |
 | 2026-11-30 | pestaña reputación UX-41 14-c | q1656 | **9** | balanza limpia, sin la mancha de oro de q1371. **Autoaprobada** con SVG (q1371 a descartes/) |
+| 2026-11-30 | icono Evaluator 36 (Portal) | q1982 | **9** | dos barras huecas y visto, trazo único limpio; salió amarillo y se pasó a #C27A1A solo en el trazo. **Autoaprobada** (`galivelop-evaluator/36-icono-gve.png` + svg) |
+| 2026-11-30 | og Evaluator 34 (Portal) | q1981 | 8 | grabado y banderola bien; franja de cielo prohibida y balanza nivelada. Rediseño 34-og-gve-b (vista cenital, inclinación reforzada), q1983 |
