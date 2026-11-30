@@ -144,6 +144,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | og 24-portal-a9 | q1881 | 7 | disco con rosa bien, pero sale una aguja verde vertical como un pincho; mar plano. Rediseño: disco pintado sin aguja (`24-og-portal-b`, q1971) |
 | 2026-11-30 | og 24-tarkor-a9 | q1884 | 8 | colmillos atados con la cuenta, pero fundidos en una media luna con las puntas arriba. Rediseño: colmillos «( )» pintados (`24-og-tarkor-b`, q1972) |
 | 2026-11-30 | cabecera 13-c | q1968 | 7 | islas aún con halo oscuro y marco de tinta; tercera ronda bajo 8,5. Rediseño: islas y anillos pintados en plano (`13-cabecera-productos-d`, q1973) |
+| 2026-11-30 | marcador 26c-a9 | q1887 | 8 | aro limpio pero azul marino sobre crema. Se cierra sin rondas: el aro aprobado q839 pasa por `brand matte --holes` y tinta #13212b y queda igual que 26a y 26b (`portal/26c-marcador-pendiente.png`; la crema a aprobadas/) |
+| 2026-11-30 | og 24-portal-b | q1971 | 7,5 | disco pintado bien, pero vuelve la aguja verde de pie. Rediseño: la punta norte se describe plana en la cara, en tinta y verde, nada sube del disco (`24-og-portal-c`) |
+| 2026-11-30 | og 24-tarkor-b | q1972 | 6,5 | los colmillos salen de pie, como tocones cortados. Rediseño: colmillos tumbados en horizontal, uno junto al otro (`24-og-tarkor-c`) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
