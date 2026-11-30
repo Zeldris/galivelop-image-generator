@@ -8,11 +8,12 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `gw-0.10.0` (desde `origin/main` `a3c314a`): flujo a 0.10.0 |
-| **Fase / tarea** | actualización del flujo a 0.10.0 (`/gw-update`) |
+| **Rama** | `claude/nota-090` (desde `origin/main` `04a4554`): 0.9.0 «Nota y descarte» |
+| **Fase / tarea** | 0.9.0 «Nota y descarte» (`docs/plan/fm.md`), paso 1 de 5 |
 | **Último punto estable** | `main` en `bc27219` (PR #29, 0.8.0, 2026-11-26); releases v0.7.0 (`61ce509`) y v0.8.0 (`bc27219`) publicadas el 2026-11-27, workflows en verde |
-| **Siguiente paso** | el de la fila de `gw-0.10.0` |
+| **Siguiente paso** | paso 2 de la fila `nota-090`: calibración de la nota, que necesita las imágenes del Portal (solo en la máquina de la persona) |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
+| **Tarea en curso · `nota-090`** | 0.9.0 en 5 pasos: (1) barrido de 5 leves de `troubleshoot.js`/`brand-prompt.js` **hecho** (foco al cancelar, aviso sin «Algo falló:», singular `ui.ts.countOne`, `aria-live` a una región `status`, `rowLabel` con `clave @ perfil`); (2) investigación de la nota; (3) nota y desglose en el trabajador con parada a 9; (4) descartar mueve a `discarded/` y descarte propuesto; (5) `autoDiscard`, interfaz y cierre. **Pendiente de la máquina de la persona:** las aprobadas q311/q628/q635 y los descartes del Portal no están en el repo ni en ninguna rama; el paso 2 se ejecuta allí con un script que prepara la sesión (opción a), mientras tanto se construye la nota con el descarte propuesto apagado hasta calibrar. Siguiente: script de investigación y paso 3. |
 | **Tarea en curso · `gw-0.10.0`** | Flujo a 0.10.0 (2026-11-29): `apply.py --update` (114 archivos), `gw.json` a 0.10.0, `AGENTS.md`/`CLAUDE.md` con marcador nuevo y `REVIEW.md` con 2 reglas; sin migración de rutas. 2096 tests y CI en verde (`99591fa`). Fase 1: 0 hallazgos. Fase 2: retro `docs/records/retro-2026-11-29-gw-0.10.0.md` aprobada (P3-P5 al flujo). Siguiente: `reviewed.sh`, `push.sh` y PR con la skill `pr`. |
 | **Tarea en curso · `gw-0.10.1`** | Flujo a 0.10.1 (2026-12-03). **PR #32 fusionado en `main`** (`4ecb2fd`, CI en verde, fusión confirmada por la persona). Retro `docs/records/retro-2026-12-03-gw-0.10.1.md` aprobada: P1 aplicada (`gw.local.json`; en la nube, `GW_LOCAL_JSON` en el entorno), P2 (conectores/MCP, `/context`) en manos de la persona, P3 al flujo. Siguiente: nada aquí. |
 | **Tarea en curso · `gw-0.9.0`** | Flujo a 0.9.0 (2026-11-24): `apply.py --update`, `gw.json` a `schemaVersion` 2, `agentsSkillsDir: ".agents/skills"`, gancho PreToolUse nuevo; `AGENTS.md`, `CLAUDE.md` y `REVIEW.md` fusionados a mano. Retro `docs/records/retro-2026-11-24-gw-0.9.0.md` aprobada. **PR #28 fusionado en `main`** (`7c2f412`, CI en verde). Detalle en «Hecho». Siguiente: nada aquí. |
