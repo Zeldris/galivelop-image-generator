@@ -286,3 +286,11 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-11-30 | portada Tarkor 55c, cuenta retocada | q1952 | **9** | la cuenta, pasada a mano a naranja mate #e0703a solo en sus píxeles; ya sin el único defecto. **Autoaprobada** (`tarkor/55-portada-tarkor.png`; el original a descartes/) |
 | 2026-11-30 | categoría gema UX-41 17-a9 | q1836 | 8,5 | gema azul grande con aro de oro, se lee como gema (la entregada era oro con una gema diminuta); sale en rombo, no talla brillante, sobre una placa de oro irregular. **A la persona** (`tarkor-final/pendiente/ux41-17-categoria-gema-q1836.png`; sigue valiendo q1388) |
 | 2026-11-30 | cielo og UX-41 23-a9 | q1839 | 5 | franja de estrellas y empalizada buenas, pero dibuja el emblema y la palabra TARKOR en el centro, que debía quedar vacío. **Se queda la entregada** (q1325) |
+| 2026-11-30 | categoría libro UX-41 17-c | q1635 | **9** | libro de oro cerrado con broche, limpio y legible. **Autoaprobada** con SVG (q1398 de pendiente/ a descartes/) |
+| 2026-11-30 | categoría llave UX-41 17-c | q1638 | **9** | llave de oro limpia, ya en el color de la serie. **Autoaprobada** con SVG (q1400 a descartes/) |
+| 2026-11-30 | categoría metal UX-41 17-c | q1641 | 7 | el lingote sale como una bandeja o cuenco en perspectiva. Sin entregar; a troubleshooting |
+| 2026-11-30 | categoría otro UX-41 17-c | q1644 | **9** | marco cuadrado con aspa, justo lo pedido. **Autoaprobada** con SVG |
+| 2026-11-30 | categoría piedra UX-41 17-c | q1647 | 7 | roca de tres facetas, mitad oro mitad hierro, se lee mal. Sin entregar; a troubleshooting |
+| 2026-11-30 | categoría piel UX-41 17-c | q1650 | 6 | pinta un toro en vez de la piel estirada. Sin entregar; a troubleshooting |
+| 2026-11-30 | categoría trampa UX-41 17-c | q1653 | 8,5 | cepo cerrado de frente; se lee como aro dentado. **A la persona** (`tarkor-final/pendiente/ux41-17-categoria-trampa-q1653.png`) |
+| 2026-11-30 | pestaña reputación UX-41 14-c | q1656 | **9** | balanza limpia, sin la mancha de oro de q1371. **Autoaprobada** con SVG (q1371 a descartes/) |

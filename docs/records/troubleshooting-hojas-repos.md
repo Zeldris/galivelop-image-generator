@@ -173,3 +173,4 @@ ux41 (iconos de Tarkor):
 - **Cabecera 13, islas (2026-11-30):** pintadas en plano salen limpias, pero el img2img no rellena la carta de isobatas
   ni a 0,86 (q1973, q1976, q1979: 8). Se queda la entregada (q500); otra idea sería pintar también las isobatas.
 - **Cielo del og de Tarkor (UX-41 23-a9, q1839):** al pedir el centro vacío «para el logo», el modelo pinta el emblema y la palabra TARKOR. Se queda q1325; si se rehace, el prompt no nombra el logo ni el nombre (solo «a calm empty patch of sky in the centre»).
+- **Categorías UX-41 17 metal, piedra y piel (`-c`, 2026-11-30):** el lingote sale como bandeja (q1641), la roca facetada a medias de oro (q1647) y la piel estirada como un toro entero (q1650: nombrar «hide» trae al animal). Tras 2-3 intentos se cambia el motivo: metal por un yunque, piedra por un ladrillo o sillar, piel por un rollo de cuero atado; sin entregar ninguna mientras tanto.
