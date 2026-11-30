@@ -126,6 +126,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | icono 07c-a9 (documento-check) | q1854 | 8,5 | trazo limpio y de un grosor, check dentro de la hoja, pero cuatro líneas en vez de tres. Dos rondas en 8,5: **pasa a la persona** (`portal/pendiente/07c-icono-documento-check-q1854.png`) |
 | 2026-11-30 | portada toVeriAI 56d (nivel de burbuja) | q1961 | 8,5 | por fin sin reloj: nivel flotando con anillos y burbuja; la burbuja sale verde vivo, el vial teñido de verde y marcas de más en los extremos. 56e: verde apagado, vial off-white, extremos lisos |
 | 2026-11-30 | portada publicado 06-a9c (mar sin espuma) | q1962 | 8,5 | sin segundo barco: la base sin espuma funciona; barco, banderín y estela bien, pero una sombra oscura bajo el casco. a9d: franja de agua clara pintada bajo el casco |
+| 2026-11-30 | icono 07d-a9 (compás) | q1857 | 7,5 | se lee como compás, pero patas de doble contorno y travesaño, que el prompt prohíbe. Dos rondas sin 8,5 (6,5 y 7,5): **rediseño** 07d-b, el icono pintado con formas sobre blanco y img2img a 0,35 |
+| 2026-11-30 | portada publicado 06-a9d (agua clara bajo el casco) | q1963 | **9** | barco de papel con banderín alga y estela larga, sin sombra ni segundo barco; solo un reflejo claro muy tenue. **Autoaprobada** (`portal/06-portada-publicado.png`; q795 a aprobadas/) |
+| 2026-11-30 | portada toVeriAI 56e (verde apagado) | q1964 | 8 | el verde sale aún más vivo y el vial lleno de líquido verde. Dos rondas, mejor q1961 (8,5): **pasa a la persona** (`toveriai/pendiente/56-portada-toveriai-q1961.png`) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 

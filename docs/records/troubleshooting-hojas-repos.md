@@ -155,3 +155,6 @@ ux41 (iconos de Tarkor):
   y 360-630 volteada sobre y 630-900 (ffmpeg). La usan 56d y 06-portada-publicado-a9c.
 - **Sombra bajo el barco (2026-11-30):** q1962 (8,5), ya sin espuma abajo, deja una sombra oscura bajo el casco. a9d:
   elipse de agua clara (150,190,215) pintada bajo el casco, como la roca bajo el faro.
+- **Icono 07d, compás (2026-11-30):** q1857 (7,5) tras q-anterior (6,5): el modelo dibuja las patas con doble contorno y
+  añade travesaño. 07d-b: el icono entero pintado con formas (`coloca-formas.py` sobre `referencias/blanco-768.png`)
+  e img2img a 0,35 solo para darle el trazo.
