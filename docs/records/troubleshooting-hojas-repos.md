@@ -170,3 +170,5 @@ ux41 (iconos de Tarkor):
 - **og 24 de Tarkor, colmillos (2026-11-30):** cuatro rondas (q1884, q1972, q1974, q1977) sin pasar de 8: de pie salen
   tocones, tumbados salen con bocas de tubo o uno de pie. Se deja la entregada (q1438, aprobada por la persona); no
   se reintenta sin otra idea de forma.
+- **Cabecera 13, islas (2026-11-30):** pintadas en plano salen limpias, pero el img2img no rellena la carta de isobatas
+  ni a 0,86 (q1973, q1976, q1979: 8). Se queda la entregada (q500); otra idea sería pintar también las isobatas.
