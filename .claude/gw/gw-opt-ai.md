@@ -161,8 +161,8 @@ ningún `sd-cli` (`pgrep -a sd-cli`).
   Z-Image p95 816 s por 23 llamadas con < 4,2 GB libres (sin ellas, p95 551 s: A2 no se cumplió esos días);
   s/paso de 36 a 63 en la misma tarea con memoria de sobra, e icono 512² de 16,4 a 20,1 s/paso sin cambio de motor.
   **P1:** ante `engine.low_memory` al arrancar, el trabajador espera y reintenta y, al agotar el tope, pausa la cola
-  (rama `claude/oa-low-memory`). **P2:** temperatura máxima, MHz mínimo y medio y límite de potencia de la GPU en el
-  registro, y en el desglose (rama `claude/oa-gpu-telemetria`). **P3:** banco en frío encolado en cabeza (`portal`,
+  (claves `lowMemoryRetryS`, 60 s, y `lowMemoryWaitS`, 1800 s, del perfil de máquina; **fusionada** el 30-11). **P2:** temperatura máxima, MHz mínimo y medio y límite de potencia de la GPU en el
+  registro (`app.image.gpu_*`), y en el desglose (**fusionada** el 30-11). **P3:** banco en frío encolado en cabeza (`portal`,
   `opt-ai/p3-30-banco-frio`, perfil `fondo` 1024², #1984-1986; pedido en `piloto/opt-ai/p3-30/`); se compara con
   `measure.py` contra `base-2026-11-11.jsonl`. **P4:** tope FLUX por megapíxel y paso (en «Tiempos aceptables»).
   Cierre: el servicio del equipo se deja vivo con la cola en pausa (el siguiente paso es reanudarla con él).
