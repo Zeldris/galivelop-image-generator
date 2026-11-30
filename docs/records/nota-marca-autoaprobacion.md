@@ -296,3 +296,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-11-30 | pestaña reputación UX-41 14-c | q1656 | **9** | balanza limpia, sin la mancha de oro de q1371. **Autoaprobada** con SVG (q1371 a descartes/) |
 | 2026-11-30 | icono Evaluator 36 (Portal) | q1982 | **9** | dos barras huecas y visto, trazo único limpio; salió amarillo y se pasó a #C27A1A solo en el trazo. **Autoaprobada** (`galivelop-evaluator/36-icono-gve.png` + svg) |
 | 2026-11-30 | og Evaluator 34 (Portal) | q1981 | 8 | grabado y banderola bien; franja de cielo prohibida y balanza nivelada. Rediseño 34-og-gve-b (vista cenital, inclinación reforzada), q1983 |
+| 2026-11-30 | og Evaluator 34-b (Portal) | q1983 | **9** | sin cielo, balanza inclinada a la izquierda, banderola ámbar y tercio izquierdo limpio; marco fino de papel recortado. **Autoaprobada** (`galivelop-evaluator/24-og-gve.png`; q1175 a aprobadas/) |
