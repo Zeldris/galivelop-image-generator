@@ -107,6 +107,10 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | og runtime 50c (boyas, sin reflejo) | q1947 | 9 | tres boyas en el cabo, ámbar a la derecha, sin reflejo oscuro: **autoaprobada** (`galivelop-runtime/50-og-runtime.png`) |
 | 2026-11-30 | tarjeta worlds 46b (islote y esfera armilar) | q1920 | 7 | el islote sale como el lomo de una ballena y la esfera es un ojo con aros; no casa con el icono aprobado: **cambio de motivo** a la cordillera con banderín verde (46c y 52c, triángulos colocados) |
 | 2026-11-30 | portada Tarkor 55 (colmillos atados) | q1921 | 6,5 | un tercer colmillo suelto abajo, los dos de arriba con las raíces anudadas y la cuenta roja brillante, no naranja: 55b con fuerza 0,5, «exactamente dos» y cuenta mate |
+| 2026-11-30 | og worlds 52c (cordillera colocada) | q1949 | 9 | islote de dos picos con banderín verde, como el icono, arriba a la derecha: **autoaprobada** (`galivelop-worlds/52-og-worlds.png`) |
+| 2026-11-30 | tarjeta worlds 46c (cordillera colocada) | q1948 | 8,5 | motivo bien y banderín verde, pero una estela oscura baja del islote por el agua y salen rocas sueltas; 46d: otra semilla, sin estela ni rocas (si no llega a 9, q1948 pasa a la persona) |
+| 2026-11-30 | portada toVeriAI 56 (manómetro colocado) | q1922 | 8 | boya-manómetro con aguja verde, bien colocada, pero con corona arriba, aguja de dos puntas y corona de marcas: se lee como cronómetro o brújula; 56b con fuerza 0,5 y sin corona |
+| 2026-11-30 | portada Tarkor 55b (colmillos, fuerza 0,5) | q1950 | 6 | otra vez un colmillo grande en el tercio inferior (sale de la espuma blanca del mar) y los de arriba en V: 55c con colmillos pintados más grandes y la espuma nombrada como espuma |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 

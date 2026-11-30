@@ -140,3 +140,6 @@ ux41 (iconos de Tarkor):
   picos con banderín verde, pintado con triángulos (`coloca-formas.py`, forma `v`) en 46c y 52c.
 - **Portada 55 de Tarkor, colmillos (2026-11-30):** q1921 (6,5): un tercer colmillo suelto abajo, raíces anudadas y la
   cuenta roja. 55b: fuerza 0,5 (más fiel a las formas), «exactamente dos colmillos» y cuenta naranja mate.
+- **Portada 55 de Tarkor, colmillo en la espuma (2026-11-30):** q1950 (6) repite el colmillo grande abajo a fuerza 0,5:
+  el modelo convierte la espuma blanca del tercio inferior en marfil. 55c: colmillos pintados más grandes (el motivo
+  ya ocupa su sitio) y el prompt llama espuma a esas líneas. Si vuelve a salir, cambiar de base a un mar sin espuma.
