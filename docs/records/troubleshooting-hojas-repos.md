@@ -158,3 +158,5 @@ ux41 (iconos de Tarkor):
 - **Icono 07d, compás (2026-11-30):** q1857 (7,5) tras q-anterior (6,5): el modelo dibuja las patas con doble contorno y
   añade travesaño. 07d-b: el icono entero pintado con formas (`coloca-formas.py` sobre `referencias/blanco-768.png`)
   e img2img a 0,35 solo para darle el trazo.
+- **Cabecera 13, islas (2026-11-30):** q1869 (7): con «band of fine hatching along its shore» las islas salen con trazos
+  hacia fuera y parecen escarabajos. 13-b: islas lisas de papel con costa fina y anillos de contorno, nada que salga.

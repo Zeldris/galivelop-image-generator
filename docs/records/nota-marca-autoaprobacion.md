@@ -132,6 +132,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | icono 08d-a9 (ramas unidas) | q1860 | 6 | estructura rota: dos diagonales largas cruzan el icono y los círculos cuelgan de ramas sueltas. Dos rondas, mejor la entregada (8,5): **la decide la persona**, se queda la actual |
 | 2026-11-30 | icono 09b-a9 (bombilla) | q1863 | 8,5 | trazo uniforme, sin halo ni bordes borrosos, pero filamento dentro del cristal. Dos rondas (7 y 8,5): **pasa a la persona** (`portal/pendiente/09b-icono-bombilla-q1863.png`) |
 | 2026-11-30 | icono 07d-b (compás pintado) | q1965 | 8 | calca las formas pintadas, sin travesaño, pero trazo más fino que la serie y fondo con un panel gris. 07d-c: trazo pintado más grueso, puntas redondas, fuerza 0,45 |
+| 2026-11-30 | panorámica 10-a9 (cómo funciona) | q1866 | **9** | grabado rico de carta náutica, cuatro medallones de bisel con sus dibujos bien leídos; el marco (prohibido) se recorta (caja 104,40 1392×522) y la rama sale con tres puntas. **Autoaprobada** (`portal/10-como-funciona.png`, 1200×450; q798 a aprobadas/) |
+| 2026-11-30 | cabecera 13-a9 (archipiélago) | q1869 | 7 | carta en la marca, pero seis islas en vez de siete, y con el sombreado de la costa parecen escarabajos con patas; regla y marco. Dos rondas en 7: **rediseño** 13-b, islas lisas sin trazos que salgan de la costa |
+| 2026-11-30 | icono 07d-c (compás pintado, trazo grueso) | q1966 | 8,5 | trazo de la serie, limpio, sin travesaño; un panel más claro detrás del icono. Dos rondas del rediseño (8 y 8,5): **pasa a la persona** (`portal/pendiente/07d-icono-compas-q1966.png`) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
