@@ -5,11 +5,12 @@ import argparse
 import copy
 import json
 import os
+import statistics
 import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, i18n, measure, orders, projects, queue, service, sheet, tile, worker
+from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -132,6 +133,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--project", "cli.arg.measure_project", metavar="PROJECT"),
          opt("--refs", "cli.arg.refs", nargs="+", default=[], metavar="IMAGE"),
          opt("--zone", "cli.arg.zone", metavar="X,Y,W,H"), opt("--text", "cli.arg.text_color", metavar="#RRGGBB"))
+
+    leaf(top, "grade", "cli.cmd.grade", arg("images", "cli.arg.grade_images", nargs="*", default=[], metavar="IMAGE"),
+         opt("--palette", "cli.arg.palette"),
+         opt("--project", "cli.arg.grade_project", metavar="PROJECT"),
+         opt("--ref", "cli.arg.grade_ref", action="append", default=[], metavar="IMAGE"),
+         opt("--approved", "cli.arg.grade_approved", metavar="DIR"),
+         opt("--discarded", "cli.arg.grade_discarded", metavar="DIR"))
 
     g = group(top, "brand", "cli.cmd.brand")
     leaf(g, "matte", "cli.cmd.brand_matte", arg("image", "cli.arg.brand_png"),
@@ -579,6 +587,8 @@ def _run(args, out: _Out) -> int:
         _template_save(args, out)
     elif cmd == "measure":
         _measure(args, out)
+    elif cmd == "grade":
+        _grade(args, out)
     elif cmd == "brand":
         return _brand(args, sub, out) or 0
     elif cmd == "sheet":
@@ -786,6 +796,90 @@ def _measure(args, out: _Out) -> None:
         c = res["contrast"]
         out.line("cli.out.measure_contrast", text=c["text"], zone=",".join(str(v) for v in c["zone"]),
                  mean=c["mean"], p10=c["p10"], p90=c["p90"], worst=c["worst"])
+
+
+def _grade_inputs(args) -> tuple:
+    """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
+    palette = args.palette.split(",") if args.palette else None
+    refs, traits = list(args.ref), None
+    if args.project:
+        project = projects.get(args.project)
+        brand_cfg = project["config"].get("brand") or {}
+        if palette is None:
+            if not brand_cfg.get("palette"):
+                raise GimgError("measure.no_brand_palette", name=args.project)
+            palette = brand_cfg["palette"]
+        if brand_cfg.get("sheet"):
+            acc = brandsheet.resolve(args.project).get("acceptance") or {}
+            traits = acc.get("traits") or None
+            if not refs:
+                for ref in acc.get("references") or ():
+                    path = paths.inside(project["root"], ref)
+                    if path.is_file():
+                        refs.append(str(path))
+    return palette, refs, traits
+
+
+def _grade_dir(path) -> list:
+    if not os.path.isdir(path):
+        raise GimgError("grade.bad_dir", path=str(path))
+    return sorted(str(Path(path) / n) for n in os.listdir(path)
+                  if n.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+
+
+def _grade_print(out: _Out, res: dict) -> None:
+    score = res["score"]
+    out.line("cli.out.grade_head", image=res["image"], score=out.t("cli.out.grade_none") if score is None else score)
+    for tr in res["traits"]:
+        out.line("cli.out.grade_trait", id=tr["id"], score=tr["score"], value=tr["value"], weight=tr["weight"])
+    for tid in res["unmeasured"]:
+        out.line("cli.out.grade_unmeasured", id=tid)
+
+
+def _grade_group(out: _Out, head: str, files, palette, refs, traits, good) -> dict:
+    results = [grade.grade(f, palette, refs, traits) for f in files]
+    scores = [r["score"] for r in results if r["score"] is not None]
+    median = round(statistics.median(scores), 1) if scores else None
+    if not out.as_json:
+        out.line(head, count=len(files))
+        for r in results:
+            _grade_print(out, r)
+        if scores:
+            out.line("cli.out.grade_summary", min=min(scores), median=median)
+    return {"images": results, "min": min(scores) if scores else None, "median": median,
+            "ok": bool(scores) and len(scores) == len(results) and all(good(v) for v in scores)}
+
+
+def _grade(args, out: _Out) -> None:
+    if not (args.images or args.approved or args.discarded):
+        raise GimgError("cli.grade_no_input")
+    palette, refs, traits = _grade_inputs(args)
+    limit = grade.PASS_SCORE
+    results = [grade.grade(i, palette, refs, traits) for i in args.images]
+    calibrating = bool(args.approved or args.discarded)
+    if not calibrating:
+        if out.as_json:
+            out.data(results[0] if len(results) == 1 else results)
+        else:
+            for r in results:
+                _grade_print(out, r)
+        return
+    if not out.as_json:
+        for r in results:
+            _grade_print(out, r)
+    report = {"images": results}
+    if args.approved:
+        report["approved"] = _grade_group(out, "cli.out.grade_group_approved", _grade_dir(args.approved), palette, refs, traits,
+                                          lambda v: v >= limit)
+    if args.discarded:
+        report["discarded"] = _grade_group(out, "cli.out.grade_group_discarded", _grade_dir(args.discarded), palette, refs, traits,
+                                           lambda v: v < limit)
+    if args.approved and args.discarded:
+        report["separates"] = report["approved"]["ok"] and report["discarded"]["ok"]
+        if not out.as_json:
+            out.line("cli.out.grade_separates_yes" if report["separates"] else "cli.out.grade_separates_no")
+    if out.as_json:
+        out.data(report)
 
 
 def _order(args, sub, out: _Out) -> None:

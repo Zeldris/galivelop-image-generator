@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `gimg grade IMAGE... [--project P | --palette HEX,...] [--ref IMG]` grades 0-10 (CIEDE2000 palette, luminance,
+  saturation, frame and engraving) with a breakdown and «Not measured»; `--approved DIR --discarded DIR` calibrates and
+  says whether the grade separates. Provisional thresholds, to be calibrated.
+
 ### Fixed
 
 - Troubleshooting tab and «Try a subject»: focus returns to the opener when the confirmation is cancelled, the empty
