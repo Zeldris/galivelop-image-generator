@@ -14,6 +14,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `gimg grade IMAGEN... [--project P | --palette HEX,...] [--ref IMG]` puntúa de 0 a 10 (paleta con CIEDE2000, luminancia,
   saturación, marco y grabado) con desglose y «No medido»; `--approved DIR --discarded DIR` calibra y dice si la nota separa.
   Umbrales provisionales, a calibrar.
+- El trabajador pone nota a cada intento de un pedido de marca al terminar (imagen cruda, paleta y aceptación del
+  proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
+  el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
 
 ### Corregido
 

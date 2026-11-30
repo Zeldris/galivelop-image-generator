@@ -22,6 +22,12 @@ def free(key="libre", **kw):
 class Batches(CoreBase):
     hold_worker_lock = QueueBase.hold_worker_lock
 
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch.object(worker, "_grade_attempt")  # these tests write the score themselves
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def batch_of(self, entries):
         return [e.get("batch") for e in entries]
 

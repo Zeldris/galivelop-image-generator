@@ -129,6 +129,30 @@ def _near(value, target, tol) -> float:
     return 1 - min(1.0, abs(value - target) / tol)
 
 
+def project_inputs(name, palette=None, refs=None, need_palette=True) -> tuple:
+    """``(palette, refs, traits)`` for grading against project `name`: the given `palette` and `refs` first, then the
+    project's ``brand.palette`` (missing: an error, unless `need_palette` is false) and the ``acceptance`` of its sheet (traits, references inside the project)."""
+    from . import brandsheet, paths, projects
+    from .errors import GimgError
+    project = projects.get(name)
+    refs = list(refs or ())
+    brand_cfg = project["config"].get("brand") or {}
+    if palette is None:
+        if need_palette and not brand_cfg.get("palette"):
+            raise GimgError("measure.no_brand_palette", name=name)
+        palette = brand_cfg.get("palette") or None
+    traits = None
+    if brand_cfg.get("sheet"):
+        acc = brandsheet.resolve(name).get("acceptance") or {}
+        traits = acc.get("traits") or None
+        if not refs:
+            for ref in acc.get("references") or ():
+                path = paths.inside(project["root"], ref)
+                if path.is_file():
+                    refs.append(str(path))
+    return palette, refs, traits
+
+
 def grade(image, palette=None, refs=(), traits=None) -> dict:
     """`palette`: hex strings; `refs`: image paths; `traits`: ``{id: weight 0-100}`` (None or empty: the five, weight 1)."""
     weights = dict(traits) if traits else {t: 1 for t in TRAITS}

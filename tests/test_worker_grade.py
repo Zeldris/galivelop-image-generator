@@ -1,0 +1,77 @@
+"""0.9.0 step 3b: the worker grades the attempts of brand entries (`orders.set_score`), stops a batch at 9 and never fails."""
+import contextlib
+import io
+from unittest import mock
+
+from gimg import failures, grade, orders, queue, worker
+from tests.test_batches import free
+from tests.test_brand_orders import CoreBase, brand_order
+
+TRAITS = [{"id": "palette", "value": 0.9, "weight": 1.0, "score": 9.0}]
+
+
+def result(score):
+    return {"image": "x.png", "score": score, "traits": TRAITS if score is not None else [], "unmeasured": ["frame"]}
+
+
+class WorkerGrade(CoreBase):
+    def run_worker(self, score=None, fail=None):
+        seen = []
+
+        def fake(image, palette=None, refs=(), traits=None):
+            seen.append(str(image))
+            if fail:
+                raise fail
+            return result(score)
+
+        err = io.StringIO()
+        with mock.patch.object(grade, "grade", fake), contextlib.redirect_stderr(err):
+            worker.run()
+        return seen, err.getvalue()
+
+    def attempts(self, key="portada/uno"):
+        return orders.get("proj", key, "banner")["attempts"]
+
+    def test_a_brand_attempt_gets_its_grade_and_breakdown(self):
+        self.submit(brand_order(count=1))
+        seen, _ = self.run_worker(6.5)
+        [att] = self.attempts()
+        self.assertEqual(att["score"], {"value": 6.5, "traits": TRAITS, "unmeasured": ["frame"],
+                                        "sheetVersion": att["sheetVersion"]})
+        self.assertEqual(att["state"], "new")
+        self.assertEqual(seen, [str(orders.raw_image("proj", "portada/uno", "banner", att))])
+
+    def test_no_grade_stores_nothing(self):
+        self.submit(brand_order(count=1))
+        self.run_worker(None)
+        self.assertNotIn("score", self.attempts()[0])
+
+    def test_a_grade_of_9_stops_the_batch(self):
+        self.submit(brand_order(count=3))
+        self.run_worker(9.5)
+        self.assertEqual([queue.get(i)["state"] for i in (1, 2, 3)], ["done", "cancelled", "cancelled"])
+        self.assertEqual(queue.get(2)["stoppedBy"], 1)
+        self.assertEqual(len(self.attempts()), 1)
+
+    def test_a_low_grade_does_not_touch_the_failure_counter(self):
+        self.submit(brand_order(count=2))
+        with mock.patch.object(failures, "reset_on_score") as reset:
+            self.run_worker(3.0)
+        self.assertEqual([queue.get(i)["state"] for i in (1, 2)], ["done", "done"])
+        self.assertEqual([c.args[3] for c in reset.call_args_list], [{"value": 3.0, "traits": TRAITS,
+                         "unmeasured": ["frame"], "sheetVersion": self.attempts()[0]["sheetVersion"]}] * 2)
+
+    def test_a_grade_failure_neither_fails_the_entry_nor_loses_the_attempt(self):
+        self.submit(brand_order(count=1))
+        _, err = self.run_worker(fail=RuntimeError("boom"))
+        self.assertEqual(queue.get(1)["state"], "done")
+        [att] = self.attempts()
+        self.assertNotIn("score", att)
+        self.assertIn("could not grade entry 1: boom", err)
+
+    def test_a_free_order_is_not_graded(self):
+        orders_free = free(key="libre")
+        self.submit(orders_free)
+        seen, _ = self.run_worker(9.5)
+        self.assertEqual(seen, [])
+        self.assertNotIn("score", self.attempts("libre")[0])

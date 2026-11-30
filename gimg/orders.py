@@ -781,6 +781,21 @@ def set_compose_error(project: str, key: str, profile: str, attempt_id: int, err
     return _modify(project, key, profile, change)
 
 
+def set_score(project: str, key: str, profile: str, attempt_id: int, score: dict) -> dict:
+    """Store the grade of attempt `attempt_id`: ``score`` = ``{"value": 0-10, "traits": [...], "unmeasured": [...],
+    "sheetVersion"}`` (the last is optional). ``state`` is not touched. Returns the attempt (a copy)."""
+    value = score.get("value") if isinstance(score, dict) else None
+    if type(value) not in (int, float) or not 0 <= value <= 10:
+        raise GimgError("order.spec_invalid", missing="score")
+
+    def change(order):
+        item = _attempt(order, attempt_id)
+        item["score"] = copy.deepcopy(score)
+        return copy.deepcopy(item)
+
+    return _modify(project, key, profile, change)
+
+
 def clear_compose_error(project: str, key: str, profile: str, attempt_id: int) -> dict:
     """Drop ``composeError`` (and ``compose``) of attempt `attempt_id`, for a profile that no longer composes: its ``image``
     is then the raw one, which already is what `set_compose_error` left. Returns the attempt (a copy). Nothing on disk."""

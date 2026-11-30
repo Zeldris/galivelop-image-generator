@@ -67,6 +67,7 @@
   "worker.finish_failed": "gimg: could not finish queue entry {id}: {reason}",
   "worker.metadata_failed": "gimg: could not write the metadata into the PNG of entry {id}: {reason}",
   "worker.log_failed": "gimg: could not write the log line of entry {id}: {reason}",
+  "worker.grade_failed": "gimg: could not grade entry {id}: {reason}",
   "worker.compose_failed": "gimg: entry {id} was generated but could not be composed (the raw image is kept; fix it with \"gimg compose\"): {reason}",
   "error.order.note_invalid": "the note must be text",
   "error.machine.missing": "machine profile \"{path}\" does not exist",

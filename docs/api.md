@@ -465,7 +465,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
 Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.not_cancellable`
 (409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
-intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; la nota llega en 0.9.0), el trabajador cancela
+intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` en los intentos de marca y la guarda con `orders.set_score`), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.
 
 ```sh

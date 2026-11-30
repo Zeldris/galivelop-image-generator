@@ -801,23 +801,9 @@ def _measure(args, out: _Out) -> None:
 def _grade_inputs(args) -> tuple:
     """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
     palette = args.palette.split(",") if args.palette else None
-    refs, traits = list(args.ref), None
     if args.project:
-        project = projects.get(args.project)
-        brand_cfg = project["config"].get("brand") or {}
-        if palette is None:
-            if not brand_cfg.get("palette"):
-                raise GimgError("measure.no_brand_palette", name=args.project)
-            palette = brand_cfg["palette"]
-        if brand_cfg.get("sheet"):
-            acc = brandsheet.resolve(args.project).get("acceptance") or {}
-            traits = acc.get("traits") or None
-            if not refs:
-                for ref in acc.get("references") or ():
-                    path = paths.inside(project["root"], ref)
-                    if path.is_file():
-                        refs.append(str(path))
-    return palette, refs, traits
+        return grade.project_inputs(args.project, palette, list(args.ref))
+    return palette, list(args.ref), None
 
 
 def _grade_dir(path) -> list:
