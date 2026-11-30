@@ -55,7 +55,7 @@ for l in sys.stdin:
 Filtra por modelo presente y por `ts` desde `DESDE`; sin `DESDE`, la ronda arrastra rondas anteriores.
 
 ```gw-opt-ai
-log: piloto/opt-ai/ronda-2026-11-17b.jsonl
+log: piloto/opt-ai/ronda-2026-11-30.jsonl
 previous: piloto/opt-ai/ronda-2026-11-17.jsonl
 exclude_tasks: warmup
 cold_ms: 100
@@ -102,7 +102,7 @@ de más de 570 s tuvieron memoria libre mínima < 4,2 GB; con 4,9-5,6 GB libres,
 **Regla por megapíxel (P3 del 17-11, aprobada):** las tareas sin tope propio se miden por megapíxel generado
 (ancho×alto/10⁶), en `steam-deck-libre`: Z-Image p95 ≤ 610 s/Mpx y FLUX p95 ≤ 300 s/Mpx (medido en la ronda del
 17-11: Z-Image p50 545, p95 600, n=308; FLUX p50 215, p95 297, n=33). Las portadas 1344×768 de Z-Image, p95 ≤ 630 s
-(P2 del 14-11; medido el 17-11 p95 560 s, n=15). La regla vale desde 0,5 Mpx; los iconos de 512² tienen tope propio, p95 ≤ 200 s (P1 del 17-11 tarde: medido p50 177 s, p95 183 s, n=10; la carga y el coste fijo por paso los ponen en 675 s/Mpx). La regla no tapa una regresión: si la s/paso a 1024² pasa de 58 s en el
+(P2 del 14-11; medido el 17-11 p95 560 s, n=15). La regla vale desde 0,5 Mpx; los iconos de 512² tienen tope propio, p95 ≤ 200 s (P1 del 17-11 tarde: medido p50 177 s, p95 183 s, n=10; la carga y el coste fijo por paso los ponen en 675 s/Mpx). **FLUX por megapíxel y paso (P4 del 30-11, aprobada):** el tope de FLUX es p95 ≤ 50 s/(Mpx·paso), el equivalente de los 300 s/Mpx medidos a 6 pasos (a 8 pasos, 1344×704, la ronda del 30-11 dio 40,9 frente a 37,1 el 17-11). La regla no tapa una regresión: si la s/paso a 1024² pasa de 58 s en el
 banco en frío, se investiga aparte (P4 del 17-11).
 
 ## Script de parada
@@ -156,3 +156,13 @@ ningún `sd-cli` (`pgrep -a sd-cli`).
   (en «Tiempos aceptables»). **P2:** al juzgar 31f, desglose de la composición FLUX (q1425-1428) y del img2img de
   Z-Image, y su cifra a «Tiempos aceptables». Cierre de la ronda: el servicio corre en el equipo y el sandbox no lo para
   (`flatpak-spawn --host` denegado); lo para la persona con `gimg serve --stop` desde su terminal.
+- **Ronda del 30-11 (`ronda-2026-11-30`, 452 llamadas, 17-11 → 30-11), aprobadas por la persona el 2026-11-30 (Q-1 a Q-4):**
+  hallazgos: 35 pedidos fallados en 4 s por `engine.low_memory` al arrancar (28-11 21:52, 4,6 GB libres); `social`
+  Z-Image p95 816 s por 23 llamadas con < 4,2 GB libres (sin ellas, p95 551 s: A2 no se cumplió esos días);
+  s/paso de 36 a 63 en la misma tarea con memoria de sobra, e icono 512² de 16,4 a 20,1 s/paso sin cambio de motor.
+  **P1:** ante `engine.low_memory` al arrancar, el trabajador espera y reintenta y, al agotar el tope, pausa la cola
+  (rama `claude/oa-low-memory`). **P2:** temperatura máxima, MHz mínimo y medio y límite de potencia de la GPU en el
+  registro, y en el desglose (rama `claude/oa-gpu-telemetria`). **P3:** banco en frío encolado en cabeza (`portal`,
+  `opt-ai/p3-30-banco-frio`, perfil `fondo` 1024², #1984-1986; pedido en `piloto/opt-ai/p3-30/`); se compara con
+  `measure.py` contra `base-2026-11-11.jsonl`. **P4:** tope FLUX por megapíxel y paso (en «Tiempos aceptables»).
+  Cierre: el servicio del equipo se deja vivo con la cola en pausa (el siguiente paso es reanudarla con él).
