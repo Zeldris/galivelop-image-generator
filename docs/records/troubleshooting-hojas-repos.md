@@ -160,3 +160,6 @@ ux41 (iconos de Tarkor):
   e img2img a 0,35 solo para darle el trazo.
 - **Cabecera 13, islas (2026-11-30):** q1869 (7): con «band of fine hatching along its shore» las islas salen con trazos
   hacia fuera y parecen escarabajos. 13-b: islas lisas de papel con costa fina y anillos de contorno, nada que salga.
+- **Marco 17 y formulario 19 (2026-11-30):** el marco sigue saliendo con esquinas en diagonal (q1872) y la 19 con sombra
+  bajo el barco (q1875). Se dibujan antes: el marco con `drawbox` de ffmpeg (`referencias/17-marco-retrato-b-colocado.png`)
+  y el barco de la 19 con `coloca-formas.py` sobre el mar sin espuma, con agua clara bajo el casco.

@@ -135,6 +135,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | panorámica 10-a9 (cómo funciona) | q1866 | **9** | grabado rico de carta náutica, cuatro medallones de bisel con sus dibujos bien leídos; el marco (prohibido) se recorta (caja 104,40 1392×522) y la rama sale con tres puntas. **Autoaprobada** (`portal/10-como-funciona.png`, 1200×450; q798 a aprobadas/) |
 | 2026-11-30 | cabecera 13-a9 (archipiélago) | q1869 | 7 | carta en la marca, pero seis islas en vez de siete, y con el sombreado de la costa parecen escarabajos con patas; regla y marco. Dos rondas en 7: **rediseño** 13-b, islas lisas sin trazos que salgan de la costa |
 | 2026-11-30 | icono 07d-c (compás pintado, trazo grueso) | q1966 | 8,5 | trazo de la serie, limpio, sin travesaño; un panel más claro detrás del icono. Dos rondas del rediseño (8 y 8,5): **pasa a la persona** (`portal/pendiente/07d-icono-compas-q1966.png`) |
+| 2026-11-30 | marco 17-a9 (regla) | q1872 | 8 | cuatro lados con regla, pero otra vez esquinas con un trazo en diagonal. Dos rondas sin 9 (8,5 y 8): **rediseño** 17-b, el marco dibujado con `drawbox` de ffmpeg sobre blanco e img2img a 0,3 |
+| 2026-11-30 | formulario 19-a9 (barco que se aleja) | q1875 | 8 | sin cielo, barco grabado, pero sombra oscura bajo el casco y espuma gruesa abajo. **Rediseño** 19-b: barco pintado con agua clara debajo sobre el mar sin espuma |
+| 2026-11-30 | cabecera 13-b (islas lisas) | q1967 | 7,5 | islas lisas sin patas y ruta discontinua, pero cinco islas, un halo azul oscuro saturado en cada costa y marco con regla. 13-c: contornos pálidos sin halo; el marco se recorta |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
