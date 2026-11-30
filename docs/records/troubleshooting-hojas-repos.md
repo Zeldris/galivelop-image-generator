@@ -153,3 +153,5 @@ ux41 (iconos de Tarkor):
 - **Espuma del tercio inferior (2026-11-30):** la espuma blanca de abajo del mar q1670 se convierte en objetos (colmillo
   en la 55, segundo barco en la 06 publicado q1960). Base nueva `referencias/mar-sin-espuma-q1670.png`: la banda
   y 360-630 volteada sobre y 630-900 (ffmpeg). La usan 56d y 06-portada-publicado-a9c.
+- **Sombra bajo el barco (2026-11-30):** q1962 (8,5), ya sin espuma abajo, deja una sombra oscura bajo el casco. a9d:
+  elipse de agua clara (150,190,215) pintada bajo el casco, como la roca bajo el faro.

@@ -123,6 +123,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | icono 07b-a9 (papel-ventana) | q1851 | 8,5 | un solo contorno, trazo limpio, pero cuatro líneas de texto en vez de tres. Dos rondas en 8,5 (q651 y esta): **pasa a la persona** (`portal/pendiente/07b-icono-papel-ventana-q1851.png`) |
 | 2026-11-30 | portada toVeriAI 56c (medio dial) | q1959 | 7,5 | el medio dial vuelve a salir con corona, anillo y marcas: cuarto intento de dial sin 8,5. **Rediseño:** 56d, nivel de burbuja pintado sobre un mar sin espuma |
 | 2026-11-30 | portada publicado 06-a9b (barco colocado) | q1960 | 6,5 | barco y banderín bien arriba a la derecha, pero la espuma de abajo se vuelve un segundo barco grande. Dos rondas (8 y 6,5): **rediseño** a 06-a9c sobre el mar sin espuma |
+| 2026-11-30 | icono 07c-a9 (documento-check) | q1854 | 8,5 | trazo limpio y de un grosor, check dentro de la hoja, pero cuatro líneas en vez de tres. Dos rondas en 8,5: **pasa a la persona** (`portal/pendiente/07c-icono-documento-check-q1854.png`) |
+| 2026-11-30 | portada toVeriAI 56d (nivel de burbuja) | q1961 | 8,5 | por fin sin reloj: nivel flotando con anillos y burbuja; la burbuja sale verde vivo, el vial teñido de verde y marcas de más en los extremos. 56e: verde apagado, vial off-white, extremos lisos |
+| 2026-11-30 | portada publicado 06-a9c (mar sin espuma) | q1962 | 8,5 | sin segundo barco: la base sin espuma funciona; barco, banderín y estela bien, pero una sombra oscura bajo el casco. a9d: franja de agua clara pintada bajo el casco |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
