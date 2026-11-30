@@ -280,3 +280,5 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 44 trazo de costa | q769 | 4 | mapa con tierra → solo agua con líneas |
 | 45 tormenta | q772 | 8 | vetas de mármol, sin ojos → espirales con ojos |
 | 47 niebla | q775 | 8,5 | manchas de bordes duros → bordes difuminados |
+
+**Decisión de la persona, 2026-11-30:** aprueba las de 8,5 06 diseño q1845, 07b q1851, 07c q1854, 07d q1966, 09b q1863, og 24 Portal q1978, 29 q1896, toVeriAI 56 q1961, Tarkor 12 sed q1800, UX-41 03 q1821 y 16 q1833 (entregadas; las anteriores a aprobadas/). La portada de Tarkor 55 q1952 sigue en pendiente/.
