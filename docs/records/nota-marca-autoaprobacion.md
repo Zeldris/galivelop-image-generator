@@ -159,6 +159,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | avatar Tarkor e01-a9 | q1788 | **9** | cielo índigo, franja de polvo de estrellas de abajo a la izquierda arriba a la derecha, empalizada con puerta entre dos agujas desiguales y dintel en oro viejo; nítido, sin viñeta. **Autoaprobada** (`tarkor-final/e01-avatar-q1788.png`; q1127 a aprobadas/) |
 | 2026-11-30 | cabecera 30-a9 | q1899 | 8 | botella con el rollo bien grabada, mar rico; pero una cinta de alga verde y sombra oscura bajo el vidrio. Rediseño: botella pintada sobre agua clara (`30-cabecera-novedades-b`, q1980) |
 | 2026-11-30 | cabecera 13-f | q1979 | 8 | islas finas y rumbo; la carta sigue casi en blanco. Cinco rondas sin pasar de 8: **se queda la entregada** (q500) |
+| 2026-11-30 | cápsula Tarkor e04-a9 | q1791 | **9** | franja de polvo de estrellas rica y nítida, empalizada en silueta con puerta y dintel de oro viejo, agujas en los bordes. **Autoaprobada** (`tarkor-final/e04-capsula-q1791.png`; q1130 a aprobadas/) |
+| 2026-11-30 | esquina de oro Tarkor ui/08-a9 | q1794 | 6 | sale una «C» con remates, no una L. **Se queda la entregada** (q1005) |
+| 2026-11-30 | cabecera 30-b | q1980 | **9** | botella limpia con rollo y corcho, ondas, sin sombra, mar grabado rico; el lacito verde que volvió se pasa a gris tinta solo en sus píxeles. **Autoaprobada** (`portal/30-cabecera-novedades.png`; q846 a aprobadas/) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
