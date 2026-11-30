@@ -117,6 +117,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | portada toVeriAI 56b (manómetro, fuerza 0,5) | q1953 | 7,5 | otra vez reloj de bolsillo con corona y anillo; dos rondas sin 8,5: **rediseño** 56c, medio dial (inclinómetro) pintado, sin círculo completo |
 | 2026-11-30 | portada desarrollo 06-a9b (faro colocado) | q1954 | 8 | faro con andamio arriba a la derecha, bien; otra vez estela larga bajo el faro y la espuma en trazos ondulados. Dos rondas sin 8,5: **rediseño** a9c, roca ancha pintada bajo la torre |
 | 2026-11-30 | portada diseño 06-a9 (boya y rumbo) | q1845 | 8,5 | grabado sin cielo, boya de cono con banderín y rumbo de trazos: mucho mejor que la entregada (7); estela oscura bajo la boya y demasiados anillos: a9b, otra semilla |
+| 2026-11-30 | portada desarrollo 06-a9c (faro sobre roca ancha) | q1958 | 9 | faro con andamio sobre roca ancha, arriba a la derecha, sin estela marcada, sin cielo: **autoaprobada**; sustituye a q628 (a `aprobadas/`) |
+| 2026-11-30 | portada diseño 06-a9b (boya y rumbo) | q1957 | 8 | otra vez estela y sombra oscura bajo la boya. Dos rondas, mejor q1845 (8,5): **pasa a la persona** (`portal/pendiente/06-portada-diseno-q1845.png`) |
+| 2026-11-30 | portada publicado 06-a9 (barco de papel) | q1848 | 8 | barco con estela de espuma y banderín verde alga, pero reflejo grande bajo el barco: a9b con el barco pintado arriba a la derecha |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
