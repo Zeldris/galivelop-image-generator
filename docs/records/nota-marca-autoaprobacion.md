@@ -129,6 +129,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | icono 07d-a9 (compás) | q1857 | 7,5 | se lee como compás, pero patas de doble contorno y travesaño, que el prompt prohíbe. Dos rondas sin 8,5 (6,5 y 7,5): **rediseño** 07d-b, el icono pintado con formas sobre blanco y img2img a 0,35 |
 | 2026-11-30 | portada publicado 06-a9d (agua clara bajo el casco) | q1963 | **9** | barco de papel con banderín alga y estela larga, sin sombra ni segundo barco; solo un reflejo claro muy tenue. **Autoaprobada** (`portal/06-portada-publicado.png`; q795 a aprobadas/) |
 | 2026-11-30 | portada toVeriAI 56e (verde apagado) | q1964 | 8 | el verde sale aún más vivo y el vial lleno de líquido verde. Dos rondas, mejor q1961 (8,5): **pasa a la persona** (`toveriai/pendiente/56-portada-toveriai-q1961.png`) |
+| 2026-11-30 | icono 08d-a9 (ramas unidas) | q1860 | 6 | estructura rota: dos diagonales largas cruzan el icono y los círculos cuelgan de ramas sueltas. Dos rondas, mejor la entregada (8,5): **la decide la persona**, se queda la actual |
+| 2026-11-30 | icono 09b-a9 (bombilla) | q1863 | 8,5 | trazo uniforme, sin halo ni bordes borrosos, pero filamento dentro del cristal. Dos rondas (7 y 8,5): **pasa a la persona** (`portal/pendiente/09b-icono-bombilla-q1863.png`) |
+| 2026-11-30 | icono 07d-b (compás pintado) | q1965 | 8 | calca las formas pintadas, sin travesaño, pero trazo más fino que la serie y fondo con un panel gris. 07d-c: trazo pintado más grueso, puntas redondas, fuerza 0,45 |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
