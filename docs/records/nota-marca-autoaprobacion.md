@@ -171,6 +171,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | insignia Tarkor ui/e10-a9 | q1818 | 7 | banda alargada con manchas de oro y placa gris; ni estandarte ni insignia. **Se queda la entregada** (q1115) |
 | 2026-11-30 | estado hecho UX-41 03-a9 | q1821 | 8,5 | aro liso y redondo, tablas sin musgo, como pedía; la punta larga sale en flecha con muesca, no roma. **A la persona** (`tarkor-final/pendiente/ux41-03-estado-hecho-q1821.png`; sigue valiendo q1217) |
 | 2026-11-30 | pestaña enciclopedia UX-41 07-a9 | q1824 | **9** | libro abierto de oro en V con tres líneas por página y cinta, sin ojo; se lee a cualquier tamaño. **Autoaprobada** (`tarkor-final/ux41-07-pestana-enciclopedia-q1824.png` + SVG; q1329 a aprobadas/) |
+| 2026-11-30 | pestaña personaje UX-41 10-a9 | q1827 | **9** | busto de guerrero de oro con yelmo, cara tallada y hombreras; se lee como «personaje» (el yelmo sale cerrado, no abierto). **Autoaprobada** (`tarkor-final/ux41-10-pestana-personaje-q1827.png` + SVG; q1238 a aprobadas/) |
+| 2026-11-30 | pestaña misiones UX-41 13-a9 | q1830 | **9** | pergamino pequeño con rollos, tres líneas y sello de lacre rojo, dentro del aro (el entregado se salía). **Autoaprobada** (`tarkor-final/ux41-13-pestana-misiones-q1830.png` + SVG; q1367 a aprobadas/) |
+| 2026-11-30 | HUD hambre UX-41 16-a9 | q1833 | 8,5 | muslo en diagonal con hueso abajo a la izquierda, como pedía; la carne sale grumosa, sin contorno limpio y con un agujero. **A la persona** (`tarkor-final/pendiente/ux41-16-hud-hambre-q1833.png`; sigue valiendo q1376) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
