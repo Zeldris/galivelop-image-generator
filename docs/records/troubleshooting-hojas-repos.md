@@ -143,3 +143,8 @@ ux41 (iconos de Tarkor):
 - **Portada 55 de Tarkor, colmillo en la espuma (2026-11-30):** q1950 (6) repite el colmillo grande abajo a fuerza 0,5:
   el modelo convierte la espuma blanca del tercio inferior en marfil. 55c: colmillos pintados más grandes (el motivo
   ya ocupa su sitio) y el prompt llama espuma a esas líneas. Si vuelve a salir, cambiar de base a un mar sin espuma.
+- **Portada 56 de toVeriAI, manómetro (2026-11-30):** q1922 (8) y q1953 (7,5): un dial redondo de cara se lee siempre como
+  reloj de bolsillo (corona, anillo de marcas), aunque el prompt lo prohíba. 56c: medio dial (inclinómetro) pintado con
+  la forma `h` nueva de `coloca-formas.py`.
+- **Faros y boyas altas, estela (2026-11-30):** 06-a9 q1842 y a9b q1954 (8): bajo una forma alta el modelo dibuja una estela
+  oscura aunque el prompt diga «no reflection». a9c: roca ancha pintada bajo la torre, para que debajo no haya agua.

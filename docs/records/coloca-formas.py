@@ -9,6 +9,8 @@ def cond(s):
     if k=='t':  # colmillo: arco de parábola de x0 a x1, flecha h (hacia abajo si h>0), grosor de r0 a r1
         _,x0,y0,x1,h,r0,r1,_c=s; t=f"((X-{x0})/{x1-x0})"
         return f"between(X,{x0},{x1})*lt(abs(Y-({y0}+{h}*(1-pow(2*{t}-1,2)))),{r0}+({r1-r0})*{t})"
+    if k=='h':  # medio disco, la mitad de arriba
+        _,cx,cy,r,_c=s; return f"lt(hypot(X-{cx},Y-{cy}),{r})*lt(Y,{cy})"
     if k=='v':  # triángulo de tres vértices
         _,x0,y0,x1,y1,x2,y2,_c=s
         e=[f"(({bx}-{ax})*(Y-{ay})-({by}-{ay})*(X-{ax}))" for ax,ay,bx,by in ((x0,y0,x1,y1),(x1,y1,x2,y2),(x2,y2,x0,y0))]

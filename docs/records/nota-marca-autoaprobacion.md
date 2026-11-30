@@ -114,6 +114,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | tarjeta worlds 46d (cordillera, sin estela) | q1951 | 9 | islote limpio con banderín verde, sin estela ni rocas: **autoaprobada** (`galivelop-worlds/46-tarjeta-worlds.png`) |
 | 2026-11-30 | portada Tarkor 55c (colmillos grandes colocados) | q1952 | 8,5 | dos colmillos atados con cordón y cuenta, sin colmillo en la espuma; la cuenta sale rojo brillante (200,63,4), no naranja mate #e0703a. Tres rondas: **pasa a la persona** (`tarkor/pendiente/55-portada-tarkor-q1952.png`) |
 | 2026-11-30 | portada desarrollo 06-a9 (faro en obras) | q1842 | 8 | faro con andamio bien grabado, pero estela oscura bajo el faro, manchas oscuras como nubes arriba y una grúa rara; a9b con la torre pintada arriba a la derecha y sin grúa |
+| 2026-11-30 | portada toVeriAI 56b (manómetro, fuerza 0,5) | q1953 | 7,5 | otra vez reloj de bolsillo con corona y anillo; dos rondas sin 8,5: **rediseño** 56c, medio dial (inclinómetro) pintado, sin círculo completo |
+| 2026-11-30 | portada desarrollo 06-a9b (faro colocado) | q1954 | 8 | faro con andamio arriba a la derecha, bien; otra vez estela larga bajo el faro y la espuma en trazos ondulados. Dos rondas sin 8,5: **rediseño** a9c, roca ancha pintada bajo la torre |
+| 2026-11-30 | portada diseño 06-a9 (boya y rumbo) | q1845 | 8,5 | grabado sin cielo, boya de cono con banderín y rumbo de trazos: mucho mejor que la entregada (7); estela oscura bajo la boya y demasiados anillos: a9b, otra semilla |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
