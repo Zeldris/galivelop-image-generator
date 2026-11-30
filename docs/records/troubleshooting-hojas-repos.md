@@ -163,3 +163,7 @@ ux41 (iconos de Tarkor):
 - **Marco 17 y formulario 19 (2026-11-30):** el marco sigue saliendo con esquinas en diagonal (q1872) y la 19 con sombra
   bajo el barco (q1875). Se dibujan antes: el marco con `drawbox` de ffmpeg (`referencias/17-marco-retrato-b-colocado.png`)
   y el barco de la 19 con `coloca-formas.py` sobre el mar sin espuma, con agua clara bajo el casco.
+- **og 24 y cabecera 13 (2026-11-30):** el disco de la og del Portal sale con una aguja vertical (q1881), los colmillos
+  de Tarkor se funden en una media luna (q1884) y las islas de la 13 siguen con halo oscuro tras tres rondas (q1968).
+  Se pintan antes con `coloca-formas.py`: disco con rosa sin aguja, colmillos «( )» pintados sobre la imagen traspuesta
+  (`transpose=1`, el arco `t` queda vertical) e islas con costa fina y anillos claros sobre crema.
