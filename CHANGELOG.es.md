@@ -16,6 +16,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `gimg brand rose`: rosa de los vientos dibujada por código, de un solo grosor (`--points 4|8|16`, `--ink`, `--accent`, `--paper`, `--ticks`).
 - `gimg brand trace --ink-only [--paper #HEX]`: deja solo la tinta y quita el papel del SVG trazado.
 
+### Corregido
+
+- Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
+  Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
+  fila conocida se muestra como «clave @ perfil».
+
 ## [0.8.0] - 2026-11-26
 
 ### Añadido
