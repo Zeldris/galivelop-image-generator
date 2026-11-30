@@ -150,6 +150,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | cabecera 13-d (islas pintadas) | q1973 | 8 | islas limpias de costa fina, anillos claros y rumbo discontinuo; pero el resto de la carta queda en blanco, sin isobatas ni sondas, e islas muy ovaladas. Otra ronda con más fuerza (`13-cabecera-productos-e`, 0,74) |
 | 2026-11-30 | og 24-portal-c | q1975 | 8,5 | disco plano sin aguja, grabado rico, ondas finas; la rosa entera tira a verde en vez de una sola punta. Segunda ronda de 8,5 (`24-og-portal-d`, las otras siete puntas en tinta) |
 | 2026-11-30 | og 24-tarkor-c | q1974 | 7 | colmillos tumbados con cordón y cuenta, pero los extremos gruesos parecen bocas de tubo y uno se rellena de azul. Rediseño: remates sin aro (`24-og-tarkor-d`) |
+| 2026-11-30 | estado vacío 27-a9 | q1890 | **9** | ventana vacía con cursor sobre curvas de nivel ricas; el marco de la hoja se recorta. **Autoaprobada** (`portal/27-estado-vacio.png`, 480×360; q815 a aprobadas/) |
+| 2026-11-30 | og 24-portal-d | q1978 | 8,5 | disco plano sin aguja, rosa en tinta con la punta norte apenas verde, grabado rico. Segunda ronda de 8,5: **a la persona** (`portal/pendiente/24-og-portal-q1978.png`) |
+| 2026-11-30 | og 24-tarkor-d | q1977 | 6 | un colmillo de pie, el otro tumbado, extremos huecos y un aro enorme. Cuatro rondas sin pasar de 8 (q1884): **se queda la entregada**, q1438, aprobada por la persona |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 

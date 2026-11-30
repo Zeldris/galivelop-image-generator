@@ -167,3 +167,6 @@ ux41 (iconos de Tarkor):
   de Tarkor se funden en una media luna (q1884) y las islas de la 13 siguen con halo oscuro tras tres rondas (q1968).
   Se pintan antes con `coloca-formas.py`: disco con rosa sin aguja, colmillos «( )» pintados sobre la imagen traspuesta
   (`transpose=1`, el arco `t` queda vertical) e islas con costa fina y anillos claros sobre crema.
+- **og 24 de Tarkor, colmillos (2026-11-30):** cuatro rondas (q1884, q1972, q1974, q1977) sin pasar de 8: de pie salen
+  tocones, tumbados salen con bocas de tubo o uno de pie. Se deja la entregada (q1438, aprobada por la persona); no
+  se reintenta sin otra idea de forma.
