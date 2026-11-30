@@ -284,3 +284,5 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 **Decisión de la persona, 2026-11-30:** aprueba las de 8,5 06 diseño q1845, 07b q1851, 07c q1854, 07d q1966, 09b q1863, og 24 Portal q1978, 29 q1896, toVeriAI 56 q1961, Tarkor 12 sed q1800, UX-41 03 q1821 y 16 q1833 (entregadas; las anteriores a aprobadas/). La portada de Tarkor 55 q1952 sigue en pendiente/.
 
 | 2026-11-30 | portada Tarkor 55c, cuenta retocada | q1952 | **9** | la cuenta, pasada a mano a naranja mate #e0703a solo en sus píxeles; ya sin el único defecto. **Autoaprobada** (`tarkor/55-portada-tarkor.png`; el original a descartes/) |
+| 2026-11-30 | categoría gema UX-41 17-a9 | q1836 | 8,5 | gema azul grande con aro de oro, se lee como gema (la entregada era oro con una gema diminuta); sale en rombo, no talla brillante, sobre una placa de oro irregular. **A la persona** (`tarkor-final/pendiente/ux41-17-categoria-gema-q1836.png`; sigue valiendo q1388) |
+| 2026-11-30 | cielo og UX-41 23-a9 | q1839 | 5 | franja de estrellas y empalizada buenas, pero dibuja el emblema y la palabra TARKOR en el centro, que debía quedar vacío. **Se queda la entregada** (q1325) |
