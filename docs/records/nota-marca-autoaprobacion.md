@@ -162,6 +162,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | cápsula Tarkor e04-a9 | q1791 | **9** | franja de polvo de estrellas rica y nítida, empalizada en silueta con puerta y dintel de oro viejo, agujas en los bordes. **Autoaprobada** (`tarkor-final/e04-capsula-q1791.png`; q1130 a aprobadas/) |
 | 2026-11-30 | esquina de oro Tarkor ui/08-a9 | q1794 | 6 | sale una «C» con remates, no una L. **Se queda la entregada** (q1005) |
 | 2026-11-30 | cabecera 30-b | q1980 | **9** | botella limpia con rollo y corcho, ondas, sin sombra, mar grabado rico; el lacito verde que volvió se pasa a gris tinta solo en sus píxeles. **Autoaprobada** (`portal/30-cabecera-novedades.png`; q846 a aprobadas/) |
+| 2026-11-30 | barra de sed Tarkor ui/12-a9 | q1800 | 8,5 | gota de cristal limpia sobre escudo de madera con aro de bronce; las salpicaduras de oro alrededor parecen manchas. **A la persona** (`tarkor-final/pendiente/12-barra-sed-q1800.png`; sigue valiendo q1051) |
+| 2026-11-30 | categoría accesorio Tarkor ui/15-a9 | q1803 | **9** | anillo de oro con zafiro, se lee como anillo a cualquier tamaño (el entregado era un aro). **Autoaprobada** (`tarkor-final/15-categoria-accesorio-q1803.png`; q1070 a aprobadas/) |
+| 2026-11-30 | categoría consumible Tarkor ui/15-a9 | q1806 | **9** | frasco de cristal con líquido azul y corcho sobre placa de oro; se lee al instante (el entregado era una petaca dorada). **Autoaprobada** (`tarkor-final/15-categoria-consumible-q1806.png`; q1079 a aprobadas/) |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
