@@ -186,6 +186,27 @@ def read_meminfo_mb() -> Optional[int]:
         return None
 
 
+def find_gpu_hwmon(sysfs_root: Optional[str] = None) -> Optional[Path]:
+    """The ``amdgpu`` hwmon folder (``<root>/class/drm/card*/device/hwmon/hwmon*``, whose ``name`` is ``amdgpu``), or
+    ``None``. The root is ``sysfs_root``, else ``GIMG_SYSFS`` (tests), else ``/sys``."""
+    root = Path(sysfs_root or os.environ.get("GIMG_SYSFS") or "/sys")
+    try:
+        for hw in sorted(root.glob("class/drm/card*/device/hwmon/hwmon*")):
+            if (hw / "name").read_text(encoding="utf-8", errors="replace").strip() == "amdgpu":
+                return hw
+    except OSError:
+        pass
+    return None
+
+
+def _read_num(path: Path) -> Optional[float]:
+    try:
+        value = float(path.read_text(encoding="utf-8", errors="replace").strip())
+    except (OSError, ValueError):
+        return None
+    return value if value == value and value >= 0 and value != float("inf") else None
+
+
 def ollama_url(machine: dict) -> str:
     """``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else `OLLAMA_URL`, without a trailing ``/``; http or https only."""
     url = (os.environ.get("GIMG_OLLAMA_URL") or (machine.get("engine") or {}).get("ollamaUrl") or OLLAMA_URL)
@@ -238,9 +259,22 @@ class _Run:
     bar_carry: str = ""  # the end of the log after its last terminator: a bar that may be cut
     sampled: bool = False
     last: Optional[tuple] = None  # (step, steps) last reported
+    gpu_temp_max_c: Optional[float] = None
+    gpu_mhz_min: Optional[int] = None
+    gpu_mhz_sum: float = 0.0
+    gpu_mhz_n: int = 0
+    gpu_power_cap_w: Optional[float] = None
 
     def seen(self, free: int) -> None:
         self.min_free_mb = free if self.min_free_mb is None else min(self.min_free_mb, free)
+
+
+def _gpu_fields(run: "_Run") -> dict:
+    """The GPU fields of the log for a run; a datum that was never read is not in the dict."""
+    out = {"gpu_temp_max_c": run.gpu_temp_max_c, "gpu_mhz_min": run.gpu_mhz_min,
+           "gpu_mhz_avg": round(run.gpu_mhz_sum / run.gpu_mhz_n) if run.gpu_mhz_n else None,
+           "gpu_power_cap_w": run.gpu_power_cap_w}
+    return {k: v for k, v in out.items() if v is not None}
 
 
 _TILEABLE_FLAGS = {"xy": "--circular", "x": "--circularx", "y": "--circulary"}
@@ -251,12 +285,14 @@ class SdCppEngine(Engine):
 
     def __init__(self, machine: Optional[dict] = None, catalog: Optional[dict] = None,
                  poll_s: float = POLL_S, kill_grace_s: float = KILL_GRACE_S,
-                 read_meminfo: Optional[Callable[[], Optional[int]]] = None):
+                 read_meminfo: Optional[Callable[[], Optional[int]]] = None,
+                 sysfs_root: Optional[str] = None):
         self.machine = machine or {}
         self.catalog = catalog
         self.poll_s = poll_s
         self.kill_grace_s = kill_grace_s
         self.read_meminfo = read_meminfo  # free MB or None; None here means `read_meminfo_mb`
+        self.sysfs_root = sysfs_root  # where the GPU's hwmon is looked for; None means ``GIMG_SYSFS`` or ``/sys``
         self.ollama_ps_timeout_s = OLLAMA_PS_TIMEOUT_S
         self.ollama_unload_timeout_s = OLLAMA_UNLOAD_TIMEOUT_S
         self.ollama_wait_s = OLLAMA_WAIT_S
@@ -352,7 +388,33 @@ class SdCppEngine(Engine):
         free = (self.read_meminfo or read_meminfo_mb)()
         return free if isinstance(free, int) and not isinstance(free, bool) and free >= 0 else None
 
+    def _sample_gpu(self, start: bool = False) -> None:
+        """One reading of the AMD GPU's hwmon into the run (temperature maximum, clock minimum and mean, and at the
+        start the power cap). Any failure leaves the datum out; it never stops the generation."""
+        try:
+            run, hw = self._run, find_gpu_hwmon(self.sysfs_root)
+            if hw is None:
+                return
+            temp = _read_num(hw / "temp1_input")
+            if temp is not None:
+                temp = round(temp / 1000, 1)
+                run.gpu_temp_max_c = temp if run.gpu_temp_max_c is None else max(run.gpu_temp_max_c, temp)
+            if start:
+                cap = _read_num(hw / "power1_cap")
+                if cap is not None:
+                    run.gpu_power_cap_w = round(cap / 1e6, 1)
+                return
+            mhz = _read_num(hw / "freq1_input")
+            if mhz is not None:
+                mhz = int(round(mhz / 1e6))
+                run.gpu_mhz_min = mhz if run.gpu_mhz_min is None else min(run.gpu_mhz_min, mhz)
+                run.gpu_mhz_sum += mhz
+                run.gpu_mhz_n += 1
+        except Exception:  # noqa: BLE001 - telemetry must never break a generation
+            pass
+
     def _check_memory(self, resolved: dict, notes: list) -> None:
+        self._sample_gpu(start=True)
         free = self._free_mb()
         if free is None:
             notes.append("memory check skipped: MemAvailable is not available here")
@@ -406,6 +468,7 @@ class SdCppEngine(Engine):
         """Called once per poll while `sd-cli` runs: the memory watch and the "reported free 0.00 MB" abort (F2.3), and the
         progress for the queue (F2.4). A refusal kills the group first and then raises."""
         run = self._run
+        self._sample_gpu()
         free = self._free_mb()
         if free is not None:
             run.seen(free)
@@ -523,7 +586,7 @@ class SdCppEngine(Engine):
         with contextlib.suppress(OSError):
             self.preview_path(out).unlink()
         return EngineResult(duration_ms=total, engine_version=RELEASE, command=self._command(argv),
-                            log_path=str(log_path), min_free_mb=self._run.min_free_mb,
+                            log_path=str(log_path), min_free_mb=self._run.min_free_mb, gpu=_gpu_fields(self._run) or None,
                             model_files={k: Path(resolved["files"][k]["path"]).name for k in ("diffusion", "text", "vae")},
                             backend=_backend(argv), threads=_threads(argv), params=self.effective(job, resolved),
                             **parse_timings(text))

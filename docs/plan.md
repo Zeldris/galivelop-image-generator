@@ -227,7 +227,8 @@ perfil de máquina sale de `GIMG_MACHINE_PROFILE` (nombre de `gimg/machine_profi
 
 **Motor** (`gimg/engine.py`). `generate(job, should_cancel) -> EngineResult`. `EngineJob`: prompt, width, height,
 steps, cfg, sampler, model, seed, references (rutas absolutas), output (ruta absoluta), machine (perfil), timeout_s.
-`EngineResult`: `duration_ms`, `load_ms`, `sample_ms`, `decode_ms`, `engine_version`, `min_free_mb` (opcional).
+`EngineResult`: `duration_ms`, `load_ms`, `sample_ms`, `decode_ms`, `engine_version`, `min_free_mb` (opcional), `gpu` (opcional: dict con `gpu_temp_max_c`, `gpu_mhz_min`, `gpu_mhz_avg`, `gpu_power_cap_w`, solo lo leído; el registro lo escribe como `app.image.<campo>`).
+Telemetría de la GPU AMD (`engine_sdcpp`, sysfs `class/drm/card*/device/hwmon/hwmon*` con `name` = `amdgpu`, raíz inyectable con `sysfs_root` o `GIMG_SYSFS`): `app.image.gpu_temp_max_c` (máx. de `temp1_input`, m°C→°C), `app.image.gpu_mhz_min` y `app.image.gpu_mhz_avg` (`freq1_input`, Hz→MHz, por tick del vigilante), `app.image.gpu_power_cap_w` (`power1_cap`, µW→W, al arrancar). Sin sysfs o con un archivo ilegible el campo no aparece; el motor falso no los escribe.
 Errores: `EngineError(message)` y `Cancelled`. `FakeEngine` (`provider` = `fake`) escribe un PNG válido del tamaño
 pedido, de un color que sale de la semilla, y admite fallar o tardar a propósito. `GIMG_ENGINE` elige motor; en F1
 solo existe `fake`. El motor de pruebas lee `GIMG_FAKE_DELAY` (segundos de espera, cancelable) y `GIMG_FAKE_FAIL` (falla con ese mensaje), para los tests de la cola y el trabajador (`GIMG_FAKE_DELAY` debe ser finito y >= 0, si no `engine.bad_delay`). Si `timeout_s` (segundos, admite fracciones) es menor que la espera, el motor de pruebas para en `timeout_s` y lanza `EngineTimeout` (subclase de `EngineError`, mensaje estable `timeout`, `engine.TIMEOUT_MESSAGE`) para que el trabajador lo distinga. Los archivos finales (PNG y JSON) respetan la umask como un `open()` normal.
