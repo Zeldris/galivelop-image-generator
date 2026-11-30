@@ -148,3 +148,8 @@ ux41 (iconos de Tarkor):
   la forma `h` nueva de `coloca-formas.py`.
 - **Faros y boyas altas, estela (2026-11-30):** 06-a9 q1842 y a9b q1954 (8): bajo una forma alta el modelo dibuja una estela
   oscura aunque el prompt diga «no reflection». a9c: roca ancha pintada bajo la torre, para que debajo no haya agua.
+- **Portada 56 de toVeriAI, medio dial (2026-11-30):** q1959 (7,5): el medio dial también sale con corona y anillo. Se
+  deja el dial: 56d es un nivel de burbuja (barra off-white con vial y burbuja verde), pintado con formas.
+- **Espuma del tercio inferior (2026-11-30):** la espuma blanca de abajo del mar q1670 se convierte en objetos (colmillo
+  en la 55, segundo barco en la 06 publicado q1960). Base nueva `referencias/mar-sin-espuma-q1670.png`: la banda
+  y 360-630 volteada sobre y 630-900 (ffmpeg). La usan 56d y 06-portada-publicado-a9c.

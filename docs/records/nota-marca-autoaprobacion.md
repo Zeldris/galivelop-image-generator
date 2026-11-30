@@ -120,6 +120,9 @@ clara de los productos; para Tarkor, los suyos de §12.
 | 2026-11-30 | portada desarrollo 06-a9c (faro sobre roca ancha) | q1958 | 9 | faro con andamio sobre roca ancha, arriba a la derecha, sin estela marcada, sin cielo: **autoaprobada**; sustituye a q628 (a `aprobadas/`) |
 | 2026-11-30 | portada diseño 06-a9b (boya y rumbo) | q1957 | 8 | otra vez estela y sombra oscura bajo la boya. Dos rondas, mejor q1845 (8,5): **pasa a la persona** (`portal/pendiente/06-portada-diseno-q1845.png`) |
 | 2026-11-30 | portada publicado 06-a9 (barco de papel) | q1848 | 8 | barco con estela de espuma y banderín verde alga, pero reflejo grande bajo el barco: a9b con el barco pintado arriba a la derecha |
+| 2026-11-30 | icono 07b-a9 (papel-ventana) | q1851 | 8,5 | un solo contorno, trazo limpio, pero cuatro líneas de texto en vez de tres. Dos rondas en 8,5 (q651 y esta): **pasa a la persona** (`portal/pendiente/07b-icono-papel-ventana-q1851.png`) |
+| 2026-11-30 | portada toVeriAI 56c (medio dial) | q1959 | 7,5 | el medio dial vuelve a salir con corona, anillo y marcas: cuarto intento de dial sin 8,5. **Rediseño:** 56d, nivel de burbuja pintado sobre un mar sin espuma |
+| 2026-11-30 | portada publicado 06-a9b (barco colocado) | q1960 | 6,5 | barco y banderín bien arriba a la derecha, pero la espuma de abajo se vuelve un segundo barco grande. Dos rondas (8 y 6,5): **rediseño** a 06-a9c sobre el mar sin espuma |
 
 **2026-11-29, estilo de serie:** el punto «estilo» se puntuaba contra la serie og plana nueva y no contra el grabado rico de la familia (portada de voice q909, og de Developer q1343). La persona decide volver al grabado rico: las og planas salen a `pendiente/` y las tandas planas en cola se cancelan. Desde ahora, «estilo» se mide contra q909 y q1343.
 
