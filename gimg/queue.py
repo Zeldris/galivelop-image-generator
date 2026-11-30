@@ -168,6 +168,7 @@ def _recover(data: dict, running_dead: bool) -> list:
             entry["startedAt"] = None
             entry.pop("progress", None)
             entry.pop("preview", None)
+            entry.pop("memoryWait", None)
             if entry.get("cancelRequested"):
                 entry["state"] = "cancelled"
                 entry["finishedAt"] = now
@@ -554,6 +555,35 @@ def set_progress(entry_id, progress: dict) -> dict:
     if not ok:
         raise GimgError("queue.bad_progress", progress=json.dumps(progress, default=str))
     return _set_running(entry_id, "progress", dict(progress))
+
+
+def set_memory_wait(entry_id, wait) -> dict:
+    """Store ``{"freeMb", "neededMb", "sinceS", "limitS"}`` in a running entry while the worker waits for free memory
+    before starting it (``engine.low_memory``), or remove it with ``None``: the queue shows it is waiting, not hung."""
+    if wait is None:
+        def change(data):
+            entry = _find(data, entry_id)
+            entry.pop("memoryWait", None)
+            return entry
+        return _txn(change)
+    return _set_running(entry_id, "memoryWait", dict(wait))
+
+
+def requeue(entry_id) -> dict:
+    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory and paused
+    the queue); ``queue.not_running`` if it is not running."""
+    def change(data):
+        entry = _find(data, entry_id)
+        if entry["state"] != "running":
+            raise GimgError("queue.not_running", id=entry["id"], state=entry["state"])
+        entry["state"] = "queued"
+        entry["pid"] = None
+        entry["startedAt"] = None
+        for field in ("progress", "preview", "memoryWait"):
+            entry.pop(field, None)
+        return entry
+
+    return _txn(change)
 
 
 def set_preview(entry_id, path) -> dict:

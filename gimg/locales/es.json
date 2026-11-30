@@ -66,6 +66,7 @@
   "error.machine.config_unreadable": "no se puede leer la configuración «{path}»: {reason}",
   "worker.finish_failed": "gimg: no se pudo cerrar la entrada {id} de la cola: {reason}",
   "worker.metadata_failed": "gimg: no se pudieron escribir los metadatos en el PNG de la entrada {id}: {reason}",
+  "worker.low_memory_paused": "gimg: la entrada {id} lleva demasiado esperando memoria libre ({reason}); vuelve a la cola sin tocar y la cola queda en pausa. Libera memoria y reanúdala con «gimg queue resume».",
   "worker.log_failed": "gimg: no se pudo escribir la línea del registro de la entrada {id}: {reason}",
   "worker.compose_failed": "gimg: la entrada {id} se generó pero no se pudo componer (se guarda la imagen cruda; arréglalo con «gimg compose»): {reason}",
   "error.order.note_invalid": "la nota debe ser texto",

@@ -66,6 +66,7 @@
   "error.machine.config_unreadable": "cannot read the configuration \"{path}\": {reason}",
   "worker.finish_failed": "gimg: could not finish queue entry {id}: {reason}",
   "worker.metadata_failed": "gimg: could not write the metadata into the PNG of entry {id}: {reason}",
+  "worker.low_memory_paused": "gimg: entry {id} waited too long for free memory ({reason}); it goes back to the queue untouched and the queue is paused. Free some memory and resume it with `gimg queue resume`.",
   "worker.log_failed": "gimg: could not write the log line of entry {id}: {reason}",
   "worker.compose_failed": "gimg: entry {id} was generated but could not be composed (the raw image is kept; fix it with \"gimg compose\"): {reason}",
   "error.order.note_invalid": "the note must be text",
