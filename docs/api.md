@@ -218,14 +218,36 @@ intentos (el elegido no: `order.discard_chosen`), marca la tanda `failed` con su
 `acceptance.traits` y `acceptance.unmeasured` de la hoja). Respuesta: `{"failures": {"count", "limit", "reasons"},
 "troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca, y solo el fallo a mano: un fallo técnico del motor o una
 cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del proyecto lo cambia)
-y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más (cuando haya nota), cambiar el sujeto o una fila de
+y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
-Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`).
+Un intento con nota menor de 5 suma un fallo (una vez por tanda, motivo `score`). Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/batches/3/fail -d '{"reason":{"trait":"horizon"}}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+El descarte propuesto («Descartar los N»): `{"enabled", "below", "attempts": [{"id", "score"}]}`. Está **apagado** (`enabled: false`,
+`attempts: []`) hasta que la persona dice que la nota está calibrada (`brand.gradeCalibrated: true` en la configuración del proyecto,
+tras ver `separa: sí` en `gimg grade`) y solo vale para pedidos de marca. Encendido, lista los intentos con nota menor que `below`
+(7, o `brand.discardBelow`) que no están descartados ni son el elegido. No cambia nada. Errores: `project.unknown`, `order.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+Aplica el descarte propuesto: marca como descartados los intentos de `GET` (con motivo `{"trait": "score", "text": "<nota>"}`) y
+devuelve lo mismo que `GET` con lo descartado. Con la propuesta apagada no hace nada (`attempts: []`). Cuerpo: `{}`. Descartar mueve la
+imagen del intento (y la cruda) de `attempts/` a `discarded/` del pedido; volver a marcarlo `new` o `candidate` la devuelve a su sitio.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
 ```
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend

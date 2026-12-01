@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import cli, orders, paths, png, server
+from gimg import cli, orders, paths, png, server, worker
 from tests import browser
 from tests.test_brandsheet import PORTAL, SUBJECT
 
@@ -68,6 +68,8 @@ class UiBase(unittest.TestCase):
             "GIMG_CONFIG_HOME": str(cls.tmp / "cfg"), "GIMG_DATA_HOME": str(cls.tmp / "data"),
             "GIMG_LANG": "es", "GIMG_ENGINE": "fake", "GIMG_AUTOSTART": "0"})
         cls.env.start()
+        cls.nograde = mock.patch.object(worker, "_grade_attempt")  # the fake engine's image grades low: it would count failures
+        cls.nograde.start()
         try:
             cls.root = cls.tmp / "proj"
             shutil.copytree(ROOT / "examples" / PROJECT, cls.root)
@@ -107,6 +109,7 @@ class UiBase(unittest.TestCase):
         if getattr(cls, "srv", None):
             cls.srv.shutdown()
             cls.srv.server_close()
+        cls.nograde.stop()
         cls.env.stop()
         shutil.rmtree(cls.tmp, ignore_errors=True)
 

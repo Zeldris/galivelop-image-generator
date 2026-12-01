@@ -17,6 +17,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - El trabajador pone nota a cada intento de un pedido de marca al terminar (imagen cruda, paleta y aceptación del
   proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
   el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
+- Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
+  el motivo y el comentario se conservan). Una nota menor de 5 suma un fallo al pedido (una vez por tanda, motivo
+  `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
+  defecto) está apagado hasta que `brand.gradeCalibrated` sea `true`.
 
 ### Corregido
 

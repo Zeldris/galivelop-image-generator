@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The worker grades every attempt of a brand order when it finishes (raw image, palette and acceptance of the project) and
   stores `score` (`value`, breakdown, `unmeasured`, `sheetVersion`) on the attempt; a grade of 9 or more stops the rest
   of its batch. Best effort: a grading failure is printed and never fails the entry.
+- Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back, and the
+  grade, reason and note stay). A grade under 5 adds one failure to the order (once per batch, reason `score`). The
+  proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) is off
+  until `brand.gradeCalibrated` is `true`.
 
 ### Fixed
 

@@ -91,6 +91,18 @@
           "default": 3,
           "description": "Failed batches in a row that put a brand order in troubleshooting (3 by default)."
         },
+        "gradeCalibrated": {
+          "type": "boolean",
+          "default": false,
+          "description": "The person confirmed the grade separates the approved images from the discarded ones (`gimg grade`): only then is the discard proposed (off by default)."
+        },
+        "discardBelow": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 7,
+          "description": "The proposed discard lists the attempts graded under this (7 by default)."
+        },
         "troubleshootingMarkdown": {
           "$ref": "#/$defs/relativePath",
           "description": "Where gimg writes the generated troubleshooting.md, relative to the project root (default: the project's data folder)."

@@ -406,7 +406,7 @@ def _process(entry: dict, eng, lang=None) -> None:
     _finish(entry_id, "done", lang, attempt_id=attempt_id)
     _grade_attempt(entry, attempt_id, lang)
     _stop_on_score(entry, attempt_id)
-    _reset_on_score(entry)
+    _count_score(entry)
 
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
@@ -444,13 +444,16 @@ def _stop_on_score(entry: dict, attempt_id) -> None:
             queue.stop_batch(batch, attempt["id"])
 
 
-def _reset_on_score(entry: dict) -> None:
-    """An attempt of a brand order scoring `orders.RESET_SCORE` or more puts the order's failure counter to zero (best effort)."""
+def _count_score(entry: dict) -> None:
+    """The grade of a finished brand attempt moves the order's failure counter (best effort): under `orders.RESET_SCORE` it is a
+    failure (once per batch), at or over it puts the counter to zero."""
     if entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])
-        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], (attempt or {}).get("score"))
+        score = (attempt or {}).get("score")
+        failures.fail_on_score(entry["project"], entry["key"], entry["profile"], attempt["id"], score)
+        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score)
 
 
 def _terminate(signum, frame):

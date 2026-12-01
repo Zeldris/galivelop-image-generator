@@ -225,7 +225,7 @@ attempts (not the chosen one: `order.discard_chosen`), marks the batch `failed` 
 sheet's `acceptance.traits` and `acceptance.unmeasured`). Response: `{"failures": {"count", "limit", "reasons"},
 "troubleshooting": {"state", "row?"}}`. Only brand orders count, and only the failure by hand: a technical failure of the engine or a
 cancellation does not add. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
-order is then in troubleshooting; an attempt scoring 5 or more (once there is a score), a new subject or a troubleshooting row put it back to
+order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
 Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`).
@@ -233,6 +233,28 @@ Entries of that batch still in the queue are not cancelled by it (`POST /api/que
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/batches/3/fail -d '{"reason":{"trait":"horizon"}}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+The proposed discard ("Descartar los N"): `{"enabled", "below", "attempts": [{"id", "score"}]}`. It is **off** (`enabled: false`,
+`attempts: []`) until the person says the grade is calibrated (`brand.gradeCalibrated: true` in the project configuration, after seeing
+`separa: sí` in `gimg grade`) and only applies to brand orders. When on, it lists the attempts with a grade under `below` (7, or
+`brand.discardBelow`) that are neither discarded nor the chosen one. It changes nothing. Errors: `project.unknown`, `order.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+Applies the proposed discard: marks the attempts of `GET` as discarded (with reason `{"trait": "score", "text": "<grade>"}`) and
+returns what `GET` gives with what was discarded. With the proposal off it does nothing (`attempts: []`). Body: `{}`. Discarding moves the
+attempt's image (and the raw one) from `attempts/` to the order's `discarded/`; marking it `new` or `candidate` again puts it back.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
 ```
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend

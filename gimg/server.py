@@ -749,6 +749,19 @@ def batch_fail(req):
     return failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), body["reason"])
 
 
+@route("GET", _ORD + "/discard-proposal")
+def discard_proposal(req):
+    q = req.params
+    return orders.discard_proposal(q["p"], q["key"], q["profile"])
+
+
+@route("POST", _ORD + "/discard-proposal")
+def discard_proposal_apply(req):
+    q = req.params
+    _fields(req.body, ())
+    return orders.discard_proposed(q["p"], q["key"], q["profile"])
+
+
 @route("POST", _ORD + "/troubleshooting/extend")
 def troubleshooting_extend(req):
     q = req.params
@@ -847,7 +860,15 @@ def attempt_measure(req):
             raw_size = measure.image_size(path)
             zone = ",".join(str(v) for v in compose.zone_to_raw(_config_profile(proj["config"], q["profile"]),
                                                                 *raw_size, dest_zone))
-        result = measure.measure(path, brand.get("palette") or None, (), zone, text)
+        for tries in (3, 2, 1, 0):  # a discard (or its undo) can move the file between resolving it and reading it
+            try:
+                result = measure.measure(path, brand.get("palette") or None, (), zone, text)
+                break
+            except GimgError as exc:
+                if exc.code not in ("measure.tool_failed", "measure.unreadable") or path.is_file() or not tries:
+                    raise
+                time.sleep(0.05)
+                path = _guarded(lambda: find(q["p"], q["key"], q["profile"], _attempt_of(req)[1]))
     if dest_zone is not None:
         result["contrast"]["zone"] = list(dest_zone)
     result["image"] = attempt["id"]  # by id, never by path (D25)

@@ -33,7 +33,9 @@ DRAFT_STEPS = 8
 DRAFT_SCALE = 0.5
 SIDE_STEP = 64
 FAILURE_LIMIT = 3  # failed batches in a row that block a brand order (``brand.failureLimit`` of the project config changes it)
-RESET_SCORE = 5  # an attempt scoring at least this puts the counter back to zero
+RESET_SCORE = 5  # an attempt scoring at least this puts the counter back to zero; one below it is a failure (once per batch)
+DISCARD_BELOW = 7  # a calibrar: the discard is proposed for the attempts under this grade (``brand.discardBelow`` changes it)
+DISCARD_DIR = "discarded"  # a discarded attempt's files live here, inside the order folder (recoverable)
 _rng = random.SystemRandom()
 
 
@@ -67,7 +69,20 @@ def attempt_image(project: str, key: str, profile: str, attempt: dict) -> Path:
     """Where the image of an attempt record lives: its ``image`` field, relative to the order folder
     (``attempts/<id>.png``, or ``attempts/q<entry>.png`` for an attempt made by a queue entry).
     The path is resolved and must stay inside the order folder (D25). Path only; nothing is read."""
-    return paths.inside(_order_dir(project, key, profile), attempt["image"])
+    return _where(_order_dir(project, key, profile), attempt["image"])
+
+
+def _where(folder: Path, rel: str) -> Path:
+    """`rel` inside `folder` (D25). A discard moves the files between ``attempts/`` and ``discarded/`` before the record is saved,
+    so a read in that instant finds the file in the other folder: it is looked for there when it is not where the record says."""
+    path = paths.inside(folder, rel)
+    if not path.is_file():
+        for here, there in (("attempts/", DISCARD_DIR + "/"), (DISCARD_DIR + "/", "attempts/")):
+            if rel.startswith(here):
+                other = paths.inside(folder, there + rel[len(here):])
+                if other.is_file():
+                    return other
+    return path
 
 
 def raw_image_name(entry_id: int) -> str:
@@ -79,7 +94,7 @@ def raw_image(project: str, key: str, profile: str, attempt: dict) -> Path:
     """Where the raw image of an attempt lives: its ``raw`` field, else its ``image`` (an attempt made before F2.8, or
     one that was never composed, has no ``raw``). Same guard as `attempt_image`; path only, nothing is read."""
     rel = attempt.get("raw")
-    return paths.inside(_order_dir(project, key, profile), rel if isinstance(rel, str) else attempt["image"])
+    return _where(_order_dir(project, key, profile), rel if isinstance(rel, str) else attempt["image"])
 
 
 def compose_names(attempt: dict) -> tuple:
@@ -868,7 +883,7 @@ def check_reason(project: str, reason, required: bool = False):
     if trait == "other":
         if text is None:
             raise bad("other needs a text")
-    else:
+    elif trait != "score":  # "score": the reason of a discard by grade (`discard_proposed`, a failure by grade)
         known = _reason_traits(project)
         if known is not None and trait not in known:
             raise bad("unknown trait %s" % trait)
@@ -892,7 +907,7 @@ def mark(project: str, key: str, profile: str, attempt_id: int, state: str, reas
         item = _attempt(order, attempt_id)
         if state == "discarded" and order["chosen"] == attempt_id:
             raise GimgError("order.discard_chosen", attempt=attempt_id)
-        item["state"] = state
+        set_state(project, key, profile, item, state)
         item.pop("reason", None)
         if state == "discarded":
             if reason:
@@ -901,6 +916,38 @@ def mark(project: str, key: str, profile: str, attempt_id: int, state: str, reas
         return copy.deepcopy(item)
 
     return _modify(project, key, profile, change)
+
+
+def set_state(project: str, key: str, profile: str, item: dict, state: str) -> None:
+    """Set ``item["state"]`` (edits the attempt in place, inside `_modify`). Discarding moves its image (and the raw one) from
+    ``attempts/`` to ``discarded/`` and notes ``discardedAt``; leaving ``discarded`` moves them back. The grade, the reason and
+    the note stay in the attempt, so nothing is lost and the discard is undone by marking it again."""
+    was = item.get("state") == "discarded"
+    item["state"] = state
+    if state == "discarded" and not was:
+        _relocate(project, key, profile, item, "attempts", DISCARD_DIR)
+        item["discardedAt"] = _now()
+    elif state != "discarded" and was:
+        _relocate(project, key, profile, item, DISCARD_DIR, "attempts")
+        item.pop("discardedAt", None)
+
+
+def _relocate(project: str, key: str, profile: str, item: dict, source: str, target: str) -> None:
+    """Move the files ``image`` and ``raw`` of `item` from the folder `source` to `target` (both inside the order folder, D25) and
+    rewrite the fields. A file that is not there is left alone, and so is its field (the record then still says where it is)."""
+    folder = _order_dir(project, key, profile)
+    for field in ("image", "raw"):
+        rel = item.get(field)
+        if not isinstance(rel, str) or not rel.startswith(source + "/"):
+            continue
+        new = target + rel[len(source):]
+        origin, goal = paths.inside(folder, rel), paths.inside(folder, new)
+        if origin.is_file():
+            goal.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(origin, goal)
+        elif not goal.is_file():
+            continue
+        item[field] = new
 
 
 def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
@@ -915,6 +962,33 @@ def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
                 if reason:
                     record["reason"] = dict(reason)
                 add_failure(order, project, batch=record["id"], attempt=item["id"], reason=reason)
+
+
+def discard_proposal(project: str, key: str, profile: str) -> dict:
+    """The discard that is proposed ("Descartar los N"): ``{enabled, below, attempts: [{id, score}]}``. The proposal is off until
+    the person says the grade is calibrated (``brand.gradeCalibrated: true`` in the project's configuration; see
+    `gimg grade`), and then it lists the attempts of a brand order that are not discarded nor chosen and whose grade is under
+    ``brand.discardBelow`` (`DISCARD_BELOW`). Nothing is changed."""
+    order = get(project, key, profile)
+    brand = projects.get(project)["config"].get("brand") or {}
+    below = brand.get("discardBelow")
+    below = below if type(below) in (int, float) and 0 < below <= 10 else DISCARD_BELOW
+    enabled = brand.get("gradeCalibrated") is True and order.get("mode") == "brand"
+    listed = []
+    for item in order["attempts"] if enabled else ():
+        value = (item.get("score") or {}).get("value")
+        if (item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below):
+            listed.append({"id": item["id"], "score": value})
+    return {"enabled": enabled, "below": below, "attempts": listed}
+
+
+def discard_proposed(project: str, key: str, profile: str) -> dict:
+    """Apply `discard_proposal`: discard those attempts (files to ``discarded/``, the grade as their reason). Returns
+    ``{enabled, below, attempts}`` with what was discarded; nothing happens while the proposal is off."""
+    proposal = discard_proposal(project, key, profile)
+    for entry in proposal["attempts"]:
+        mark(project, key, profile, entry["id"], "discarded", reason={"trait": "score", "text": "%.1f" % entry["score"]})
+    return proposal
 
 
 def note(project: str, key: str, profile: str, attempt_id: int, text: str) -> dict:
