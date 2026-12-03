@@ -572,3 +572,4 @@
 {"agent":"main","branch":"ccr-85e9d14e-zt7p8b","cacheRead":245682,"cacheWrite":1814,"date":"2026-12-03","input":4,"model":"claude-sonnet-5-5","output":238,"recorded":"2026-12-03T07:47:48Z","refs":["gw-0.10.1"],"session":"0cacc78c"}
 {"agent":"main","branch":"ccr-85e9d14e-zt7p8b","cacheRead":854404,"cacheWrite":41167,"date":"2026-12-03","input":19,"model":"claude-sonnet-5-5","output":3437,"recorded":"2026-12-03T08:26:34Z","refs":["gw-0.10.1"],"session":"024769a7"}
 {"agent":"main","branch":"ccr-85e9d14e-zt7p8b","cacheRead":329660,"cacheWrite":2531,"date":"2026-12-03","input":6,"model":"claude-sonnet-5-5","output":1354,"recorded":"2026-12-03T08:27:02Z","refs":["gw-0.10.1"],"session":"024769a7"}
+{"agent":"main","branch":"ccr-85e9d14e-zt7p8b","cacheRead":1274349,"cacheWrite":8817,"date":"2026-12-03","input":25,"model":"claude-sonnet-5-5","output":4981,"recorded":"2026-12-03T08:36:40Z","refs":[],"session":"024769a7"}
