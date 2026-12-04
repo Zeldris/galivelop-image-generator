@@ -18,12 +18,11 @@ OG: 1200×630, tercio izquierdo de agua tranquila, motivo a la derecha. Icono: S
 | 2 | 61 | Voice Generator, OG | `#D9467A` | la boya con sus ondas, a la derecha | `tools/og/fuentes/galivelop-voice-generator/og-base.png` | por generar |
 | 3 | 38 | Model Atlas, portada + `-mini` | `#b455c8` (no el `#8A6A3B` del 2026-11-27) | atlas de cartas abierto flotando, dos boyas que marcan páginas, una con banderín en el acento | `src/img/galivelop-models/38-portada-models.png` (la `proxima.webp` q1913 es otra imagen) | por generar |
 | 4 | 39 | Model Atlas, OG | `#b455c8` | el mismo atlas abierto, a la derecha | `tools/og/fuentes/galivelop-models/og-base.png` | por generar |
-| 5 | 57 | Galivelop Terminal, portada + `-mini` | **por confirmar** (`#6C5CE7` o `#3B5BDB`) | terminal de papel con banda en el acento y barco de papel en la línea de estado; aros en el agua | `src/img/galivelop-terminal/57-portada-terminal.png` | **retenida: no generar hasta confirmar el acento** |
-| 6 | 58 | Galivelop Terminal, OG | por confirmar | la terminal con su barco, a la derecha | `tools/og/fuentes/galivelop-terminal/og-base.png` | retenida |
-| 7 | 59 | Galivelop Terminal, icono SVG | por confirmar | ventana de terminal con galón `>` y línea de estado con barco de papel pequeño | `public/proyectos/galivelop-terminal/icono.svg` | retenida |
+| 5 | 57 | Galivelop Terminal, portada + `-mini` | `#6C5CE7` (índigo vivo, confirmado) | terminal de papel con banda en el acento y barco de papel en la línea de estado; aros en el agua | `src/img/galivelop-terminal/57-portada-terminal.png` | por generar (la última de la cola) |
+| 6 | 58 | Galivelop Terminal, OG | `#6C5CE7` | la terminal con su barco, a la derecha | `tools/og/fuentes/galivelop-terminal/og-base.png` | por generar |
+| 7 | 59 | Galivelop Terminal, icono SVG | `#6C5CE7` | ventana de terminal con galón `>` y línea de estado con barco de papel pequeño | `public/proyectos/galivelop-terminal/icono.svg` | por generar |
 
-Acento de Terminal: `#6C5CE7` queda muy cerca del violeta del generador (`#7C5CD6`); si no se distinguen en la prueba,
-usar `#3B5BDB` y avisar al Portal para cambiar el acento de su ficha.
+Acento de Terminal: `#6C5CE7`, el índigo vivo de `docs/marca.md` del repo `Zeldris/galivelop-terminal` (7f79c6d; hondo `#5341c9` para texto en claro, `#8f82ee` en oscuro). Confirmado por la persona el 2026-12-04; ya no se usa `#3B5BDB`. Queda cerca del violeta del generador (`#7C5CD6`): se mira en la prueba.
 
 Al acabar cada pieza: apuntar su intento (`q…`) en la columna «Estado» y devolverlo a la persona para anotarlo como
 «entregado» en el Portal.
