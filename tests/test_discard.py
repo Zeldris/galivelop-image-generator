@@ -279,6 +279,24 @@ class DiscardWaitsForTheComposition(FailBase):
         self.assert_waits(lambda: orders.discard_proposed(P, K, PR), 2)
 
 
+class WorkerComposesWhereTheFilesAre(FailBase):
+    def test_a_discard_before_the_lock_moves_what_the_worker_composes(self):
+        self.made()
+        folder = orders._order_dir(P, K, PR)
+        raw = folder / "attempts" / "q1.raw.png"
+        raw.write_bytes((folder / orders.get(P, K, PR)["attempts"][0]["image"]).read_bytes())
+        orders._modify(P, K, PR, lambda o: o["attempts"][0].update(
+            raw="attempts/q1.raw.png", image="attempts/q1.raw.png", composeError=dict(worker.COMPOSE_PENDING)))
+        stale = (raw, folder / "attempts" / "q1.png")  # computed before the lock
+        orders.mark(P, K, PR, 1, "discarded")
+        entry = {"id": 1, "project": P, "key": K, "profile": PR}
+        with mock.patch.object(worker.compose_mod, "merged_profile", return_value={}), \
+                mock.patch.object(worker.compose_mod, "render", return_value={}) as render:
+            self.assertIsNone(worker._compose_locked(entry, {"root": self.tmp}, 1, *stale, {}))
+        moved = (folder / "discarded" / "q1.raw.png", folder / "discarded" / "q1.png")
+        self.assertEqual(render.call_args.args[2:4], tuple(p.resolve() for p in moved))
+
+
 class HostilePaths(FailBase):
     def test_a_record_with_a_hostile_path_never_moves_anything_outside_the_order(self):
         self.made()

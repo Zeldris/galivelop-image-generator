@@ -307,6 +307,8 @@ def _compose_locked(entry: dict, project: dict, attempt_id: int, raw: Path, fina
         error = (current or {}).get("composeError")
         if not (isinstance(error, dict) and error.get("code") == COMPOSE_PENDING["code"]):
             return None  # `gimg compose` got there first (and then it says how it went)
+        # where the files are now: a discard (or restore) before the lock was ours moved them
+        raw, final = orders.compose_paths(project_name, key, profile, current)
         info = compose_mod.render(
             project["root"], compose_mod.merged_profile(project, profile), raw, final, entry.get("text") or {}, profile,
             prefix=".compose-q%d-" % entry_id, **_template_kw(entry.get("template")))
