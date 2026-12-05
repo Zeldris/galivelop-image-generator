@@ -1354,6 +1354,7 @@
   "ui.ts.extendTitle": "One more batch without redesign",
   "ui.ts.extendMessage": "It is noted in the order and only one more batch is allowed; if it fails again the order stays in troubleshooting.",
   "ui.ts.saved": "Troubleshooting row noted. Write a new subject.",
+  "ui.ts.savedStale": "The row is already noted, but the order could not be reloaded. Refresh before going on.",
   "ui.ts.extended": "One more batch allowed.",
   "ui.ts.extendedNotice": "One more batch is available without redesign. If it does not work, the order stays in troubleshooting.",
   "ui.ts.tableTitle": "Troubleshooting log",

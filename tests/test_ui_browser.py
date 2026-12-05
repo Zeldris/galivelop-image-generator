@@ -1196,7 +1196,7 @@ class BrandGallery(OrderPages):
 class BrandMarks(OrderPages):
     """0.8.0 paso 5b: «No» con motivo (o sin él) y «Ninguno vale» en un pedido de marca."""
 
-    KEYS = ("portada/n1", "portada/n2", "portada/n3")
+    KEYS = ("portada/n1", "portada/n2", "portada/n3", "portada/n4", "portada/n5", "portada/n6")
 
     @classmethod
     def customize_project(cls):
@@ -1258,6 +1258,60 @@ class BrandMarks(OrderPages):
         self.assertIn("Fallos 1 de 3", self.js("document.querySelector('.fail-marker').textContent"))
         self.assertIn("FALLO", self.js("document.querySelector('[data-slot=batch-failed]').textContent"))
         self.assertIsNone(self.js("document.querySelector('[data-slot=batch-fail]')"))
+        self.no_problems()
+
+
+    def test_a_batch_failed_with_other_shows_its_note(self):
+        self.open(order_route("portada/n4"), "document.querySelector('.gallery .batch-head [data-slot=batch-fail]')")
+        self.js("document.querySelector('[data-slot=batch-fail]').click()")
+        self.page.wait("document.querySelector('dialog.reason[open] [data-trait=other]')")
+        self.js("document.querySelector('dialog.reason [data-trait=other]').click()")
+        self.js("document.querySelector('dialog.reason [data-slot=reason-text]').value = 'demasiado oscuro'")
+        self.js("document.querySelector('dialog.reason [data-slot=reason-other-ok]').click()")
+        self.page.wait("document.querySelector('[data-slot=batch-failed]')")
+        self.assertIn("demasiado oscuro", self.js("document.querySelector('[data-slot=batch-failed]').textContent"))
+        self.no_problems()
+
+    def test_the_repeat_of_the_n_that_opened_the_dialog_does_not_discard(self):
+        self.open(order_route("portada/n5"), "document.querySelector('.gallery .attempt')")
+        self.js("document.querySelector('.gallery .attempt').focus()")
+        self.page.key("n")
+        self.page.wait("document.querySelector('dialog.reason[open]')")
+        self.js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'n', repeat: true, bubbles: true, cancelable: true})); true")
+        self.page.pump(0.5)
+        self.assertTrue(self.js("!!document.querySelector('dialog.reason[open]')"), "the auto-repeated N discarded without a reason")
+        self.assertEqual([a for a in self.order_json("portada/n5")["attempts"] if a["state"] == "discarded"], [])
+        self.js("document.querySelector('dialog.reason').close(); true")
+        self.no_problems()
+
+    def test_arrows_up_and_down_follow_the_rows_split_by_batch_headers(self):
+        run_cli("attempt", "new", PROJECT, "portada/n6", PROFILE, "--count", "2", "--seed", "800")
+        run_cli("work")
+        self.open(order_route("portada/n6"), "document.querySelectorAll('.gallery .attempt').length === 4")
+        self.js("document.querySelector('.gallery').style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; true")
+        index = "[...document.querySelectorAll('.gallery [data-kind]')].indexOf(document.activeElement)"
+        for start, key, end in ((0, "ArrowDown", 2), (1, "ArrowDown", 3), (3, "ArrowUp", 1), (2, "ArrowUp", 0)):
+            self.js("document.querySelectorAll('.gallery [data-kind]')[%d].focus(); true" % start)
+            self.page.key(key)
+            self.assertEqual(self.js(index), end, "%s from card %d" % (key, start))
+        self.no_problems()
+
+    def test_the_mode_chip_of_the_cards_follows_the_order_mode(self):
+        self.open(order_route("portada/n2"), "document.querySelector('.gallery .attempt')")
+        # an attempt without its own `mode` takes the order's: the card must be rebuilt when only that changes
+        self.js("""(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o);
+            if (!String(u).includes('/orders/og/portada') || (o && o.method && o.method !== 'GET')) return r;
+            const d = await r.json(); d.mode = window.orderMode || d.mode; (d.attempts || []).forEach((a) => delete a.mode);
+            return new Response(JSON.stringify(d), {status: r.status, headers: r.headers}); }; })()""")
+        refresh = "[...document.querySelectorAll('.gallery-bar button')].find(b => b.textContent.includes('\u27f3')).click(); true"
+        chips = "[...document.querySelectorAll('.gallery .attempt .badges [data-mode]')].map(c => c.dataset.mode)"
+        self.js(refresh)
+        self.page.pump(0.5)
+        self.assertEqual(set(self.js(chips)), {"brand"})
+        self.js("window.orderMode = 'free'; true")
+        self.js(refresh)
+        self.page.wait("document.querySelector('.order-status [data-mode=free]')")
+        self.assertEqual(self.js(chips), [], "the cards kept the chip of the old mode")
         self.no_problems()
 
 
@@ -1336,7 +1390,7 @@ class BrandReview(OrderPages):
 class BrandTroubleshoot(OrderPages):
     """0.8.0 paso 5c: el formulario de troubleshooting del pedido bloqueado, el registro en Marca y el «ya falló antes»."""
 
-    BLOCKED = ("portada/t-focus", "portada/t-save", "portada/t-error", "portada/t-extend", "portada/t-extend-error")
+    BLOCKED = ("portada/t-focus", "portada/t-save", "portada/t-error", "portada/t-extend", "portada/t-extend-error", "portada/t-stale")
 
     @classmethod
     def customize_project(cls):
@@ -1408,6 +1462,22 @@ class BrandTroubleshoot(OrderPages):
         self.page.wait("document.activeElement && document.activeElement.id === 'retouch-subject'")
         self.assertEqual(self.js("document.getElementById('retouch-subject').value"), "")
         self.assertEqual(self.js("document.querySelector('.fail-marker')"), None)
+        self.no_problems()
+
+    def test_a_row_saved_with_a_failed_reload_leaves_no_form_to_record_it_twice(self):
+        self.blocked("portada/t-stale")
+        self.js("""(() => { const real = window.fetch; window.failReload = true; window.fetch = (u, o) =>
+            window.failReload && String(u).includes('/orders/og/portada') && (!o || !o.method || o.method === 'GET')
+              ? Promise.reject(new TypeError('offline')) : real(u, o); })()""")
+        self.fill("#ts-redesign", "una sola fila")
+        self.click("[data-slot=ts-save]")
+        self.page.wait("document.querySelector('[data-slot=ts-stale]')")
+        self.assertIn("ya está apuntada", self.js("document.querySelector('[data-slot=ts-stale]').textContent"))
+        self.assertIsNone(self.js("document.querySelector('[data-slot=ts-save]')"), "the form stayed: another click records a duplicate row")
+        rows = [r for r in self.api("GET", "/api/projects/%s/troubleshooting" % PROJECT) if r["key"] == "portada/t-stale"]
+        self.assertEqual(len(rows), 1)
+        self.js("window.failReload = false; document.querySelector('[data-slot=troubleshoot] button').click(); true")
+        self.page.wait("!document.querySelector('[data-slot=ts-stale]') && document.getElementById('retouch-subject')")
         self.no_problems()
 
     def test_a_failed_save_says_why_and_keeps_what_was_written(self):
