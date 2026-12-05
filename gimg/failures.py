@@ -176,8 +176,7 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
         for item in mine:
             orders.set_state(project, key, profile, item, "discarded")
         found[0].update(failed=True, reason=dict(reason))
-        if not found[0].get("scoreFailed"):  # already counted for its grade (`fail_on_score`)
-            orders.add_failure(order, project, batch=batch_id, reason=reason)
+        orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
         return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
     def touched(order):

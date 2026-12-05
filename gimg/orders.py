@@ -956,9 +956,10 @@ def modify_moving(project: str, key: str, profile: str, touched, change):
     """`_modify` for a `change` that may move the files of the attempts ``touched(order)`` (their ids): their compose locks
     are held, so no composition is writing them meanwhile. The compose locks are taken first, in id order, and then the
     order's: the same order the worker and `compose.recompose` follow (D25: nothing waits for a compose lock inside
-    `_modify`). If by then `touched` names an attempt that is not locked, nothing is changed and it starts again."""
+    `_modify`). If by then `touched` names an attempt that is not locked, nothing is changed and it starts again. Only the
+    order file is read: like `_modify`, it works when the project configuration does not load."""
     while True:
-        ids = set(touched(get(project, key, profile)))
+        ids = set(touched(_read(project, key, profile)))  # not `get`: it loads the project; `order.unknown` as `_modify`
 
         def checked(order):
             if not set(touched(order)) <= ids:
@@ -1008,7 +1009,7 @@ def _relocate(project: str, key: str, profile: str, item: dict, source: str, tar
 
 def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
     """`item` was discarded by the person: if that leaves its batch with every attempt discarded, the batch is a failure
-    (once: one already counted for a grade, ``scoreFailed``, is marked ``failed`` without counting again)."""
+    (once, see `count_batch_failure`)."""
     if order.get("mode") != "brand" or type(item.get("batch")) is not int:
         return
     for record in order.get("batches", ()):
@@ -1018,8 +1019,21 @@ def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
                 record["failed"] = True
                 if reason:
                     record["reason"] = dict(reason)
-                if not record.get("scoreFailed"):
-                    add_failure(order, project, batch=record["id"], attempt=item["id"], reason=reason)
+                count_batch_failure(order, project, record["id"], attempt=item["id"], reason=reason)
+
+
+def count_batch_failure(order: dict, project: str, batch: int, *, attempt=None, reason=None) -> None:
+    """The person failed batch `batch` (edits `order` in place): one failure, unless the batch is already in the counter (its
+    failure by grade, still in ``failures.reasons``: a reset empties them). Then nothing is added and the person's
+    `reason`, if any (not one by grade), takes the place of the one in that entry."""
+    entries = (order.get("failures") or {}).get("reasons") or ()
+    live = next((r for r in entries if r.get("batch") == batch), None)
+    if live is None:
+        add_failure(order, project, batch=batch, attempt=attempt, reason=reason)
+    elif reason and reason.get("trait") != "score":
+        live.pop("trait", None)
+        live.pop("text", None)
+        live.update(reason)
 
 
 def _discard_config(project: str) -> tuple:
@@ -1134,9 +1148,13 @@ def discard_proposed(project: str, key: str, profile: str) -> dict:
     below = proposal["below"]
 
     def touched(order):
+        if order.get("mode") != "brand":  # it may have become free since the proposal
+            return []
         return [a["id"] for a in order["attempts"] if _grade_under(order, a, below) is not None]
 
     def change(order):
+        if order.get("mode") != "brand":
+            return {"enabled": False, "below": below, "attempts": []}
         done = []
         for item in order["attempts"]:
             value = _grade_under(order, item, below)
