@@ -98,6 +98,7 @@ que 5». La nota se calibra con lo que ya hay (aprobadas y descartes del Portal)
 | **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio «nota menor que 5» | El «pasa si» del punto 10 |
 | **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
 | **0.11.0 Bandeja** | `gimg agent todo/answer`, API y pestaña Bandeja; F6 la atiende con Ollama después | Una tanda con un juicio pedido y contestado desde la bandeja |
+| **0.12.0 Instalador** | Pedido de la persona del 2026-12-05: instalar la app sin clonar el repo ni usar la terminal, en Linux y la Steam Deck, sobre `instalar.sh` (hoy: lanzador, motor y modelos): descarga desde la release, acceso directo en el menú, actualizar y desinstalar sin perder datos ni modelos. Windows y macOS siguen en F7 (`docs/plan.md`). Forma del instalador (abierta): se decide al empezar la versión | En una Deck sin el repo: instalar desde la release, abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos (manual, persona) |
 
 ### 0.8.0 en pasos (2026-11-26)
 
