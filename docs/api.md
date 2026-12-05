@@ -217,9 +217,9 @@ curl -s -X POST -H 'Content-Type: application/json' \
 intentos (el elegido no: `order.discard_chosen`), marca la tanda `failed` con su `reason` y suma un fallo al pedido. Cuerpo:
 `{"reason": {"trait": "<rasgo de la hoja u other>", "text": "nota"}}` (`other` necesita `text`; los rasgos son los de
 `acceptance.traits` y `acceptance.unmeasured` de la hoja). Respuesta: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca, y solo el fallo a mano: un fallo técnico del motor o una
-cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del proyecto lo cambia)
-y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
+"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca: suman el fallo a mano y una nota menor de 5; un fallo
+técnico del motor o una cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del
+proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
 Un intento con nota menor de 5 suma un fallo (una vez por tanda, motivo `score`). Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`).
@@ -231,9 +231,9 @@ curl -s -X POST -H 'Content-Type: application/json' \
 
 ### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
 
-El descarte propuesto («Descartar los N»): `{"enabled", "below", "attempts": [{"id", "score"}]}`. Está **apagado** (`enabled: false`,
-`attempts: []`) hasta que la persona dice que la nota está calibrada (`brand.gradeCalibrated: true` en la configuración del proyecto,
-tras ver `separa: sí` en `gimg grade`) y solo vale para pedidos de marca. Encendido, lista los intentos con nota menor que `below`
+El descarte propuesto («Descartar los N»): `{"enabled", "below", "attempts": [{"id", "score"}]}`. Solo vale para pedidos de marca
+(`enabled: false`, `attempts: []` en los demás) y no necesita la nota calibrada: decide la persona (solo el descarte automático espera
+a `brand.gradeCalibrated`). Lista los intentos con nota menor que `below`
 (7, o `brand.discardBelow`) que no están descartados ni son el elegido. No cambia nada. Errores: `project.unknown`, `order.unknown`.
 
 ```sh

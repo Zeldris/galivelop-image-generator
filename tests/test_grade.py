@@ -115,6 +115,12 @@ class GradeTests(Base):
         self.assertEqual(grade.grade(con, traits={"frame": 1})["traits"][0]["value"], 0.0)
         self.assertEqual(grade.grade(sin, traits={"frame": 1})["traits"][0]["value"], 1.0)
 
+    def test_dibujo_oscuro_con_margen_sobre_fondo_liso_no_es_marco(self):
+        icono = self.tmp / "icono.png"
+        flt = "color=c=0xf2ead8:s=64x64,drawbox=x=14:y=14:w=36:h=36:color=0x202020:t=fill"  # ~30 % of ink
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", flt, "-frames:v", "1", str(icono)], check=True)
+        self.assertEqual(grade.grade(icono, traits={"frame": 1})["traits"][0]["value"], 1.0)
+
     def test_grabado_cerca_y_lejos_de_la_mediana(self):
         rayas, lisa = self.tmp / "rayas.png", self.tmp / "lisa.png"
         stripes_png(rayas)

@@ -152,15 +152,8 @@ class Proposal(FailBase):
         for index, value in enumerate(values, 1):
             orders.set_score(P, K, PR, index, graded(value))
 
-    def test_it_is_off_until_the_grade_is_calibrated(self):
-        self.graded_order(2.0, 6.0)
-        self.assertEqual(orders.discard_proposal(P, K, PR), {"enabled": False, "below": 7, "attempts": []})
-        self.assertEqual(orders.discard_proposed(P, K, PR)["attempts"], [])
-        self.assertEqual([a["state"] for a in orders.get(P, K, PR)["attempts"]], ["new", "new"])
-
-    def test_calibrated_it_lists_what_is_under_7_and_applies_it(self):
+    def test_without_calibration_it_lists_what_is_under_7_and_applies_it(self):
         self.graded_order(2.0, 8.0)
-        self.calibrate()
         self.assertEqual(orders.discard_proposal(P, K, PR),
                          {"enabled": True, "below": 7, "attempts": [{"id": 1, "score": 2.0}]})
         done = orders.discard_proposed(P, K, PR)

@@ -26,7 +26,8 @@ LUM_TOL = 40.0       # a calibrar: YAVG difference (0-255) that gives value 0
 SAT_TOL = 40.0       # a calibrar: SATAVG difference (0-255) that gives value 0
 FRAME_BAND = 0.04    # a calibrar: width of the border band, as a share of each side
 FRAME_STD = 12.0     # a calibrar: highest luma standard deviation of a band that counts as «uniform»
-FRAME_LUM_DIFF = 25.0  # a calibrar: least luma difference between the band and the interior
+FRAME_LUM_DIFF = 25.0  # a calibrar: least luma difference between the band and a ring inside it
+FRAME_REACH = 0.15     # a calibrar: widest frame looked for, as a share of each side
 EDGE_GRAD = 30.0     # a calibrar: luma gradient (0-255) above which a pixel counts as an edge
 EDGE_TOL = 0.15      # a calibrar: edge density difference that gives value 0
 # ---------------------------------------------------------------------------------------------------------------------
@@ -108,14 +109,21 @@ def has_frame(rows, w, h) -> bool:
     bx, by = max(1, round(w * FRAME_BAND)), max(1, round(h * FRAME_BAND))
     if w <= 2 * bx or h <= 2 * by:
         return False
-    band, inner = [], []
-    for y, row in enumerate(rows):
-        for x, v in enumerate(row):
-            (band if x < bx or x >= w - bx or y < by or y >= h - by else inner).append(v)
-    if not band or not inner:
+    band = [v for y, row in enumerate(rows) for x, v in enumerate(row)
+            if x < bx or x >= w - bx or y < by or y >= h - by]
+    if statistics.pstdev(band) >= FRAME_STD:
         return False
-    return (statistics.pstdev(band) < FRAME_STD
-            and abs(statistics.fmean(band) - statistics.fmean(inner)) > FRAME_LUM_DIFF)
+    level = statistics.fmean(band)
+    # A frame ends close to the edge: some ring just inside the band is mostly of another luminance. The whole interior
+    # is not compared: a dark drawing with a margin on a flat background is not a frame.
+    x, y = bx, by
+    while x <= round(w * FRAME_REACH) and y <= round(h * FRAME_REACH) and 2 * x < w and 2 * y < h:
+        ring = rows[y][x:w - x] + rows[h - 1 - y][x:w - x]
+        ring += [rows[i][j] for i in range(y + 1, h - 1 - y) for j in (x, w - 1 - x)]
+        if abs(statistics.median(ring) - level) > FRAME_LUM_DIFF:
+            return True
+        x, y = x + 1, y + 1
+    return False
 
 
 def edge_density(rows, w, h) -> float:

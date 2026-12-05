@@ -21,7 +21,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
   el motivo y el comentario se conservan). Una nota menor de 5 suma un fallo al pedido (una vez por tanda, motivo
   `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
-  defecto) está apagado hasta que `brand.gradeCalibrated` sea `true`.
+  defecto) funciona sin calibrar: decide la persona.
 - Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
   `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta
   entonces los intentos de marca con nota bajo `brand.discardBelow`, nunca el elegido, sin contar el fallo de «tanda descartada
@@ -32,11 +32,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
-- Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
-  Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
-  fila conocida se muestra como «clave @ perfil».
 - En Firefox, Intro sobre una tarjeta de intento abría el visor y lo cerraba en el acto.
-- Descartar un intento y deshacerlo enseguida podía hacer fallar su medida con un error.
 
 ## [0.8.1] - 2026-12-05
 
@@ -63,6 +59,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Lint de prompt: una abreviatura (`e.g.`) en la frase de paleta ya no hace que un hex que falta se busque en frases anteriores.
 - Pedidos de marca: dos intentos a la vez ya no pierden un cambio de modo; el límite de fallos que se ve y se aplica sigue a `brand.failureLimit`; `gimg order fail` dice cuándo queda permitida una tanda más; `by`/`redesign` en blanco de una fila de troubleshooting cuentan como ausentes.
 - Una tanda que no se puede apuntar en su pedido ya no se encola (el reintento la duplicaba); mover o cancelar una tanda terminada responde `queue.batch_not_movable` / `queue.batch_not_cancellable` en vez de nombrar una entrada.
+- Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
+  Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
+  fila conocida se muestra como «clave @ perfil».
 
 ## [0.8.0] - 2026-11-26
 

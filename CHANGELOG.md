@@ -20,22 +20,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   of its batch. Best effort: a grading failure is printed and never fails the entry.
 - Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back, and the
   grade, reason and note stay). A grade under 5 adds one failure to the order (once per batch, reason `score`). The
-  proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) is off
-  until `brand.gradeCalibrated` is `true`.
+  proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) works
+  without calibration: the person decides.
 - Automatic discard per project, off by default (`GET`/`POST /api/projects/{p}/auto-discard`): it only works with
   `brand.gradeCalibrated` and the switch on (by default the sheet's `acceptance.autoDiscard`). The worker then discards the brand
   attempts graded under `brand.discardBelow`, never the chosen one, without counting a "whole batch discarded" failure.
 - UI for the grade: a grade chip with its breakdown on each attempt, ordering by grade, discards that leave the gallery for
-  a folded «Descartes» section and can be brought back («Recuperar», the U key, «Deshacer» on the notice), the proposed
+  a folded «Discards» section and can be brought back («Restore», the U key, «Undo» on the notice), the proposed
   discard in the batch header and on the cards, and the automatic discard switch in Brand › Sheet.
 
 ### Fixed
 
-- Troubleshooting tab and «Try a subject»: focus returns to the opener when the confirmation is cancelled, the empty
-  Problem notice no longer reads «Something failed:», the row count has a singular form, `aria-live` moves to a small
-  status region and the known row shows as «key @ profile».
 - In Firefox, Enter on an attempt card opened the viewer and closed it at once.
-- Discarding an attempt and undoing it at once could make its measure fail with an error.
 
 ## [0.8.1] - 2026-12-05
 
@@ -62,6 +58,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Prompt lint: an abbreviation (`e.g.`) in the palette sentence no longer makes a missing hex be searched in earlier sentences.
 - Brand orders: concurrent attempts no longer lose a mode change; the failure limit shown and applied follows `brand.failureLimit`; `gimg order fail` says when one more batch is allowed; blank `by`/`redesign` of a troubleshooting row count as absent.
 - A batch that cannot be recorded in its order is no longer queued (a retry duplicated it); moving or cancelling a finished batch answers `queue.batch_not_movable` / `queue.batch_not_cancellable` instead of naming an entry.
+- Troubleshooting tab and «Try a subject»: focus returns to the opener when the confirmation is cancelled, the empty
+  Problem notice no longer reads «Something failed:», the row count has a singular form, `aria-live` moves to a small
+  status region and the known row shows as «key @ profile».
 
 ## [0.8.0] - 2026-11-26
 

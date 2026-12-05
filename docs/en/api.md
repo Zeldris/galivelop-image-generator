@@ -207,7 +207,8 @@ curl -s -X POST -H 'Content-Type: application/json' \
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/mark
 
 Marks an attempt. Body: `{"state": "new|candidate|discarded", "reason"?: {"trait", "text"?}}`. `reason` is the "No" with a reason
-(only with `discarded`; a trait of the sheet, or `other` with `text`) and is stored in the attempt. When every attempt of a brand batch is
+(only with `discarded`; a trait of the sheet, or `other` with `text`) and is stored in the attempt. A discarded attempt carries
+`discardedAt`, removed when it leaves `discarded`. When every attempt of a brand batch is
 discarded (the batch has its `size` attempts: a cancelled entry or one the engine failed does not make one) the batch fails: one failure in
 `failures`, with the last one's reason. Response: the attempt. Errors: `order.reason_invalid` (400),
 `order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
@@ -223,12 +224,12 @@ curl -s -X POST -H 'Content-Type: application/json' \
 attempts (not the chosen one: `order.discard_chosen`), marks the batch `failed` with its `reason` and adds one failure to the order. Body:
 `{"reason": {"trait": "<trait of the sheet or other>", "text": "note"}}` (`other` needs `text`; the traits are those of the
 sheet's `acceptance.traits` and `acceptance.unmeasured`). Response: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Only brand orders count, and only the failure by hand: a technical failure of the engine or a
-cancellation does not add. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
+"troubleshooting": {"state", "row?"}}`. Only brand orders count: the failure by hand and a grade under 5 add; a technical failure of the
+engine or a cancellation does not. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
 order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
-Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`).
+An attempt with a grade under 5 adds one failure (once per batch, reason `score`). Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -237,9 +238,9 @@ curl -s -X POST -H 'Content-Type: application/json' \
 
 ### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
 
-The proposed discard ("Descartar los N"): `{"enabled", "below", "attempts": [{"id", "score"}]}`. It is **off** (`enabled: false`,
-`attempts: []`) until the person says the grade is calibrated (`brand.gradeCalibrated: true` in the project configuration, after seeing
-`separa: sí` in `gimg grade`) and only applies to brand orders. When on, it lists the attempts with a grade under `below` (7, or
+The proposed discard ("Discard the N"): `{"enabled", "below", "attempts": [{"id", "score"}]}`. It only applies to brand orders
+(`enabled: false`, `attempts: []` on others) and needs no calibration: the person decides (only the automatic discard waits for
+`brand.gradeCalibrated`, set after seeing `separates: yes` in `gimg grade`). It lists the attempts with a grade under `below` (7, or
 `brand.discardBelow`) that are neither discarded nor the chosen one. It changes nothing. Errors: `project.unknown`, `order.unknown`.
 
 ```sh

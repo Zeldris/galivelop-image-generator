@@ -1057,13 +1057,12 @@ def _score_reason(value) -> dict:
 
 
 def discard_proposal(project: str, key: str, profile: str) -> dict:
-    """The discard that is proposed ("Descartar los N"): ``{enabled, below, attempts: [{id, score}]}``. The proposal is off until
-    the person says the grade is calibrated (``brand.gradeCalibrated: true`` in the project's configuration; see
-    `gimg grade`), and then it lists the attempts of a brand order that are not discarded nor chosen and whose grade is under
-    ``brand.discardBelow`` (`DISCARD_BELOW`). Nothing is changed."""
+    """The discard that is proposed ("Descartar los N"): ``{enabled, below, attempts: [{id, score}]}``. It lists the attempts of
+    a brand order (``enabled``; no calibration needed: the person decides, only `auto_discard` waits for it) that are not
+    discarded nor chosen and whose grade is under ``brand.discardBelow`` (`DISCARD_BELOW`). Nothing is changed."""
     order = get(project, key, profile)
-    calibrated, below = _discard_config(project)
-    enabled = calibrated and order.get("mode") == "brand"
+    _, below = _discard_config(project)
+    enabled = order.get("mode") == "brand"
     listed = []
     for item in order["attempts"] if enabled else ():
         value = _grade_under(order, item, below)
