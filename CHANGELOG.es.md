@@ -18,6 +18,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- `gimg order submit` (y la API) rechazan un `initImage` que no existe (`order.init_image_missing`) en vez de fallar al generar.
+- Lint de prompt: una abreviatura (`e.g.`) en la frase de paleta ya no hace que un hex que falta se busque en frases anteriores.
 - Pedidos de marca: dos intentos a la vez ya no pierden un cambio de modo; el límite de fallos que se ve y se aplica sigue a `brand.failureLimit`; `gimg order fail` dice cuándo queda permitida una tanda más; `by`/`redesign` en blanco de una fila de troubleshooting cuentan como ausentes.
 - Una tanda que no se puede apuntar en su pedido ya no se encola (el reintento la duplicaba); mover o cancelar una tanda terminada responde `queue.batch_not_movable` / `queue.batch_not_cancellable` en vez de nombrar una entrada.
 - Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de

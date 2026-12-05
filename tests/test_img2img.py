@@ -131,6 +131,16 @@ class FlowTests(DeliveryBase):
         meta = json.loads(png.read_text_chunks(orders.attempt_image("proj", "a", "banner", attempt))["gimg"])
         self.assertEqual((meta["initImage"], meta["strength"]), ("base.png", 0.4))
 
+    def test_submit_order_refuses_a_missing_init_image_and_stores_nothing(self):
+        with self.assertRaises(GimgError) as cm:
+            queue.submit_order("proj", dict(SPEC, initImage="refs/nope.png"))
+        self.assertEqual((cm.exception.code, cm.exception.params["path"]), ("order.init_image_missing", "refs/nope.png"))
+        self.assertIn("refs/nope.png", cm.exception.message("en"))
+        self.assertEqual((queue.list_entries(), orders.list_orders("proj")), ([], []))
+        self.make_init()
+        entries, _ = queue.submit_order("proj", dict(SPEC, initImage="refs/base.png"))
+        self.assertEqual(entries[0]["initImage"], "refs/base.png")
+
     def test_worker_missing_init_image(self):
         self.submit(initImage="refs/nope.png")
         entry = queue.enqueue("proj", "a", "banner", orders.attempt_specs("proj", "a", "banner"))[0]
@@ -217,6 +227,7 @@ class CliTests(CliBase):
     def test_order_show_prints_init_image(self):
         name, key, prof = "example-world", ORDER["key"], ORDER["profile"]
         self.ok("project", "add", str(self.root))
+        (self.root / "refs" / "base.png").write_bytes(b"x")
         self.write_order(count=1)
         self.js("order", "submit", name, str(self.order_file))
         self.assertNotRegex(self.ok("order", "show", name, key, prof), "(imagen inicial|init image)")

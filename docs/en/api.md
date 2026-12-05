@@ -134,7 +134,7 @@ them as drafts. `"template"` (optional, not saved in the order): id of the compo
 also not saved in the order): model for the attempts (`gimg order submit --model`); if it is not in the catalog,
 `model.unknown` and nothing is saved; a value that is not text, `api.bad_param`. Each queue entry carries `position`
 (the worker serves the queue from lowest to highest; `POST /api/queue/{id}/move` changes it). Response 201: `{"order",
-"entries", "estimateMs"}`. Errors: `order.invalid` (with `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
+"entries", "estimateMs"}`. Errors: `order.invalid` (with `errors`), `limit.*`, `key.*`, `order.init_image_missing` (`initImage` is not a file of the project), `order.profile_unknown`,
 `compose.template_unknown` (400).
 
 Brand mode (0.8.0): `"mode": "brand"` (absent or `"free"` is the usual order) with `"piece"` (a piece type of the sheet),

@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `gimg order submit` (and the API) refuse an `initImage` that does not exist (`order.init_image_missing`) instead of failing at generation.
+- Prompt lint: an abbreviation (`e.g.`) in the palette sentence no longer makes a missing hex be searched in earlier sentences.
 - Brand orders: concurrent attempts no longer lose a mode change; the failure limit shown and applied follows `brand.failureLimit`; `gimg order fail` says when one more batch is allowed; blank `by`/`redesign` of a troubleshooting row count as absent.
 - A batch that cannot be recorded in its order is no longer queued (a retry duplicated it); moving or cancelling a finished batch answers `queue.batch_not_movable` / `queue.batch_not_cancellable` instead of naming an entry.
 - Troubleshooting tab and «Try a subject»: focus returns to the opener when the confirmation is cancelled, the empty

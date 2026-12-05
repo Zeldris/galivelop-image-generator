@@ -1261,6 +1261,7 @@
   "cli.out.batch_cancelled": "Batch {id}: cancelled or cancellation requested; entries {ids}.",
   "error.order.troubleshooting": "order {order} ({profile}) is in troubleshooting: {count} failed batches in a row (the limit is {limit}); write a troubleshooting row, or allow one more batch",
   "error.order.reason_invalid": "the reason is not valid: {reason} (it is {{\"trait\": <trait of the sheet or other>, \"text\": note}}; other needs the note)",
+  "error.order.init_image_missing": "the start image (initImage) {path} does not exist in the project",
   "error.order.batch_unknown": "order {order} ({profile}) has no batch {id}",
   "error.order.batch_failed": "batch {id} is already counted as a failure",
   "error.order.not_blocked": "order {order} ({profile}) is not in troubleshooting: there is nothing to extend",

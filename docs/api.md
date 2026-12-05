@@ -129,7 +129,7 @@ intentos (`gimg order submit --model`); si no está en el catálogo, `model.unkn
 es texto, `api.bad_param`. Cada entrada de la cola lleva `position` (la cola la sirve el worker de menor a mayor;
 `POST /api/queue/{id}/move` la cambia). Respuesta 201: `{"order", "entries",
 "estimateMs"}`. Errores: `order.invalid` (con `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
-`compose.template_unknown` (400).
+`order.init_image_missing` (el `initImage` no es un archivo del proyecto), `compose.template_unknown` (400).
 
 Modo marca (0.8.0): `"mode": "brand"` (ausente o `"free"` es el pedido de siempre) con `"piece"` (tipo de pieza de la
 hoja), `"subject"` (no vacío, hasta 4000 caracteres) y `"cleanZone"` (opcional). La hoja arma el prompt (`brand/prompt`)

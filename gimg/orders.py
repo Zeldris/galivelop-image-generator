@@ -295,14 +295,19 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
 
 def check_order(project: str, order: dict) -> list:
     """Everything `submit` and the first enqueue would reject, checked on the candidate order before anything is
-    stored: schema, text fields, machine limits (``limit.*``), prompt length, count and seed range. Returns the
+    stored: schema, text fields, an ``initImage`` that is not a file of the project (``order.init_image_missing``, or
+    ``path.*``), machine limits (``limit.*``), prompt length, count and seed range. Returns the
     candidate specs of its attempts (as `attempt_specs` would build them), for the caller to check further."""
     errors = schema.validate(order, schema.load_schema("order"))
     if errors:
         raise GimgError("order.invalid", errors=errors)
     paths.check_key(order["key"])
-    profile_cfg = _profile(projects.get(project)["config"], order["profile"])
+    found = projects.get(project)
+    profile_cfg = _profile(found["config"], order["profile"])
     _check_text(profile_cfg, order["profile"], order.get("text", {}))
+    init = order.get("initImage")
+    if init is not None and not paths.inside(found["root"], init).is_file():
+        raise GimgError("order.init_image_missing", path=init)
     candidate = {"prompt": order["prompt"], "references": list(order.get("references", [])),
                  "params": copy.deepcopy(order.get("params", {})), "seed": order.get("seed"),
                  "draft": bool(order.get("draft", False)), "initImage": order.get("initImage"),
