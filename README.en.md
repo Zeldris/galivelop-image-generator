@@ -154,11 +154,14 @@ python3 -m gimg order fail my-project covers/lighthouse portada 3 --reason horiz
 python3 -m gimg troubleshoot add my-project covers/lighthouse portada --problem "..."   # resets the counter; list | extend
 python3 -m gimg attempt new my-project covers/lighthouse portada --subject "..."   # rebuilds the prompt (--clean-zone)
 python3 -m gimg brand matte logo.png                  # removes the flat background: logo-alpha.png (the original is untouched)
-python3 -m gimg brand trace logo-alpha.png --mode color|mono|silhouette   # PNG to SVG (--palette, --colors, --matte)
+python3 -m gimg brand fit banda.png -o banda-fit.png --anchor right --min-x 1000   # reframes: the motif falls in the zone, the rest is paper with feathered edges (--max-x, --margin, --paper, --tol, --feather, --feather-y, --max-scale, --json)
+python3 -m gimg brand trace logo-alpha.png --mode color|mono|silhouette   # PNG to SVG (--palette, --colors, --matte, --ink-only [--paper #HEX]; in mono, without transparency, paper is every color covering >= 20 % of the border and the rest is ink; with a dark frame filling the border, remove the background first with --matte or use color mode: the CLI does not pick the ink, only the API `ink=` does)
 python3 -m gimg brand wordmark TARKOR --font Cinzel.ttf -o wordmark.svg   # the name as paths, no <text> (--weight, --spacing)
 python3 -m gimg brand lockup emblema.svg wordmark.svg --layout h|v   # emblem and wordmark in one SVG (--cap, --gap, --width, --margin, --color, -o)
+python3 -m gimg brand overlay base.svg motivo.svg -o salida.svg   # the motif centered over the base (--fit 0.5, --box x,y,w,h, --recolor #HEX|currentColor, --skip-rect)
 python3 -m gimg brand md my-project --write hoja.md   # hoja.md block generated from the brand sheet; --check FILE checks it
 python3 -m gimg brand square ig.svg --fill '#7C5CD6' --ink '#fbfcfd' --png 512,128,32   # the symbol: square with a 28/128 chamfer and the drawing in one ink (--chamfer, --pad, -o, --force)
+python3 -m gimg brand rose -o rosa.svg --png rosa.png   # compass rose drawn by code, a single stroke width (--points 4|8|16, --size, --stroke, --ink, --accent, --paper, --no-ring, --ticks, --margin; currentColor in --ink and --accent gives a single ink)
 python3 -m gimg brand system emblema.png --name Tarkor --font Cinzel.ttf --out-dir marca/   # the seven files of the logo system (--weight, --spacing, --palette, --colors, --text, --cap, --gap, --width, --margin, --mono for a one-ink lockup, --force overwrites)
 python3 -m gimg doctor                                # checks the engine, models and tools (--verify)
 python3 -m gimg serve                                 # local service on 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
