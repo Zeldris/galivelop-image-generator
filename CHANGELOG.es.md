@@ -18,6 +18,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Una tanda fallada con «otro» muestra la nota escrita en su cabecera.
+- Los chips de modo de las tarjetas se actualizan al cambiar el modo del pedido, y ↑/↓ en la galería siguen las filas aunque haya cabeceras de tanda.
+- Mantener pulsada la N ya no descarta sin motivo desde el diálogo de motivo.
+- Si el pedido no se recarga tras apuntar una fila de troubleshooting, el formulario se retira y no se puede duplicar la fila.
 - `gimg order submit` (y la API) rechazan un `initImage` que no existe (`order.init_image_missing`) en vez de fallar al generar.
 - Lint de prompt: una abreviatura (`e.g.`) en la frase de paleta ya no hace que un hex que falta se busque en frases anteriores.
 - Pedidos de marca: dos intentos a la vez ya no pierden un cambio de modo; el límite de fallos que se ve y se aplica sigue a `brand.failureLimit`; `gimg order fail` dice cuándo queda permitida una tanda más; `by`/`redesign` en blanco de una fila de troubleshooting cuentan como ausentes.
