@@ -361,6 +361,7 @@
   "cli.out.grade_none": "sin nota",
   "cli.out.grade_trait": "  {id}: {score} (valor {value}, peso {weight})",
   "cli.out.grade_unmeasured": "  {id}: No medido",
+  "grade.missing_reference": "aviso: no está la referencia «{path}» de la hoja del proyecto «{project}»; se puntúa sin ella",
   "cli.out.grade_group_approved": "Aprobadas ({count})",
   "cli.out.grade_group_discarded": "Descartes ({count})",
   "cli.out.grade_summary": "  mínimo {min}, mediana {median}",

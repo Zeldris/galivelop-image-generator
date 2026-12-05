@@ -361,6 +361,7 @@
   "cli.out.grade_none": "no grade",
   "cli.out.grade_trait": "  {id}: {score} (value {value}, weight {weight})",
   "cli.out.grade_unmeasured": "  {id}: Not measured",
+  "grade.missing_reference": "warning: reference \"{path}\" of the sheet of project \"{project}\" is missing; grading without it",
   "cli.out.grade_group_approved": "Approved ({count})",
   "cli.out.grade_group_discarded": "Discarded ({count})",
   "cli.out.grade_summary": "  minimum {min}, median {median}",
