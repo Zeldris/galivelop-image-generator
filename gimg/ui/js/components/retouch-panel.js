@@ -39,6 +39,10 @@ export function retouchPanel(ctx, { onSubmit }) {
       b.title = ctx.blocked || '';
       if (wait && builder) b.setAttribute('aria-describedby', builder.reasonId); else b.removeAttribute('aria-describedby');
     }
+    if (toFree) { // el prompt montado solo es el de lo escrito tras la respuesta de la comprobación
+      toFree.disabled = !s || !['ready', 'blocked'].includes(s.status);
+      if (toFree.disabled) toFree.setAttribute('aria-describedby', builder.reasonId); else toFree.removeAttribute('aria-describedby');
+    }
     dirty.hidden = !brandChanged() && prompt.value === (order.prompt || '') && negative.value.trim() === (order.negative || '');
   };
   const builder = brandMode
@@ -86,7 +90,7 @@ export function retouchPanel(ctx, { onSubmit }) {
   const spec = (extra = {}) => {
     const s = { count: 1, ...extra };
     if (builder) {
-      const b = builder.state();
+      const b = s.mode === 'free' ? order : builder.state(); // al pasar a libre no van ni sujeto ni zona
       if (b.subject !== (order.subject || '')) s.subject = b.subject;
       if (b.cleanZone !== (order.cleanZone || '')) s.cleanZone = b.cleanZone;
     } else {
@@ -115,16 +119,16 @@ export function retouchPanel(ctx, { onSubmit }) {
     seed.value = base + n - 1;
     onSubmit(spec({ count: n, seed: base }));
   } }, h('span', {}, '▶▶ ', t('ui.retouch.batch', { n: count.value })), etaSpan(ctx, Number(count.value) || 3));
-  sendable.push(another, batch);
-  syncButtons();
   const toFree = brandMode
     ? h('button.btn', { type: 'button', data: { slot: 'to-free' }, onclick: async () => {
       const built = builder.state().prompt;
       if (!built) { builder.focusField('subject'); return; }
       if (!await confirmAction({ title: t('ui.retouch.toFree'), message: t('ui.retouch.toFreeConfirm'), confirmLabel: t('ui.retouch.toFreeDo'), opener: toFree })) return;
-      onSubmit({ count: 1, mode: 'free', prompt: built, ...(seed.value === '' ? {} : { seed: Number(seed.value) }) });
+      onSubmit(spec({ mode: 'free', prompt: built, ...(seed.value === '' ? {} : { seed: Number(seed.value) }) }));
     } }, t('ui.retouch.toFree'))
     : null;
+  sendable.push(another, batch);
+  syncButtons();
   count.addEventListener('input', () => { replace(batch, h('span', {}, '▶▶ ', t('ui.retouch.batch', { n: count.value })), etaSpan(ctx, Number(count.value) || 3)); });
 
   const node = h('section.card', { aria: { labelledby: 'retouch-h' } },
@@ -179,10 +183,14 @@ export function retouchPanel(ctx, { onSubmit }) {
       if (builder) builder.focusField('subject'); else prompt.focus();
     },
     /** Encola otra semilla con los parámetros de un intento (Variar). */
-    vary(attempt) {
+    async vary(attempt) {
       this.load(attempt);
       const next = Number(attempt.seed) + 1;
       seed.value = next;
+      if (builder) { // en marca, como los botones: solo con la comprobación de lo recién cargado en verde
+        await builder.flush();
+        if (builder.state().status !== 'ready') return;
+      }
       onSubmit(spec({ seed: next }));
     },
     /** Cambió la elegida: el selector de plantilla pasa a la de la elegida, salvo que la persona lo haya tocado. */
