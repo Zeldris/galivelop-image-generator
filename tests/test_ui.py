@@ -215,8 +215,10 @@ class ReviewFixes(unittest.TestCase):
         self.assertIn("composeError.templateId", slots)
         self.assertIn("list.length < 2", slots)
         self.assertIn("templateSlot(ctx, attempt)", read(UI / "js" / "components" / "attempt-card.js"))
+        # la tarjeta y la comparación comparten `measureSlot`, que es quien llama a `measureFor`
+        self.assertIn("measureFor(ctx,", read(UI / "js" / "components" / "attempt-card.js"))
         for name in ("attempt-card.js", "compare-view.js"):
-            self.assertIn("measureFor(ctx,", read(UI / "js" / "components" / name))
+            self.assertIn("measureSlot(ctx,", read(UI / "js" / "components" / name))
         self.assertIn("s.template = template.value", read(UI / "js" / "components" / "retouch-panel.js"))
         self.assertIn("api.templates(project, profile)", read(UI / "js" / "components" / "order-view.js"))
         self.assertNotIn("templateSoon", "".join(read(f) for f in JS))

@@ -4,12 +4,21 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** recalcular la nota («Calcular»/«Recalcular»), juicio
+  «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
+  en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
+  llega por `discard-proposal` y queda en caché por pedido.
+- **Leves de la interfaz de la nota (2026-12-05):** `api-mock.js:73` el intento 2 dice 8,1 y sus rasgos dan 9,3; el mock
+  no trae `scoreFailed` ni `sheetVersion`; «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
+  entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
+- **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
+  el patrón en su propia orden.
 - **Leves de la revisión del bloque de `nota-090` (2026-12-05):** `cli.py` calibra con `grade.PASS_SCORE` y el descarte usa
   `brand.discardBelow` (el 7 está además en `orders.DISCARD_BELOW`; con `--project` debería usarse `discardBelow`); la
   docstring de `orders.set_state` y el CHANGELOG dicen que el motivo se conserva al restaurar y `mark` lo borra;
   `orders.check_reason` acepta `trait: score` del cliente sin texto o con texto no numérico (la interfaz lo muestra como
   «nota baja» y el texto desaparece); `worker.py`: `score.sheetVersion` copia la del intento aunque se puntúa con la hoja
-  actual, la entrada se marca hecha antes de puntuar (si el proceso muere no se puntúa nunca), los borradores también
+  actual, los borradores también
   puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
   movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
   la calibración imprime «separa: no» cuando nada tuvo nota; el camino `need_palette=True` de `grade.py` no se usa;
