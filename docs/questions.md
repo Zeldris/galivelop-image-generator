@@ -74,3 +74,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: escribirlos ya y encolarlos detrás de lo que hay, con la cola en pausa
 - Answer: ok
 - Answered: 2026-12-05
+
+## Q-9
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: ¿Apruebas los monogramas GVT (fila 59) y GVA (fila 62), nota 8,5, hoja en piloto/portal-marca/portal-web-final/59-62-monogramas-hoja.png?
+- Recommendation: aprobarlos como están (puntas rectas) y copiarlos al Portal
