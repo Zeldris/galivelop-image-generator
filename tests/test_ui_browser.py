@@ -1199,7 +1199,9 @@ class BrandPromptHeld(OrderPages):
     KEYS = ("portada/v1", "portada/f1")
     HOLD = """(() => { window.__held = []; window.__posts = []; const real = window.fetch.bind(window);
         window.fetch = (u, o) => { const path = new URL(String(u.url || u), location.href).pathname; // sin `?lang=`
-            if (o && o.method === 'POST' && path.endsWith('/attempts')) window.__posts.push(JSON.parse(o.body));
+            if (o && o.method === 'POST' && path.endsWith('/attempts')) {
+                window.__posts.push(JSON.parse(o.body));
+                return real(u, o).then((r) => { window.__status = r.status; return r; }); }
             if (path.endsWith('/brand/prompt')) return new Promise((ok) => window.__held.push((r) => ok(r || real(u, o))));
             return real(u, o); };
         window.__release = (body) => window.__held.splice(0).forEach((f) => f(body
@@ -1264,7 +1266,9 @@ class BrandPromptHeld(OrderPages):
                          ("free", "blurry", 9, False, 1), body)
         self.assertIn("at dawn", body["prompt"])
         self.assertNotIn("subject", body)
-        self.page.wait("document.querySelector('.order-status [data-mode]').dataset.mode === 'free'")
+        self.page.wait("window.__status")  # the server's answer; the order page only repaints when an entry ends
+        self.assertLess(self.js("window.__status"), 300, "the server refused the free body")
+        self.assertEqual(self.data("portada/f1")["mode"], "free")
         self.no_problems()
 
     def new_order(self):
