@@ -185,8 +185,9 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 
 - **Propósito:** aplicar desde la interfaz la regla «tras 2-3 intentos fallidos, troubleshooting y rediseño», sin
   que dependa de la memoria de nadie.
-- **Qué cuenta como fallo:** una tanda de marca **terminada** sin ningún intento válido: todos bajo el umbral, o la
-  persona pulsa «Ninguno vale» en la cabecera de la tanda (con motivo). Un fallo técnico o una cancelación no cuentan.
+- **Qué cuenta como fallo:** una tanda de marca sin ningún intento válido: con la nota calibrada, ninguno llega a 5
+  (sin depender del orden; sin calibrar la nota es informativa; persona, 2026-12-05, Q-18/19), o la persona pulsa
+  «Ninguno vale» en la cabecera de la tanda (con motivo). Un fallo técnico o una cancelación no cuentan.
   El contador es por pedido y por sujeto: lo pone a cero un rediseño apuntado o una elección.
 - **Contenido:**
   - **Marcador** en la cabecera del pedido, junto al título: «Fallos 2 de 3 ■■□», con texto siempre. En la lista de

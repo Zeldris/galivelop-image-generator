@@ -19,8 +19,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
   el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
 - Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
-  el motivo y el comentario se conservan). Una nota menor de 5 suma un fallo al pedido (una vez por tanda, motivo
-  `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
+  el motivo y el comentario se conservan). Con la nota calibrada (`brand.gradeCalibrated`; sin calibrar es informativa),
+  una tanda sin ningún intento de 5 o más suma un fallo al pedido (una vez por tanda, motivo `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
   defecto) funciona sin calibrar: decide la persona.
 - Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
   `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta

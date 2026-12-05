@@ -224,12 +224,12 @@ curl -s -X POST -H 'Content-Type: application/json' \
 attempts (not the chosen one: `order.discard_chosen`), marks the batch `failed` with its `reason` and adds one failure to the order. Body:
 `{"reason": {"trait": "<trait of the sheet or other>", "text": "note"}}` (`other` needs `text`; the traits are those of the
 sheet's `acceptance.traits` and `acceptance.unmeasured`). Response: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Only brand orders count: the failure by hand and a grade under 5 add; a technical failure of the
+"troubleshooting": {"state", "row?"}}`. Only brand orders count: the failure by hand adds and so does, with a calibrated grade, a batch with no attempt reaching 5; a technical failure of the
 engine or a cancellation does not. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
 order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
-An attempt with a grade under 5 adds one failure (once per batch, reason `score`). Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`).
+Failure by grade: only with `brand.gradeCalibrated: true` (uncalibrated, a low grade is informative), an attempt graded under 5 adds one failure if no attempt of its batch reaches 5 (once per batch, reason `score`); an attempt of 5 or more that comes later in the batch takes it back and puts the counter to zero. Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`) and, when that failure is the one reaching the limit, they are still generated.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -265,7 +265,7 @@ the grade calibrated (`brand.gradeCalibrated: true`) **and** the switch on. gimg
 (`<data>/projects/<p>/settings.json`, never in the configuration or the sheet); while it has never been toggled, the sheet's
 `acceptance.autoDiscard` applies. `below` is the threshold (7, or `brand.discardBelow`). When on, the worker discards every brand
 attempt graded under `below` (reason `{"trait": "score", "text": "<grade>"}`), never the chosen one; an automatic discard does not
-count as a "whole batch discarded" (a grade under 5 still adds its failure). Errors: `project.unknown`.
+count as a "whole batch discarded" (the failure by grade of a batch with no attempt reaching 5 still counts). Errors: `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/auto-discard

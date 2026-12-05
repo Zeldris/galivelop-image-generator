@@ -94,7 +94,7 @@
         "gradeCalibrated": {
           "type": "boolean",
           "default": false,
-          "description": "The person confirmed the grade separates the approved images from the discarded ones (`gimg grade`): only then is the discard proposed (off by default)."
+          "description": "The person confirmed the grade separates the approved images from the discarded ones (`gimg grade`): only then does the automatic discard work and does a low grade add failures (off by default; the proposed discard does not wait for it)."
         },
         "discardBelow": {
           "type": "number",
