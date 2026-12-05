@@ -20,6 +20,7 @@ import { toast, toastError, toastOk } from './toast.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
+import { discardsSection, proposedIds, proposalActions, markProposed, applyProposal } from './discards.js';
 import { batchSpecOf, modeBadge, isBrand, isBlocked, blockedReason, failureMarker, failureNotice, modeChangeNotice } from './brand-order.js';
 
 const PENDING = ['queued', 'running'];
@@ -62,12 +63,18 @@ export async function orderView(host, route) {
   const title = h('div.page-head', {}, h('h1', {}, key), h('span.chip', {}, profile, profileCfg.width ? ` · ${profileCfg.width}×${profileCfg.height}` : ''),
     h('a.btn.btn-ghost', { href: to.project(project) }, '← ', t('ui.order.backToProject')));
   const statusHost = h('div.order-status');
-  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery), panel));
+  const discardsHost = h('div', { data: { slot: 'discards-host' } });
+  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
+  ctx.discardsUi = { open: false, errors: {}, toast: null }; // lo que la sección de descartes conserva entre repintados
+  ctx.proposal = null; // el descarte propuesto (GET …/discard-proposal): lo decide el servidor, aquí solo se pinta
+  const loadProposal = async () => { try { ctx.proposal = await api.discardProposal(project, profile, key); } catch { ctx.proposal = null; } };
+  loadProposal().then(() => { if (host.isConnected) paint(); });
 
   let retouch;
   let texts;
   const reload = async () => {
     try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return false; }
+    await loadProposal();
     paint();
     return true;
   };
@@ -88,7 +95,37 @@ export async function orderView(host, route) {
         if (!got) return;
         if (!got.none) reason = got;
       }
+      const prev = a.state || 'new';
+      const at = [...gallery.querySelectorAll('[data-kind]')].findIndex((c) => c.dataset.attempt === String(a.id));
       await api.mark(project, profile, key, a.id, st, reason);
+      if (st === 'discarded') { // sale de la galería y entra en «Descartes»: el aviso deja deshacerlo
+        if (ctx.discardsUi.toast) ctx.discardsUi.toast.remove();
+        ctx.discardsUi.toast = toast(t('ui.discards.discarded', { id: `q${a.id}` }), { action: { label: t('ui.discards.undo'), onclick: () => ctx.actions.restore(a, prev) } });
+      }
+      await reload();
+      if (st === 'discarded' && at >= 0 && !host.contains(document.activeElement)) { // su tarjeta ya no está: el foco, a la que ocupa su puesto
+        const cards = [...gallery.querySelectorAll('[data-kind]')];
+        const next = cards[Math.min(at, cards.length - 1)] || discardsHost.querySelector('summary');
+        if (next) next.focus();
+      }
+    }),
+    /** «Recuperar» (o «Deshacer» del aviso): el intento vuelve a `st` y el servidor devuelve su imagen a `attempts/`.
+        Un error se queda escrito en su tarjeta de descartes, con la ruta. */
+    restore: async (a, st = 'new') => {
+      try { await api.mark(project, profile, key, a.id, st); } catch (e) {
+        ctx.discardsUi.errors[a.id] = describeError(e, t);
+        ctx.discardsUi.open = true;
+        paint();
+        return;
+      }
+      delete ctx.discardsUi.errors[a.id];
+      await reload();
+      const back = gallery.querySelector(`[data-attempt="${a.id}"]`);
+      if (back && !host.contains(document.activeElement)) back.focus(); // el foco sigue a la tarjeta recuperada
+    },
+    applyProposal: guard(async () => {
+      const res = await applyProposal(project, profile, key);
+      toastOk(t('ui.proposal.done', { n: res && res.attempts ? res.attempts.length : 0 }));
       await reload();
     }),
     failBatch: guard(async (id, opener = null) => {
@@ -294,11 +331,17 @@ export async function orderView(host, route) {
     const attempts = ctx.attemptsSorted || [];
     const loose = ctx.loose || [];
     const wanted = [];
+    const proposed = proposedIds(ctx.proposal);
+    let offered = false; // «Descartar los N» ya está en una cabecera
+    // los descartados salen de la galería y van a su sección plegada, al final (§2.4), el más reciente primero
+    const discarded = attempts.filter((a) => a.state === 'discarded' && a.id !== order.chosen)
+      .sort((a, b) => String(b.discardedAt || '').localeCompare(String(a.discardedAt || '')) || b.id - a.id);
+    section(discardsHost, JSON.stringify([discarded, ctx.discardsUi.errors, Boolean(ctx.sheet)]), () => discardsSection(ctx, discarded));
     const cardOf = (a) => {
       const { note, ...rest } = a; // la nota la escribe la propia tarjeta: no cuenta como cambio
       const st = stateOf(order, a);
       const compared = ctx.compare.includes(a.id);
-      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked]), make: () => attemptCard(ctx, a) };
+      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id)]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
     };
     const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, order.mode, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
     // la elegida, fijada arriba del todo; luego una sección por tanda (la más nueva primero) y, al final, lo que no tiene tanda
@@ -312,9 +355,16 @@ export async function orderView(host, route) {
         const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !head.pending && sec.attempts.length > 0
           && !sec.attempts.some((a) => a.id === order.chosen);
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
-        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), Boolean(head.actions.length)]), make: () => batchHead(ctx, head) });
+        // descarte propuesto (§2.4): cuántos de la tanda están bajo el umbral; «Descartar los N» va una sola vez, en la
+        // primera tanda que tenga alguno, con el total del pedido (el servidor descarta todos los propuestos a la vez)
+        const mine = sec.attempts.filter((a) => proposed.has(a.id) && a.state !== 'discarded').length;
+        const total = mine && !offered ? proposed.size : 0;
+        if (mine) offered = true;
+        head.actions.unshift(...proposalActions(mine, total, () => ctx.actions.applyProposal()));
+        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), head.actions.length, mine, total]), make: () => batchHead(ctx, head) });
       }
       const rest = sec.attempts.filter((a) => a !== chosen); // la elegida ya está fijada arriba
+      for (let i = rest.length - 1; i >= 0; i -= 1) if (rest[i].state === 'discarded') rest.splice(i, 1); // los descartados, en su sección
       // dentro de una tanda, por nota descendente (sin nota, al final); a igual nota, el orden que traían (el más nuevo primero)
       const grade = (a) => (a.score && Number.isFinite(a.score.value) ? a.score.value : -1);
       if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));
