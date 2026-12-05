@@ -155,3 +155,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: dejarlo para la versión siguiente; falta el backend
 - Answer: ok
 - Answered: 2026-12-05
+
+## Q-18
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-05
+- Question: El fallo por nota depende hoy del orden: la tanda [8, 3] suma un fallo y sale «fallida» aunque tenga un 8; la [3, 8] acaba a cero. ¿Cómo debe contar?
+- Recommendation: que una tanda solo falle por nota si ninguno de sus intentos llega a 5 (un intento bueno posterior de la misma tanda quita el fallo)
+
+## Q-19
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-05
+- Question: Sin calibrar, una nota menor de 5 ya suma fallos y puede bloquear un pedido (así lo dice el plan: «desde que exista la nota»). ¿Se mantiene?
+- Recommendation: que la nota menor de 5 solo sume al contador con la nota calibrada (brand.gradeCalibrated); antes, informativa
+
+## Q-20
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-05
+- Question: El plan pide nota informativa en lo libre de un proyecto con hoja y no está hecha. ¿Entra en la 0.9.0 o se aplaza?
+- Recommendation: dejarla para la 0.10.0 y apuntarla en pendientes
