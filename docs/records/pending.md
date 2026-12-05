@@ -4,6 +4,19 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** `cli.py` calibra con `grade.PASS_SCORE` y el descarte usa
+  `brand.discardBelow` (el 7 está además en `orders.DISCARD_BELOW`; con `--project` debería usarse `discardBelow`); la
+  docstring de `orders.set_state` y el CHANGELOG dicen que el motivo se conserva al restaurar y `mark` lo borra;
+  `orders.check_reason` acepta `trait: score` del cliente sin texto o con texto no numérico (la interfaz lo muestra como
+  «nota baja» y el texto desaparece); `worker.py`: `score.sheetVersion` copia la del intento aunque se puntúa con la hoja
+  actual, la entrada se marca hecha antes de puntuar (si el proceso muere no se puntúa nunca), los borradores también
+  puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
+  movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
+  la calibración imprime «separa: no» cuando nada tuvo nota; el camino `need_palette=True` de `grade.py` no se usa;
+  los textos de `gimg grade` dicen «nota sin nota»; un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
+  de la hoja (y sin referencias queda sin nota); parte de `HostilePaths` (`tests/test_discard.py`) no llega a la guardia
+  D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
+  ni `modify_moving`.
 - **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
 - **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59 aprobado; 62 es GVADE (62c, aprobado); GVA pasa a Artifacts; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
