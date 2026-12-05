@@ -86,7 +86,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-10
 - Refs: hojas-repos
-- Status: open
+- Status: answered
 - Asked: 2026-12-05
 - Question: ADE: ¿monograma GVADE en una línea (62b, 8,5) o en dos, GV sobre ADE (62c)? Hoja en piloto/portal-marca/portal-web-final/62b-gvade-hoja.png
 - Recommendation: la de dos líneas (62c) como icono
+- Answer: 62c
+- Answered: 2026-12-05
