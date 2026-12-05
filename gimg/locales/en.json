@@ -586,6 +586,8 @@
   "ui.order.refresh": "Refresh",
   "ui.order.noAttempts": "No attempts yet.",
   "ui.order.noAttemptsHint": "“Another seed” or “N in a row” in the right panel queue the first ones.",
+  "ui.order.allDiscarded": "Every attempt is discarded.",
+  "ui.order.allDiscardedHint": "Restore any of them in “Discards” at the end, or queue more in the right panel.",
   "ui.order.undo": "Undo",
   "ui.order.undone": "Undone: the chosen one is {id} again",
   "ui.order.chosenToast": "q{id} chosen and delivered",
