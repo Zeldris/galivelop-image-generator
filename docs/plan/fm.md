@@ -126,6 +126,7 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    (0.9.0/F6, con la bandeja). «Una tanda más»: una sola vez por ciclo de fallos (`order.extend_used`).
    **Para 0.9.0 (aprobado el 2026-12-05):** pruebas de navegador en la Deck: traer el soporte de Firefox por BiDi
    (`0fc31f4`; le falta `BidiPage.close`), porque `tests/browser.py` solo busca Chrome y aquí se saltan.
+   **Hecho (2026-12-05, `90118ba`).**
    **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
    `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
    petición y conserva el primero (confirmar si se quiere).
