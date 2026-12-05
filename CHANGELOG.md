@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Problem notice no longer reads «Something failed:», the row count has a singular form, `aria-live` moves to a small
   status region and the known row shows as «key @ profile».
 - In Firefox, Enter on an attempt card opened the viewer and closed it at once.
+- Discarding an attempt and undoing it at once could make its measure fail with an error.
 
 ## [0.8.1] - 2026-12-05
 

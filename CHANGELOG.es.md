@@ -36,6 +36,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
   fila conocida se muestra como «clave @ perfil».
 - En Firefox, Intro sobre una tarjeta de intento abría el visor y lo cerraba en el acto.
+- Descartar un intento y deshacerlo enseguida podía hacer fallar su medida con un error.
 
 ## [0.8.1] - 2026-12-05
 

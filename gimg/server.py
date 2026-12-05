@@ -879,7 +879,7 @@ def attempt_measure(req):
                 result = measure.measure(path, brand.get("palette") or None, (), zone, text)
                 break
             except GimgError as exc:
-                if exc.code not in ("measure.tool_failed", "measure.unreadable") or path.is_file() or not tries:
+                if exc.code not in ("measure.tool_failed", "measure.unreadable") or not tries:  # the file may be back already
                     raise
                 time.sleep(0.05)
                 path = _guarded(lambda: find(q["p"], q["key"], q["profile"], _attempt_of(req)[1]))
