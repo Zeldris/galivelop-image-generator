@@ -853,11 +853,11 @@ def _measure(args, out: _Out) -> None:
                  mean=c["mean"], p10=c["p10"], p90=c["p90"], worst=c["worst"])
 
 
-def _grade_inputs(args) -> tuple:
+def _grade_inputs(args, lang=None) -> tuple:
     """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
     palette = args.palette.split(",") if args.palette else None
     if args.project:
-        return grade.project_inputs(args.project, palette, list(args.ref))
+        return grade.project_inputs(args.project, palette, list(args.ref), need_palette=False, lang=lang)
     return palette, list(args.ref), None
 
 
@@ -894,7 +894,7 @@ def _grade_group(out: _Out, head: str, files, palette, refs, traits, good) -> di
 def _grade(args, out: _Out) -> None:
     if not (args.images or args.approved or args.discarded):
         raise GimgError("cli.grade_no_input")
-    palette, refs, traits = _grade_inputs(args)
+    palette, refs, traits = _grade_inputs(args, out.lang)
     limit = grade.PASS_SCORE
     results = [grade.grade(i, palette, refs, traits) for i in args.images]
     calibrating = bool(args.approved or args.discarded)

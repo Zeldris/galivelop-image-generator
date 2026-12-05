@@ -13,7 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `gimg grade IMAGE... [--project P | --palette HEX,...] [--ref IMG]` grades 0-10 (CIEDE2000 palette, luminance,
   saturation, frame and engraving) with a breakdown and «Not measured»; `--approved DIR --discarded DIR` calibrates and
-  says whether the grade separates. Provisional thresholds, to be calibrated.
+  says whether the grade separates. There is a grade only if the palette or a reference trait was measured (weight
+  above 0): the frame alone does not grade. Provisional thresholds, to be calibrated.
 - The worker grades every attempt of a brand order when it finishes (raw image, palette and acceptance of the project) and
   stores `score` (`value`, breakdown, `unmeasured`, `sheetVersion`) on the attempt; a grade of 9 or more stops the rest
   of its batch. Best effort: a grading failure is printed and never fails the entry.

@@ -9,11 +9,13 @@ Stdlib plus ``ffmpeg``/``ffprobe`` (through `measure`); the image is only read. 
 - ``engraving``: closeness of the edge density (share of pixels whose luminance gradient exceeds `EDGE_GRAD`) to the
   median of the references (no references: unmeasured).
 
-Grade = 10 * sum(weight * value) / sum(weight) over the measured traits; no trait measured: ``None``.
+Grade = 10 * sum(weight * value) / sum(weight) over the measured traits. There is a grade only if ``palette`` or a
+reference trait (`ANCHORED`) was measured with weight > 0; otherwise ``None`` (``frame`` alone says nothing of the brand).
 """
 from __future__ import annotations
 
 import statistics
+import sys
 
 from . import measure
 from .measure import image_size, parse_hex, pixels, rgb_lab, signalstats
@@ -32,6 +34,7 @@ EDGE_TOL = 0.15      # a calibrar: edge density difference that gives value 0
 PASS_SCORE = 7.0     # a calibrar: grade from which an image counts as good (approved >= it, discards < it)
 
 TRAITS = ("palette", "luminance", "saturation", "frame", "engraving")
+ANCHORED = ("palette", "luminance", "saturation", "engraving")  # measured against the brand
 
 
 def ciede2000(lab1, lab2) -> float:
@@ -129,10 +132,10 @@ def _near(value, target, tol) -> float:
     return 1 - min(1.0, abs(value - target) / tol)
 
 
-def project_inputs(name, palette=None, refs=None, need_palette=True) -> tuple:
+def project_inputs(name, palette=None, refs=None, need_palette=True, lang=None) -> tuple:
     """``(palette, refs, traits)`` for grading against project `name`: the given `palette` and `refs` first, then the
-    project's ``brand.palette`` (missing: an error, unless `need_palette` is false) and the ``acceptance`` of its sheet (traits, references inside the project)."""
-    from . import brandsheet, paths, projects
+    project's ``brand.palette`` (missing: an error, unless `need_palette` is false) and the ``acceptance`` of its sheet (traits, references inside the project that owns them; a missing one is warned about on stderr)."""
+    from . import brandsheet, i18n, paths, projects
     from .errors import GimgError
     project = projects.get(name)
     refs = list(refs or ())
@@ -143,13 +146,18 @@ def project_inputs(name, palette=None, refs=None, need_palette=True) -> tuple:
         palette = brand_cfg.get("palette") or None
     traits = None
     if brand_cfg.get("sheet"):
-        acc = brandsheet.resolve(name).get("acceptance") or {}
+        resolved = brandsheet.resolve(name)
+        acc = resolved.get("acceptance") or {}
         traits = acc.get("traits") or None
-        if not refs:
-            for ref in acc.get("references") or ():
-                path = paths.inside(project["root"], ref)
+        if not refs and acc.get("references"):
+            owner = resolved["origin"]["acceptance.references"]["project"]  # inherited ones live in its root
+            root = projects.get(owner)["root"]
+            for ref in acc["references"]:
+                path = paths.inside(root, ref)
                 if path.is_file():
                     refs.append(str(path))
+                else:
+                    print(i18n.t("grade.missing_reference", lang, project=owner, path=ref), file=sys.stderr)
     return palette, refs, traits
 
 
@@ -189,6 +197,6 @@ def grade(image, palette=None, refs=(), traits=None) -> dict:
             measured.append({"id": tid, "value": round(value, 3), "weight": weight, "score": round(10 * value, 1)})
     total = sum(t["weight"] for t in measured)
     score = None
-    if measured:
-        score = round(10 * sum(t["weight"] * t["value"] for t in measured) / total, 1) if total else 0.0
+    if any(t["id"] in ANCHORED and t["weight"] > 0 for t in measured):
+        score = round(10 * sum(t["weight"] * t["value"] for t in measured) / total, 1)
     return {"image": str(image), "score": score, "traits": measured, "unmeasured": unmeasured}

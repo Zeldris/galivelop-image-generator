@@ -4,13 +4,16 @@ CIEDE2000 is pure maths (pairs of Sharma et al. 2005); the rest runs `ffmpeg` on
 without it, except in the CI (same pattern as `tests/test_measure.py`). Every failing case checks the code."""
 import io
 import json
+import os
 import shutil
 import subprocess
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
-from gimg import cli, grade
+from gimg import brandsheet, cli, grade
 from gimg.errors import GimgError
+from tests.test_brandsheet import PORTAL, Env
 from tests.test_measure import Base, CON_FFMPEG, color_png, half_png
 
 SHARMA = [
@@ -64,7 +67,13 @@ class GradeTests(Base):
         res = grade.grade(img)
         self.assertEqual(res["unmeasured"], ["palette", "luminance", "saturation", "engraving"])
         self.assertEqual([t["id"] for t in res["traits"]], ["frame"])
-        self.assertEqual(res["score"], 10.0)
+        self.assertIsNone(res["score"])  # the frame alone is no grade
+
+    def test_pesos_cero_en_lo_anclado_no_dan_nota(self):
+        img = self.tmp / "gris.png"
+        color_png(img, "gray")
+        self.assertIsNone(grade.grade(img, traits={"frame": 0, "palette": 100})["score"])
+        self.assertIsNone(grade.grade(img, palette=["#808080"], traits={"frame": 1, "palette": 0})["score"])
 
     def test_nada_medido_nota_none(self):
         img = self.tmp / "gris.png"
@@ -76,7 +85,7 @@ class GradeTests(Base):
     def test_id_desconocido_va_a_no_medidos(self):
         img = self.tmp / "gris.png"
         color_png(img, "gray")
-        res = grade.grade(img, traits={"frame": 1, "mística": 5})
+        res = grade.grade(img, palette=["#808080"], traits={"palette": 1, "mística": 5})
         self.assertEqual(res["unmeasured"], ["mística"])
         self.assertEqual(res["score"], 10.0)
 
@@ -103,8 +112,8 @@ class GradeTests(Base):
         con, sin = self.tmp / "marco.png", self.tmp / "liso.png"
         framed_png(con)
         half_png(sin, "gray", "gray", "64x64")
-        self.assertEqual(grade.grade(con, traits={"frame": 1})["score"], 0.0)
-        self.assertEqual(grade.grade(sin, traits={"frame": 1})["score"], 10.0)
+        self.assertEqual(grade.grade(con, traits={"frame": 1})["traits"][0]["value"], 0.0)
+        self.assertEqual(grade.grade(sin, traits={"frame": 1})["traits"][0]["value"], 1.0)
 
     def test_grabado_cerca_y_lejos_de_la_mediana(self):
         rayas, lisa = self.tmp / "rayas.png", self.tmp / "lisa.png"
@@ -145,7 +154,7 @@ class CliTests(Base):
         color_png(img, "red")
         code, out, _ = self.run_cli("grade", str(img), "--lang", "es")
         self.assertEqual(code, 0)
-        self.assertIn("nota 10.0", out)
+        self.assertIn("nota sin nota", out)
         self.assertIn("No medido", out)
 
     def test_aprobadas_y_descartes(self):
@@ -184,6 +193,70 @@ class CliTests(Base):
         code, _, err = self.run_cli("grade", "--approved", str(self.tmp / "nada"), "--lang", "en")
         self.assertNotEqual(code, 0)
         self.assertIn("is not a folder", err)
+
+
+class ProjectInputsTests(Env):
+    def family(self, refs=("refs/q311.png",)):
+        """`dev` inherits the acceptance (and its references) of `portal`; neither of the two gets a reference file."""
+        sheet = dict(PORTAL, acceptance={"traits": {"palette": 1}, "references": list(refs)})
+        parent = self.project("portal", sheet)
+        child = self.project("dev", {"schemaVersion": 1, "name": "dev", "extends": "portal"})
+        return parent, child
+
+    def inputs(self, name="dev"):
+        err = io.StringIO()
+        with redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+            refs = grade.project_inputs(name, need_palette=False)[1]
+        return refs, err.getvalue()
+
+    def test_inherited_references_resolve_in_the_owner_root(self):
+        parent, child = self.family()
+        for root in (parent, child):
+            (root / "refs").mkdir()
+        (parent / "refs" / "q311.png").write_bytes(b"x")
+        (child / "refs" / "other.png").write_bytes(b"x")
+        self.assertEqual(self.inputs(), ([str(parent / "refs" / "q311.png")], ""))
+
+    def test_a_missing_reference_is_warned_about(self):
+        self.family()
+        refs, err = self.inputs()
+        self.assertEqual(refs, [])
+        self.assertIn('reference "refs/q311.png" of the sheet of project "portal" is missing', err)
+
+    def test_hostile_references_are_refused_by_the_guard(self):
+        self.family()
+        real = brandsheet.resolve("dev")
+        for ref, code in (("a\nb.png", "path.control"), ("a\x00.png", "path.nul"), ("/etc/passwd", "path.absolute"),
+                          ("~/a.png", "path.tilde"), ("refs/../../a.png", "path.dotdot")):
+            hostile = dict(real, acceptance={"references": [ref]})  # past the schema: the guard itself
+            with self.subTest(ref=ref), mock.patch.object(brandsheet, "resolve", return_value=hostile):
+                with self.assertRaises(GimgError) as cm:
+                    self.inputs()
+                self.assertEqual(cm.exception.code, code)
+
+    def test_a_symlink_leaving_the_owner_root_is_refused(self):
+        parent, child = self.family()
+        (child / "fuera.png").write_bytes(b"x")  # inside the child, outside the owner of the reference
+        (parent / "refs").mkdir()
+        (parent / "refs" / "q311.png").symlink_to(child / "fuera.png")
+        with self.assertRaises(GimgError) as cm:
+            self.inputs()
+        self.assertEqual(cm.exception.code, "path.outside")
+
+    def test_cli_grades_a_project_without_brand_palette(self):
+        root = self.project("proj", rel=None)
+        path = root / "galivelop-images.json"
+        cfg = json.loads(path.read_text())
+        cfg.pop("brand", None)
+        path.write_text(json.dumps(cfg))
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(grade, "grade", return_value={"image": "x.png", "score": None, "traits": [],
+                                                             "unmeasured": ["palette"]}) as graded, \
+                redirect_stdout(out), redirect_stderr(err):
+            code = cli.main(["grade", "x.png", "--project", "proj", "--lang", "es"])
+        self.assertEqual((code, err.getvalue()), (0, ""))
+        self.assertIsNone(graded.call_args.args[1])
+        self.assertIn("palette: No medido", out.getvalue())
 
 
 if __name__ == "__main__":
