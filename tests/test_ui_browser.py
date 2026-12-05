@@ -1,14 +1,17 @@
-"""F4a: the web interface run for real in a headless Chrome over the DevTools protocol (tests/browser.py), against a
+"""F4a: the web interface run for real in a headless Firefox (WebDriver BiDi) or Chrome (DevTools protocol), against a
 real `gimg serve` (in a thread) on the fake engine, temporary folders and an example project. Nothing is generated: the
 fake engine writes placeholder images. Every scenario ends by asserting the page reported no exception, no console
-error, no CSP violation and no failed load. Skipped when no Chrome is found (see ``GIMG_TEST_CHROME``)."""
+error, no CSP violation and no failed load. The browser is chosen by tests/browser.py (the system's default; see
+``GIMG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
+import http.server
 import io
 import json
 import os
 import shutil
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -43,21 +46,53 @@ def run_cli(*argv):
     return out.getvalue()
 
 
-@unittest.skipUnless(browser.find_chrome(), "no Chrome/Chromium found (set GIMG_TEST_CHROME)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
 class BrowserLifetime(unittest.TestCase):
     def test_close_shuts_the_browser_down_even_outside_our_process_group(self):
-        # A flatpak or host Chrome is not in our process group: killpg alone left it running. After close(), its
-        # DevTools port must refuse new connections.
+        # A flatpak or host browser is not in our process group: killpg alone left it running. After close(), its
+        # remote debugging port must refuse new connections.
         b = browser.Browser()
         url = b.ws_url
         b.close()
         with self.assertRaises(OSError) as caught:
             browser.WebSocket(url, timeout=3).close()
         self.assertIsInstance(caught.exception, (ConnectionRefusedError, ConnectionResetError, TimeoutError),
-                              "the DevTools port still answers after close(): %r" % caught.exception)
+                              "the debugging port still answers after close(): %r" % caught.exception)
+
+    def test_the_page_reports_exceptions_csp_violations_and_failed_loads(self):
+        # every UI test ends with «no problems»: that only means something if this browser does report them
+        class Strict(http.server.BaseHTTPRequestHandler):  # a page of our own: no gimg data involved
+            def do_GET(self):
+                self.send_response(200 if self.path == "/" else 404)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Security-Policy", "default-src 'self'")
+                self.end_headers()
+                self.wfile.write(b"<!doctype html><link rel=icon href='data:,'><h1>strict</h1>")
+
+            def log_message(self, *args):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Strict)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        b = browser.Browser()
+        self.addCleanup(b.close)
+        page = b.new_page()
+        page.goto("http://127.0.0.1:%d/" % srv.server_port)
+        page.wait("document.querySelector('h1')")
+        b.take_problems()
+        page.evaluate("""(() => { setTimeout(() => { throw new Error('gimg-boom') }, 0);
+            const i = new Image(); i.src = 'http://example.invalid/csp.png';
+            return fetch('/nope-gimg').then(r => r.status) })()""")
+        page.pump(1)
+        found = "\n".join(b.take_problems())
+        for expected in ("gimg-boom", "nope-gimg", "example.invalid"):
+            self.assertIn(expected, found)
+        page.close()
 
 
-@unittest.skipUnless(browser.find_chrome(), "no Chrome/Chromium found (set GIMG_TEST_CHROME)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
 class UiBase(unittest.TestCase):
     """One server and one browser for the whole class; each test opens a fresh tab."""
 
@@ -138,13 +173,13 @@ class UiBase(unittest.TestCase):
         self.shut(self.page)
 
     def shut(self, page):
-        """Closes the tab itself (Chromium keeps it alive when only its socket closes), then the socket."""
+        """Closes the tab itself and forgets it."""
         page.close()
         if page in self.browser.pages:
             self.browser.pages.remove(page)
 
     def replace_page(self, width, height):
-        """Closes the current tab (not only its socket: Chromium keeps the tab alive) and opens one with that size."""
+        """Closes the current tab and opens one with that size."""
         self.shut(self.page)
         self.page = self.browser.new_page(width=width, height=height)
 
