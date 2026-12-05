@@ -1354,6 +1354,7 @@
   "ui.ts.extendTitle": "Una tanda más sin rediseñar",
   "ui.ts.extendMessage": "Se apunta en el pedido y se permite una sola tanda más; si vuelve a fallar, el pedido sigue en troubleshooting.",
   "ui.ts.saved": "Fila de troubleshooting apuntada. Escribe un sujeto nuevo.",
+  "ui.ts.savedStale": "La fila ya está apuntada, pero no se pudo recargar el pedido. Actualiza antes de seguir.",
   "ui.ts.extended": "Una tanda más permitida.",
   "ui.ts.extendedNotice": "Hay una tanda más disponible sin rediseñar. Si no sirve, el pedido sigue en troubleshooting.",
   "ui.ts.tableTitle": "Registro de troubleshooting",
