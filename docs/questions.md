@@ -92,3 +92,31 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: la de dos líneas (62c) como icono
 - Answer: 62c
 - Answered: 2026-12-05
+
+## Q-11
+- Refs: fix-0.8.1
+- Status: open
+- Asked: 2026-12-05
+- Question: Retro 2026-12-05: ¿aplico P1 (/code-review directo, sin gw-reviewer), P3 (filas fusionadas fuera de la tabla), P4 (leer-entero con fm.md y pending.md) y P5 (línea de worktrees)?
+- Recommendation: sí
+
+## Q-12
+- Refs: fix-0.8.1
+- Status: open
+- Asked: 2026-12-05
+- Question: P2: ¿aplico en 0.8.1 el repintado tras «Pasar a imagen libre» (await reload() en submit() de order-view.js)?
+- Recommendation: sí
+
+## Q-13
+- Refs: fix-0.8.1
+- Status: open
+- Asked: 2026-12-05
+- Question: P6: ¿traigo el soporte de Firefox por BiDi (0fc31f4) como tarea de 0.9.0?
+- Recommendation: sí
+
+## Q-14
+- Refs: fix-0.8.1
+- Status: open
+- Asked: 2026-12-05
+- Question: P7: ¿apunto para 0.10.0 un barrido de los dos leves de orders.py?
+- Recommendation: sí
