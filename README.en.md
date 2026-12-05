@@ -107,8 +107,8 @@ one is rejected) and the seed, `count` and model come from it when the order doe
 examples: the sheet and the project define them). Without `mode`, or with `"free"`, it is a free order
 like the one above. With `attempt new --mode free --prompt …` ("Switch to free image") a brand order becomes free, and
 that is recorded. Attempts come in **batches**, grouped by the queue and the gallery, which move or cancel as a whole.
-Failures are counted, by hand ("No" with a reason on a whole batch, or "None are good") and by grade (a grade
-under 5, at most one per batch): on the third in a row
+Failures are counted, by hand ("No" with a reason on a whole batch, or "None are good") and by grade (with a
+calibrated grade, a batch with no attempt reaching 5): on the third in a row
 (`brand.failureLimit`) the order is blocked until a troubleshooting row is written (`brand.troubleshootingMarkdown`),
 with "one more batch" only once per failure cycle.
 

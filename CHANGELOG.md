@@ -19,7 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   stores `score` (`value`, breakdown, `unmeasured`, `sheetVersion`) on the attempt; a grade of 9 or more stops the rest
   of its batch. Best effort: a grading failure is printed and never fails the entry.
 - Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back, and the
-  grade, reason and note stay). A grade under 5 adds one failure to the order (once per batch, reason `score`). The
+  grade, reason and note stay). With a calibrated grade (`brand.gradeCalibrated`; otherwise it is only informative), a
+  batch with no attempt reaching 5 adds one failure to the order (once per batch, reason `score`). The
   proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) works
   without calibration: the person decides.
 - Automatic discard per project, off by default (`GET`/`POST /api/projects/{p}/auto-discard`): it only works with

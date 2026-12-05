@@ -217,12 +217,12 @@ curl -s -X POST -H 'Content-Type: application/json' \
 intentos (el elegido no: `order.discard_chosen`), marca la tanda `failed` con su `reason` y suma un fallo al pedido. Cuerpo:
 `{"reason": {"trait": "<rasgo de la hoja u other>", "text": "nota"}}` (`other` necesita `text`; los rasgos son los de
 `acceptance.traits` y `acceptance.unmeasured` de la hoja). Respuesta: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca: suman el fallo a mano y una nota menor de 5; un fallo
+"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca: suman el fallo a mano y, con la nota calibrada, una tanda sin ningún intento de 5 o más; un fallo
 técnico del motor o una cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del
 proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
-Un intento con nota menor de 5 suma un fallo (una vez por tanda, motivo `score`). Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`).
+Fallo por nota: solo con `brand.gradeCalibrated: true` (sin calibrar, la nota baja es informativa), un intento con nota menor de 5 suma un fallo si ningún intento de su tanda llega a 5 (una vez por tanda, motivo `score`); un intento de 5 o más que salga después en la tanda lo retira y pone el contador a cero. Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`) y, si es ese fallo el que llega al límite, se siguen generando.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -258,7 +258,7 @@ solo con la nota calibrada (`brand.gradeCalibrated: true`) **y** el interruptor 
 datos (`<datos>/projects/<p>/settings.json`, nunca en la configuración ni en la hoja); si nunca se ha tocado, vale
 `acceptance.autoDiscard` de la hoja. `below` es el umbral (7, o `brand.discardBelow`). Encendido, el trabajador descarta cada intento
 de marca con nota menor que `below` (motivo `{"trait": "score", "text": "<nota>"}`), nunca el elegido; un descarte automático no
-cuenta como «tanda descartada entera» (una nota menor de 5 sí suma su fallo). Errores: `project.unknown`.
+cuenta como «tanda descartada entera» (el fallo por nota de una tanda sin ningún intento de 5 o más sí cuenta). Errores: `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/auto-discard

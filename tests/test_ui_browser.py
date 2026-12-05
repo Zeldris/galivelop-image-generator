@@ -1761,14 +1761,19 @@ class BrandScores(OrderPages):
     @classmethod
     def prepare(cls):
         cls.submit(cls.KEY, count=4, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        from gimg import failures
+        config = cls.root / "galivelop-images.json"
+        cfg = json.loads(config.read_text(encoding="utf-8"))
+        cfg.setdefault("brand", {})["gradeCalibrated"] = True  # only then does a low grade count
+        config.write_text(json.dumps(cfg), encoding="utf-8")
         for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):  # q4 keeps no grade (the worker's grading is patched out)
             score = {"value": value, "traits": cls.TRAITS, "unmeasured": ["luminance"]}
             if attempt == 3:
                 score["sheetVersion"] = "another-sheet"  # graded with a sheet that is no longer the current one
             orders.set_score(PROJECT, cls.KEY, PROFILE, attempt, score)
-        from gimg import failures
-        if not failures.fail_on_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2}):  # what the worker does after grading
-            raise AssertionError("the grade under 5 did not count as a failure")
+            # what the worker does after grading q1; the good grades are stored without it, to keep a failed batch to show
+            if attempt == 1 and not failures.fail_on_score(PROJECT, cls.KEY, PROFILE, 1, score):
+                raise AssertionError("the grade under 5 did not count as a failure")
         other = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 0.0, "weight": 1, "score": 0.0}]
         orders.set_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2, "traits": other, "unmeasured": []})
 
