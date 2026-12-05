@@ -109,7 +109,8 @@ se rechaza) y la semilla, `count` y el modelo salen de él si el pedido no los d
 los definen la hoja y el proyecto). Sin `mode`, o con `"free"`, es un pedido libre como el de
 arriba. Con `attempt new --mode free --prompt …` («Pasar a imagen libre») un pedido de marca pasa a libre y queda
 apuntado. Los intentos salen en **tandas**, que la cola y la galería agrupan y que se mueven o cancelan enteras. Los
-fallos a mano (el «No» con motivo en toda una tanda, o «Ninguno vale») se cuentan: al tercero seguido
+fallos se cuentan, los de mano (el «No» con motivo en toda una tanda, o «Ninguno vale») y los de nota (una nota
+menor de 5, uno por tanda como mucho): al tercero seguido
 (`brand.failureLimit`) el pedido se bloquea hasta apuntar una fila de troubleshooting
 (`brand.troubleshootingMarkdown`), con «una tanda más» una sola vez por ciclo de fallos.
 

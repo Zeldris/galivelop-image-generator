@@ -5,7 +5,7 @@ Stdlib plus ``ffmpeg``/``ffprobe`` (through `measure`); the image is only read. 
 - ``palette``: share of pixels within CIEDE2000 <= `DELTA_E2000` of some palette colour (no palette: unmeasured).
 - ``luminance`` / ``saturation``: ``1 - min(1, |image - mean of the references| / TOL)`` on YAVG / SATAVG (no references: unmeasured).
 - ``frame``: 1 if there is NO frame (a border band of `FRAME_BAND` of each side that is almost uniform and of a
-  different luminance than the interior), 0 if there is one.
+  different luminance than a ring just inside it, up to `FRAME_REACH`), 0 if there is one.
 - ``engraving``: closeness of the edge density (share of pixels whose luminance gradient exceeds `EDGE_GRAD`) to the
   median of the references (no references: unmeasured).
 

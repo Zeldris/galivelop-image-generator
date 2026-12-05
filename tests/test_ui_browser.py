@@ -1903,7 +1903,7 @@ class BrandDiscards(OrderPages):
 
     @classmethod
     def calibrate(cls, on):
-        """``brand.gradeCalibrated`` of the project: what turns the proposal and the switch on in the server."""
+        """``brand.gradeCalibrated`` of the project: what turns the automatic-discard switch on in the server."""
         path = cls.root / "galivelop-images.json"
         cfg = json.loads(path.read_text())
         cfg.setdefault("brand", {})["gradeCalibrated"] = on
