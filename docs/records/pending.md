@@ -4,6 +4,16 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
+  (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
+- **Leves de la fase 1 de `nota-090` (2026-12-05):** `grade.py` vuelve a medir todas las referencias de la hoja en cada
+  intento; el temporal `.compose-q*` de un intento descartado mientras se montaba queda en `discarded/` si el
+  trabajador muere (`queue._clean_pending` solo mira `attempts/`); la medida de un PNG corrupto reintenta con ffmpeg
+  cuatro veces con `_heavy()` tomado; `tests/test_worker_grade.py:75` se llama al revés de lo que pasa; el trabajador
+  no tiene prueba de humo con `grade` y ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH`.
+- **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
+  persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
+  separa solo avisa; versión de la medida guardada con cada nota.
 - **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** recalcular la nota («Calcular»/«Recalcular»), juicio
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
