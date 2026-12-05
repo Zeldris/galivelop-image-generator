@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- "Vary" on a brand order waits for the prompt check and only queues when it passes.
+- "Switch to free image" keeps the negative prompt, parameters, draft, template and model, and stays disabled while the prompt is being checked.
+- In a new brand order, the profile follows the piece only after the check and no longer wipes the copied values.
 - A batch failed with "other" shows the written note in its header.
 - Card mode chips update when the order mode changes, and ↑/↓ in the gallery follow the rows across batch headers.
 - Holding N no longer discards without a reason from the reason dialog.

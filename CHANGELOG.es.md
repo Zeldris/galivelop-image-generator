@@ -18,6 +18,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- «Variar» en un pedido de marca espera la comprobación del prompt y solo encola si sale en verde.
+- «Pasar a imagen libre» conserva negativo, parámetros, borrador, plantilla y modelo, y queda apagado mientras se comprueba el prompt.
+- En un pedido nuevo de marca, el perfil sigue a la pieza solo tras la comprobación y ya no borra los valores copiados.
 - Una tanda fallada con «otro» muestra la nota escrita en su cabecera.
 - Los chips de modo de las tarjetas se actualizan al cambiar el modo del pedido, y ↑/↓ en la galería siguen las filas aunque haya cabeceras de tanda.
 - Mantener pulsada la N ya no descarta sin motivo desde el diálogo de motivo.
