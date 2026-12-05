@@ -18,6 +18,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Interfaz: tras «Pasar a imagen libre», la pantalla del pedido se actualiza al momento y no al acabar una imagen de la cola.
 - La lista de pedidos muestra el límite de fallos configurado, y una ampliación sin usar no sobrevive a una subida del límite.
 - «Pasar a imagen libre» sigue disponible, con el prompt guardado, si la comprobación del prompt falla.
 - «Variar» en un pedido de marca espera la comprobación del prompt y solo encola si sale en verde.

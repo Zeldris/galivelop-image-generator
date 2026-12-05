@@ -124,6 +124,11 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    `body` al cancelar `confirmAction` (l. 55); aviso de Problema vacío envuelto en «Algo falló:» (l. 47); `ui.ts.count` sin
    singular (l. 84); `aria-live` sobre todo el contenedor (l. 72); `rowLabel` devuelve `row.key` (`brand-prompt.js:26`).
    (0.9.0/F6, con la bandeja). «Una tanda más»: una sola vez por ciclo de fallos (`order.extend_used`).
+   **Para 0.9.0 (aprobado el 2026-12-05):** pruebas de navegador en la Deck: traer el soporte de Firefox por BiDi
+   (`0fc31f4`; le falta `BidiPage.close`), porque `tests/browser.py` solo busca Chrome y aquí se saltan.
+   **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
+   `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
+   petición y conserva el primero (confirmar si se quiere).
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 

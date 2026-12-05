@@ -11,6 +11,8 @@ import sys
 
 GRANDES = {
     'docs/plan.md': "grep -nE '^\\| (D22|F2\\.4) ' docs/plan.md (las filas que cites) o Read con offset y limit",
+    'docs/plan/fm.md': "grep -n '^##\\|<versión o paso>' docs/plan/fm.md o Read con offset y limit",
+    'docs/records/pending.md': "grep -n '<script o tema>' docs/records/pending.md | cut -c1-600 o Read con offset y limit",
 }
 MAX_LINEAS = 300
 

@@ -1266,9 +1266,10 @@ class BrandPromptHeld(OrderPages):
                          ("free", "blurry", 9, False, 1), body)
         self.assertIn("at dawn", body["prompt"])
         self.assertNotIn("subject", body)
-        self.page.wait("window.__status")  # the server's answer; the order page only repaints when an entry ends
+        self.page.wait("window.__status")  # the server's answer
         self.assertLess(self.js("window.__status"), 300, "the server refused the free body")
         self.assertEqual(self.data("portada/f1")["mode"], "free")
+        self.page.wait("document.querySelector('.order-status [data-mode]').dataset.mode === 'free'")
         self.no_problems()
 
     def new_order(self):

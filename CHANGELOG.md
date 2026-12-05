@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- UI: after switching to a free image, the order page updates at once instead of when a queued image ends.
 - The order list shows the configured failure limit, and an unused extension does not survive a raised limit.
 - "Switch to free image" stays available, with the stored prompt, when the prompt check fails.
 - "Vary" on a brand order waits for the prompt check and only queues when it passes.

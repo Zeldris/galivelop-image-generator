@@ -210,6 +210,7 @@ export async function orderView(host, route) {
     // res.estimateMs es lo que tarda una entrada (la primera): el total del aviso es ese tiempo por n
     toastOk(t('ui.retouch.queued', { n, t: res && Number.isFinite(res.estimateMs) ? ` · ~${Math.round((res.estimateMs * n) / 1000)} s` : '' }));
     if (res && Number.isFinite(res.estimateMs)) ctx.estimateMs = res.estimateMs;
+    if (spec.mode) await reload(); // el pedido cambió de modo: el sondeo solo lo relee al acabar una entrada
     await poll.refreshNow();
   }
 

@@ -26,6 +26,8 @@ creada.
 - La revisión acaba con un veredicto, uno de tres: `SHIP` (nada que arreglar), `SHIP WITH FIXES` (hay arreglos, ninguno
   bloquea) o `DO NOT SHIP` (algo grave o que rompe). (criterio)
 
+- No se informa de lo que ya está apuntado en `docs/records/pending.md`. (criterio)
+
 ## Un dato, un sitio
 
 - Un dato que ya vive en un sitio (un archivo de configuración, uno de datos, una constante) no se repite a mano en
