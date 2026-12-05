@@ -1350,6 +1350,8 @@
   "ui.batch.pending": "{n} to come",
   "ui.batch.failed": "FAILED: {reason}",
   "ui.reason.other": "other",
+  "ui.reason.score": "grade {score}",
+  "ui.reason.lowScore": "low grade",
   "ui.reason.title": "Why is {id} not good?",
   "ui.reason.otherText": "Say it in a few words",
   "ui.reason.none": "No reason",

@@ -176,10 +176,13 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
         for item in mine:
             orders.set_state(project, key, profile, item, "discarded")
         found[0].update(failed=True, reason=dict(reason))
-        orders.add_failure(order, project, batch=batch_id, reason=reason)
+        orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
         return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
-    return orders._modify(project, key, profile, change)
+    def touched(order):
+        return [a["id"] for a in order["attempts"] if type(batch_id) is int and a.get("batch") == batch_id]
+
+    return orders.modify_moving(project, key, profile, touched, change)
 
 
 def reset_on_score(project: str, key: str, profile: str, score) -> bool:

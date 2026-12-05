@@ -5,9 +5,10 @@ import json
 import contextlib
 import io
 import os
+import threading
 from unittest import mock
 
-from gimg import failures, grade, orders, queue, worker
+from gimg import failures, fsutil, grade, orders, queue, worker
 from gimg.errors import GimgError
 from tests.test_brand_orders import CoreBase, SHEET, brand_order
 from tests.test_failures import FailBase, K, P, PR
@@ -185,6 +186,209 @@ class Proposal(FailBase):
         orders.set_score(P, "libre", PR, 1, graded(1.0))
         self.calibrate()
         self.assertFalse(orders.discard_proposal(P, "libre", PR)["enabled"])
+
+
+class OneFailurePerBatch(FailBase):
+    """A batch already counted for a grade (``scoreFailed``) is marked failed by the person without counting again."""
+
+    def scored_batch(self):
+        batch = self.made()
+        self.assertTrue(failures.fail_on_score(P, K, PR, 1, graded(3.0)))
+        return batch
+
+    def assert_failed_once(self):
+        order = orders.get(P, K, PR)
+        self.assertEqual(order["failures"]["count"], 1)
+        self.assertTrue(order["batches"][0]["failed"])
+
+    def test_discarding_the_whole_batch_by_hand_after_the_grade(self):
+        self.scored_batch()
+        orders.mark(P, K, PR, 1, "discarded")
+        orders.mark(P, K, PR, 2, "discarded")
+        self.assert_failed_once()
+
+    def test_ninguno_vale_after_the_grade(self):
+        self.fail_it(self.scored_batch())
+        self.assert_failed_once()
+
+    def test_the_proposed_discard_after_the_grade(self):
+        self.scored_batch()
+        for attempt_id in (1, 2):
+            orders.set_score(P, K, PR, attempt_id, graded(3.0))
+        set_brand(self.tmp / "proj", gradeCalibrated=True)
+        orders.discard_proposed(P, K, PR)
+        self.assert_failed_once()
+
+
+class CounterAfterAReset(FailBase):
+    """A batch that failed by grade counts again when the person fails it after the counter went back to zero."""
+
+    def reset_batch(self):
+        batch = self.made()
+        self.assertTrue(failures.fail_on_score(P, K, PR, 1, graded(3.0)))
+        self.assertTrue(failures.reset_on_score(P, K, PR, graded(6.0)))
+        return batch
+
+    def test_ninguno_vale_counts(self):
+        self.fail_it(self.reset_batch())
+        self.assertEqual(orders.get(P, K, PR)["failures"]["count"], 1)
+
+    def test_discarding_the_whole_batch_counts(self):
+        self.reset_batch()
+        orders.mark(P, K, PR, 1, "discarded")
+        orders.mark(P, K, PR, 2, "discarded")
+        self.assertEqual(orders.get(P, K, PR)["failures"]["count"], 1)
+
+
+class ThePersonsReason(FailBase):
+    """The reason of the person takes the place of the grade in the entry of a batch already counted."""
+
+    def assert_reason(self, batch):
+        record = orders.get(P, K, PR)["failures"]
+        self.assertEqual(record["count"], 1)
+        self.assertEqual([(r["batch"], r["trait"], r.get("text")) for r in record["reasons"]], [(batch, "horizon", None)])
+
+    def scored(self):
+        batch = self.made()
+        failures.fail_on_score(P, K, PR, 1, graded(3.0))
+        return batch
+
+    def test_ninguno_vale(self):
+        batch = self.scored()
+        self.fail_it(batch)
+        self.assert_reason(batch)
+
+    def test_the_whole_batch_discarded_by_hand(self):
+        batch = self.scored()
+        orders.mark(P, K, PR, 1, "discarded")
+        orders.mark(P, K, PR, 2, "discarded", reason={"trait": "horizon"})
+        self.assert_reason(batch)
+
+
+class WithoutTheProjectConfiguration(FailBase):
+    def test_a_free_attempt_is_discarded_and_restored(self):
+        from tests.test_batches import free
+        self.submit(free(key="libre", count=1))
+        worker.run()
+        (self.tmp / "proj" / "galivelop-images.json").write_text("{broken", encoding="utf-8")
+        self.assertEqual(orders.mark(P, "libre", PR, 1, "discarded")["state"], "discarded")
+        self.assertEqual(orders.mark(P, "libre", PR, 1, "new")["state"], "new")
+
+
+class ProposedInOneChange(FailBase):
+    def graded_batch(self, value):
+        self.made()
+        for attempt_id in (1, 2):
+            orders.set_score(P, K, PR, attempt_id, graded(value))
+        set_brand(self.tmp / "proj", gradeCalibrated=True)
+
+    def test_a_stale_proposal_neither_discards_the_chosen_one_nor_stops_halfway(self):
+        self.graded_batch(2.0)
+        stale = orders.discard_proposal(P, K, PR)
+        orders.choose(P, K, PR, 1)  # after the proposal was computed
+        with mock.patch.object(orders, "discard_proposal", return_value=stale):
+            done = orders.discard_proposed(P, K, PR)
+        self.assertEqual([a["id"] for a in done["attempts"]], [2])
+        self.assertEqual([a["state"] for a in orders.get(P, K, PR)["attempts"]], ["new", "discarded"])
+
+    def test_an_order_that_became_free_after_the_proposal_keeps_its_attempts(self):
+        self.graded_batch(2.0)
+        stale = orders.discard_proposal(P, K, PR)
+        orders._modify(P, K, PR, lambda o: o.update(mode="free"))
+        with mock.patch.object(orders, "discard_proposal", return_value=stale):
+            done = orders.discard_proposed(P, K, PR)
+        self.assertEqual((done["enabled"], done["attempts"]), (False, []))
+        self.assertEqual([a["state"] for a in orders.get(P, K, PR)["attempts"]], ["new", "new"])
+
+    def test_the_whole_batch_discarded_by_the_proposal_is_one_failure(self):
+        self.graded_batch(6.0)
+        orders.discard_proposed(P, K, PR)
+        self.assertEqual(orders.get(P, K, PR)["failures"]["count"], 1)
+
+
+class DiscardWaitsForTheComposition(FailBase):
+    """Every discard (and restore) takes the compose lock of the attempts it moves."""
+
+    def assert_waits(self, action, attempt_id=1):
+        def image():
+            return orders.get(P, K, PR)["attempts"][attempt_id - 1]["image"]
+
+        before = image()
+        thread = threading.Thread(target=action, daemon=True)
+        with fsutil.lock(orders.compose_lock_path(P, K, PR, attempt_id)):
+            thread.start()
+            thread.join(0.5)
+            self.assertTrue(thread.is_alive())
+            self.assertEqual(image(), before)
+        thread.join(10)
+        self.assertFalse(thread.is_alive())
+        self.assertNotEqual(image(), before)
+
+    def test_mark_and_restore(self):
+        self.made()
+        self.assert_waits(lambda: orders.mark(P, K, PR, 1, "discarded"))
+        self.assert_waits(lambda: orders.mark(P, K, PR, 1, "new"))
+
+    def test_ninguno_vale(self):
+        batch = self.made()
+        self.assert_waits(lambda: self.fail_it(batch), 2)
+
+    def test_the_proposed_and_the_automatic_discard(self):
+        self.made()
+        for attempt_id in (1, 2):
+            orders.set_score(P, K, PR, attempt_id, graded(2.0))
+        set_brand(self.tmp / "proj", gradeCalibrated=True)
+        orders.set_auto_discard(P, True)
+        self.assert_waits(lambda: orders.auto_discard(P, K, PR, 1))
+        self.assert_waits(lambda: orders.discard_proposed(P, K, PR), 2)
+
+
+class WorkerComposesWhereTheFilesAre(FailBase):
+    def pending(self):
+        """Attempt 1 waiting to be composed; returns the order folder and the paths the worker computes before the lock."""
+        self.made()
+        folder = orders._order_dir(P, K, PR)
+        raw = folder / "attempts" / "q1.raw.png"
+        raw.write_bytes((folder / orders.get(P, K, PR)["attempts"][0]["image"]).read_bytes())
+        orders._modify(P, K, PR, lambda o: o["attempts"][0].update(
+            raw="attempts/q1.raw.png", image="attempts/q1.raw.png", composeError=dict(worker.COMPOSE_PENDING)))
+        return folder, (raw, folder / "attempts" / "q1.png")
+
+    def test_a_discard_before_the_lock_moves_what_the_worker_composes(self):
+        folder, stale = self.pending()
+        orders.mark(P, K, PR, 1, "discarded")
+        self.assert_composes_in_discarded(folder, stale)
+
+    def test_files_moved_by_a_discard_that_a_crash_cut_short_are_found(self):
+        folder, stale = self.pending()
+        (folder / "discarded").mkdir(exist_ok=True)
+        os.replace(stale[0], folder / "discarded" / "q1.raw.png")  # the record still says attempts/
+        self.assert_composes_in_discarded(folder, stale)
+
+    def assert_composes_in_discarded(self, folder, stale):
+        entry = {"id": 1, "project": P, "key": K, "profile": PR}
+        with mock.patch.object(worker.compose_mod, "merged_profile", return_value={}), \
+                mock.patch.object(worker.compose_mod, "render", return_value={}) as render:
+            self.assertIsNone(worker._compose_locked(entry, {"root": self.tmp}, 1, *stale, {}))
+        moved = (folder / "discarded" / "q1.raw.png", folder / "discarded" / "q1.png")
+        self.assertEqual(render.call_args.args[2:4], tuple(p.resolve() for p in moved))
+
+
+class HostilePaths(FailBase):
+    def test_a_record_with_a_hostile_path_never_moves_anything_outside_the_order(self):
+        self.made()
+        folder = orders._order_dir(P, K, PR)
+        outside = self.tmp / "outside.png"
+        outside.write_bytes(b"x")
+        (folder / "attempts" / "link.png").symlink_to(outside)
+        up = os.path.relpath(outside, folder / "attempts")
+        for rel in ("attempts/" + up, "attempts/link.png", "attempts/a\x00b.png", "attempts/a\nb.png",
+                    str(outside), "~/outside.png", "../outside.png"):
+            item = {"id": 1, "image": rel}
+            with contextlib.suppress(GimgError, ValueError):
+                orders._relocate(P, K, PR, item, "attempts", orders.DISCARD_DIR)
+            self.assertEqual(item["image"], rel, repr(rel))
+            self.assertEqual(outside.read_bytes(), b"x", repr(rel))
 
 
 def set_brand(root, **values):
