@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.8.1] - 2026-12-05
+
 ### Añadido
 
 - `gimg brand fit`: reencuadra una imagen para que el motivo caiga en una zona y el resto sea papel con los bordes fundidos (`--anchor`, `--min-x`/`--max-x`, `--margin`, `--paper`, `--tol`, `--feather`, `--max-scale`, `--json`).
