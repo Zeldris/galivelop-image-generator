@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The order list shows the configured failure limit, and an unused extension does not survive a raised limit.
+- "Switch to free image" stays available, with the stored prompt, when the prompt check fails.
 - "Vary" on a brand order waits for the prompt check and only queues when it passes.
 - "Switch to free image" keeps the negative prompt, parameters, draft, template and model, and stays disabled while the prompt is being checked.
 - In a new brand order, the profile follows the piece only after the check and no longer wipes the copied values.

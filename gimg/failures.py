@@ -97,7 +97,11 @@ def admit(project: str, key: str, profile: str) -> bool:
     """A new batch is going to be queued: ``False`` if the order is open; ``True`` if it is blocked and uses its pending
     extension (consumed here); ``order.troubleshooting`` if blocked without one."""
     order = orders.peek(project, key, profile)
-    if order is None or not is_blocked(project, order):
+    if order is None:
+        return False
+    if not is_blocked(project, order):
+        if _stored(order).get("extendPending"):
+            _drop_unused_extension(project, key, profile)
         return False
 
     def change(current):
@@ -110,6 +114,16 @@ def admit(project: str, key: str, profile: str) -> bool:
         return True
 
     return orders._modify(project, key, profile, change)
+
+
+def _drop_unused_extension(project: str, key: str, profile: str) -> None:
+    """An extension allowed before the configured limit was raised: the order is open without it, so it must not wait for
+    the new limit, and the person may allow one again there."""
+    def change(order):
+        if not is_blocked(project, order) and _stored(order).get("extendPending"):
+            _stored(order).update(extendPending=False, extendUsed=False)
+
+    orders._modify(project, key, profile, change)
 
 
 def restore_extension(project: str, key: str, profile: str) -> None:

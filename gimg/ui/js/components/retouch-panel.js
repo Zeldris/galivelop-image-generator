@@ -39,8 +39,8 @@ export function retouchPanel(ctx, { onSubmit }) {
       b.title = ctx.blocked || '';
       if (wait && builder) b.setAttribute('aria-describedby', builder.reasonId); else b.removeAttribute('aria-describedby');
     }
-    if (toFree) { // el prompt montado solo es el de lo escrito tras la respuesta de la comprobación
-      toFree.disabled = !s || !['ready', 'blocked'].includes(s.status);
+    if (toFree) { // el prompt montado solo es el de lo escrito tras la respuesta; si falla, queda la salida con el guardado
+      toFree.disabled = !s || !['ready', 'blocked', 'error'].includes(s.status);
       if (toFree.disabled) toFree.setAttribute('aria-describedby', builder.reasonId); else toFree.removeAttribute('aria-describedby');
     }
     dirty.hidden = !brandChanged() && prompt.value === (order.prompt || '') && negative.value.trim() === (order.negative || '');
@@ -121,7 +121,8 @@ export function retouchPanel(ctx, { onSubmit }) {
   } }, h('span', {}, '▶▶ ', t('ui.retouch.batch', { n: count.value })), etaSpan(ctx, Number(count.value) || 3));
   const toFree = brandMode
     ? h('button.btn', { type: 'button', data: { slot: 'to-free' }, onclick: async () => {
-      const built = builder.state().prompt;
+      const s = builder.state();
+      const built = s.status === 'error' ? (order.prompt || '') : s.prompt; // sin comprobación vale el prompt guardado
       if (!built) { builder.focusField('subject'); return; }
       if (!await confirmAction({ title: t('ui.retouch.toFree'), message: t('ui.retouch.toFreeConfirm'), confirmLabel: t('ui.retouch.toFreeDo'), opener: toFree })) return;
       onSubmit(spec({ mode: 'free', prompt: built, ...(seed.value === '' ? {} : { seed: Number(seed.value) }) }));

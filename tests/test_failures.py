@@ -305,6 +305,14 @@ class Extend(FailBase):
         self.assertTrue(failures.view(P, order)["troubleshooting"]["extensionUsed"])
         self.assertEqual(self.err(failures.extend, P, K, PR).code, "order.extend_used")
 
+    def test_an_unused_extension_does_not_survive_a_raised_limit(self):
+        self.block()
+        failures.extend(P, K, PR)
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            self.assertFalse(failures.admit(P, K, PR))
+        stored = orders.get(P, K, PR)["troubleshooting"]
+        self.assertEqual((stored["extendPending"], stored["extendUsed"]), (False, False))
+
     def test_a_reset_of_the_counter_allows_an_extension_again(self):
         self.block()
         failures.extend(P, K, PR)
@@ -568,10 +576,6 @@ class ReviewFixes(FailBase):
         self.assertEqual(orders.get(P, K, PR)["troubleshooting"]["extensions"][-1]["batch"], entry["id"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MinorFixes(FailBase):
     run_cli = FailBase.run_cli
 
@@ -588,6 +592,14 @@ class MinorFixes(FailBase):
         with mock.patch.object(orders, "failure_limit", return_value=5):
             code, _, err = self.run_cli("attempt", "new", P, K, PR)
         self.assertEqual((code, err), (0, ""))
+
+    def test_the_order_list_shows_the_configured_limit(self):
+        self.made()
+        self.three_failures()  # stored with limit 3
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            [listed] = [o for o in orders.list_orders(P) if (o["key"], o["profile"]) == (K, PR)]
+        self.assertEqual((listed["failures"]["count"], listed["failures"]["limit"]), (3, 5))
+        self.assertEqual(orders.get(P, K, PR)["failures"]["limit"], 3)
 
     def test_order_fail_says_extended_when_one_more_batch_is_allowed(self):
         batch = self.made()
@@ -622,3 +634,7 @@ class MinorFixes(FailBase):
         self.assertEqual(self.err(orders.apply_changes, P, K, PR, brand).code, "order.not_brand")
         order = orders.get(P, K, PR)
         self.assertEqual((order["mode"], order["prompt"], len(order["modeChanges"])), ("free", "first", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

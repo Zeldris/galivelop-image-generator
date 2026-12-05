@@ -1026,4 +1026,19 @@ def list_orders(project: str, profile: str | None = None, chosen: bool | None = 
         if chosen is not None and (record["chosen"] is not None) != chosen:
             continue
         found.append(record)
+    _current_limit(project, found)
     return sorted(found, key=lambda r: (r["key"], r["profile"]))
+
+
+def _current_limit(project: str, records: list) -> None:
+    """The listed counters show the limit configured now, as the order's own page does (`failures.view`); the stored one
+    stands in when the project's configuration cannot be read. Nothing is written."""
+    counted = [r["failures"] for r in records if isinstance(r.get("failures"), dict)]
+    if not counted:
+        return
+    try:
+        limit = failure_limit(project)
+    except GimgError:
+        return
+    for record in counted:
+        record["limit"] = limit

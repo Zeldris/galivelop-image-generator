@@ -29,8 +29,15 @@ class BrandCheckHeld(unittest.TestCase):
         for name, start, end in (("retouch-panel.js", "const syncButtons", "const builder"),
                                  ("new-order.js", "function onBuilder", "function showError")):
             body = part(name, start, end)
-            self.assertIn("['ready', 'blocked'].includes(s.status)", body, name + ": to-free offers a stale prompt")
+            self.assertIn("['ready', 'blocked'", body, name + ": to-free offers a stale prompt")
+            self.assertNotIn("'loading'", body, name)
             self.assertIn("toFree.disabled = ", body, name)
+
+    def test_to_free_in_the_retouch_keeps_a_way_out_when_the_check_fails(self):
+        body = part("retouch-panel.js", "const syncButtons", "const builder")
+        self.assertIn("['ready', 'blocked', 'error'].includes(s.status)", body, "a failed check locks the order in brand")
+        button = part("retouch-panel.js", "const toFree = brandMode", "sendable.push")
+        self.assertIn("s.status === 'error' ? (order.prompt || '') : s.prompt", button, "a failed check sends a stale prompt")
 
     def test_the_piece_changes_the_profile_after_the_check_and_keeps_the_copy(self):
         builder = part("new-order.js", "function onBuilder", "function showError")
