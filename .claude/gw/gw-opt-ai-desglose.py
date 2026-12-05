@@ -24,6 +24,11 @@ def seconds(rows, field):
     return round(statistics.median(values) / 1000, 1) if values else "-"
 
 
+def med(rows, field):
+    values = [r[field] for r in rows if isinstance(r.get(field), (int, float))]
+    return round(statistics.median(values), 1) if values else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log")
@@ -55,7 +60,13 @@ def main():
         cmd = cmd if isinstance(cmd, str) else " ".join(map(str, cmd))
         flags[(r.get("app.machine_profile"), r.get("gen_ai.request.model"), " ".join(MEM_FLAGS.findall(cmd)))] += 1
 
-    print("perfil modelo WxH pasos borrador ref | n | total_s carga_s muestreo_s vae_s | s/paso | min_free_mb")
+    def gpu_cols(rs):
+        temp, mhz = med(rs, "app.image.gpu_temp_max_c"), med(rs, "app.image.gpu_mhz_avg")
+        if temp is None and mhz is None:
+            return ()
+        return ("|", "temp_max_c", "-" if temp is None else temp, "mhz_medios", "-" if mhz is None else mhz)
+
+    print("perfil modelo WxH pasos borrador ref | n | total_s carga_s muestreo_s vae_s | s/paso | min_free_mb [| temp_max_c mhz_medios, si hay datos de la GPU]")
     for k, rs in sorted(groups.items(), key=lambda kv: str(kv[0])):
         profile, model, w, h, steps, draft, ref = k
         sample = [x["app.image.sample_ms"] for x in rs if isinstance(x.get("app.image.sample_ms"), (int, float))]
@@ -63,7 +74,8 @@ def main():
         free = [x["app.image.min_free_mb"] for x in rs if isinstance(x.get("app.image.min_free_mb"), (int, float))]
         print(profile, model, f"{w}x{h}", steps, draft, ref, "|", len(rs), "|",
               seconds(rs, "app.duration_ms"), seconds(rs, "app.load_ms"), seconds(rs, "app.image.sample_ms"),
-              seconds(rs, "app.image.decode_ms"), "|", per_step, "|", min(free) if free else "-")
+              seconds(rs, "app.image.decode_ms"), "|", per_step, "|", min(free) if free else "-",
+              *gpu_cols(rs))
 
     print("\najustes de memoria de sd-cli (n, perfil, modelo, opciones):")
     for k, n in sorted(flags.items(), key=str):

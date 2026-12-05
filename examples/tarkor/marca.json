@@ -1,0 +1,500 @@
+{
+  "$schema": "../../gimg/schemas/brand-sheet.schema.json",
+  "schemaVersion": 1,
+  "name": "tarkor",
+  "palette": {
+    "paper": {
+      "$value": "#0f1428",
+      "$type": "color",
+      "promptName": "near-black indigo night"
+    },
+    "ink": {
+      "$value": "#f1e4d0",
+      "$type": "color",
+      "promptName": "warm bone"
+    },
+    "accent": {
+      "$value": "#b8862b",
+      "$type": "color",
+      "promptName": "old carved gold"
+    },
+    "halo": {
+      "$value": "#1f4a55",
+      "$type": "color",
+      "promptName": "deep crystal blue-green"
+    },
+    "grid": {
+      "$value": "#332415",
+      "$type": "color",
+      "promptName": "aged dark wood"
+    },
+    "dark": {
+      "paper": {
+        "$value": "#1b130c",
+        "$type": "color",
+        "promptName": "darkest wood"
+      },
+      "ink": {
+        "$value": "#f1e4d0",
+        "$type": "color",
+        "promptName": "warm bone"
+      }
+    },
+    "measureOnly": [
+      "#1a2140",
+      "#46311d",
+      "#171310",
+      "#7a5a1e",
+      "#f2c45a",
+      "#3a342d",
+      "#4aa8d8",
+      "#a8d8f0"
+    ]
+  },
+  "registers": {
+    "matter": {
+      "label": {
+        "es": "Materia tallada (bloque común M10)",
+        "en": "Carved matter (common block M10)"
+      },
+      "block": "Epic fantasy game asset. Materials: aged dark wood planks with raised grain in #332415 and #46311d, dark forged iron in #171310, old carved gold in #b8862b with dark patina #7a5a1e in the recesses and bright worn edges in #f2c45a, dark cracked stone in #3a342d. Warm raking light from the upper left, deep cool shadows in every groove. A thin dark bronze outline separates gold from background. Physically plausible materials, crisp edges, high contrast, no haze."
+    },
+    "night": {
+      "label": {
+        "es": "Escena de noche (bloque de noche)",
+        "en": "Night scene (night block)"
+      },
+      "block": "Epic fantasy matte painting, physically plausible, crisp edges, high contrast, clear air, no haze. Deep indigo blue night sky #1a2140, slightly green-leaning, near black #0f1428 at the top. A slanted belt of pale shimmering stardust in #4aa8d8 and #a8d8f0 crosses the sky and is the only light in it."
+    },
+    "map-terrain": {
+      "label": {
+        "es": "Mapa de Helek: terreno pintado",
+        "en": "Helek map: painted terrain"
+      },
+      "block": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze."
+    },
+    "map-icon": {
+      "label": {
+        "es": "Mapa de Helek: icono pintado",
+        "en": "Helek map: painted icon"
+      },
+      "block": "Hand-painted fantasy map icon. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, calm and readable, no haze."
+    }
+  },
+  "closing": "The image is completely textless.",
+  "paletteSentence": "Palette limited to {grid}, dark forged iron, dark cracked stone and {accent} as the only bright colour",
+  "vetoes": {
+    "groups": [
+      {
+        "id": "canon-sky",
+        "label": {
+          "es": "Cielo del canon",
+          "en": "Canon sky"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §2 y §6: Berig no tiene luna (un cinturón de polvo brilla de noche); «sun» pinta el disco; `mundo.json` veta «heavens» y «crystal dust»",
+          "en": "Tarkor sheet §2 and §6: Berig has no moon (a belt of dust shines at night); «sun» paints the disc; `mundo.json` vetoes «heavens» and «crystal dust»"
+        },
+        "terms": [
+          "moon",
+          "moons",
+          "moonlit",
+          "moonlight",
+          "sun",
+          "heavens",
+          "crystal dust"
+        ]
+      },
+      {
+        "id": "wounds",
+        "label": {
+          "es": "Heridas",
+          "en": "Wounds"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §6, vetadas del juego (`mundo.json`)",
+          "en": "Tarkor sheet §6, vetoed by the game (`mundo.json`)"
+        },
+        "terms": [
+          "scar",
+          "scars",
+          "scarred",
+          "wound",
+          "wounds",
+          "gash",
+          "gashes"
+        ]
+      },
+      {
+        "id": "humans",
+        "label": {
+          "es": "Humanos y pólvora",
+          "en": "Humans and gunpowder"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §2 y §6: en Berig no hay humanos ni pólvora; ninguna persona en las piezas de marca",
+          "en": "Tarkor sheet §2 and §6: Berig has no humans and no gunpowder; no person in brand pieces"
+        },
+        "terms": [
+          "human",
+          "man",
+          "woman",
+          "people",
+          "person",
+          "face",
+          "hand",
+          "gunpowder",
+          "musket",
+          "cannon"
+        ]
+      },
+      {
+        "id": "reserved-light",
+        "label": {
+          "es": "Luz reservada y marca",
+          "en": "Reserved light and brand"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §3 y §6: morado y violeta son la luz reservada del canon; «castle» lo decidió la persona (2026-11-12); «like» es comparación",
+          "en": "Tarkor sheet §3 and §6: purple and violet are the reserved light of the canon; «castle» was decided by the person (2026-11-12); «like» is a comparison"
+        },
+        "terms": [
+          "purple",
+          "violet",
+          "castle",
+          "like"
+        ]
+      },
+      {
+        "id": "painted-logo",
+        "label": {
+          "es": "Texto y logo pintados",
+          "en": "Painted text and logo"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §4 y §6: ningún modelo pinta el emblema real (e04 «emblema falso»); la zona libre se describe como lo que es, nunca por lo que irá encima",
+          "en": "Tarkor sheet §4 and §6: no model paints the real emblem (e04 «fake emblem»); the free zone is described as what it is, never by what goes on top"
+        },
+        "terms": [
+          "text",
+          "letters",
+          "logo",
+          "watermark",
+          "caption",
+          "sign",
+          "emblem",
+          "title"
+        ]
+      },
+      {
+        "id": "painted-star",
+        "label": {
+          "es": "Estrella pintada",
+          "en": "Painted star"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §6: en e02 q349 la estrella pintada compitió con el logo; la estrella es la del emblema, que llega por composición",
+          "en": "Tarkor sheet §6: in e02 q349 the painted star competed with the logo; the star is the emblem's, which arrives by composition"
+        },
+        "terms": [
+          "star",
+          "stars"
+        ]
+      },
+      {
+        "id": "glow",
+        "label": {
+          "es": "Brillo (M2)",
+          "en": "Glow (M2)"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §6 (M2): el oro es la única luz y el brillo no pasa del 5 %",
+          "en": "Tarkor sheet §6 (M2): gold is the only light and glow stays under 5 %"
+        },
+        "terms": [
+          "glowing",
+          "pouring light",
+          "flare",
+          "neon",
+          "chrome"
+        ]
+      },
+      {
+        "id": "leaking-negations",
+        "label": {
+          "es": "Negaciones que se cuelan",
+          "en": "Negations that leak"
+        },
+        "reason": {
+          "es": "Hoja de Tarkor §6: lo que no se quiere no se nombra ni negado (e02 «no stars» pintó una estrella; e06 «no fires and no lamps»)",
+          "en": "Tarkor sheet §6: what is not wanted is not named, not even negated (e02 «no stars» painted a star; e06 «no fires and no lamps»)"
+        },
+        "terms": [
+          "never",
+          "none",
+          "nothing",
+          "nobody"
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "term": "star",
+        "pieces": [
+          "divider",
+          "map-icon",
+          "map-terrain"
+        ]
+      },
+      {
+        "term": "stars",
+        "pieces": [
+          "divider",
+          "map-icon",
+          "map-terrain"
+        ]
+      },
+      {
+        "term": "emblem",
+        "pieces": [
+          "icon"
+        ]
+      },
+      {
+        "term": "like",
+        "pieces": [
+          "icon"
+        ]
+      }
+    ],
+    "neverWrite": [
+      "reserved for",
+      "muted",
+      "golden hour"
+    ],
+    "colorWords": [
+      "black",
+      "white",
+      "pink",
+      "magenta",
+      "clay",
+      "terracotta"
+    ]
+  },
+  "pieceTypes": {
+    "og": {
+      "label": {
+        "es": "og (E3)",
+        "en": "og (E3)"
+      },
+      "profile": "og",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ],
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "header": {
+      "label": {
+        "es": "Cabecera (E2)",
+        "en": "Header (E2)"
+      },
+      "profile": "cabecera",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ],
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "capsule": {
+      "label": {
+        "es": "Cápsula de Steam (E4)",
+        "en": "Steam capsule (E4)"
+      },
+      "profile": "capsula",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ],
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "loading": {
+      "label": {
+        "es": "Pantalla de carga (E6)",
+        "en": "Loading screen (E6)"
+      },
+      "profile": "carga",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ],
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "sky": {
+      "label": {
+        "es": "Cielo de interfaz (#6)",
+        "en": "Interface sky (#6)"
+      },
+      "profile": "cielo",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "avatar": {
+      "label": {
+        "es": "Avatar (E1)",
+        "en": "Avatar (E1)"
+      },
+      "profile": "avatar",
+      "register": "night",
+      "chroma": null,
+      "count": 2,
+      "paletteSentence": "Palette limited to {paper}, the pale stardust of the sky and one thin line of {accent}"
+    },
+    "texture": {
+      "label": {
+        "es": "Textura (tablones, fondo)",
+        "en": "Texture (planks, background)"
+      },
+      "profile": "textura",
+      "register": "matter",
+      "chroma": null,
+      "count": 3
+    },
+    "band": {
+      "label": {
+        "es": "Banda de hierro",
+        "en": "Iron band"
+      },
+      "profile": "banda",
+      "register": "matter",
+      "chroma": null,
+      "count": 2
+    },
+    "strip": {
+      "label": {
+        "es": "Tira y separador liso",
+        "en": "Strip and plain divider"
+      },
+      "profile": "tira",
+      "register": "matter",
+      "chroma": null,
+      "count": 2
+    },
+    "divider": {
+      "label": {
+        "es": "Separador con estrella (#9)",
+        "en": "Star divider (#9)"
+      },
+      "profile": "tira",
+      "register": "matter",
+      "chroma": "#00ff00",
+      "count": 2,
+      "workshop": [
+        "matte"
+      ]
+    },
+    "icon": {
+      "label": {
+        "es": "Icono de interfaz",
+        "en": "Interface icon"
+      },
+      "profile": "icono",
+      "register": "matter",
+      "chroma": "#00ff00",
+      "count": 2,
+      "workshop": [
+        "matte"
+      ]
+    },
+    "frame": {
+      "label": {
+        "es": "Marco (E11)",
+        "en": "Frame (E11)"
+      },
+      "profile": "marco",
+      "register": "matter",
+      "chroma": "#00ff00",
+      "count": 2,
+      "workshop": [
+        "matte"
+      ]
+    },
+    "map-terrain": {
+      "label": {
+        "es": "Mapa: textura de terreno",
+        "en": "Map: terrain texture"
+      },
+      "profile": "texturamapa",
+      "register": "map-terrain",
+      "chroma": null,
+      "count": 2
+    },
+    "map-icon": {
+      "label": {
+        "es": "Mapa: icono",
+        "en": "Map: icon"
+      },
+      "profile": "iconomapa",
+      "register": "map-icon",
+      "chroma": "#00ff00",
+      "count": 3,
+      "workshop": [
+        "matte"
+      ]
+    }
+  },
+  "acceptance": {
+    "autoDiscard": false,
+    "unmeasured": [
+      {
+        "id": "proportion",
+        "label": {
+          "es": "Proporción 60/30/10: oro ≤ 10 %, brillo ≤ 5 %",
+          "en": "60/30/10 proportion: gold ≤ 10 %, glow ≤ 5 %"
+        }
+      },
+      {
+        "id": "counts",
+        "label": {
+          "es": "Recuentos correctos (seis gajos, cuatro puntas)",
+          "en": "Correct counts (six segments, four points)"
+        }
+      },
+      {
+        "id": "fake-emblem",
+        "label": {
+          "es": "Emblema, logo o letras pintados por el modelo",
+          "en": "Emblem, logo or letters painted by the model"
+        }
+      },
+      {
+        "id": "flat-vector",
+        "label": {
+          "es": "Icono o textura de mapa como vector plano",
+          "en": "Map icon or texture as flat vector"
+        }
+      },
+      {
+        "id": "small-size",
+        "label": {
+          "es": "Icono legible a 24 px en gris",
+          "en": "Icon legible at 24 px in grey"
+        }
+      }
+    ]
+  },
+  "promptWords": {
+    "min": 60,
+    "max": 320
+  }
+}

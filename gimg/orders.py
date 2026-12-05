@@ -310,14 +310,19 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
 
 def check_order(project: str, order: dict) -> list:
     """Everything `submit` and the first enqueue would reject, checked on the candidate order before anything is
-    stored: schema, text fields, machine limits (``limit.*``), prompt length, count and seed range. Returns the
+    stored: schema, text fields, an ``initImage`` that is not a file of the project (``order.init_image_missing``, or
+    ``path.*``), machine limits (``limit.*``), prompt length, count and seed range. Returns the
     candidate specs of its attempts (as `attempt_specs` would build them), for the caller to check further."""
     errors = schema.validate(order, schema.load_schema("order"))
     if errors:
         raise GimgError("order.invalid", errors=errors)
     paths.check_key(order["key"])
-    profile_cfg = _profile(projects.get(project)["config"], order["profile"])
+    found = projects.get(project)
+    profile_cfg = _profile(found["config"], order["profile"])
     _check_text(profile_cfg, order["profile"], order.get("text", {}))
+    init = order.get("initImage")
+    if init is not None and not paths.inside(found["root"], init).is_file():
+        raise GimgError("order.init_image_missing", path=init)
     candidate = {"prompt": order["prompt"], "references": list(order.get("references", [])),
                  "params": copy.deepcopy(order.get("params", {})), "seed": order.get("seed"),
                  "draft": bool(order.get("draft", False)), "initImage": order.get("initImage"),
@@ -556,8 +561,7 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     if mode == "free":
         if prompt is None or subject is not None or clean_zone is not None:
             raise GimgError("order.mode_conflict", reason="mode free needs a prompt and takes no subject or cleanZone")
-        changes = {"mode": "free", "prompt": prompt,
-                   "modeChanges": list(order.get("modeChanges", [])) + [{"from": "brand", "to": "free", "at": _now()}]}
+        changes = {"mode": "free", "prompt": prompt}  # `apply_changes` notes the switch in ``modeChanges``
         return {**order, **changes}, changes, _free_checks(project, prompt)
     if prompt is not None:
         raise GimgError("order.brand_prompt")
@@ -574,8 +578,17 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
 
 
 def apply_changes(project: str, key: str, profile: str, changes: dict) -> None:
-    """Store the `changes` of `plan_attempt` in the order (a ``None`` value removes the key)."""
+    """Store the `changes` of `plan_attempt` in the order (a ``None`` value removes the key).
+
+    The mode is checked again under the lock: a switch to free is noted in ``modeChanges`` (nothing changes if the order
+    is free by now), and brand changes for an order that became free meanwhile are ``order.not_brand``."""
     def change(order):
+        if order.get("mode") != "brand":
+            if changes.get("mode") == "free":
+                return
+            raise GimgError("order.not_brand", order=key, profile=profile)
+        if changes.get("mode") == "free":
+            order.setdefault("modeChanges", []).append({"from": "brand", "to": "free", "at": _now()})
         if "subject" in changes and changes["subject"] != order.get("subject"):
             reset_failures(order)  # a new subject starts the count again
         for name, value in changes.items():
@@ -590,6 +603,18 @@ def apply_changes(project: str, key: str, profile: str, changes: dict) -> None:
 def add_batch(project: str, key: str, profile: str, record: dict) -> None:
     """Append the record of a batch (``{id, size, mode, warnings, createdAt, ...}``, see `queue.enqueue`) to the order's ``batches``."""
     _modify(project, key, profile, lambda order: order.setdefault("batches", []).append(copy.deepcopy(record)))
+
+
+def drop_batch(project: str, key: str, profile: str, batch_id: int) -> None:
+    """Undo `add_batch`: remove the latest record of batch `batch_id` (its entries were never queued)."""
+    def change(order):
+        batches = order.get("batches", [])
+        for index in range(len(batches) - 1, -1, -1):
+            if batches[index]["id"] == batch_id:
+                del batches[index]
+                break
+
+    _modify(project, key, profile, change)
 
 
 def attempt_for_entry(project: str, key: str, profile: str, entry_id: int):
@@ -1090,4 +1115,19 @@ def list_orders(project: str, profile: str | None = None, chosen: bool | None = 
         if chosen is not None and (record["chosen"] is not None) != chosen:
             continue
         found.append(record)
+    _current_limit(project, found)
     return sorted(found, key=lambda r: (r["key"], r["profile"]))
+
+
+def _current_limit(project: str, records: list) -> None:
+    """The listed counters show the limit configured now, as the order's own page does (`failures.view`); the stored one
+    stands in when the project's configuration cannot be read. Nothing is written."""
+    counted = [r["failures"] for r in records if isinstance(r.get("failures"), dict)]
+    if not counted:
+        return
+    try:
+        limit = failure_limit(project)
+    except GimgError:
+        return
+    for record in counted:
+        record["limit"] = limit

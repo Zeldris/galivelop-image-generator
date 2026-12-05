@@ -46,6 +46,15 @@ Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, 
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
 the service relaunches). A worker started while paused exits at once with 0 handled.
 
+Low memory at start: an ``engine.low_memory`` raised by `generate` (the free-memory check before the engine starts,
+so nothing ran) does not fail the entry. The entry stays ``running`` at the head with ``memoryWait`` (``freeMb``,
+``neededMb``, ``sinceS``, ``limitS``) and the worker retries every ``lowMemoryRetryS`` (machine profile, default
+`LOW_MEMORY_RETRY_S`) for up to ``lowMemoryWaitS`` (default `LOW_MEMORY_WAIT_S`). The wait sleeps in steps of at most
+`WAIT_TICK_S` and stops on a cancel (the entry is ``cancelled``), on a pause (the entry goes back to ``queued``) or on a
+signal like any other run. When the limit runs out the entry goes back to ``queued`` untouched, the queue is paused
+(`queue.pause`, as `gimg queue pause`) and ``worker.low_memory_paused`` goes to stderr: the other entries are not
+burnt one after the other. ``engine.watch_memory`` (memory running out half way) still fails the entry.
+
 Errors: the entry ``error`` is ``{"code", "params"}`` plus ``"errors"`` (schema errors as path/code/params)
 when there are any (`queue.make_error`; render with `queue.error_text`):
 a `GimgError` keeps its code, params and schema errors, `EngineTimeout` is ``engine.timeout``, an `EngineError` with a `code` keeps it, any other is
@@ -74,6 +83,65 @@ from .errors import GimgError
 LOCK_RETRY_S = 0.3  # how long `_single_worker` keeps trying the lock before it says another worker is alive
 PROBE_GIVE_UP_S = 5.0  # a shared probe that outlasts this is a stuck process, not a probe: fail instead of spinning forever
 COMPOSE_PENDING = {"code": "compose.pending", "params": {}}  # the attempt is registered, its composition not finished
+
+
+LOW_MEMORY_RETRY_S = 60
+LOW_MEMORY_WAIT_S = 1800
+WAIT_TICK_S = 1.0
+_sleep = time.sleep  # tests replace these two
+_monotonic = time.monotonic
+
+
+class _Requeued(Exception):
+    """The entry goes back to ``queued`` (paused while waiting for memory, or the wait ran out)."""
+
+    def __init__(self, gave_up: bool, error=None):
+        super().__init__()
+        self.gave_up = gave_up
+        self.error = error
+
+
+def _seconds(machine: dict, key: str, default) -> float:
+    value = machine.get(key)
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0 else default
+
+
+def _generate_waiting_memory(eng, job, entry_id, machine: dict):
+    """`eng.generate`, retried while it raises ``engine.low_memory`` (see the module docstring)."""
+    retry = max(_seconds(machine, "lowMemoryRetryS", LOW_MEMORY_RETRY_S), 0.001)
+    limit = _seconds(machine, "lowMemoryWaitS", LOW_MEMORY_WAIT_S)
+    start = None
+    should_cancel = lambda: queue.is_cancel_requested(entry_id)  # noqa: E731
+    while True:
+        try:
+            result = eng.generate(job, should_cancel)
+        except GimgError as exc:
+            if exc.code != "engine.low_memory":
+                raise
+            now = _monotonic()
+            start = now if start is None else start
+            waited = now - start
+            if waited >= limit:
+                raise _Requeued(True, queue.make_error(exc.code, **exc.params))
+            with contextlib.suppress(Exception):
+                queue.set_memory_wait(entry_id, {
+                    "freeMb": exc.params.get("free_mb"), "neededMb": exc.params.get("needed_mb"),
+                    "sinceS": int(waited), "limitS": limit})
+            deadline = now + min(retry, limit - waited)
+            while True:
+                if should_cancel():
+                    raise engine_mod.Cancelled()
+                if queue.is_paused():
+                    raise _Requeued(False)
+                left = deadline - _monotonic()
+                if left <= 0:
+                    break
+                _sleep(min(WAIT_TICK_S, left))
+            continue
+        if start is not None:
+            with contextlib.suppress(Exception):
+                queue.set_memory_wait(entry_id, None)
+        return result
 
 
 def lock_path():
@@ -321,7 +389,7 @@ def _generate(entry: dict, eng, machine: dict, state: dict, lang=None):
         machine=machine, timeout_s=machine.get("timeoutS"), on_progress=_progress_to_queue(entry_id),
         negative=entry.get("negative") or None)
     _expose_preview(entry_id, eng, tmp)
-    state["result"] = eng.generate(job, lambda: queue.is_cancel_requested(entry_id))
+    state["result"] = _generate_waiting_memory(eng, job, entry_id, machine)
     if queue.is_cancel_requested(entry_id):
         raise engine_mod.Cancelled()
     try:
@@ -381,6 +449,16 @@ def _process(entry: dict, eng, lang=None) -> None:
         attempt_id = _generate(entry, eng, machine, state, lang)
     except engine_mod.Cancelled:
         _finish(entry_id, "cancelled", lang)
+        return
+    except _Requeued as exc:
+        with contextlib.suppress(Exception):
+            queue.requeue(entry_id)
+        if exc.gave_up:
+            with contextlib.suppress(Exception):
+                queue.pause()
+            with contextlib.suppress(Exception):
+                print(i18n.t("worker.low_memory_paused", lang, id=entry_id,
+                             reason=queue.error_text(exc.error, lang)), file=sys.stderr)
         return
     except Exception as exc:  # a bug must not leave the entry running or kill the loop
         error = _error_for(exc)

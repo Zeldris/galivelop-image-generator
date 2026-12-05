@@ -28,6 +28,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Problem notice no longer reads «Something failed:», the row count has a singular form, `aria-live` moves to a small
   status region and the known row shows as «key @ profile».
 
+## [0.8.1] - 2026-12-05
+
+### Added
+
+- `gimg brand fit`: reframes an image so the motif falls in a zone and the rest is paper with feathered edges (`--anchor`, `--min-x`/`--max-x`, `--margin`, `--paper`, `--tol`, `--feather`, `--max-scale`, `--json`).
+- `gimg brand overlay`: centres one SVG over another (`--fit`, `--box`, `--recolor`, `--skip-rect`).
+- `gimg brand rose`: compass rose drawn by code with a single stroke weight (`--points 4|8|16`, `--ink`, `--accent`, `--paper`, `--ticks`).
+- `gimg brand trace --ink-only [--paper #HEX]`: keeps only the ink and drops the paper from the traced SVG.
+
+### Fixed
+
+- UI: after switching to a free image, the order page updates at once instead of when a queued image ends.
+- The order list shows the configured failure limit, and an unused extension does not survive a raised limit.
+- "Switch to free image" stays available, with the stored prompt, when the prompt check fails.
+- "Vary" on a brand order waits for the prompt check and only queues when it passes.
+- "Switch to free image" keeps the negative prompt, parameters, draft, template and model, and stays disabled while the prompt is being checked.
+- In a new brand order, the profile follows the piece only after the check and no longer wipes the copied values.
+- A batch failed with "other" shows the written note in its header.
+- Card mode chips update when the order mode changes, and ↑/↓ in the gallery follow the rows across batch headers.
+- Holding N no longer discards without a reason from the reason dialog.
+- If the order fails to reload after noting a troubleshooting row, the form is removed so the row cannot be duplicated.
+- `gimg order submit` (and the API) refuse an `initImage` that does not exist (`order.init_image_missing`) instead of failing at generation.
+- Prompt lint: an abbreviation (`e.g.`) in the palette sentence no longer makes a missing hex be searched in earlier sentences.
+- Brand orders: concurrent attempts no longer lose a mode change; the failure limit shown and applied follows `brand.failureLimit`; `gimg order fail` says when one more batch is allowed; blank `by`/`redesign` of a troubleshooting row count as absent.
+- A batch that cannot be recorded in its order is no longer queued (a retry duplicated it); moving or cancelling a finished batch answers `queue.batch_not_movable` / `queue.batch_not_cancellable` instead of naming an entry.
+
 ## [0.8.0] - 2026-11-26
 
 ### Added
@@ -91,6 +117,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `gimg brand trace --ink-only [--paper #hex]`: a single-ink SVG; the paper becomes transparent and the rest is one
+  path with `fill="currentColor"`.
+- `gimg brand overlay BASE MOTIF`: places a motif SVG over a base SVG without touching it (`--fit`, `--box x,y,w,h`,
+  `--recolor #hex|currentColor`, `--skip-rect`); the motif's `id`s are prefixed so they do not clash.
+- `gimg brand rose`: a compass rose drawn by code as an exact SVG (`--points 4|8|16`, one stroke width,
+  `--ink`/`--accent` as hex or `currentColor` for a single ink, `--png` through rsvg-convert); with `--paper none` the hub stays an open hole (mask).
+- `gimg brand fit`: reframes an image so its motif falls in a zone (`--anchor`, `--min-x`, `--max-x`); the rest is
+  paper and the moved image's edges fade into it (`--feather`, `--feather-y`).
 - Optional negative prompt: order field `negative` (empty or whitespace-only is the same as absent), `gimg attempt new
   --negative`, API field `negative` for new attempts, and "Negative prompt" fields in the interface (new order and
   retouch). It is passed to `sd-cli` as `--negative-prompt` and kept in the attempt and in the delivery manifest.

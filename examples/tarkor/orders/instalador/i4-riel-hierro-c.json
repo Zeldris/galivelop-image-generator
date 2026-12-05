@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "instalador/i4-riel-hierro-c",
+  "profile": "textura",
+  "seed": 4402,
+  "draft": false,
+  "count": 2,
+  "prompt": "Seamless tileable texture, flat top view, edge to edge: one single continuous plain sheet of dark forged iron, colour #171310, matte dark metal, smooth and uniform, with very fine hammer marks and faint thin scratches spread evenly over the whole surface. The same plain bare iron everywhere, running on past every edge, so that the left edge continues into the right edge and the top edge continues into the bottom edge. Every mark is small, all of one size, scattered evenly in every direction. Even, soft, diffuse light with the same brightness in every corner. Physically plausible metal, crisp fine detail, low contrast, the same dark tone everywhere."
+}

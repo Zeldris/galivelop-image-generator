@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.0 -->
+<!-- galivelop-workflow v0.10.1 -->
 # Guía de revisión
 
 Lo que el revisor (`/code-review`, o cualquier agente que revise un diff) comprueba en cada diff de galivelop-image-generator,
@@ -25,6 +25,8 @@ creada.
   fecha y su fuente; si no, es un hallazgo. (criterio)
 - La revisión acaba con un veredicto, uno de tres: `SHIP` (nada que arreglar), `SHIP WITH FIXES` (hay arreglos, ninguno
   bloquea) o `DO NOT SHIP` (algo grave o que rompe). (criterio)
+
+- No se informa de lo que ya está apuntado en `docs/records/pending.md`. (criterio)
 
 ## Un dato, un sitio
 

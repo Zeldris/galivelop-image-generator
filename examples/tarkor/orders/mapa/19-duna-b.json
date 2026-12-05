@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/19-duna-b",
+  "profile": "iconomapa",
+  "prompt": "Hand-painted fantasy map icon. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, calm and readable, no haze. A long straight red sand dune ridge as a painted map icon, seen slightly from above: an elongated wavy ridge of sand running from left to right, sharp crest along its top, #b0643a with the lit crest in #E0703A and the shaded side #6e3a22. Not curved into a ring, not crescent shaped. Centred on a solid, uniform, evenly lit chroma-key green background #00ff00, one flat colour edge to edge, the object lit evenly and floating, 15 percent empty margin on every side.",
+  "seed": 12019,
+  "draft": false,
+  "count": 1
+}

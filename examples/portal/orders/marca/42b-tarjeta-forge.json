@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/42b-tarjeta-forge",
+  "profile": "portada",
+  "seed": 7342,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept exactly as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. On this sea stands one small blacksmith's anvil on a little platform of four short round wooden piles carrying a deck of three planks. The anvil in side view: flat top face, long pointed horn to the left, square heel to the right; on its top lies one small plain rectangular ingot. Anvil, ingot, deck and piles are off-white with fine ink grey hatching, never black. The ingot alone is flat vermilion #dc4a2c, the only red in the picture. Around the piles, two or three thin off-white ripple rings, wide flattened ellipses. The platform is small, one fifth of the image width, high in the picture, towards the right; the lower third and the left third are only calm engraved water, unchanged. No reflection, no cast shadow, no dark water under the piles, no mast, no flag, no hammer, no boat, no sky, no horizon, no text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, vermilion #dc4a2c on the ingot only.",
+  "initImage": "referencias/31h-portada-workflow-mar-q1670.png",
+  "strength": 0.65
+}

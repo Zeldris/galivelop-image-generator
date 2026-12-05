@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/55b-portada-tarkor",
+  "profile": "portada",
+  "seed": 7755,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place and size: two long curved ivory tusks adrift side by side, one just above the other, both lying level and bowed gently downward in the middle, thick rounded root on the left and tapering to a fine point on the right, drawn with the same burin. Exactly two tusks, no third tusk anywhere else in the sea. The tusks are off-white with fine ink grey hatching along the curve. A thin ink grey cord is wound around both tusks at their middle and ties them together; on the cord, between the two tusks, sits one single round bead, flat burnt orange #e0703a, matte, orange and never red, the only orange in the picture. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. It sits small in the upper right quarter of the picture; everything else, the left half and the lower half, is only calm engraved water, unchanged, the lower third quiet. No reflection, no cast shadow. Never sky, horizon, mast, flag, boat, text or numerals. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, burnt orange #e0703a on the single bead only.",
+  "initImage": "referencias/55-portada-tarkor-colocado-q1670.png",
+  "strength": 0.5
+}

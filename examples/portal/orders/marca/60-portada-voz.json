@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/60-portada-voz",
+  "profile": "portada",
+  "seed": 6011,
+  "draft": false,
+  "count": 3,
+  "initImage": "referencias/60-portada-voz-colocado-q1670.png",
+  "strength": 0.6,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea floats one small bell buoy, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a low round off-white float ring, on it a short open frame of thin ink grey struts with one off-white bell hanging inside, shaded with fine curved hatching, and on top a thin mast with one little pennant streaming to the right. The pennant is flat raspberry pink #D9467A, the only pink in the picture. From the buoy spread its sound waves as rings on the water: thin off-white arcs, wide flattened ellipses, the nearer ones bolder, the farther ones fading into the wave lines. The water under the float stays light. The left third and the lower third are only calm engraved water. No reflection, no cast shadow, no second buoy, no boat, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, raspberry pink #D9467A on the pennant only."
+}

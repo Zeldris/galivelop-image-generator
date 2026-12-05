@@ -1,8 +1,10 @@
 """Protections of the real engine (F2.3, D33): memory before the start, Ollama, the memory watch and the driver's
 "reported free 0.00 MB". Nothing here touches the real Ollama (11434) or the real `sd-cli`: Ollama is a `http.server`
 of the test on a free port of 127.0.0.1, and `sd-cli` is `tests/fake_sd_cli.py`."""
+import contextlib
 import copy
 import http.server
+import io
 import json
 import os
 import shutil
@@ -495,11 +497,20 @@ class WorkerTests(QueueBase):
         self.assertEqual([line["app.error"] for line in self.lines()], [text_en])
         return text_en
 
-    def test_low_memory_fails_the_entry_with_the_numbers(self):
-        entry = self.run_with(lambda: 2500)
-        text = self.assert_clean_failure(entry, "engine.low_memory")
-        self.assertEqual(entry["error"]["params"], {"free_mb": 2500, "needed_mb": 7000})
-        self.assertIn("2500", text)
+    def test_low_memory_waits_then_pauses_the_queue_with_the_numbers(self):
+        clock = [0.0]
+        err = io.StringIO()
+        with mock.patch.object(worker, "_monotonic", lambda: clock[0]), \
+                mock.patch.object(worker, "_sleep", lambda s: clock.__setitem__(0, clock[0] + s)), \
+                contextlib.redirect_stderr(err):
+            entry = self.run_with(lambda: 2500)
+        self.assertEqual((entry["state"], entry["error"]), ("queued", None))  # not failed: back in the queue
+        self.assertTrue(queue.is_paused())
+        left = [p.name for p in self.folder().iterdir()] if self.folder().exists() else []
+        self.assertEqual(left, [])  # no image, no pending log, no preview
+        self.assertEqual(self.lines(), [])
+        self.assertIn("2500 MB", err.getvalue())
+        self.assertIn("7000 MB", err.getvalue())
 
     def test_ollama_loaded_fails_the_entry_with_the_models(self):
         server = FakeOllama(self, models=[loaded("llama3:8b")])

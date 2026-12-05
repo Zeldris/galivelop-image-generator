@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/44b-tarjeta-runtime",
+  "profile": "portada",
+  "seed": 7344,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. On this sea stands one small canal lock: two short low stone walls parallel in the water and between them one closed wooden gate of two plank leaves meeting in a shallow V, each with a straight balance beam on top. In front of the gate, to its left, three small plain round ball floats wait in one straight level row, all the same size, joined by one thin rope sagging on the water, the row pointing at the gate. Walls, gate, rope and the two farther floats are off-white with fine ink grey hatching and stone courses. The float nearest the gate alone is flat warm amber #e3a008, like clear honey, the only amber in the picture. Around the floats, two thin off-white ripple rings, wide flattened ellipses; the water under every object keeps the same engraved wave lines. The whole group is small, one quarter of the image width, high in the picture, towards the right; the lower third and the left third are only calm engraved water. Never sky, horizon, mast, flag, boat or text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, amber #e3a008 on one float only.",
+  "initImage": "referencias/31h-portada-workflow-mar-q1670.png",
+  "strength": 0.65
+}

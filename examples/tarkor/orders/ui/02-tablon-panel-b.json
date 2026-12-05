@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/02-tablon-panel-b",
+  "profile": "texturamapa",
+  "prompt": "Seamless tileable texture, flat top view, edge to edge: aged dark wood planks laid tight side by side, running horizontally across the whole image, wood colours #332415 and #46311d with slightly lighter fine grain lines in #7a5934. Fine straight raised grain, a few small tight knots spread evenly, narrow dark joints between the planks, soft worn matte surface. Brown wood only, the same brown tone and the same brightness in every corner. Even, soft, diffuse light, shadowless. Physically plausible wood, crisp fine detail, low contrast, no haze.",
+  "seed": 4501,
+  "draft": false,
+  "count": 3
+}

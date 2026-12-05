@@ -362,7 +362,7 @@ class CliTests(Base):
         self.assertAlmostEqual(fam["by_family"]["noche"], 50.0, delta=1)
         self.assertAlmostEqual(fam["by_family"]["hueso"], 50.0, delta=1)
         self.assertEqual(fam["other"], 0.0)
-        code, out, _ = self.run_cli(*args)
+        code, out, _ = self.run_cli(*args, "--lang", "en")
         self.assertEqual(code, 0)
         self.assertIn("noche:", out)
         self.assertIn("hueso:", out)

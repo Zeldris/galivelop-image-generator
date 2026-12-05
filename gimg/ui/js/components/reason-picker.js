@@ -23,6 +23,7 @@ export function askReason({ sheet, title, message = '', allowNone = false, confi
       h('div.row', {}, none, h('button.btn', { type: 'button', onclick: () => dlg.close() }, t('ui.newOrder.cancel'))));
     dlg.addEventListener('keydown', (ev) => {
       ev.stopPropagation();
+      if (ev.repeat) return; // la repetición de la N que abrió el diálogo no es una segunda N
       if (allowNone && (ev.key === 'n' || ev.key === 'N') && ev.target !== textIn) { ev.preventDefault(); done({ none: true }); }
     });
     dlg.addEventListener('close', () => {

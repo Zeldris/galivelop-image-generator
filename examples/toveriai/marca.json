@@ -1,0 +1,311 @@
+{
+  "$schema": "../../gimg/schemas/brand-sheet.schema.json",
+  "schemaVersion": 1,
+  "name": "toveriai",
+  "palette": {
+    "paper": {
+      "$value": "#f7f5f2",
+      "$type": "color",
+      "promptName": "warm unbleached cotton paper"
+    },
+    "ink": {
+      "$value": "#1a1a1a",
+      "$type": "color",
+      "promptName": "soft charcoal"
+    },
+    "accent": {
+      "$value": "#2d6a4f",
+      "$type": "color",
+      "promptName": "deep moss green in shade"
+    },
+    "halo": {
+      "$value": "#b5832a",
+      "$type": "color",
+      "promptName": "resin amber"
+    },
+    "grid": {
+      "$value": "#f0ede8",
+      "$type": "color",
+      "promptName": "pale warm linen"
+    },
+    "dark": {
+      "paper": {
+        "$value": "#1a1a1a",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#ffffff",
+        "$type": "color"
+      }
+    },
+    "measureOnly": [
+      "#9b2335",
+      "#fdfcfb",
+      "#52b788"
+    ]
+  },
+  "registers": {
+    "collage": {
+      "label": {
+        "es": "Collage de redacción (r7, vigente)",
+        "en": "Newsroom collage (r7, current)"
+      },
+      "block": "Style: editorial watercolour and newsprint collage still life on paper, delicate and contemplative, soft muted colours, low saturation, high key."
+    },
+    "watercolour": {
+      "label": {
+        "es": "Acuarela entre dos tintas (r2-r5)",
+        "en": "Watercolour between two inks (r2-r5)"
+      },
+      "block": "Style: editorial watercolour on paper, delicate and contemplative, soft muted colours. Materials and light: unbleached cotton paper, dried oxblood ink, shaded moss green ink, warm resin amber, flat daylight."
+    },
+    "line": {
+      "label": {
+        "es": "Línea simple (iconos) [P]",
+        "en": "Simple line (icons) [P]"
+      },
+      "block": "Simple line icon style: one uniform stroke width, rounded caps and joins, a single ink colour, flat and even, bold and clear enough to read at 24 pixels, centred with a 15 percent empty margin on every side."
+    }
+  },
+  "closing": "Mood: serene, thoughtful, measured, journalistic. The image is completely textless.",
+  "paletteSentence": "Colours: {paper}, dried oxblood #9b2335, {accent}, {halo}, {grid}, {ink} in the details",
+  "vetoes": {
+    "groups": [
+      {
+        "id": "verification-icons",
+        "label": {
+          "es": "Iconografía de verificación",
+          "en": "Verification iconography"
+        },
+        "reason": {
+          "es": "Hoja de toVeriAI §2 y §6: lo que el kit prohíbe y ningún motivo necesita (sellos «fake», stop, tijeras, escudos con tick, flechas rojas)",
+          "en": "toVeriAI sheet §2 and §6: what the kit forbids and no motif needs («fake» stamps, stop, scissors, shields with a tick, red arrows)"
+        },
+        "terms": [
+          "fake",
+          "stop",
+          "scissors",
+          "shield",
+          "red arrow"
+        ]
+      },
+      {
+        "id": "painted-text",
+        "label": {
+          "es": "Letras y logo pintados",
+          "en": "Painted letters and logo"
+        },
+        "reason": {
+          "es": "Hoja de toVeriAI §6: lo que pide letras o pasa por el logo; lo impreso se describe en positivo como ilegible",
+          "en": "toVeriAI sheet §6: what asks for letters or passes for the logo; print is described in the positive as unreadable"
+        },
+        "terms": [
+          "text",
+          "letters",
+          "words",
+          "headline",
+          "masthead",
+          "logo",
+          "emblem",
+          "wordmark"
+        ]
+      },
+      {
+        "id": "colour-drift",
+        "label": {
+          "es": "Lo que desvía los colores",
+          "en": "What drifts the colours"
+        },
+        "reason": {
+          "es": "Hoja de toVeriAI §6: el vino tiraba a magenta (r1); «golden» con una sola tinta da amarillo (el ámbar se pide «resin amber», el metal «brass»)",
+          "en": "toVeriAI sheet §6: the wine drifted to magenta (r1); «golden» with a single ink gives yellow (amber is asked as «resin amber», metal as «brass»)"
+        },
+        "terms": [
+          "pink",
+          "magenta",
+          "gold",
+          "golden"
+        ]
+      },
+      {
+        "id": "people",
+        "label": {
+          "es": "Personas y rostros",
+          "en": "People and faces"
+        },
+        "reason": {
+          "es": "Hoja de toVeriAI §2 y §6: nunca personas de stock ni retratos en los recortes (veredicto r7)",
+          "en": "toVeriAI sheet §2 and §6: never stock people nor portraits in the clippings (r7 verdict)"
+        },
+        "terms": [
+          "person",
+          "people",
+          "face",
+          "portrait"
+        ]
+      },
+      {
+        "id": "tech-look",
+        "label": {
+          "es": "Estética tech",
+          "en": "Tech look"
+        },
+        "reason": {
+          "es": "Hoja de toVeriAI §2 y §6: pantallas azules, neón, 3D y glassmorphism no son la marca",
+          "en": "toVeriAI sheet §2 and §6: blue screens, neon, 3D and glassmorphism are not the brand"
+        },
+        "terms": [
+          "neon",
+          "glassmorphism",
+          "3d"
+        ]
+      },
+      {
+        "id": "comparison",
+        "label": {
+          "es": "Comparaciones",
+          "en": "Comparisons"
+        },
+        "reason": {
+          "es": "Regla común: el modelo pinta lo que se nombra, también en una comparación (r7: «like a bandage»)",
+          "en": "Common rule: the model paints what is named, also in a comparison (r7: «like a bandage»)"
+        },
+        "terms": [
+          "like"
+        ]
+      }
+    ],
+    "neverWrite": [
+      "minimal",
+      "transparent"
+    ],
+    "colorWords": [
+      "black",
+      "white",
+      "red",
+      "yellow",
+      "blue",
+      "purple"
+    ]
+  },
+  "pieceTypes": {
+    "og": {
+      "label": {
+        "es": "og («entre dos tintas»)",
+        "en": "og («between two inks»)"
+      },
+      "profile": "og",
+      "register": "collage",
+      "chroma": null,
+      "count": 4,
+      "workshop": [
+        "crop"
+      ]
+    },
+    "square": {
+      "label": {
+        "es": "Cuadrado",
+        "en": "Square"
+      },
+      "profile": "square",
+      "register": "watercolour",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ]
+    },
+    "portrait": {
+      "label": {
+        "es": "Vertical",
+        "en": "Portrait"
+      },
+      "profile": "portrait",
+      "register": "watercolour",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ]
+    },
+    "wide": {
+      "label": {
+        "es": "Ancho (X)",
+        "en": "Wide (X)"
+      },
+      "profile": "wide",
+      "register": "watercolour",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ]
+    },
+    "header": {
+      "label": {
+        "es": "Cabecera",
+        "en": "Header"
+      },
+      "profile": "header",
+      "register": "watercolour",
+      "chroma": null,
+      "count": 2,
+      "workshop": [
+        "crop"
+      ]
+    },
+    "icon": {
+      "label": {
+        "es": "Icono en línea simple [P]",
+        "en": "Simple-line icon [P]"
+      },
+      "profile": "icon",
+      "register": "line",
+      "chroma": "#ff00ff",
+      "count": 2,
+      "workshop": [
+        "matte",
+        "trace"
+      ],
+      "closing": "The image is completely textless.",
+      "paletteSentence": "A single colour: {accent}"
+    }
+  },
+  "acceptance": {
+    "autoDiscard": false,
+    "unmeasured": [
+      {
+        "id": "clean-zone",
+        "label": {
+          "es": "Zona reservada limpia (sin gotas ni grano de más)",
+          "en": "Clean reserved zone (no droplets, no extra grain)"
+        }
+      },
+      {
+        "id": "readable-print",
+        "label": {
+          "es": "Letras legibles o logo pintado",
+          "en": "Readable letters or painted logo"
+        }
+      },
+      {
+        "id": "magenta-wine",
+        "label": {
+          "es": "El granate tira a magenta o el ámbar a amarillo",
+          "en": "Oxblood drifting to magenta or amber to yellow"
+        }
+      },
+      {
+        "id": "white-frame",
+        "label": {
+          "es": "Marco o banda blanca no pedidos",
+          "en": "Unrequested white frame or band"
+        }
+      }
+    ]
+  },
+  "promptWords": {
+    "min": 120,
+    "max": 320
+  }
+}

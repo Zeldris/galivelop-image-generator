@@ -28,6 +28,8 @@ TONE_STEP = 0.005
 TONE_THRESHOLD = 4.5
 _EPS = 1e-6
 _HEX = re.compile(r"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|(?=[0-9]*[A-Fa-f])[0-9A-Fa-f]{4}|(?=[0-9]*[A-Fa-f])[0-9A-Fa-f]{3})(?![0-9A-Za-z])")
+# where a sentence ends; the dot of an abbreviation does not end one
+_SENTENCE_END = re.compile(r"(?<=[.!?])(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bcf\.)(?<!\bp\.)(?<!\bp\. ej\.)\s+", re.IGNORECASE)
 _HEX_FULL = re.compile(r"#?[0-9A-Fa-f]{6}")
 _PLACEHOLDER = re.compile(r"\{([A-Za-z]+)\}")
 
@@ -461,8 +463,8 @@ def lint(sheet: dict, prompt: str, piece: str | None = None, mode: str = "brand"
     else:
         hexes = [h.lower() for h in _HEX.findall(expected)]
         # the palette sentence may have several sentences: look at as many sentences of the tail as it has
-        n = len(re.split(r"(?<=[.!?])\s+", expected.strip()))
-        last = " ".join(re.split(r"(?<=[.!?])\s+", tail)[-n:]).lower() if tail else ""
+        n = len(_SENTENCE_END.split(expected.strip()))
+        last = " ".join(_SENTENCE_END.split(tail)[-n:]).lower() if tail else ""
         missing = [h for h in hexes if h not in last]
         add("palette", "palette", missing=", ".join(missing) or "-")
 

@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest import mock
 
-from gimg import cli, orders, queue, worker
+from gimg import cli, fsutil, orders, queue, worker
 from tests.test_brand_orders import CoreBase, brand_order
 from tests.test_brandsheet import SUBJECT
 from tests.test_queue import QueueBase
@@ -55,6 +55,25 @@ class Batches(CoreBase):
         [rec] = orders.get("proj", "otra", "banner")["batches"]
         self.assertEqual((rec["mode"], rec["size"]), ("free", 3))
         self.assertNotIn("subject", rec)
+
+    def test_a_batch_that_cannot_be_recorded_is_not_queued(self):
+        with mock.patch.object(orders, "add_batch", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                self.submit(brand_order())
+        self.assertEqual(queue.list_entries(), [])
+
+    def test_a_queue_that_cannot_be_written_leaves_no_batch_record(self):
+        real = fsutil.write_json
+
+        def write(path, data):
+            if path == queue.queue_path():
+                raise OSError("queue is read only")
+            return real(path, data)
+
+        with mock.patch.object(fsutil, "write_json", write):
+            with self.assertRaisesRegex(OSError, "read only"):
+                self.submit(brand_order())
+        self.assertEqual(orders.get("proj", "portada/uno", "banner").get("batches", []), [])
 
     def test_attempts_call_makes_its_own_batch(self):
         self.submit(brand_order(count=1))
@@ -115,7 +134,7 @@ class Batches(CoreBase):
         self.assertEqual(self.order_of(), [3, 2, 4, 5])
         queue.finish(1, "done")
         queue.cancel_batch(1)
-        self.assertEqual(self.err(queue.move_batch, 1, "top").code, "queue.not_movable")
+        self.assertEqual(self.err(queue.move_batch, 1, "top").code, "queue.batch_not_movable")
 
     def test_cancel_batch(self):
         self.two_batches()
@@ -127,7 +146,7 @@ class Batches(CoreBase):
         self.assertEqual(queue.get(4)["state"], "queued")
         self.assertEqual(self.err(queue.cancel_batch, 99).code, "queue.batch_not_found")
         queue.finish(1, "cancelled")
-        self.assertEqual(self.err(queue.cancel_batch, 1).code, "queue.not_cancellable")
+        self.assertEqual(self.err(queue.cancel_batch, 1).code, "queue.batch_not_cancellable")
 
     def test_stop_batch_cancels_only_the_queued_ones(self):
         self.two_batches()
@@ -192,8 +211,8 @@ class BatchApi(WriteBase):
         self.assertEqual([e["id"] for e in moved["entries"]], [1, 2])
         done = self.ok("POST", "/api/queue/batches/1/cancel", {})
         self.assertEqual([e["state"] for e in done["entries"]], ["cancelled", "cancelled"])
-        self.bad("POST", "/api/queue/batches/1/cancel", {}, 409, "queue.not_cancellable")
-        self.bad("POST", "/api/queue/batches/1/move", {"to": "top"}, 409, "queue.not_movable")
+        self.bad("POST", "/api/queue/batches/1/cancel", {}, 409, "queue.batch_not_cancellable")
+        self.bad("POST", "/api/queue/batches/1/move", {"to": "top"}, 409, "queue.batch_not_movable")
 
 
 class BatchCli(CoreBase):

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/53b-tarjeta-artifacts",
+  "profile": "portada",
+  "seed": 7553,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place and size: one small corked glass bottle floating on its side, long rounded body, short narrow neck pointing to the right, one small rolled sheet of blank paper inside. Glass and paper are off-white with fine ink grey hatching along the curve. The round stopper alone is flat warm copper #b0683a, the only copper in the picture. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. Everything else, the left half and the lower half, is only calm engraved water, unchanged. Never sky, horizon, mast, flag, boat or text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, warm copper #b0683a on the stopper only.",
+  "initImage": "referencias/53b-tarjeta-artifacts-colocado-q1670.png",
+  "strength": 0.6
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/24k-og-models-img2img-50",
+  "profile": "social",
+  "seed": 5541,
+  "count": 2,
+  "prompt": "Antique steel engraving of a calm sea, flat printed sheet seen straight on. Exactly the layout of the source image: same positions, same sizes, same shapes, same empty areas. Two-ink print on off-white paper #fbfcfd: cerulean blue #0072a8 in tints and shades, plus fine ink-grey #13212b line art. The calm sea fills the whole image edge to edge and is drawn with fine parallel engraved wave lines and light hatching, in a light, clear cerulean, a little deeper towards the left. The whole left half of the image is only quiet engraved water: even parallel wave lines, no object, no ripple, no foam, nothing else. In the right third, one small open book floats flat on the water, seen from directly above, drawn in off-white with a crisp engraved ink-grey outline: two plain blank pages joined along one straight spine line, with light hatching along the outer edge of one page. From the bottom of the spine hangs one short flat ribbon bookmark filled solid soft orchid magenta #b455c8, clearly pinker and warmer than the sea; only the ribbon is magenta. Around the book, two or three soft concentric ripples drawn as fine engraved off-white lines, wide flattened ovals that fade out well before the middle of the image. Open water surrounds the motif on every side; nothing touches the edges. Flat graphic print, crisp dark lines of several weights, visible engraving texture, clean and calm. Not a photograph, not a painting, no horizon, no sky, no cast shadows, no reflections, no glow, no gradient. No second book, no writing, no pictures on the pages, no boats, no person, no animal, no text, no letters, no numbers, no compass rose, no border, no frame.",
+  "initImage": "referencias/24j-og-models-q1544.png",
+  "strength": 0.5
+}

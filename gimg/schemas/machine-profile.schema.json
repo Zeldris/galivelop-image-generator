@@ -29,6 +29,16 @@
       "minimum": 0,
       "description": "Abort if MemAvailable drops below this many MB during generation."
     },
+    "lowMemoryRetryS": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "While there is not enough free memory to start an entry, retry every this many seconds (default 60)."
+    },
+    "lowMemoryWaitS": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Give up waiting for free memory after this many seconds: the entry goes back to the queue and the queue is paused (default 1800)."
+    },
     "maxReferences": {
       "type": "integer",
       "minimum": 0,

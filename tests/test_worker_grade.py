@@ -1,6 +1,7 @@
 """0.9.0 step 3b: the worker grades the attempts of brand entries (`orders.set_score`), stops a batch at 9 and never fails."""
 import contextlib
 import io
+import os
 from unittest import mock
 
 from gimg import failures, grade, orders, queue, worker
@@ -25,7 +26,8 @@ class WorkerGrade(CoreBase):
             return result(score)
 
         err = io.StringIO()
-        with mock.patch.object(grade, "grade", fake), contextlib.redirect_stderr(err):
+        with mock.patch.object(grade, "grade", fake), contextlib.redirect_stderr(err), \
+                mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
             worker.run()
         return seen, err.getvalue()
 

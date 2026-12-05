@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/05-banda-hierro-b",
+  "profile": "marcomapa",
+  "prompt": "Seamless horizontally tileable band, orthographic front view, edge to edge: one single continuous plate of dark forged iron, colour #171310, matte black metal, with very fine hammer marks and faint horizontal scratches spread evenly along its whole length. The same plain dark iron from the left edge to the right edge and from the top edge to the bottom edge. Even, soft, diffuse light, shadowless, the same brightness everywhere. Physically plausible metal, crisp fine detail, low contrast, the same dark tone everywhere, no haze.",
+  "seed": 4521,
+  "draft": false,
+  "count": 3
+}

@@ -149,6 +149,17 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--border", "cli.arg.brand_border", type=int, default=6),
          opt("--grow", "cli.arg.brand_grow", type=int, default=3),
          opt("--holes", "cli.arg.brand_holes", action="store_true"))
+    leaf(g, "fit", "cli.cmd.brand_fit", arg("image", "cli.arg.brand_png"),
+         opt("-o", "cli.arg.brand_out_fit", dest="out", metavar="PNG"),
+         opt("--anchor", "cli.arg.brand_fit_anchor", choices=brand.FIT_ANCHORS, default="right"),
+         opt("--min-x", "cli.arg.brand_fit_min_x", type=float, metavar="PX"),
+         opt("--max-x", "cli.arg.brand_fit_max_x", type=float, metavar="PX"),
+         opt("--margin", "cli.arg.brand_fit_margin", type=float, default=24),
+         opt("--paper", "cli.arg.brand_fit_paper", default="auto", metavar="auto|#RRGGBB"),
+         opt("--tol", "cli.arg.brand_fit_tol", type=float, default=40),
+         opt("--feather", "cli.arg.brand_fit_feather", type=float, default=400),
+         opt("--feather-y", "cli.arg.brand_fit_feather_y", type=float, default=60),
+         opt("--max-scale", "cli.arg.brand_fit_max_scale", type=float, default=1.0))
     leaf(g, "trace", "cli.cmd.brand_trace", arg("image", "cli.arg.brand_png"),
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--mode", "cli.arg.brand_mode", choices=tuple(brand.MODES), default="color"),
@@ -156,7 +167,9 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--colors", "cli.arg.brand_colors", type=int, metavar="N"),
          opt("--dp-tol", "cli.arg.brand_dp_tol", type=float, default=1.2),
          opt("--min-island", "cli.arg.brand_min_island", type=float, default=12),
-         opt("--matte", "cli.arg.brand_matte", action="store_true"))
+         opt("--matte", "cli.arg.brand_matte", action="store_true"),
+         opt("--ink-only", "cli.arg.brand_ink_only", action="store_true"),
+         opt("--paper", "cli.arg.brand_paper", metavar="#HEX"))
     leaf(g, "wordmark", "cli.cmd.brand_wordmark", arg("text", "cli.arg.brand_text"),
          opt("--font", "cli.arg.brand_font", required=True, metavar="TTF"),
          opt("--weight", "cli.arg.brand_weight", type=int, default=brand.DEFAULT_WEIGHT),
@@ -188,6 +201,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--color", "cli.arg.brand_ink", metavar="COLOR"),
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--force", "cli.arg.brand_force", action="store_true"), *props)
+    leaf(g, "overlay", "cli.cmd.brand_overlay", arg("base", "cli.arg.brand_overlay_base"),
+         arg("motif", "cli.arg.brand_overlay_motif"),
+         opt("-o", "cli.arg.brand_overlay_out", dest="out", metavar="SVG"),
+         opt("--fit", "cli.arg.brand_fit", type=float, default=0.5),
+         opt("--box", "cli.arg.brand_box", metavar="x,y,w,h"),
+         opt("--recolor", "cli.arg.brand_recolor", metavar="#HEX"),
+         opt("--skip-rect", "cli.arg.brand_skip_rect", action="store_true"))
     leaf(g, "square", "cli.cmd.brand_square", arg("drawing", "cli.arg.brand_drawing_svg"),
          opt("--fill", "cli.arg.brand_fill", required=True, metavar="#RRGGBB"),
          opt("--ink", "cli.arg.brand_ink_hex", required=True, metavar="#RRGGBB"),
@@ -196,6 +216,18 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--png", "cli.arg.brand_png_sizes", metavar="512,128,32"),
          opt("--force", "cli.arg.brand_force", action="store_true"))
+    leaf(g, "rose", "cli.cmd.brand_rose",
+         opt("-o", "cli.arg.brand_out_svg_rose", dest="out", metavar="SVG", required=True),
+         opt("--png", "cli.arg.brand_rose_png", metavar="PNG"),
+         opt("--size", "cli.arg.brand_rose_size", type=int, default=1024),
+         opt("--points", "cli.arg.brand_rose_points", type=int, default=8),
+         opt("--stroke", "cli.arg.brand_rose_stroke", type=float, default=0.02),
+         opt("--ink", "cli.arg.brand_rose_ink", default="#13212b", metavar="COLOR"),
+         opt("--accent", "cli.arg.brand_rose_accent", default="#0072a8", metavar="COLOR"),
+         opt("--paper", "cli.arg.brand_rose_paper", default="#fbfcfd", metavar="COLOR"),
+         opt("--no-ring", "cli.arg.brand_rose_no_ring", action="store_true"),
+         opt("--ticks", "cli.arg.brand_rose_ticks", type=int, default=32),
+         opt("--margin", "cli.arg.brand_rose_margin", type=float, default=0.08))
     leaf(g, "system", "cli.cmd.brand_system", arg("image", "cli.arg.brand_png"),
          opt("--name", "cli.arg.brand_name", required=True),
          opt("--font", "cli.arg.brand_font", required=True, metavar="TTF"),
@@ -471,9 +503,19 @@ def _brand(args, sub, out: _Out):
     if sub == "matte":
         res = brand.matte(args.image, args.out, args.tol, args.soft, args.border, args.grow, args.holes)
         key = "cli.out.brand_matte"
+    elif sub == "fit":
+        res = brand.fit(args.image, args.out, args.anchor, args.min_x, args.max_x, args.margin, args.paper, args.tol,
+                        args.feather, args.feather_y, args.max_scale)
+        if out.as_json:
+            out.data(res)
+            return
+        out.line("cli.out.brand_fit", out=res["out"], scale=res["scale"], dx=res["shift"][0], dy=res["shift"][1],
+                 paper=res["paper"], box=",".join(str(v) for v in res["box"]),
+                 box_after=",".join(str(v) for v in res["box_after"]))
+        return
     elif sub == "trace":
         res = brand.trace(args.image, args.out, args.mode, args.palette, args.colors, args.dp_tol, args.min_island,
-                          args.matte, lang=out.lang)
+                          args.matte, args.ink_only, args.paper, lang=out.lang)
         key = "cli.out.brand_trace"
         if not out.as_json:
             for note in res["warnings"]:
@@ -482,6 +524,9 @@ def _brand(args, sub, out: _Out):
         res = brand.lockup(args.emblem, args.wordmark, args.out, args.layout, args.cap, args.gap, args.width, args.margin,
                            args.color, force=args.force)
         key = "cli.out.brand_lockup"
+    elif sub == "overlay":
+        res = brand.overlay(args.base, args.motif, args.out, args.fit, args.box, args.recolor, args.skip_rect)
+        key = "cli.out.brand_overlay"
     elif sub == "square":
         try:
             sides = [int(v) for v in args.png.split(",")] if args.png else []
@@ -498,6 +543,16 @@ def _brand(args, sub, out: _Out):
             out.line("cli.out.brand_square_low", contrast=res["contrast"])
         if res.get("flattened"):
             out.line("cli.out.brand_square_flat", count=res["flattened"])
+        return
+    elif sub == "rose":
+        res = brand.rose(args.out, args.png, args.size, args.points, args.stroke, args.ink, args.accent,
+                         not args.no_ring, args.ticks, args.margin, args.paper)
+        if out.as_json:
+            out.data(res)
+            return
+        out.line("cli.out.brand_rose", **res)
+        if res["png"]:
+            out.line("cli.out.brand_file", path=res["png"])
         return
     elif sub == "system":
         res = brand.system(args.image, args.name, args.font, args.out_dir, args.weight, args.spacing, args.palette,
@@ -892,10 +947,12 @@ def _order(args, sub, out: _Out) -> None:
         else:
             f = res["failures"]
             out.line("cli.out.batch_failed", id=args.batch, count=f["count"], limit=f["limit"])
-            if res["troubleshooting"]["state"] != "open":
-                out.line("cli.out.order_blocked", order=args.key, profile=args.profile)
+            state = res["troubleshooting"]["state"]
+            if state != "open":
+                out.line("cli.out.troubleshoot_extended" if state == "extended" else "cli.out.order_blocked",
+                         order=args.key, profile=args.profile)
     else:
-        o = failures.view(orders.get(args.project, args.key, args.profile))
+        o = failures.view(args.project, orders.get(args.project, args.key, args.profile))
         if out.as_json:
             out.data(o)
             return

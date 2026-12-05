@@ -316,7 +316,8 @@ def _path_data(m, W: int, H: int, sx: float, sy: float, dp_tol: float, min_islan
 
 def to_svg(width: int, height: int, rgba, mode: str = "color", *, palette=None, ncolores: int = 4, bg_tol: int = 128,
            smooth_passes: int = 2, dp_tol: float = 1.2, min_island: float = 12, curves: bool = True,
-           corner_deg: float = 55.0, max_side: int = 512, color: str = "currentColor", ink=None, title: str = "", notes=None) -> str:
+           corner_deg: float = 55.0, max_side: int = 512, color: str = "currentColor", ink=None, title: str = "", ink_only: bool = False,
+           paper=None, notes=None) -> str:
     """The SVG text of the RGBA image (see the module docstring for the steps and every option).
 
     `notes`, a list, gets the warnings as ``(locale key, params)`` pairs; none goes to `warnings.warn`."""
@@ -332,6 +333,19 @@ def to_svg(width: int, height: int, rgba, mode: str = "color", *, palette=None, 
         raise ValueError("color: %r is not #rgb, #rrggbb or a color name such as currentColor" % (color,))
     pal_hex = list(palette) if palette else (extract_palette(width, height, rgba, ncolores, bg_tol) if mode != "silueta" else [])
     pal = [parse_hex(h) for h in pal_hex]
+    paper_i = None
+    if ink_only:
+        # the paper colour (given, else the palette colour closest to white) joins the palette so its pixels get its label.
+        # Without a given paper there is none when the background is already transparent (it is the paper) or when
+        # there is no palette (silueta: every opaque pixel is ink)
+        transparent = any(rgba[i] < bg_tol for i in range(3, len(rgba), 4))
+        if paper or (pal and not transparent):
+            want = parse_hex(paper) if paper else min(pal, key=lambda c: _d2(c, (255, 255, 255)))
+            if want not in pal:
+                pal.append(want)
+            paper_i = pal.index(want)
+    elif paper:
+        raise ValueError("paper only goes with ink_only")
     pal_hex = [_hex(c) for c in pal]
     cache = {}
 
@@ -365,7 +379,7 @@ def to_svg(width: int, height: int, rgba, mode: str = "color", *, palette=None, 
         return '<path fill=%s fill-rule="evenodd" d="%s"/>' % (quoteattr(fill), d) if d else ""
 
     mono_ink = None
-    if mode == "mono":
+    if mode == "mono" and not ink_only:
         if ink is not None and len(ink) == 0:
             raise ValueError("ink: the list is empty: pass at least one palette index or leave it out")
         opaque = bool(counts) and -1 not in {v for row in grid for v in row}
@@ -399,6 +413,8 @@ def to_svg(width: int, height: int, rgba, mode: str = "color", *, palette=None, 
 
     def build(relaxed):
         """The layers of the drawing (`[]` or only empty ones when nothing survives)."""
+        if ink_only:  # one path, every colour but the paper: the paper becomes holes
+            return [layer("currentColor", lambda v: v >= 0 and v != paper_i, relaxed=relaxed)]
         if mode == "silueta":
             return [layer(color, lambda v: v >= 0, relaxed=relaxed)]
         if mode == "mono":

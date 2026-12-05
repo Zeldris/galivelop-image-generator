@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/17-colina-b",
+  "profile": "iconomapa",
+  "prompt": "Hand-painted fantasy map icon. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, calm and readable, no haze. A low rounded grassy hill as a painted map icon, seen slightly from above: a smooth gentle dome of earth covered in short grass, wider than tall, olive #6f7d44, lit on the left and softly shaded on the right, a clear rounded hill silhouette. No tall grass tufts, no rocks. Centred on a solid, uniform, evenly lit chroma-key magenta background #ff00ff, one flat colour edge to edge, the object lit evenly and floating, 15 percent empty margin on every side.",
+  "seed": 12017,
+  "draft": false,
+  "count": 1
+}

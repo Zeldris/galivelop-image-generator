@@ -500,3 +500,127 @@ Workflow): un kit que dice sacar los valores «literales del código» y difiere
 con otros rangos y otros colores, PNG huérfanos con otro nombre, y una tarjeta compartible que ya hace piezas de marca sobre
 blanco puro. La hoja sirve aquí menos para rellenar huecos que para **elegir qué fuente manda cuando el repo se contradice**:
 el código que ve el usuario, luego el kit, y la biblia detrás.
+
+<!-- gimg brand md: start (generated from marca.json; do not edit by hand: gimg brand md --write) -->
+
+### Datos de la hoja
+
+#### Ficha
+
+- Nombre: `toveriai`
+- Versión: `585d1c528d2c`
+- Herencia: toveriai
+
+#### Paleta por papeles
+
+| Papel | hex | Nombre en el prompt | Origen |
+| --- | --- | --- | --- |
+| paper | `#f7f5f2` | warm unbleached cotton paper | propio |
+| ink | `#1a1a1a` | soft charcoal | propio |
+| accent | `#2d6a4f` | deep moss green in shade | propio |
+| halo | `#b5832a` | resin amber | propio |
+| grid | `#f0ede8` | pale warm linen | propio |
+
+- Tonos del acento (profundo / oscuro): `#2d6a4f` / `#518e71`
+
+- Versión oscura: paper `#1a1a1a`, ink `#ffffff` (propio)
+
+- Solo para medir: `#9b2335`, `#fdfcfb`, `#52b788` (propio)
+
+- Frase de paleta montada (propio):
+
+```
+Colours: warm unbleached cotton paper #f7f5f2, dried oxblood #9b2335, deep moss green in shade #2d6a4f, resin amber #b5832a, pale warm linen #f0ede8, soft charcoal #1a1a1a in the details.
+```
+
+#### Registros
+
+##### `collage`: Collage de redacción (r7, vigente) (propio)
+
+```
+Style: editorial watercolour and newsprint collage still life on paper, delicate and contemplative, soft muted colours, low saturation, high key.
+```
+
+##### `watercolour`: Acuarela entre dos tintas (r2-r5) (propio)
+
+```
+Style: editorial watercolour on paper, delicate and contemplative, soft muted colours. Materials and light: unbleached cotton paper, dried oxblood ink, shaded moss green ink, warm resin amber, flat daylight.
+```
+
+##### `line`: Línea simple (iconos) [P] (propio)
+
+```
+Simple line icon style: one uniform stroke width, rounded caps and joins, a single ink colour, flat and even, bold and clear enough to read at 24 pixels, centred with a 15 percent empty margin on every side.
+```
+
+- Cierre (propio):
+
+```
+Mood: serene, thoughtful, measured, journalistic. The image is completely textless.
+```
+
+- Palabras del prompt: 120-320 palabras (propio)
+
+#### Vetos
+
+##### `verification-icons`: Iconografía de verificación (propio)
+
+Motivo: Hoja de toVeriAI §2 y §6: lo que el kit prohíbe y ningún motivo necesita (sellos «fake», stop, tijeras, escudos con tick, flechas rojas)
+
+Términos: `fake`, `stop`, `scissors`, `shield`, `red arrow`
+
+##### `painted-text`: Letras y logo pintados (propio)
+
+Motivo: Hoja de toVeriAI §6: lo que pide letras o pasa por el logo; lo impreso se describe en positivo como ilegible
+
+Términos: `text`, `letters`, `words`, `headline`, `masthead`, `logo`, `emblem`, `wordmark`
+
+##### `colour-drift`: Lo que desvía los colores (propio)
+
+Motivo: Hoja de toVeriAI §6: el vino tiraba a magenta (r1); «golden» con una sola tinta da amarillo (el ámbar se pide «resin amber», el metal «brass»)
+
+Términos: `pink`, `magenta`, `gold`, `golden`
+
+##### `people`: Personas y rostros (propio)
+
+Motivo: Hoja de toVeriAI §2 y §6: nunca personas de stock ni retratos en los recortes (veredicto r7)
+
+Términos: `person`, `people`, `face`, `portrait`
+
+##### `tech-look`: Estética tech (propio)
+
+Motivo: Hoja de toVeriAI §2 y §6: pantallas azules, neón, 3D y glassmorphism no son la marca
+
+Términos: `neon`, `glassmorphism`, `3d`
+
+##### `comparison`: Comparaciones (propio)
+
+Motivo: Regla común: el modelo pinta lo que se nombra, también en una comparación (r7: «like a bandage»)
+
+Términos: `like`
+
+- `neverWrite` (propio): `minimal`, `transparent`
+
+- `colorWords` (propio): `black`, `white`, `red`, `yellow`, `blue`, `purple`
+
+#### Tipos de pieza
+
+| Pieza | Perfil | Registro | Croma | seed | count | Taller | Entrega | Cierre propio | Frase propia | cleanZone | promptWords | Origen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `og` (og («entre dos tintas»)) | og | collage | — | — | 4 | crop | — | — | — | — | — | propio |
+| `square` (Cuadrado) | square | watercolour | — | — | 2 | crop | — | — | — | — | — | propio |
+| `portrait` (Vertical) | portrait | watercolour | — | — | 2 | crop | — | — | — | — | — | propio |
+| `wide` (Ancho (X)) | wide | watercolour | — | — | 2 | crop | — | — | — | — | — | propio |
+| `header` (Cabecera) | header | watercolour | — | — | 2 | crop | — | — | — | — | — | propio |
+| `icon` (Icono en línea simple [P]) | icon | line | #ff00ff | — | 2 | matte, trace | — | The image is completely textless. | A single colour: {accent} | — | — | propio |
+
+#### Aceptación
+
+- Sin medir (lo juzga una persona) (propio):
+  - `clean-zone`: Zona reservada limpia (sin gotas ni grano de más)
+  - `readable-print`: Letras legibles o logo pintado
+  - `magenta-wine`: El granate tira a magenta o el ámbar a amarillo
+  - `white-frame`: Marco o banda blanca no pedidos
+- autoDiscard (propio): false
+
+<!-- gimg brand md: end -->

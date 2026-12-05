@@ -52,7 +52,7 @@ class FailBase(CoreBase):
         return key
 
     def order(self, key=K):
-        return failures.view(orders.get(P, key, PR))
+        return failures.view(P, orders.get(P, key, PR))
 
 
 class Counter(FailBase):
@@ -60,7 +60,7 @@ class Counter(FailBase):
         self.made()
         stored = orders.get(P, K, PR)
         self.assertNotIn("failures", stored)
-        view = failures.view(stored)
+        view = failures.view(P, stored)
         self.assertEqual(view["failures"], {"count": 0, "limit": 3, "reasons": []})
         self.assertEqual(view["troubleshooting"], {"state": "open"})
 
@@ -308,14 +308,22 @@ class Extend(FailBase):
         self.more()  # uses it and fails again
         order = orders.get(P, K, PR)
         self.assertFalse(order["troubleshooting"]["extendPending"])
-        self.assertTrue(failures.view(order)["troubleshooting"]["extensionUsed"])
+        self.assertTrue(failures.view(P, order)["troubleshooting"]["extensionUsed"])
         self.assertEqual(self.err(failures.extend, P, K, PR).code, "order.extend_used")
+
+    def test_an_unused_extension_does_not_survive_a_raised_limit(self):
+        self.block()
+        failures.extend(P, K, PR)
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            self.assertFalse(failures.admit(P, K, PR))
+        stored = orders.get(P, K, PR)["troubleshooting"]
+        self.assertEqual((stored["extendPending"], stored["extendUsed"]), (False, False))
 
     def test_a_reset_of_the_counter_allows_an_extension_again(self):
         self.block()
         failures.extend(P, K, PR)
         orders._modify(P, K, PR, orders.reset_failures)
-        self.assertNotIn("extensionUsed", failures.view(orders.get(P, K, PR))["troubleshooting"])
+        self.assertNotIn("extensionUsed", failures.view(P, orders.get(P, K, PR))["troubleshooting"])
 
     def test_one_more_batch_runs_and_is_noted(self):
         self.block()
@@ -575,6 +583,66 @@ class ReviewFixes(FailBase):
         [entry] = queue.enqueue(P, K, PR, [spec])
         self.assertNotIn("batch", entry)
         self.assertEqual(orders.get(P, K, PR)["troubleshooting"]["extensions"][-1]["batch"], entry["id"])
+
+
+class MinorFixes(FailBase):
+    run_cli = FailBase.run_cli
+
+    def three_failures(self):
+        for _ in range(3):
+            orders._modify(P, K, PR, lambda o: orders.add_failure(o, P, batch=0, reason=REASON))
+
+    def test_the_limit_shown_and_applied_is_the_configured_one(self):
+        self.made()
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            code, out, err = self.run_cli("order", "show", P, K, PR, "--json")
+            self.assertEqual(json.loads(out)["failures"]["limit"], 5, err)
+        self.three_failures()  # stored with limit 3
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            code, _, err = self.run_cli("attempt", "new", P, K, PR)
+        self.assertEqual((code, err), (0, ""))
+
+    def test_the_order_list_shows_the_configured_limit(self):
+        self.made()
+        self.three_failures()  # stored with limit 3
+        with mock.patch.object(orders, "failure_limit", return_value=5):
+            [listed] = [o for o in orders.list_orders(P) if (o["key"], o["profile"]) == (K, PR)]
+        self.assertEqual((listed["failures"]["count"], listed["failures"]["limit"]), (3, 5))
+        self.assertEqual(orders.get(P, K, PR)["failures"]["limit"], 3)
+
+    def test_order_fail_says_extended_when_one_more_batch_is_allowed(self):
+        batch = self.made()
+        self.three_failures()
+        failures.extend(P, K, PR)
+        code, out, err = self.run_cli("order", "fail", P, K, PR, str(batch), "--reason", "horizon")
+        self.assertEqual(code, 0, err)
+        self.assertIn("One more batch allowed", out)
+        self.assertNotIn("no more batches", out)
+
+    def test_blank_by_and_redesign_of_a_row_are_absent(self):
+        self.made()
+        row = failures.add_row(P, {"key": K, "profile": PR, "problem": " flat ", "redesign": "  ", "by": " "})
+        self.assertEqual((row["problem"], row["redesign"], row["by"]), ("flat", "", "person"))
+
+    def test_a_mode_change_made_meanwhile_is_not_lost(self):
+        self.made()
+        _, changes, _ = orders.plan_attempt(P, K, PR, mode="free", prompt="x")
+        other = {"from": "brand", "to": "free", "at": "2026-01-01T00:00:00Z"}
+        orders._modify(P, K, PR, lambda o: o.setdefault("modeChanges", []).append(dict(other)))
+        orders.apply_changes(P, K, PR, changes)
+        got = orders.get(P, K, PR)["modeChanges"]
+        self.assertEqual((len(got), got[0]), (2, other))
+
+    def test_changes_planned_for_brand_do_not_apply_to_an_order_now_free(self):
+        self.made()
+        _, brand, _ = orders.plan_attempt(P, K, PR)
+        _, first, _ = orders.plan_attempt(P, K, PR, mode="free", prompt="first")
+        _, second, _ = orders.plan_attempt(P, K, PR, mode="free", prompt="second")
+        orders.apply_changes(P, K, PR, first)
+        orders.apply_changes(P, K, PR, second)
+        self.assertEqual(self.err(orders.apply_changes, P, K, PR, brand).code, "order.not_brand")
+        order = orders.get(P, K, PR)
+        self.assertEqual((order["mode"], order["prompt"], len(order["modeChanges"])), ("free", "first", 1))
 
 
 if __name__ == "__main__":
