@@ -1,6 +1,7 @@
 """0.9.0 step 3b: the worker grades the attempts of brand entries (`orders.set_score`), stops a batch at 9 and never fails."""
 import contextlib
 import io
+import json
 import os
 from unittest import mock
 
@@ -58,6 +59,10 @@ class WorkerGrade(CoreBase):
             seen.append((state, (att.get("score") or {}).get("value"), self.order_failures()))
             return finish(entry_id, state, **kw)
 
+        config = self.tmp / "proj" / "galivelop-images.json"
+        cfg = json.loads(config.read_text())
+        cfg["brand"]["gradeCalibrated"] = True  # only then does a low grade count
+        config.write_text(json.dumps(cfg))
         with mock.patch.object(queue, "finish", spy):
             self.run_worker(3.0)
         self.assertEqual(seen, [("done", 3.0, 1)])

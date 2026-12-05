@@ -533,15 +533,15 @@ def _stop_on_score(entry: dict, attempt_id) -> None:
 
 
 def _count_score(entry: dict) -> None:
-    """The grade of a finished brand attempt moves the order's failure counter (best effort): under `orders.RESET_SCORE` it is a
-    failure (once per batch), at or over it puts the counter to zero."""
+    """The grade of a finished brand attempt moves the order's failure counter (best effort): under `orders.RESET_SCORE` it may
+    fail its batch (`failures.fail_on_score`), at or over it puts the counter to zero."""
     if entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])
         score = (attempt or {}).get("score")
         failures.fail_on_score(entry["project"], entry["key"], entry["profile"], attempt["id"], score)
-        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score)
+        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score, attempt["id"])
 
 
 def _discard_on_score(entry: dict, attempt_id, lang=None) -> None:

@@ -74,7 +74,15 @@ class DiscardFiles(FailBase):
         self.assertTrue(orders.attempt_image(P, "libre", PR, item).is_file())
 
 
-class FailOnScore(FailBase):
+class CalibratedBase(FailBase):
+    """A project whose grade is calibrated: only there a low grade counts as a failure."""
+
+    def setUp(self):
+        super().setUp()
+        set_brand(self.tmp / "proj", gradeCalibrated=True)
+
+
+class FailOnScore(CalibratedBase):
     def scores(self, *values):
         for index, value in enumerate(values, 1):
             orders.set_score(P, K, PR, index, graded(value))
@@ -124,20 +132,82 @@ class FailOnScore(FailBase):
 
 
 class WorkerCountsTheGrade(CoreBase):
-    def run_with(self, value):
-        res = {"image": "x.png", "score": value, "traits": [], "unmeasured": []}
-        self.submit(brand_order())
-        with mock.patch.object(grade, "grade", lambda *a, **k: res):
+    def setUp(self):
+        super().setUp()
+        set_brand(self.tmp / "proj", gradeCalibrated=True)
+
+    def grade_run(self, *values):
+        """Run the worker; the attempts it makes are graded with `values`, in order."""
+        left = iter(values)
+
+        def fake(*a, **k):
+            return {"image": "x.png", "score": next(left), "traits": [], "unmeasured": []}
+
+        with mock.patch.object(grade, "grade", fake):
             worker.run()
-        return orders.get(P, K, PR)
+        self.assertEqual(list(left), [])  # every attempt was generated and graded
+        return failures.view(P, orders.get(P, K, PR))
+
+    def run_with(self, *values):
+        self.submit(brand_order(count=len(values)))
+        return self.grade_run(*values)
+
+    def batch(self, *values):
+        queue.new_attempts_checked(P, K, PR, len(values))
+        return self.grade_run(*values)
+
+    def two_failures(self):
+        self.run_with(3.0)
+        self.assertEqual(self.batch(3.0)["failures"]["count"], 2)
+
+    def assert_not_failed(self, order):
+        self.assertEqual(order.get("failures", {}).get("count", 0), 0)
+        self.assertEqual(order.get("failures", {}).get("reasons", []), [])
+        self.assertNotIn("scoreFailed", order["batches"][-1])
+        self.assertEqual(order["troubleshooting"]["state"], "open")
 
     def test_a_low_grade_counts_one_failure_for_the_batch(self):
-        order = self.run_with(2.0)
+        order = self.run_with(2.0, 2.0)
         self.assertEqual(order["failures"]["count"], 1)  # two attempts under 5, one failure
         self.assertEqual(order["failures"]["reasons"][0]["text"], "2.0")
 
     def test_a_good_grade_counts_nothing(self):
-        self.assertNotIn("failures", self.run_with(6.0))
+        self.assertEqual(self.run_with(6.0, 6.0)["failures"]["count"], 0)
+
+    def test_a_good_attempt_after_a_low_one_takes_the_failure_back(self):
+        self.assert_not_failed(self.run_with(3.0, 8.0))
+
+    def test_a_low_attempt_after_a_good_one_does_not_fail_the_batch(self):
+        self.assert_not_failed(self.run_with(8.0, 3.0))
+
+    def test_a_batch_that_reaches_the_limit_runs_to_its_end_and_a_good_one_unblocks(self):
+        self.two_failures()
+        self.assert_not_failed(self.batch(3.0, 8.0))
+
+    def test_the_other_order_of_that_batch_gives_the_same(self):
+        self.two_failures()
+        self.assert_not_failed(self.batch(8.0, 3.0))
+
+    def test_a_low_batch_runs_to_its_end_and_the_next_one_is_held(self):
+        self.two_failures()
+        queue.new_attempts_checked(P, K, PR, 2)
+        queue.new_attempts_checked(P, K, PR, 1)
+        order = self.grade_run(3.0, 3.0)
+        self.assertEqual((order["failures"]["count"], order["troubleshooting"]["state"]), (3, "blocked"))
+        [left] = queue.list_entries(["queued"])
+        self.assertEqual(failures.held_entry(left), "troubleshooting")
+
+    def test_without_calibration_a_low_grade_is_only_informative(self):
+        set_brand(self.tmp / "proj", gradeCalibrated=False)
+        order = self.run_with(2.0, 2.0)
+        self.assertNotIn("failures", order["batches"][0])
+        self.assertNotIn("scoreFailed", order["batches"][0])
+        self.assertEqual((order["failures"]["count"], order["attempts"][0]["score"]["value"]), (0, 2.0))
+
+    def test_without_calibration_a_good_grade_still_resets_the_counter(self):
+        self.run_with(2.0)
+        set_brand(self.tmp / "proj", gradeCalibrated=False)
+        self.assertEqual(self.batch(6.0)["failures"]["count"], 0)
 
 
 class Proposal(FailBase):
@@ -181,7 +251,7 @@ class Proposal(FailBase):
         self.assertFalse(orders.discard_proposal(P, "libre", PR)["enabled"])
 
 
-class OneFailurePerBatch(FailBase):
+class OneFailurePerBatch(CalibratedBase):
     """A batch already counted for a grade (``scoreFailed``) is marked failed by the person without counting again."""
 
     def scored_batch(self):
@@ -213,7 +283,7 @@ class OneFailurePerBatch(FailBase):
         self.assert_failed_once()
 
 
-class CounterAfterAReset(FailBase):
+class CounterAfterAReset(CalibratedBase):
     """A batch that failed by grade counts again when the person fails it after the counter went back to zero."""
 
     def reset_batch(self):
@@ -233,7 +303,7 @@ class CounterAfterAReset(FailBase):
         self.assertEqual(orders.get(P, K, PR)["failures"]["count"], 1)
 
 
-class ThePersonsReason(FailBase):
+class ThePersonsReason(CalibratedBase):
     """The reason of the person takes the place of the grade in the entry of a batch already counted."""
 
     def assert_reason(self, batch):
