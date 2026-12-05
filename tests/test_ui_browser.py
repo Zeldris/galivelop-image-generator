@@ -1198,9 +1198,9 @@ class BrandPromptHeld(OrderPages):
 
     KEYS = ("portada/v1", "portada/f1")
     HOLD = """(() => { window.__held = []; window.__posts = []; const real = window.fetch.bind(window);
-        window.fetch = (u, o) => { const url = String(u.url || u);
-            if (o && o.method === 'POST' && url.endsWith('/attempts')) window.__posts.push(JSON.parse(o.body));
-            if (url.endsWith('/brand/prompt')) return new Promise((ok) => window.__held.push((r) => ok(r || real(u, o))));
+        window.fetch = (u, o) => { const path = new URL(String(u.url || u), location.href).pathname; // sin `?lang=`
+            if (o && o.method === 'POST' && path.endsWith('/attempts')) window.__posts.push(JSON.parse(o.body));
+            if (path.endsWith('/brand/prompt')) return new Promise((ok) => window.__held.push((r) => ok(r || real(u, o))));
             return real(u, o); };
         window.__release = (body) => window.__held.splice(0).forEach((f) => f(body
             ? new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } }) : null)); })()"""
