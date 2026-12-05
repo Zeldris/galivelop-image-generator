@@ -250,6 +250,29 @@ curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
 ```
 
+### GET /api/projects/{p}/auto-discard
+
+El descarte automático del proyecto: `{"enabled", "calibrated", "below"}`. `enabled` es lo que obedece el trabajador: vale `true`
+solo con la nota calibrada (`brand.gradeCalibrated: true`) **y** el interruptor encendido. El interruptor lo guarda gimg en sus
+datos (`<datos>/projects/<p>/settings.json`, nunca en la configuración ni en la hoja); si nunca se ha tocado, vale
+`acceptance.autoDiscard` de la hoja. `below` es el umbral (7, o `brand.discardBelow`). Encendido, el trabajador descarta cada intento
+de marca con nota menor que `below` (motivo `{"trait": "score", "text": "<nota>"}`), nunca el elegido; un descarte automático no
+cuenta como «tanda descartada entera» (una nota menor de 5 sí suma su fallo). Errores: `project.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/auto-discard
+```
+
+### POST /api/projects/{p}/auto-discard
+
+Enciende o apaga el interruptor. Cuerpo: `{"enabled": true|false}`. Respuesta: la de `GET`. Errores: `brand.not_calibrated` (409,
+encender sin la nota calibrada; apagar vale siempre), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/auto-discard -d '{"enabled":true}'
+```
+
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend
 
 «Una tanda más» para un pedido en troubleshooting: la siguiente llamada a `attempts` (o el envío del pedido) se acepta aunque el pedido

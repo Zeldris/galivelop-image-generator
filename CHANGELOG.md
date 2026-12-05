@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   grade, reason and note stay). A grade under 5 adds one failure to the order (once per batch, reason `score`). The
   proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) is off
   until `brand.gradeCalibrated` is `true`.
+- Automatic discard per project, off by default (`GET`/`POST /api/projects/{p}/auto-discard`): it only works with
+  `brand.gradeCalibrated` and the switch on (by default the sheet's `acceptance.autoDiscard`). The worker then discards the brand
+  attempts graded under `brand.discardBelow`, never the chosen one, without counting a "whole batch discarded" failure.
 
 ### Fixed
 

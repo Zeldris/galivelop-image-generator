@@ -7,7 +7,7 @@ This module neither enqueues (queue, F1.4) nor delivers (F1.5): `choose` and `un
 new chosen ids so delivery can hook in. Every read-modify-write holds `fsutil.lock` of ``order.json``.
 
 Public API: `submit`, `set_text`, `attempt_specs`, `add_attempt`, `add_derived`, `set_composed`, `attempt_for_entry`, `attempt_image`, `peek`, `check_reason`, `add_failure`, `reset_failures`,
-`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `note`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
+`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
 """
 from __future__ import annotations
 
@@ -989,22 +989,106 @@ def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
                 add_failure(order, project, batch=record["id"], attempt=item["id"], reason=reason)
 
 
+def _discard_config(project: str) -> tuple:
+    """``(calibrated, below)`` of the project config: ``brand.gradeCalibrated`` and ``brand.discardBelow`` (`DISCARD_BELOW`)."""
+    brand = projects.get(project)["config"].get("brand") or {}
+    below = brand.get("discardBelow")
+    below = below if type(below) in (int, float) and 0 < below <= 10 else DISCARD_BELOW
+    return brand.get("gradeCalibrated") is True, below
+
+
+def _grade_under(order: dict, item: dict, below):
+    """The grade of `item` if it is to be discarded for it (under `below`, not discarded nor chosen), else ``None``."""
+    value = (item.get("score") or {}).get("value")
+    if item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below:
+        return value
+    return None
+
+
+def _score_reason(value) -> dict:
+    return {"trait": "score", "text": "%.1f" % value}
+
+
 def discard_proposal(project: str, key: str, profile: str) -> dict:
     """The discard that is proposed ("Descartar los N"): ``{enabled, below, attempts: [{id, score}]}``. The proposal is off until
     the person says the grade is calibrated (``brand.gradeCalibrated: true`` in the project's configuration; see
     `gimg grade`), and then it lists the attempts of a brand order that are not discarded nor chosen and whose grade is under
     ``brand.discardBelow`` (`DISCARD_BELOW`). Nothing is changed."""
     order = get(project, key, profile)
-    brand = projects.get(project)["config"].get("brand") or {}
-    below = brand.get("discardBelow")
-    below = below if type(below) in (int, float) and 0 < below <= 10 else DISCARD_BELOW
-    enabled = brand.get("gradeCalibrated") is True and order.get("mode") == "brand"
+    calibrated, below = _discard_config(project)
+    enabled = calibrated and order.get("mode") == "brand"
     listed = []
     for item in order["attempts"] if enabled else ():
-        value = (item.get("score") or {}).get("value")
-        if (item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below):
+        value = _grade_under(order, item, below)
+        if value is not None:
             listed.append({"id": item["id"], "score": value})
     return {"enabled": enabled, "below": below, "attempts": listed}
+
+
+def _settings_file(project: str) -> Path:
+    """gimg's own settings of a project (never the person's configuration nor the sheet): ``<data>/projects/<p>/settings.json``."""
+    return paths.project_data_dir(project) / "settings.json"
+
+
+def _auto_discard_switch(project: str) -> bool:
+    """What the person set with `set_auto_discard`; never set: the sheet's ``acceptance.autoDiscard`` (off without a usable
+    sheet). A settings file that cannot be read means off: it may hold a "no"."""
+    try:
+        stored = fsutil.read_json(_settings_file(project), default={})
+        value = stored.get("autoDiscard")
+    except (OSError, ValueError, AttributeError):
+        return False
+    if value is not None:
+        return value is True
+    try:
+        return (brandsheet.resolve(project).get("acceptance") or {}).get("autoDiscard") is True
+    except GimgError:
+        return False
+
+
+def auto_discard_state(project: str) -> dict:
+    """The automatic discard of a project: ``{enabled, calibrated, below}``. ``enabled`` is what the worker obeys: the grade is
+    calibrated (``brand.gradeCalibrated``) and the switch is on (`set_auto_discard`, by default the sheet's)."""
+    calibrated, below = _discard_config(project)
+    return {"enabled": calibrated and _auto_discard_switch(project), "calibrated": calibrated, "below": below}
+
+
+def set_auto_discard(project: str, enabled: bool) -> dict:
+    """Switch the automatic discard of a project on or off; returns `auto_discard_state`. Switching it on while the grade is
+    not calibrated is ``brand.not_calibrated``; switching it off is always accepted."""
+    calibrated, _ = _discard_config(project)
+    if enabled and not calibrated:
+        raise GimgError("brand.not_calibrated", project=project)
+    path = _settings_file(project)
+    with fsutil.lock(path):
+        try:
+            stored = fsutil.read_json(path, default={})
+        except ValueError:
+            stored = {}
+        stored = stored if isinstance(stored, dict) else {}
+        stored["autoDiscard"] = bool(enabled)
+        fsutil.write_json(path, stored)
+    return auto_discard_state(project)
+
+
+def auto_discard(project: str, key: str, profile: str, attempt_id: int) -> bool:
+    """The automatic discard of one graded attempt, when `auto_discard_state` is enabled: discards it (reason: its grade) if it
+    is of a brand order, not chosen nor already discarded, and graded under ``below``. Unlike `mark`, it never counts the
+    "whole batch discarded" failure, which is for discards by hand. Returns whether it discarded."""
+    state = auto_discard_state(project)
+    if not state["enabled"]:
+        return False
+
+    def change(order):
+        item = _attempt(order, attempt_id)
+        value = _grade_under(order, item, state["below"]) if order.get("mode") == "brand" else None
+        if value is None:
+            return False
+        set_state(project, key, profile, item, "discarded")
+        item["reason"] = _score_reason(value)
+        return True
+
+    return _modify(project, key, profile, change)
 
 
 def discard_proposed(project: str, key: str, profile: str) -> dict:
@@ -1012,7 +1096,7 @@ def discard_proposed(project: str, key: str, profile: str) -> dict:
     ``{enabled, below, attempts}`` with what was discarded; nothing happens while the proposal is off."""
     proposal = discard_proposal(project, key, profile)
     for entry in proposal["attempts"]:
-        mark(project, key, profile, entry["id"], "discarded", reason={"trait": "score", "text": "%.1f" % entry["score"]})
+        mark(project, key, profile, entry["id"], "discarded", reason=_score_reason(entry["score"]))
     return proposal
 
 

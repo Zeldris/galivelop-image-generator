@@ -257,6 +257,29 @@ curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
 ```
 
+### GET /api/projects/{p}/auto-discard
+
+The project's automatic discard: `{"enabled", "calibrated", "below"}`. `enabled` is what the worker obeys: it is `true` only with
+the grade calibrated (`brand.gradeCalibrated: true`) **and** the switch on. gimg keeps the switch in its own data
+(`<data>/projects/<p>/settings.json`, never in the configuration or the sheet); while it has never been toggled, the sheet's
+`acceptance.autoDiscard` applies. `below` is the threshold (7, or `brand.discardBelow`). When on, the worker discards every brand
+attempt graded under `below` (reason `{"trait": "score", "text": "<grade>"}`), never the chosen one; an automatic discard does not
+count as a "whole batch discarded" (a grade under 5 still adds its failure). Errors: `project.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/auto-discard
+```
+
+### POST /api/projects/{p}/auto-discard
+
+Switches it on or off. Body: `{"enabled": true|false}`. Response: that of `GET`. Errors: `brand.not_calibrated` (409, switching it
+on without a calibrated grade; switching it off is always accepted), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/auto-discard -d '{"enabled":true}'
+```
+
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend
 
 "One more batch" for an order in troubleshooting: the next call to `attempts` (or order submit) is accepted although the order is

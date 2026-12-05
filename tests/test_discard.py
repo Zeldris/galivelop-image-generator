@@ -2,11 +2,17 @@
 proposed discard is off until the grade is calibrated."""
 import json
 
+import contextlib
+import io
+import os
 from unittest import mock
 
-from gimg import failures, grade, orders, worker
-from tests.test_brand_orders import CoreBase, brand_order
+from gimg import failures, grade, orders, queue, worker
+from gimg.errors import GimgError
+from tests.test_brand_orders import CoreBase, SHEET, brand_order
 from tests.test_failures import FailBase, K, P, PR
+from tests.test_server_read import NAME
+from tests.test_server_write import WriteBase
 
 
 def graded(value):
@@ -179,3 +185,119 @@ class Proposal(FailBase):
         orders.set_score(P, "libre", PR, 1, graded(1.0))
         self.calibrate()
         self.assertFalse(orders.discard_proposal(P, "libre", PR)["enabled"])
+
+
+def set_brand(root, **values):
+    path = root / "galivelop-images.json"
+    cfg = json.loads(path.read_text())
+    cfg.setdefault("brand", {}).update(values)
+    path.write_text(json.dumps(cfg))
+
+
+def sheet_default(root, value):
+    sheet = json.loads((root / "marca.json").read_text())
+    sheet["acceptance"]["autoDiscard"] = value
+    (root / "marca.json").write_text(json.dumps(sheet))
+
+
+class AutoDiscardSwitch(CoreBase):
+    def state(self):
+        return orders.auto_discard_state(P)
+
+    def test_off_by_default_even_when_calibrated(self):
+        self.assertEqual(self.state(), {"enabled": False, "calibrated": False, "below": 7})
+        set_brand(self.tmp / P, gradeCalibrated=True, discardBelow=5)
+        self.assertEqual(self.state(), {"enabled": False, "calibrated": True, "below": 5})
+
+    def test_switching_on_is_refused_until_calibrated_and_off_is_accepted(self):
+        with self.assertRaises(GimgError) as caught:
+            orders.set_auto_discard(P, True)
+        self.assertEqual(caught.exception.code, "brand.not_calibrated")
+        self.assertFalse(orders.set_auto_discard(P, False)["enabled"])
+
+    def test_the_sheet_is_the_default_and_only_counts_when_calibrated(self):
+        sheet_default(self.tmp / P, True)
+        self.assertFalse(self.state()["enabled"])
+        set_brand(self.tmp / P, gradeCalibrated=True)
+        self.assertTrue(self.state()["enabled"])
+
+    def test_the_switch_overrides_the_sheet_without_writing_the_persons_files(self):
+        root = self.tmp / P
+        set_brand(root, gradeCalibrated=True)
+        for default in (True, False):
+            sheet_default(root, default)
+            files = [(root / n).read_bytes() for n in ("marca.json", "galivelop-images.json")]
+            self.assertEqual(orders.set_auto_discard(P, not default)["enabled"], not default)
+            self.assertEqual(self.state()["enabled"], not default)
+            self.assertEqual(files, [(root / n).read_bytes() for n in ("marca.json", "galivelop-images.json")])
+        orders.set_auto_discard(P, True)
+        set_brand(root, gradeCalibrated=False)  # calibration withdrawn: a stored "on" is not enough
+        self.assertFalse(self.state()["enabled"])
+
+
+class AutoDiscardWorker(CoreBase):
+    def run_with(self, value, on=True, **order):
+        set_brand(self.tmp / P, gradeCalibrated=True)
+        if on:
+            orders.set_auto_discard(P, True)
+        res = {"image": "x.png", "score": value, "traits": [], "unmeasured": []}
+        self.submit(brand_order(**order))
+        with mock.patch.object(grade, "grade", lambda *a, **k: res):
+            worker.run()
+        return orders.get(P, K, PR)
+
+    def test_switched_off_nothing_is_discarded(self):
+        order = self.run_with(6.0, on=False)
+        self.assertFalse(orders.auto_discard_state(P)["enabled"])
+        self.assertEqual([a["state"] for a in order["attempts"]], ["new", "new"])
+
+    def test_under_the_threshold_is_discarded_and_a_whole_batch_is_not_a_failure(self):
+        order = self.run_with(6.0)
+        for item in order["attempts"]:
+            self.assertEqual((item["state"], item["reason"]), ("discarded", {"trait": "score", "text": "6.0"}))
+            self.assertTrue(item["image"].startswith("discarded/"))
+        self.assertNotIn("failures", order)
+        self.assertNotIn("failed", order["batches"][0])
+
+    def test_under_5_counts_only_the_grade_failure(self):
+        order = self.run_with(2.0)
+        self.assertEqual([a["state"] for a in order["attempts"]], ["discarded", "discarded"])
+        self.assertEqual(order["failures"]["count"], 1)
+        self.assertNotIn("failed", order["batches"][0])
+
+    def test_at_the_threshold_it_stays(self):
+        order = self.run_with(7.0)
+        self.assertEqual([a["state"] for a in order["attempts"]], ["new", "new"])
+
+    def test_the_chosen_one_is_never_discarded(self):
+        self.run_with(6.0, on=False, count=1)
+        orders.choose(P, K, PR, 1)
+        orders.set_auto_discard(P, True)
+        self.assertFalse(orders.auto_discard(P, K, PR, 1))
+        self.assertEqual(orders.get(P, K, PR)["attempts"][0]["state"], "new")
+
+    def test_a_failure_discarding_never_fails_the_entry(self):
+        err = io.StringIO()
+        with mock.patch.object(orders, "auto_discard", side_effect=RuntimeError("boom")), \
+                contextlib.redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+            self.run_with(6.0, count=1)
+        self.assertEqual(queue.get(1)["state"], "done")
+        self.assertIn("could not apply the automatic discard to entry 1: boom", err.getvalue())
+
+
+class AutoDiscardApi(WriteBase):
+    def setUp(self):
+        super().setUp()
+        (self.root / "marca.json").write_text(json.dumps(SHEET))
+        set_brand(self.root, sheet="marca.json")
+
+    def test_state_and_switch_routes(self):
+        url = "/api/projects/%s/auto-discard" % NAME
+        self.assertEqual(self.ok("GET", url), {"enabled": False, "calibrated": False, "below": 7})
+        with mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+            self.bad("POST", url, {"enabled": True}, 409, "brand.not_calibrated")
+        self.bad("POST", url, {"enabled": "yes"}, 400, "api.bad_param")
+        self.bad("POST", url, {}, 400, "api.bad_param")
+        set_brand(self.root, gradeCalibrated=True)
+        self.assertEqual(self.ok("POST", url, {"enabled": True}), {"enabled": True, "calibrated": True, "below": 7})
+        self.assertTrue(self.ok("GET", url)["enabled"])

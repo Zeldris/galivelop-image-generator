@@ -42,6 +42,9 @@ Once the attempt exists nothing can fail the entry: the success log line and `qu
 entry whose `finish` failed stays ``running`` and recovery deals with it), and no failure line is written. No
 `finish` error ever stops `run()`.
 
+Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
+
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
 the service relaunches). A worker started while paused exits at once with 0 handled.
@@ -485,6 +488,7 @@ def _process(entry: dict, eng, lang=None) -> None:
     _grade_attempt(entry, attempt_id, lang)
     _stop_on_score(entry, attempt_id)
     _count_score(entry)
+    _discard_on_score(entry, attempt_id, lang)
 
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
@@ -532,6 +536,18 @@ def _count_score(entry: dict) -> None:
         score = (attempt or {}).get("score")
         failures.fail_on_score(entry["project"], entry["key"], entry["profile"], attempt["id"], score)
         failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score)
+
+
+def _discard_on_score(entry: dict, attempt_id, lang=None) -> None:
+    """The automatic discard of a finished brand attempt (`orders.auto_discard`, off unless the project has it on), best
+    effort: a failure is printed and never fails the entry."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        orders.auto_discard(entry["project"], entry["key"], entry["profile"], attempt_id)
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.auto_discard_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _terminate(signum, frame):

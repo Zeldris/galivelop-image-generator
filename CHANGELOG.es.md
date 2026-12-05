@@ -21,6 +21,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   el motivo y el comentario se conservan). Una nota menor de 5 suma un fallo al pedido (una vez por tanda, motivo
   `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
   defecto) está apagado hasta que `brand.gradeCalibrated` sea `true`.
+- Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
+  `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta
+  entonces los intentos de marca con nota bajo `brand.discardBelow`, nunca el elegido, sin contar el fallo de «tanda descartada
+  entera».
 
 ### Corregido
 
