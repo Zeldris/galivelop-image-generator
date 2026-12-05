@@ -4,11 +4,9 @@
 import { h, setVars } from '../dom.js';
 import { t } from '../i18n.js';
 import { paths } from '../api.js';
-import { stateOf } from './attempt-card.js';
-import { measureChip } from './measure-chip.js';
-import { measureFor } from './slots.js';
+import { stateOf, measureSlot } from './attempt-card.js';
 import { imageVersion } from './attempt-util.js';
-import { scoreChip, scoreOf, paletteInScore, traitName } from './score-chip.js';
+import { scoreChip, scoreOf, traitName } from './score-chip.js';
 
 /** El rasgo medido en los dos intentos cuyo valor más se separa: {id, a, b} (valores 0-1), o null. */
 function widestGap(a, b) {
@@ -35,7 +33,7 @@ export function compareView(ctx, a, b, { onSwap, onClose }) {
     return h('figure', {}, h('figcaption', {}, h('b.mono', {}, `${t(side)}: q${att.id}`), h('span.chip', {}, t('ui.state.' + stateOf(ctx.order, att))),
       h('span', {}, `${t('ui.attempt.seed')} ${att.seed}${p.steps ? ` · ${p.steps} ${t('ui.attempt.steps')}` : ''}`),
       scoreChip(ctx, att),
-      measureChip({ project: ctx.project, profile: ctx.profile, key: ctx.key, ...measureFor(ctx, att), hidePalette: paletteInScore(att) }, att)), f);
+      measureSlot(ctx, att)), f);
   };
   const gap = widestGap(a, b);
   const pct = (v) => `${Math.round(v * 100)} %`;

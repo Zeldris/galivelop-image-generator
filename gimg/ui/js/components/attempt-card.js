@@ -17,8 +17,8 @@ import { openCropEditor } from './crop-editor.js';
 import { scoreChip, scoreBreakdown, paletteInScore } from './score-chip.js';
 
 /** El chip D31 de un intento con imagen. Con nota, su «paleta %» está en el desglose: el chip dice solo el contraste y,
-    sin zona de texto que medir, no se pinta. */
-function measureSlot(ctx, attempt) {
+    sin zona de texto que medir, no se pinta. Lo usan la tarjeta y la comparación. */
+export function measureSlot(ctx, attempt) {
   if (!attempt.raw && !attempt.image) return null;
   const m = measureFor(ctx, attempt);
   const hidePalette = paletteInScore(attempt);
@@ -86,7 +86,7 @@ export function attemptCard(ctx, attempt) {
   const cropBtn = attempt.image || attempt.raw
     ? h('button.btn', { type: 'button', title: t('ui.attempt.cropHint'), data: { action: 'crop' }, onclick: () => openCropEditor(ctx, attempt, cropBtn) }, '⛶ ', t('ui.attempt.crop'))
     : null;
-  const more = h('details', {}, h('summary', {}, t('ui.attempt.more')), h('div.actions', {},
+  const more = h('details', { data: { slot: 'more' } },h('summary', {}, t('ui.attempt.more')), h('div.actions', {},
     h('button.btn', { type: 'button', disabled: Boolean(ctx.blocked), title: ctx.blocked || t('ui.attempt.recreateHint'), onclick: () => ctx.actions.recreate(attempt) }, '↩ ', t('ui.attempt.recreate')),
     h('button.btn', { type: 'button', disabled: Boolean(ctx.blocked), title: ctx.blocked || t('ui.attempt.varyHint'), onclick: () => ctx.actions.vary(attempt) }, '▶ ', t('ui.attempt.vary')),
     h('button.btn', { type: 'button', onclick: () => ctx.actions.copyParams(attempt) }, '⎘ ', t('ui.attempt.copyParams')),

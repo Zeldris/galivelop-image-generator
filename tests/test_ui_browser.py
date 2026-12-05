@@ -1780,12 +1780,63 @@ class BrandScores(OrderPages):
         self.page.wait("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].every(c => c.dataset.level !== 'pending')")
         chips = self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.textContent)")
         self.assertEqual(chips, ["8,1 / 10 · propuesta", "4,2 / 10 · bajo el umbral"])
+        # sin zona de texto y con la paleta en la nota no queda nada que medir: ni chip D31 vacío (como en la tarjeta)
+        self.assertEqual(self.js("document.querySelectorAll('section.compare .measure').length"), 0)
         gap = self.js("document.querySelector('section.compare [data-slot=score-gap]').textContent")
         self.assertEqual(gap, "Donde más difieren las notas: Sin marco en el borde (100 % en A, 0 % en B)")
         self.no_problems()
 
     def chip(self, n):
         return "document.querySelector(\"%s [data-slot=score-chip]\")" % self.card(n)
+
+    def regrade(self, n, value):
+        """Changes (``None``: removes) the grade of attempt ``n`` behind the page's back, until the test ends."""
+        def put(score):
+            def change(order):
+                item = next(a for a in order["attempts"] if a["id"] == n)
+                item.pop("score", None)
+                if score:
+                    item["score"] = score
+            orders._modify(PROJECT, self.KEY, PROFILE, change)
+        before = next(a for a in orders.get(PROJECT, self.KEY, PROFILE)["attempts"] if a["id"] == n).get("score")
+        self.addCleanup(put, before)
+        put({"value": value, "traits": self.TRAITS, "unmeasured": []} if value is not None else None)
+
+    def refresh(self, wait):
+        self.press(".gallery-bar, #main", "Actualizar")
+        self.page.wait(wait)
+
+    def details(self, n, slot):
+        return "document.querySelector(\"%s details[data-slot=%s]\")" % (self.card(n), slot)
+
+    def test_a_rebuilt_card_keeps_more_and_the_breakdown_open_each_on_its_own(self):
+        self.open_graded()
+        self.js(self.details(2, "more") + ".open = true")
+        self.regrade(2, 8.3)
+        self.refresh("%s.textContent.startsWith('8,3')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [True, False])
+        self.js("%s.open = false; %s.open = true" % (self.details(2, "more"), self.details(2, "score-details")))
+        self.regrade(2, 8.4)
+        self.refresh("%s.textContent.startsWith('8,4')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [False, True])
+        self.no_problems()
+
+    def test_a_card_that_moves_up_with_its_new_grade_keeps_the_focus(self):
+        self.open_graded()
+        self.js("document.querySelector(\"%s\").focus()" % self.card(4))
+        self.regrade(4, 9.9)
+        self.refresh("%s.textContent.startsWith('9,9')" % self.chip(4))
+        self.assertEqual(self.js("document.querySelector('.gallery .attempt').dataset.attempt"), "4")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt || document.activeElement.tagName"), "4")
+        self.no_problems()
+
+    def test_the_batch_header_follows_a_grade_that_changes_alone(self):
+        self.open_graded()
+        header = "document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"
+        self.regrade(1, 3.1)  # same attempts and states, only the lowest grade moves
+        self.refresh("%s.textContent.startsWith('3,1')" % self.chip(1))
+        self.assertEqual(self.js(header), "FALLO: nota 3,1")
+        self.no_problems()
 
     def open_graded(self):
         self.open(order_route(self.KEY), "%s && %s.dataset.level === 'ok'" % (self.chip(2), self.chip(2)))
