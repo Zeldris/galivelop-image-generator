@@ -1741,5 +1741,76 @@ class BrandTroubleshoot(OrderPages):
         self.no_problems()
 
 
+class BrandScores(OrderPages):
+    """0.9.0 paso 5b: el chip de nota de la tarjeta, su desglose, el orden por nota y el chip D31 sin la paleta."""
+
+    KEY = "portada/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}, {"id": "frame", "value": 1.0, "weight": 1, "score": 10.0}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=4, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):  # q4 keeps no grade (the worker's grading is patched out)
+            score = {"value": value, "traits": cls.TRAITS, "unmeasured": ["luminance"]}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"  # graded with a sheet that is no longer the current one
+            orders.set_score(PROJECT, cls.KEY, PROFILE, attempt, score)
+
+    def chip(self, n):
+        return "document.querySelector(\"%s [data-slot=score-chip]\")" % self.card(n)
+
+    def open_graded(self):
+        self.open(order_route(self.KEY), "%s && %s.dataset.level === 'ok'" % (self.chip(2), self.chip(2)))
+        self.page.wait("%s.dataset.level === 'bad'" % self.chip(1))
+
+    def test_the_cards_of_a_batch_come_by_grade_and_each_says_its_number_and_word(self):
+        self.open_graded()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1", "4"])  # 8,1 · 6,4 · 4,2 · no grade
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · propuesta")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · bajo el umbral")
+        self.assertEqual(self.js(self.chip(3) + ".textContent"), "6,4 / 10 · nota de la hoja anterior")
+        self.assertEqual(self.js(self.chip(4) + ".textContent"), "sin nota")
+        self.assertIsNone(self.js("document.querySelector(\"%s details.score-details\")" % self.card(4)))
+        self.no_problems()
+
+    def test_d_opens_the_breakdown_on_its_table_and_escape_goes_back_to_the_card(self):
+        self.open_graded()
+        details = "document.querySelector(\"%s details.score-details\")" % self.card(2)
+        self.js("document.querySelector(\"%s\").focus()" % self.card(2))
+        self.page.key("d")
+        self.page.wait(details + ".open")
+        self.assertEqual(self.js("document.activeElement.tagName"), "TABLE")
+        rows = self.js("[...%s.querySelectorAll('tbody tr')].map(r => r.textContent)" % details)
+        self.assertEqual(len(rows), 2)
+        for expected in ("Ajuste a paleta", "91 %", "2,7 / 3"):
+            self.assertIn(expected, rows[0])
+        self.assertIn("Luminancia", self.js(details + ".querySelector('[data-slot=score-partial]').textContent"))
+        unmeasured = self.js(details + ".querySelector('[data-slot=score-unmeasured]').textContent")
+        self.assertIn("No medido", unmeasured)
+        self.assertIn("Horizonte", unmeasured)
+        self.page.key("Escape")
+        self.page.wait("!" + details + ".open")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "2")
+        self.no_problems()
+
+    @unittest.skipUnless(TOOLS, "ffmpeg is needed to measure")
+    def test_the_measure_chip_leaves_the_palette_to_the_breakdown_when_there_is_a_grade(self):
+        self.open_graded()
+        measure = lambda n: "document.querySelector(\"%s .measure\")" % self.card(n)
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(4))
+        self.page.wait("%s && %s.textContent.includes('%%')" % (measure(4), measure(4)))  # no grade: the palette stays in the chip
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(2))
+        self.page.pump(0.5)
+        self.page.wait("!%s || (!%s.querySelector('.spin') && %s.textContent !== 'Sin medir')" % (measure(2), measure(2), measure(2)))
+        self.assertNotIn("%", self.js("%s ? %s.textContent : ''" % (measure(2), measure(2))))
+        self.no_problems()
+
+
 if __name__ == "__main__":
     unittest.main()

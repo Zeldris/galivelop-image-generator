@@ -14,6 +14,17 @@ import { progressOf, remainingMs } from './queue-bar.js';
 import { openLightbox } from './lightbox.js';
 import { imageVersion } from './attempt-util.js';
 import { openCropEditor } from './crop-editor.js';
+import { scoreChip, scoreBreakdown, paletteInScore } from './score-chip.js';
+
+/** El chip D31 de un intento con imagen. Con nota, su «paleta %» está en el desglose: el chip dice solo el contraste y,
+    sin zona de texto que medir, no se pinta. */
+function measureSlot(ctx, attempt) {
+  if (!attempt.raw && !attempt.image) return null;
+  const m = measureFor(ctx, attempt);
+  const hidePalette = paletteInScore(attempt);
+  if (hidePalette && !(m.zone && m.textColor)) return null;
+  return measureChip({ project: ctx.project, profile: ctx.profile, key: ctx.key, ...m, hidePalette }, attempt);
+}
 
 /** Estado de presentación de un intento: chosen > candidate/discarded/new. */
 export function stateOf(order, attempt) {
@@ -54,7 +65,9 @@ export function attemptCard(ctx, attempt) {
     attempt.params && attempt.params.width ? h('span', {}, `${attempt.params.width}×${attempt.params.height}`) : null,
     Number.isFinite(attempt.durationMs) ? h('span', {}, mmss(attempt.durationMs)) : null,
     h('span.grow'),
-    attempt.raw || attempt.image ? measureChip({ project: ctx.project, profile: ctx.profile, key: ctx.key, ...measureFor(ctx, attempt) }, attempt) : null);
+    scoreChip(ctx, attempt),
+    measureSlot(ctx, attempt));
+  const breakdown = scoreBreakdown(ctx, attempt);
 
   const yes = h('button.btn.btn-yes', { type: 'button', aria: { pressed: st === 'candidate' || st === 'chosen' }, onclick: () => ctx.actions.mark(attempt, st === 'candidate' ? 'new' : 'candidate') }, t('ui.attempt.yes'), h('kbd.kbd', { aria: { hidden: true } }, 'S'));
   const no = h('button.btn.btn-no', { type: 'button', disabled: st === 'chosen', aria: { pressed: st === 'discarded' }, onclick: (ev) => ctx.actions.mark(attempt, st === 'discarded' ? 'new' : 'discarded', ev.currentTarget) }, t('ui.attempt.no'), h('kbd.kbd', { aria: { hidden: true } }, 'N'));
@@ -89,7 +102,7 @@ export function attemptCard(ctx, attempt) {
   return h('article.card.attempt', {
     class: `is-${st}${compared ? ' is-compared' : ''}`, tabindex: 0, data: { attempt: id, kind: 'attempt' },
     aria: { label: `${t('ui.attempt.id', { id })}, ${t('ui.state.' + st)}` },
-  }, figure, meta, actions, extras, note, more);
+  }, figure, meta, breakdown, actions, extras, note, more);
 }
 
 /** Tarjeta de una entrada de la cola sin intento aún (queued / running / failed / cancelled). */

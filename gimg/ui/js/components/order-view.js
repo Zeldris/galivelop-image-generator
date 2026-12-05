@@ -314,7 +314,11 @@ export async function orderView(host, route) {
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
         wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state]), head.pending, Boolean(ctx.sheet), Boolean(head.actions.length)]), make: () => batchHead(ctx, head) });
       }
-      wanted.push(...sec.loose.map(entryOf), ...sec.attempts.filter((a) => a !== chosen).map(cardOf)); // la elegida ya está fijada arriba
+      const rest = sec.attempts.filter((a) => a !== chosen); // la elegida ya está fijada arriba
+      // dentro de una tanda, por nota descendente (sin nota, al final); a igual nota, el orden que traían (el más nuevo primero)
+      const grade = (a) => (a.score && Number.isFinite(a.score.value) ? a.score.value : -1);
+      if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));
+      wanted.push(...sec.loose.map(entryOf), ...rest.map(cardOf));
     }
     if (!wanted.length) {
       if (cardsByKey.size || !gallery.firstChild) {
