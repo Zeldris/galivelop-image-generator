@@ -36,7 +36,8 @@ CLARO_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' 
 PROJECT = "tarkor"
 PROFILE = "og"
 KEY = "fondos/r1"
-PREVIEW_GONE = re.compile(r"^log: .*404.*/api/queue/\d+/preview\?")
+# the status is anchored (BiDi «HTTP 404», CDP «status of 404»): a «404» in the port must not forgive a 500
+PREVIEW_GONE = re.compile(r"^log: (?:HTTP 404 |Failed to load resource: .*status of 404 \(Not Found\) )\S*/api/queue/\d+/preview\?")
 
 
 def run_cli(*argv):
@@ -88,9 +89,13 @@ class BrowserLifetime(unittest.TestCase):
             const i = new Image(); i.src = 'http://example.invalid/csp.png';
             return fetch('/nope-gimg').then(r => r.status) })()""")
         page.pump(1)
-        found = "\n".join(b.take_problems())
-        for expected in ("gimg-boom", "nope-gimg", "example.invalid"):
+        problems = b.take_problems()
+        found = "\n".join(problems)
+        for expected in ("gimg-boom", "nope-gimg"):
             self.assertIn(expected, found)
+        # a DNS or network failure of that URL is not enough: one line must name the policy and the URL
+        self.assertTrue([p for p in problems if "example.invalid" in p
+                         and re.search("securitypolicyviolation|Content Security Policy", p)], found)
         page.close()
 
 

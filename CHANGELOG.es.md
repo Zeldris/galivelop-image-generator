@@ -32,6 +32,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
   Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
   fila conocida se muestra como «clave @ perfil».
+- En Firefox, Intro sobre una tarjeta de intento abría el visor y lo cerraba en el acto.
 
 ## [0.8.1] - 2026-12-05
 

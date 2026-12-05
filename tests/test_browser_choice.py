@@ -83,7 +83,10 @@ class BidiProblems(unittest.TestCase):
         gone = self.problem("network.responseCompleted",
                             response={"status": 404, "url": "http://127.0.0.1:1/api/queue/2/preview?t=3"})
         self.assertRegex(gone, PREVIEW_GONE)
-        for other in (gone.replace("404", "500"), gone.replace("/preview", "/image")):
+        cdp = "log: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:1/api/queue/2/preview?t=3"
+        self.assertRegex(cdp, PREVIEW_GONE)
+        port404 = "log: HTTP 500 http://127.0.0.1:40404/api/queue/2/preview?t=3"
+        for other in (port404, gone.replace("404", "500"), gone.replace("/preview", "/image")):
             self.assertNotRegex(other, PREVIEW_GONE)
 
     def test_the_rest_is_not(self):
