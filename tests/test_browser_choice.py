@@ -4,6 +4,7 @@ import unittest
 from unittest import mock
 
 from tests import browser
+from tests.test_ui_browser import PREVIEW_GONE
 
 FF = ["/usr/bin/firefox"]
 CH = ["/usr/bin/google-chrome"]
@@ -77,6 +78,13 @@ class BidiProblems(unittest.TestCase):
         self.assertEqual(self.problem("network.responseCompleted", response={"status": 404, "url": "u"}), "log: HTTP 404 u")
         self.assertEqual(self.problem("network.fetchError", errorText="NS_ERROR_CONNECTION_REFUSED", request={"url": "u"}),
                          "log: NS_ERROR_CONNECTION_REFUSED u")
+
+    def test_only_a_gone_preview_is_forgiven(self):
+        gone = self.problem("network.responseCompleted",
+                            response={"status": 404, "url": "http://127.0.0.1:1/api/queue/2/preview?t=3"})
+        self.assertRegex(gone, PREVIEW_GONE)
+        for other in (gone.replace("404", "500"), gone.replace("/preview", "/image")):
+            self.assertNotRegex(other, PREVIEW_GONE)
 
     def test_the_rest_is_not(self):
         self.assertIsNone(self.problem("log.entryAdded", level="warn", type="console", text="meh"))

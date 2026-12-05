@@ -9,6 +9,7 @@ import http.server
 import io
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -35,6 +36,7 @@ CLARO_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' 
 PROJECT = "tarkor"
 PROFILE = "og"
 KEY = "fondos/r1"
+PREVIEW_GONE = re.compile(r"^log: .*404.*/api/queue/\d+/preview\?")
 
 
 def run_cli(*argv):
@@ -197,7 +199,9 @@ class UiBase(unittest.TestCase):
 
     def no_problems(self):
         self.page.pump(0.3)
-        self.assertEqual(self.browser.take_problems(), [])
+        # a preview lives only while its entry runs: asking for it just as the entry ends is a 404 by design (a race
+        # Firefox reported in NewOrderScreen on 2026-12-05)
+        self.assertEqual([p for p in self.browser.take_problems() if not PREVIEW_GONE.search(p)], [])
 
     def api(self, method, path, body=None):
         return self.js("fetch(%s, {method: %s, headers: {'Content-Type': 'application/json'}, body: %s}).then(r => r.json())"
