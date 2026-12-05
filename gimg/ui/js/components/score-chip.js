@@ -40,7 +40,8 @@ export function paletteInScore(attempt) {
 
 const isStale = (ctx, s) => Boolean(s.sheetVersion && ctx.sheet && ctx.sheet.version && s.sheetVersion !== ctx.sheet.version);
 
-function traitName(id) {
+/** Rótulo de un rasgo medido de la nota (el propio id si no se conoce). */
+export function traitName(id) {
   const names = {
     palette: t('ui.score.trait.palette'), luminance: t('ui.score.trait.luminance'), saturation: t('ui.score.trait.saturation'),
     frame: t('ui.score.trait.frame'), engraving: t('ui.score.trait.engraving'),

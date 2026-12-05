@@ -1760,6 +1760,29 @@ class BrandScores(OrderPages):
             if attempt == 3:
                 score["sheetVersion"] = "another-sheet"  # graded with a sheet that is no longer the current one
             orders.set_score(PROJECT, cls.KEY, PROFILE, attempt, score)
+        from gimg import failures
+        if not failures.fail_on_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2}):  # what the worker does after grading
+            raise AssertionError("the grade under 5 did not count as a failure")
+        other = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 0.0, "weight": 1, "score": 0.0}]
+        orders.set_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2, "traits": other, "unmeasured": []})
+
+    def test_a_batch_failed_by_its_grade_says_so_in_its_header_and_counts(self):
+        self.open_graded()
+        self.assertEqual(self.js("document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"), "FALLO: nota 4,2")
+        self.assertIn("Fallos 1 de 3", self.js("document.querySelector('.fail-marker').textContent"))
+        self.no_problems()
+
+    def test_compare_shows_both_grades_and_the_trait_where_they_differ_most(self):
+        self.open_graded()
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.page.wait("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].every(c => c.dataset.level !== 'pending')")
+        chips = self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.textContent)")
+        self.assertEqual(chips, ["8,1 / 10 · propuesta", "4,2 / 10 · bajo el umbral"])
+        gap = self.js("document.querySelector('section.compare [data-slot=score-gap]').textContent")
+        self.assertEqual(gap, "Donde más difieren las notas: Sin marco en el borde (100 % en A, 0 % en B)")
+        self.no_problems()
 
     def chip(self, n):
         return "document.querySelector(\"%s [data-slot=score-chip]\")" % self.card(n)

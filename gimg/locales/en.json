@@ -1356,6 +1356,8 @@
   "ui.reason.otherText": "Say it in a few words",
   "ui.reason.none": "No reason",
   "ui.reason.accept": "Accept",
+  "ui.shortcuts.breakdown": "Open or close the breakdown of the grade",
+  "ui.compare.gap": "Where the grades differ most: {trait} ({a} in A, {b} in B)",
   "ui.score.chip": "{score} / 10 · {word}",
   "ui.score.word.ok": "proposed",
   "ui.score.word.bad": "under the threshold",

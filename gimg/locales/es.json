@@ -1356,6 +1356,8 @@
   "ui.reason.otherText": "Cuéntalo en pocas palabras",
   "ui.reason.none": "Sin motivo",
   "ui.reason.accept": "Aceptar",
+  "ui.shortcuts.breakdown": "Abrir o cerrar el desglose de la nota",
+  "ui.compare.gap": "Donde más difieren las notas: {trait} ({a} en A, {b} en B)",
   "ui.score.chip": "{score} / 10 · {word}",
   "ui.score.word.ok": "propuesta",
   "ui.score.word.bad": "bajo el umbral",
