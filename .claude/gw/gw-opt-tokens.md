@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.9.0 -->
+<!-- galivelop-workflow v0.10.1 -->
 # gw-opt-tokens — notas del proyecto
 
 Las lee la skill `gw-opt-tokens` antes de proponer nada, y se actualizan cuando la persona aprueba un cambio. El flujo
@@ -47,6 +47,10 @@ las crea una vez; desde entonces son del proyecto.
   puntero (2026-11-18: «FM en detalle» se leyó 19 veces en `hoja-datos`, 1,05 M arrastrados; aprobado ese día).
 - Los archivos de leves (`docs/records/leves-*.md`) se leen por su tanda: `grep -n -A40 '^## <tanda>'`, nunca enteros;
   cada tanda abre con su `## ` (2026-11-18: 7 lecturas, 413k arrastrados; aprobado ese día).
+- Actualizar el flujo (`/gw-update`): el diff de cada `.gw-new` y de `REVIEW.md` lo lee un subagente barato (`gw-worker`)
+  y devuelve una tabla de hunks; la principal no los abre enteros (~160k arrastrados el 2026-11-29; aprobado ese día).
+- La bitácora se lee con `python3 .claude/gw/scripts/recover.py --state`, no con `sed`/`Read` sobre `docs/handoff.md`
+  (~50k arrastrados; aprobado el 2026-11-29).
 
 ## Costes conocidos
 
