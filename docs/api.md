@@ -68,7 +68,7 @@ líneas del esquema cuando el pedido no valida. Idioma: `?lang=es|en`, si no el 
 si no el del sistema. Estados: 400 petición mal formada o valor no válido (`api.bad_json`, `api.bad_param`, `*.invalid`,
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
-(`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `compose.busy`, `measure.busy`,
+(`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
 `api.heavy_busy`, `delivery.target_taken`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
@@ -129,7 +129,7 @@ intentos (`gimg order submit --model`); si no está en el catálogo, `model.unkn
 es texto, `api.bad_param`. Cada entrada de la cola lleva `position` (la cola la sirve el worker de menor a mayor;
 `POST /api/queue/{id}/move` la cambia). Respuesta 201: `{"order", "entries",
 "estimateMs"}`. Errores: `order.invalid` (con `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
-`compose.template_unknown` (400).
+`order.init_image_missing` (el `initImage` no es un archivo del proyecto), `compose.template_unknown` (400).
 
 Modo marca (0.8.0): `"mode": "brand"` (ausente o `"free"` es el pedido de siempre) con `"piece"` (tipo de pieza de la
 hoja), `"subject"` (no vacío, hasta 4000 caracteres) y `"cleanZone"` (opcional). La hoja arma el prompt (`brand/prompt`)
@@ -152,8 +152,8 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 El pedido con sus intentos, como `order show --json`, más `deliveredTo`: ruta del archivo entregado relativa a la raíz
 del proyecto, o `null` si no hay elegida. En un pedido de marca (`order.json`, que guarda `failures: {count, limit, reasons}` y
-`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0` y `limit: 3`
-por omisión) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
+`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0`
+por omisión; `limit` es el `brand.failureLimit` actual del proyecto, 3 sin él, no el guardado) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
@@ -453,7 +453,7 @@ las de modo marca siempre forman una (también de una), las libres solo si son m
 genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`.
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
-Errores: `queue.batch_not_found` (404), `queue.not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
+Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
 `gimg queue move --batch <id> up|down|top`.
 
 ```sh
@@ -463,7 +463,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 ### POST /api/queue/batches/{id}/cancel
 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
-Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.not_cancellable`
+Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
 intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; la nota llega en 0.9.0), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.

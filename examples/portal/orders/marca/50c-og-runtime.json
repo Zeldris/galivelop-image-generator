@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/50c-og-runtime",
+  "profile": "social",
+  "seed": 7650,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly their place and size: three small plain round ball floats in one straight level row, all the same size, evenly spaced, joined by one thin rope sagging on the water between them. The floats and rope are off-white with fine ink grey hatching. The rightmost float alone is flat warm amber #e3a008, like clear honey, the only amber in the picture. No reflection and no shadow under any float. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. Everything else, the left half and the lower half, is only calm engraved water, unchanged. Never sky, horizon, mast, flag, boat or text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, warm amber #e3a008 on the rightmost float only.",
+  "initImage": "referencias/50b-og-runtime-colocado-q1670.png",
+  "strength": 0.6
+}

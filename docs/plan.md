@@ -227,7 +227,8 @@ perfil de máquina sale de `GIMG_MACHINE_PROFILE` (nombre de `gimg/machine_profi
 
 **Motor** (`gimg/engine.py`). `generate(job, should_cancel) -> EngineResult`. `EngineJob`: prompt, width, height,
 steps, cfg, sampler, model, seed, references (rutas absolutas), output (ruta absoluta), machine (perfil), timeout_s.
-`EngineResult`: `duration_ms`, `load_ms`, `sample_ms`, `decode_ms`, `engine_version`, `min_free_mb` (opcional).
+`EngineResult`: `duration_ms`, `load_ms`, `sample_ms`, `decode_ms`, `engine_version`, `min_free_mb` (opcional), `gpu` (opcional: dict con `gpu_temp_max_c`, `gpu_mhz_min`, `gpu_mhz_avg`, `gpu_power_cap_w`, solo lo leído; el registro lo escribe como `app.image.<campo>`).
+Telemetría de la GPU AMD (`engine_sdcpp`, sysfs `class/drm/card*/device/hwmon/hwmon*` con `name` = `amdgpu`, raíz inyectable con `sysfs_root` o `GIMG_SYSFS`): `app.image.gpu_temp_max_c` (máx. de `temp1_input`, m°C→°C), `app.image.gpu_mhz_min` y `app.image.gpu_mhz_avg` (`freq1_input`, Hz→MHz, por tick del vigilante), `app.image.gpu_power_cap_w` (`power1_cap`, µW→W, al arrancar). Sin sysfs o con un archivo ilegible el campo no aparece; el motor falso no los escribe.
 Errores: `EngineError(message)` y `Cancelled`. `FakeEngine` (`provider` = `fake`) escribe un PNG válido del tamaño
 pedido, de un color que sale de la semilla, y admite fallar o tardar a propósito. `GIMG_ENGINE` elige motor; en F1
 solo existe `fake`. El motor de pruebas lee `GIMG_FAKE_DELAY` (segundos de espera, cancelable) y `GIMG_FAKE_FAIL` (falla con ese mensaje), para los tests de la cola y el trabajador (`GIMG_FAKE_DELAY` debe ser finito y >= 0, si no `engine.bad_delay`). Si `timeout_s` (segundos, admite fracciones) es menor que la espera, el motor de pruebas para en `timeout_s` y lanza `EngineTimeout` (subclase de `EngineError`, mensaje estable `timeout`, `engine.TIMEOUT_MESSAGE`) para que el trabajador lo distinga. Los archivos finales (PNG y JSON) respetan la umask como un `open()` normal.
@@ -377,7 +378,7 @@ descargas/` y `modelos/`), que la persona verifica **[P]**; la licencia de FLUX.
 
 **Perfil de máquina** (cambios en `machine-profile.schema.json`). `engine` añade `sdCli` (ruta del binario, por defecto la del
 motor instalado), `ollama` (`abort`|`unload`|`ignore`), `threads` y `models.<id>` (`args`, `timeoutS`, `minFreeMemoryMb`, que
-pisan los del perfil para ese modelo). `steam-deck.json` queda: `minFreeMemoryMb` 7000, `watchMemoryMb` 1500, `maxReferences` 1,
+pisan los del perfil para ese modelo); `lowMemoryRetryS` (60) y `lowMemoryWaitS` (1800) rigen la espera de memoria al arrancar (D33). `steam-deck.json` queda: `minFreeMemoryMb` 7000, `watchMemoryMb` 1500, `maxReferences` 1,
 `timeoutS` 900, `maxSteps` 50, `maxPixels` 1048576, `engine: {"maxVram": "vulkan0=2", "paramsBackend": "disk", "ollama": "abort",
 "models": {"flux3-klein-q8": {"args": ["--backend", "diffusion=cpu", "-t", "8"], "timeoutS": 10800, "minFreeMemoryMb": 5000}}}` (el
 5000 es el valor al que Tarkor bajó en pruebas; FLUX.3 corrió con 4,4-6 GB libres de mínimo).
@@ -433,7 +434,12 @@ aborto por «reported free 0.00 MB» y el progreso en la cola; la memoria previa
 resuelto (el del modelo, aunque sea 0, si no el general); `engine.low_memory` con `free_mb` y `needed_mb`. El lector es `read_meminfo` (argumento del
 constructor; por defecto `read_meminfo_mb`, que lee `GIMG_MEMINFO` o `/proc/meminfo`); sin `/proc`, o con un formato que no se entiende (`parse_meminfo` es
 estricto: `MemAvailable: <n> kB`), da `None`: la comprobación y el vigilante se saltan y una línea `[gimg] …` al principio del log del intento lo dice. `GIMG_MEMINFO`
-existe para que los tests (también los de un `gimg work` en subproceso) no dependan de la memoria de la máquina. (3) *Ollama:* `engine.ollama` (`abort` por defecto, también si el valor
+existe para que los tests (también los de un `gimg work` en subproceso) no dependan de la memoria de la máquina. *Espera de memoria* (P1 de
+gw-opt-ai, 2026-11-30; el 28-11 se fallaron 35 pedidos en 4 s con 4,6 GB libres): un `engine.low_memory` al arrancar no falla el pedido; el
+trabajador lo deja `running` en cabeza con `memoryWait` (`freeMb`, `neededMb`, `sinceS`, `limitS`, lo que ve la cola: espera memoria, no está colgado)
+y reintenta cada `lowMemoryRetryS` (perfil de máquina, 60 por defecto) hasta `lowMemoryWaitS` (1800). Cancelar la entrada la cancela, pausar la cola
+la devuelve a `queued` y una señal corta como siempre. Agotado el tope, la entrada vuelve a `queued` intacta, la cola se pausa (la misma marca que
+`gimg queue pause`) y sale `worker.low_memory_paused` por stderr. `engine.watch_memory` (a mitad de generación) sigue fallando el pedido. (3) *Ollama:* `engine.ollama` (`abort` por defecto, también si el valor
 no se reconoce, `unload`, `ignore`); URL de `GIMG_OLLAMA_URL`, si no `engine.ollamaUrl` (campo nuevo del esquema), si no `http://localhost:11434`; solo `http`/`https` (`engine.ollama_url`),
 sin proxy. `GET /api/ps` con 2 s; servicio apagado, lento, error HTTP, JSON inválido, sin `models` o con entradas raras = nada cargado; solo cuentan los `size` numéricos > 0 (un
 booleano o una cadena no). `unload` hace `POST /api/generate` y `/api/embed` con `keep_alive: 0` por modelo (10 s) y vuelve a mirar hasta 15 s cada 1 s (la descarga

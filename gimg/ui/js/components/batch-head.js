@@ -4,7 +4,7 @@
 
 import { h } from '../dom.js';
 import { t } from '../i18n.js';
-import { traitLabel } from './brand-order.js';
+import { reasonsText } from './brand-order.js';
 
 const MAX_SUBJECT = 80;
 
@@ -20,7 +20,7 @@ export function batchHead(ctx, s) {
     return h('span.chip.chip-warn', { title: c.id || '' }, t(msg.key || c.id, msg.params));
   });
   const failed = rec.failed
-    ? h('span.chip.chip-bad', { data: { slot: 'batch-failed' } }, t('ui.batch.failed', { reason: traitLabel(ctx.sheet, (rec.reason && rec.reason.trait) || 'other') }))
+    ? h('span.chip.chip-bad', { data: { slot: 'batch-failed' } }, t('ui.batch.failed', { reason: reasonsText([rec.reason || {}], ctx.sheet) }))
     : null;
   return h('div.batch-head', { data: { batch: s.id } },
     h('h3', {}, parts.join(' · ')), failed, warnings.length ? h('div.row', { data: { slot: 'batch-warnings' } }, warnings) : null,

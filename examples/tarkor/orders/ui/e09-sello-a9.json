@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/e09-sello-a9",
+  "profile": "icono",
+  "prompt": "Epic fantasy game asset. Materials: aged dark wood planks with raised grain in #332415 and #46311d, dark forged iron in #171310, old carved gold in #b8862b with dark patina #7a5a1e in the recesses and bright worn edges in #f2c45a, dark cracked stone in #3a342d. Warm raking light from the upper left, deep cool shadows in every groove. A thin dark bronze outline separates gold from background. Physically plausible materials, crisp edges, high contrast, no haze. A round wax seal of dark red-brown wax #5a1e14 seen straight on, the whole seal wax of one single colour with no metal and no wood on it, a thick raised uneven rim of squeezed wax, slightly wavy. Stamped deep into its flat centre, in the same wax, one large crisp mark: a four-pointed star with long tapered points inside a thin raised ring, the star filling 60 percent of the seal, its edges sharp and its recesses dark, the ridges catching warm raking light. No letters, no text. The seal fills 75 percent of the frame, centred on a solid, uniform, evenly lit chroma-key green background #00ff00, one flat colour edge to edge, the object lit evenly and floating, 15 percent empty margin on every side.",
+  "seed": 9108,
+  "draft": false,
+  "count": 3
+}

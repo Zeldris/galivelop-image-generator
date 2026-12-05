@@ -9,7 +9,8 @@ from gimg import engine, engine_sdcpp, log, orders, png, projects, queue, worker
 from gimg.engine_sdcpp import SdCppEngine, parse_progress
 from gimg.errors import GimgError
 from tests.test_cli import CliBase
-from tests.test_engine_sdcpp import Base, WorkerTests
+from tests import test_engine_sdcpp as sdcpp_tests  # the module, not WorkerTests: an imported TestCase runs twice
+from tests.test_engine_sdcpp import Base
 from tests.test_queue import QueueBase
 
 # Pieces of piloto/r0/portal/logs/og-s3.log (the real sd-cli): bars are split by \r and end with \x1b[K.
@@ -281,7 +282,7 @@ class QueueListTests(CliBase):
             self.ok("queue", "list")
 
 
-class WorkerProgressAndMetadataTests(WorkerTests):
+class WorkerProgressAndMetadataTests(sdcpp_tests.WorkerTests):
     def test_progress_and_preview_are_in_the_entry_while_it_runs_and_gone_after(self):
         seen = {}
         gate = self.tmp / "gate"

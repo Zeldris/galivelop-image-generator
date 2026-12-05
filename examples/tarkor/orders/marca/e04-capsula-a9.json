@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/e04-capsula-a9",
+  "profile": "capsula",
+  "prompt": "Epic fantasy matte painting, physically plausible, crisp edges, high contrast, clear air, no haze. Deep indigo blue night sky #1a2140, slightly green-leaning, near black #0f1428 at the top. A slanted belt of pale shimmering stardust in #4aa8d8 and #a8d8f0 crosses the sky and is the only light in it. Wide view, the sky fills the upper two thirds. The belt of stardust is broad and bright, a fifth of the frame's height wide, dense with thousands of crisp pale blue points of light and a few brighter stars, and rises from the lower left to the upper right across the whole width of the sky, clearly visible, the main subject of the picture. Along the bottom third, seen from far away as one dark silhouette against the sky, a long timber palisade of pointed stakes on a low hill between jagged dark rock spires in #0e0b08, taller spires at the left and right edges, its closed gate in the centre with one thin line of old gold #b8862b across its lintel. Sharp scattered stars over the rest of the sky; not a plain gradient, not an empty sky.",
+  "seed": 9117,
+  "draft": false,
+  "count": 3
+}

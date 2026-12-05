@@ -818,11 +818,18 @@ class Step5bUi(unittest.TestCase):
         prompt = self.comp("brand-prompt.js")
         self.assertIn("k.row.redesign ? 'ui.prompt.knownRedesign' : 'ui.prompt.known'", prompt)
         self.assertIn("row.key ??", prompt)  # the row is an object {key, ...}: never printed as JSON
+        self.assertIn("`${row.key} @ ${row.profile}`", prompt)  # readable label, as in the troubleshooting table
+        ts = self.comp("troubleshoot.js")
+        self.assertIn("ui.ts.countOne", ts)  # singular row count
+        self.assertIn("refocus", ts)  # focus returns to the opener after cancelling the confirmation
+        self.assertNotIn("aria: { live: 'polite' }", ts)  # no live region over the whole table
+        self.assertIn("role: 'status'", ts)
+        self.assertIn("plain: true", ts)  # empty-problem notice is not wrapped by describeError
 
     def test_locales_have_the_same_step_5c_keys_in_both_languages(self):
         loc = {lang: json.loads(read(LOCALES / (lang + ".json"))) for lang in ("es", "en")}
         for key in ("ui.brand.sub.troubleshooting", "ui.prompt.knownRedesign", "ui.ts.title", "ui.ts.save", "ui.ts.extend", "ui.ts.extendedNotice",
-                    "ui.ts.col.attempts", "ui.ts.retry"):
+                    "ui.ts.col.attempts", "ui.ts.retry", "ui.ts.countOne"):
             for lang in loc:
                 self.assertIn(key, loc[lang])
         self.assertEqual(re.findall(r"\{(\w+)\}", loc["es"]["ui.prompt.knownRedesign"]), re.findall(r"\{(\w+)\}", loc["en"]["ui.prompt.knownRedesign"]))

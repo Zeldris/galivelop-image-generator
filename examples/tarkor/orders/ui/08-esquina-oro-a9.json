@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/08-esquina-oro-a9",
+  "profile": "icono",
+  "prompt": "Epic fantasy game asset. Materials: aged dark wood planks with raised grain in #332415 and #46311d, dark forged iron in #171310, old carved gold in #b8862b with dark patina #7a5a1e in the recesses and bright worn edges in #f2c45a, dark cracked stone in #3a342d. Warm raking light from the upper left, deep cool shadows in every groove. A thin dark bronze outline separates gold from background. Physically plausible materials, crisp edges, high contrast, no haze. A single corner ornament for a frame, seen straight on: one clean L-shaped bracket of solid old carved gold, two straight arms of equal length and equal width meeting at a right angle, the joint at the top left, one arm running right and one running down. Each arm is a plain heavy bar as thick as one fifth of its length, with a flat face, one shallow engraved groove along its middle and sharp bevelled edges, and ends in a clean square blunt cut. A small plain round gold boss sits on the joint. The silhouette is a smooth simple L with straight edges: no spikes, no thorns, no points, no stakes, no wood, no vines, no rivets. Gold from joint to tips, with a thick dark bronze outline all around. The gold keeps its own warm colour right up to its edges. Centred on a solid, uniform, evenly lit chroma-key green background #00ff00, one flat colour edge to edge, the object lit evenly and floating, 15 percent empty margin on every side.",
+  "seed": 9101,
+  "draft": false,
+  "count": 3
+}

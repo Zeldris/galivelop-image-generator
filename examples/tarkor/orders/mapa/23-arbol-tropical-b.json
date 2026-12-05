@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/23-arbol-tropical-b",
+  "profile": "iconomapa",
+  "prompt": "Hand-painted fantasy map icon. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, calm and readable, no haze. A small cluster of three tropical palm trees as a painted map icon, seen slightly from above: slender curved trunks and star shaped fronds, fronds #5e7a34 and #3f5a26, lit from the upper left, standing on a small tuft of ground. Palm trees, not oaks. Centred on a solid, uniform, evenly lit chroma-key magenta background #ff00ff, one flat colour edge to edge, the object lit evenly and floating, 15 percent empty margin on every side.",
+  "seed": 12023,
+  "draft": false,
+  "count": 1
+}

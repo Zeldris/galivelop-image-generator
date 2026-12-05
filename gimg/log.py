@@ -62,6 +62,8 @@ def record_for(key: str, profile: str, spec: dict, machine: dict, provider: str 
         "app.image.compose_error": compose_error,
         "app.image.command": getattr(result, "command", None),
     }
+    for name, value in (getattr(result, "gpu", None) or {}).items():
+        line["app.image." + name] = value
     return {k: v for k, v in line.items() if v is not None}
 
 

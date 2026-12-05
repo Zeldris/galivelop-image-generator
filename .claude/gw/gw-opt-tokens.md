@@ -24,8 +24,10 @@ las crea una vez; desde entonces son del proyecto.
 - Subagentes que escriben código mientras la principal sigue: en worktree (`isolation: "worktree"`) y de vuelta con
   `merge-branch.sh`, nunca en el árbol principal (el gancho de parada bloqueó 5 vueltas × ~105k el 2026-11-04; aprobado
   ese día, propuesto al flujo en `docs/records/retro-2026-11-04-f2-motor.md`).
-- La revisión de un bloque de más de `reviewTrivialLines` líneas la hace el `gw-reviewer` con un encargo de un
-  párrafo (intención y alcance), no la principal leyendo el módulo (aprobado el 2026-11-17; ~250k por bloque).
+- La revisión de un bloque de más de `reviewTrivialLines` líneas: `/code-review` lanzado por la principal, sin
+  `gw-reviewer` (corre en fork limpio; aprobado el 2026-12-05, sustituye lo del 2026-11-17).
+- `leer-entero.py` frena también `docs/plan/fm.md` y `docs/records/pending.md`; las filas de ramas fusionadas salen de
+  la tabla de estado (aprobado el 2026-12-05).
 - Cada `docs/records/lectura-*` abre con `**HEAD leído:** <repo> <rama> <sha>`: la siguiente lectura empieza con
   `git log <sha>..` (aprobado el 2026-11-04).
 

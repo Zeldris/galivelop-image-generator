@@ -110,6 +110,147 @@ def matte(src, out=None, tol: float = 60, soft: float = 110, border: int = 6, gr
             "transparent": round(clear / (width * height), 4)}
 
 
+FIT_ANCHORS = ("left", "center", "right")
+FIT_NOISE = 0.005  # rows and columns with less ink than this share do not count for the motif box
+
+
+def _fit_paper(width, height, rgba, paper):
+    """``(r, g, b)``: the `paper` hex, or with ``auto`` the median of the border (four bands of 8 px)."""
+    if paper != "auto":
+        try:
+            return _trace.parse_hex(paper)
+        except ValueError as exc:
+            raise _bad(exc)
+    band = min(8, width, height)
+    chan = ([], [], [])
+    for y in range(height):
+        xs = range(width) if (y < band or y >= height - band) else list(range(band)) + list(range(width - band, width))
+        for x in xs:
+            i = (y * width + x) * 4
+            chan[0].append(rgba[i])
+            chan[1].append(rgba[i + 1])
+            chan[2].append(rgba[i + 2])
+    return tuple(sorted(c)[len(c) // 2] for c in chan)
+
+
+def _fit_box(width, height, rgba, paper, tol):
+    """``[x0, y0, x1, y1]`` (end excluded) of the ink, ignoring the noisy rows and columns; ``None`` without ink."""
+    limit = tol * tol
+    pr, pg, pb = paper
+    cols, rows = [0] * width, [0] * height
+    for y in range(height):
+        i, n = y * width * 4, 0
+        for x in range(width):
+            dr, dg, db = rgba[i] - pr, rgba[i + 1] - pg, rgba[i + 2] - pb
+            if dr * dr + dg * dg + db * db > limit:
+                cols[x] += 1
+                n += 1
+            i += 4
+        rows[y] = n
+    xs = [x for x in range(width) if cols[x] >= max(2, FIT_NOISE * height)]
+    ys = [y for y in range(height) if rows[y] >= max(2, FIT_NOISE * width)]
+    if not xs or not ys:
+        return None
+    return [xs[0], ys[0], xs[-1] + 1, ys[-1] + 1]
+
+
+def fit(src, out=None, anchor: str = "right", min_x=None, max_x=None, margin: float = 24, paper: str = "auto",
+        tol: float = 40, feather: float = 400, feather_y: float = 60, max_scale: float = 1.0) -> dict:
+    """Reframe `src` so its motif (the ink over the paper) lands in a zone, filling the rest with the paper.
+
+    The output has the size of `src` and is opaque. The whole image is scaled by ``s = min(max_scale, zone/box)`` (bilinear)
+    and moved so the box of the motif sits on `anchor` of the zone (``[min_x or margin, max_x or W - margin]`` in x,
+    ``[margin, H - margin]`` in y; vertically it is centered); its edges that stay inside the canvas fade into the paper
+    over `feather` px (x) and `feather_y` px (y). A motif already inside the zone at scale 1 leaves the image as it is.
+    """
+    out = _check_out(src, out or default_out(src, "-fit", ".png"))
+    if anchor not in FIT_ANCHORS:
+        raise GimgError("brand.bad_option", reason="anchor must be one of %s (got %r)" % (", ".join(FIT_ANCHORS), anchor))
+    if not (0 <= tol <= 442) or feather < 0 or feather_y < 0 or margin < 0 or not max_scale > 0:
+        raise GimgError("brand.bad_option", reason="tol 0-442, margin, feather and feather-y 0 or more, max-scale above 0")
+    width, height, rgba = png.read_rgba(src)
+    x0z = margin if min_x is None else min_x
+    x1z = width - margin if max_x is None else max_x
+    if x0z < 0 or x1z > width or margin * 2 >= height:
+        raise GimgError("brand.bad_option", reason="min-x and max-x must lie inside 0-%d and the margin must leave room" % width)
+    if x0z >= x1z:
+        raise GimgError("brand.empty_zone", min_x=round(x0z, 2), max_x=round(x1z, 2))
+    ink = _fit_paper(width, height, rgba, paper)
+    box = _fit_box(width, height, rgba, ink, tol)
+    if box is None:
+        raise GimgError("brand.no_ink", tol=tol, paper="#%02x%02x%02x" % ink)
+    y0z, y1z = margin, height - margin
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    s = min(max_scale, (x1z - x0z) / bw, (y1z - y0z) / bh)
+    if s == 1.0 and box[0] >= x0z and box[2] <= x1z and box[1] >= y0z and box[3] <= y1z:
+        dx = dy = 0
+    else:
+        if anchor == "right":
+            dx = x1z - box[2] * s
+        elif anchor == "left":
+            dx = x0z - box[0] * s
+        else:
+            dx = (x0z + x1z) / 2 - (box[0] + box[2]) * s / 2
+        dy = (y0z + y1z) / 2 - (box[1] + box[3]) * s / 2
+        dx, dy = int(round(dx)), int(round(dy))
+    if s == 1.0 and dx == 0 and dy == 0:
+        data = bytearray(rgba)
+        data[3::4] = b"\xff" * (width * height)
+    else:
+        sw, sh = max(1, int(round(width * s))), max(1, int(round(height * s)))
+        data = _fit_compose(width, height, rgba, ink, sw, sh, dx, dy, feather, feather_y, margin, box)
+    write_file(out, png.rgba_bytes(width, height, bytes(data)))
+    after = [round(box[0] * s + dx, 1), round(box[1] * s + dy, 1), round(box[2] * s + dx, 1), round(box[3] * s + dy, 1)]
+    return {"src": str(src), "out": out, "size": [width, height], "paper": "#%02x%02x%02x" % ink, "box": box,
+            "box_after": after, "scale": round(s, 4), "shift": [dx, dy], "zone": [x0z, y0z, x1z, y1z]}
+
+
+def _fit_ramp(i, size, edge_lo, edge_hi, span_lo, span_hi=None):
+    """Alpha of the pixel `i` of ``size``: 0 to 1 over `span_lo` / `span_hi` px from each edge that is inside the canvas."""
+    span_hi = span_lo if span_hi is None else span_hi
+    a = 1.0
+    if edge_lo and span_lo > 0:
+        a = min(a, (i + 0.5) / span_lo)
+    if edge_hi and span_hi > 0:
+        a = min(a, (size - i - 0.5) / span_hi)
+    return a
+
+
+def _fit_compose(width, height, rgba, paper, sw, sh, dx, dy, feather, feather_y, margin=0, box=None) -> bytearray:
+    """The canvas of `paper` with `rgba` scaled to ``sw x sh`` (bilinear) at ``(dx, dy)``, faded where its edges are inside.
+
+    An edge within `margin` px of the canvas edge counts as on it: no fade, and the image is stretched (clamped sampling) to the edge.
+    With `box` (the motif box in `rgba` pixels) the fade never enters the box: it is cut to the margin outside it."""
+    if box is None:
+        box = [0, 0, width, height]
+    xr, yr = width / sw, height / sh  # source pixels per scaled one
+    fx_lo, fx_hi = min(feather, box[0] / xr), min(feather, (width - box[2]) / xr)
+    fy_lo, fy_hi = min(feather_y, box[1] / yr), min(feather_y, (height - box[3]) / yr)
+    out = bytearray(bytes((paper[0], paper[1], paper[2], 255)) * (width * height))
+    x_lo, x_hi = (0 if dx <= margin else dx), (width if dx + sw >= width - margin else dx + sw)
+    y_lo, y_hi = (0 if dy <= margin else dy), (height if dy + sh >= height - margin else dy + sh)
+    cols = []  # per canvas column: x, byte offset of the left tap and of the right one, weight of the right, alpha
+    for x in range(x_lo, x_hi):
+        u = (x - dx + 0.5) * xr - 0.5
+        i0 = max(0, min(width - 1, int(math.floor(u))))
+        i1 = min(width - 1, i0 + 1)
+        cols.append((x, i0 * 4, i1 * 4, min(1.0, max(0.0, u - i0)),
+                     _fit_ramp(x - dx, sw, x_lo > 0, x_hi < width, fx_lo, fx_hi)))
+    for y in range(y_lo, y_hi):
+        v = (y - dy + 0.5) * yr - 0.5
+        j0 = max(0, min(height - 1, int(math.floor(v))))
+        j1 = min(height - 1, j0 + 1)
+        w2 = min(1.0, max(0.0, v - j0))
+        ay = _fit_ramp(y - dy, sh, y_lo > 0, y_hi < height, fy_lo, fy_hi)
+        r0, r1, base = j0 * width * 4, j1 * width * 4, y * width * 4
+        for x, a0, a1, w1, ax in cols:
+            alpha = ax * ay
+            o = base + x * 4
+            for c in range(3):
+                top = rgba[r0 + a0 + c] + (rgba[r0 + a1 + c] - rgba[r0 + a0 + c]) * w1
+                bot = rgba[r1 + a0 + c] + (rgba[r1 + a1 + c] - rgba[r1 + a0 + c]) * w1
+                out[o + c] = int(round(paper[c] + (top + (bot - top) * w2 - paper[c]) * alpha))
+    return out
 def _check_palette_colors(palette, colors) -> None:
     """``brand.bad_option`` if both `palette` and `colors` are given."""
     if palette and colors is not None:
@@ -135,8 +276,15 @@ def parse_palette(text) -> list:
 
 
 def trace(src, out=None, mode: str = "color", palette=None, colors=None, dp_tol: float = 1.2, min_island: float = 12,
-          matte: bool = False, lang=None, **opts) -> dict:
-    """Write the SVG of `src` (`lang`: language of the warnings); ``opts`` go to `trace.to_svg` (``color``, ``max_side``, ``title``...)."""
+          matte: bool = False, ink_only: bool = False, paper=None, lang=None, **opts) -> dict:
+    """Write the SVG of `src` (`lang`: language of the warnings); ``opts`` go to `trace.to_svg` (``color``, ``max_side``, ``title``...).
+
+    ``ink_only``: one ``currentColor`` path with every colour but the paper (``paper``, default the palette colour closest to white).
+    """
+    if paper and not ink_only:
+        raise GimgError("brand.bad_option", reason="--paper only goes with --ink-only")
+    if ink_only:
+        opts.update(ink_only=True, paper=paper)
     if mode not in MODES:
         raise GimgError("brand.bad_option", reason="mode must be one of %s (got %r)" % (", ".join(MODES), mode))
     _check_palette_colors(palette, colors)
@@ -425,6 +573,92 @@ def _num(v: float) -> str:
     return ("%.3f" % v).rstrip("0").rstrip(".")
 
 
+_HEXCOLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
+ROSE_POINTS = (4, 8, 16)
+_ROSE_LEN = {0: 1.0, 1: 0.62, 2: 0.4}  # arm length (fraction of R) by order: main, diagonal, third order
+_ROSE_BASE, _ROSE_HALF = 0.3, 0.16  # kite: side vertices at this fraction of the arm along it, this far to each side
+
+
+def _rose_color(name: str, value, allow_none: bool = False) -> str:
+    v = str(value).strip()
+    if v.lower() == "currentcolor":
+        return "currentColor"
+    if allow_none and v.lower() == "none":
+        return "none"
+    if _HEXCOLOR.fullmatch(v):
+        return v.lower()
+    raise _bad("%s must be #rgb, #rrggbb%s or currentColor (got %r)" % (name, ", none" if allow_none else "", value))
+
+
+def rose(out, png_out=None, size: int = 1024, points: int = 8, stroke: float = 0.02, ink: str = "#13212b",
+         accent: str = "#0072a8", ring: bool = True, ticks: int = 32, margin: float = 0.08, paper: str = "#fbfcfd") -> dict:
+    """A geometric compass rose drawn by code as an exact SVG (``0 0 S S``): kite arms split along their axis (one half
+    filled, the other outline only, same turning direction on all), a small centre circle, an optional ring and radial
+    ticks, one stroke width throughout, no text. `ink` fills the main arms, `accent` the rest; ``currentColor`` makes it
+    one-ink. Every arm is a closed ``<path class="arm">`` (the filled half is a ``class="half"`` path over it)."""
+    def number(name, v, ok, rule):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not ok(v):
+            raise _bad("%s must be %s (got %r)" % (name, rule, v))
+        return v
+    number("size", size, lambda v: v == int(v) and 64 <= v <= 8192, "a whole number from 64 to 8192")
+    if points not in ROSE_POINTS or isinstance(points, bool):
+        raise _bad("points must be one of 4, 8 or 16 (got %r)" % (points,))
+    number("stroke", stroke, lambda v: 0 < v < 0.1, "greater than 0 and under 0.1")
+    number("margin", margin, lambda v: 0 <= v < 0.4, "from 0 up to (not including) 0.4")
+    number("ticks", ticks, lambda v: v == int(v) and 0 <= v <= 360, "a whole number from 0 to 360")
+    ink, accent = _rose_color("ink", ink), _rose_color("accent", accent)
+    paper = _rose_color("paper", paper, allow_none=True)
+    size, ticks = int(size), int(ticks)
+    c, big_r = size / 2, size / 2 * (1 - 2 * margin)
+    arms = []  # (angle in degrees, order) from the smallest arms to the main ones, so the main ones paint on top
+    for order, step, first in ((2, 45, 22.5), (1, 90, 45), (0, 90, 0)):
+        if order == 2 and points < 16 or order == 1 and points < 8:
+            continue
+        arms += [(first + step * i - 90, order) for i in range(int(360 // step))]
+    body = []
+    for ang, order in arms:
+        length = big_r * _ROSE_LEN[order]
+        color = ink if order == 0 else accent
+        a = math.radians(ang)
+        ux, uy = math.cos(a), math.sin(a)
+        px, py = -uy, ux
+
+        def pt(along, side):
+            return "%s %s" % (_num(c + along * ux + side * px), _num(c + along * uy + side * py))
+        base, half = _ROSE_BASE * length, _ROSE_HALF * length
+        c0, tip, v1, v2 = pt(0, 0), pt(length, 0), pt(base, half), pt(base, -half)
+        body.append('<path class="arm" fill="none" stroke="%s" d="M%s L%s L%s L%s Z"/>' % (color, c0, v1, tip, v2))
+        body.append('<path class="half" fill="%s" stroke="%s" d="M%s L%s L%s Z"/>' % (color, color, c0, v1, tip))
+    hub_r = _num(0.06 * big_r)
+    if paper == "none":  # nothing paints the hub over the arms: cut it out of them so it stays an open hole
+        body = ['<defs><mask id="rose-hub" maskUnits="userSpaceOnUse" x="0" y="0" width="%d" height="%d">'
+                '<rect width="%d" height="%d" fill="#fff"/><circle cx="%s" cy="%s" r="%s" fill="#000"/></mask></defs>'
+                '<g mask="url(#rose-hub)">%s</g>' % (size, size, size, size, _num(c), _num(c), hub_r, "".join(body))]
+    if ring:
+        body.append('<circle class="ring" cx="%s" cy="%s" r="%s" fill="none" stroke="%s"/>' % (_num(c), _num(c), _num(0.72 * big_r), ink))
+    for i in range(ticks):
+        a = math.radians((i + 0.5) * 360 / ticks - 90)
+        cs, sn = math.cos(a), math.sin(a)
+        body.append('<path class="tick" fill="none" stroke="%s" d="M%s %s L%s %s"/>' % (
+            ink, _num(c + 0.84 * big_r * cs), _num(c + 0.84 * big_r * sn), _num(c + 0.92 * big_r * cs), _num(c + 0.92 * big_r * sn)))
+    body.append('<circle class="hub" cx="%s" cy="%s" r="%s" fill="%s" stroke="%s"/>' % (_num(c), _num(c), hub_r, paper, ink))
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img"><title>Compass rose</title>'
+           '<g stroke-width="%s" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>\n'
+           % (size, size, _num(stroke * size), "".join(body)))
+    out = str(out)
+    if png_out and shutil.which(TOOL) is None:
+        raise GimgError("brand.tool_missing", tool=TOOL)
+    write_file(out, svg.encode("utf-8"))
+    if png_out:
+        if os.path.exists(str(png_out)):
+            os.unlink(str(png_out))
+        _rsvg([TOOL, "-w", str(size), "-h", str(size), "-o", str(png_out), out], dict(os.environ))
+        if not os.path.exists(str(png_out)):
+            raise GimgError("brand.tool_failed", tool=TOOL, reason="no output")
+    return {"out": out, "png": str(png_out) if png_out else None, "size": size, "bytes": len(svg.encode("utf-8")),
+            "arms": points}
+
+
 def _place(piece: dict, x: float, y: float, scale: float) -> str:
     """`piece` drawn with its ink box's corner at ``(x, y)`` and scaled by `scale`."""
     x0, y0 = piece["box"][:2]
@@ -478,6 +712,158 @@ def lockup(emblem, wordmark, out=None, layout: str = "h", cap: float = 0.45, gap
             "bytes": len(svg.encode("utf-8"))}
 
 
+# ---------- overlay ----------
+
+_SVG_NS = "http://www.w3.org/2000/svg"
+_URL_REF = re.compile(r"url\(\s*(['\"]?)#([^)'\"\s]+)\1\s*\)")
+_PAINT = re.compile(r"(?P<k>(?:^|;)\s*(?:fill|stroke)\s*:\s*)(?P<v>[^;]*)", re.I)
+_ZERO_ALPHA = re.compile(r"(?:rgb|hsl)a?\(.*(?:,|/)\s*0(?:\.0*)?%?\s*\)")
+_BAD_TAGS = ("script", "foreignobject", "image", "animate", "set", "animatetransform", "animatemotion")
+
+
+def _local(tag) -> str:
+    return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def _overlay_motif(path, box, recolor, skip_rect):
+    """``(root, (x, y, w, h))``: the motif's element tree, cleaned and with the ids prefixed, and the box it is placed by."""
+    from xml.etree import ElementTree as ET
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            text = fh.read(32 * 1024 * 1024)
+        root = ET.fromstring(text)
+    except (OSError, UnicodeDecodeError) as exc:
+        raise GimgError("brand.bad_overlay_svg", path=str(path), reason=str(getattr(exc, "strerror", None) or exc))
+    except ET.ParseError as exc:
+        raise GimgError("brand.bad_overlay_svg", path=str(path), reason="it is not well-formed XML (%s)" % exc)
+    if _local(root.tag) != "svg":
+        raise GimgError("brand.bad_overlay_svg", path=str(path), reason="the root element is not <svg>")
+    if box is None:
+        m = re.fullmatch(r"\s*(\S+)[ ,]+(\S+)[ ,]+(\S+)[ ,]+(\S+)\s*", root.get("viewBox", ""))
+        try:
+            box = tuple(float(v) for v in m.groups()) if m else None
+        except ValueError:
+            box = None
+        if box is None:
+            raise GimgError("brand.bad_overlay_svg", path=str(path), reason="it has no usable viewBox (give --box x,y,w,h)")
+    if not all(math.isfinite(v) for v in box) or not (box[2] > 0 and box[3] > 0):
+        raise GimgError("brand.bad_overlay_svg", path=str(path), reason="the box has no area")
+    ids = {el.get("id") for el in root.iter() if el.get("id")}
+    scope = "mo-" + root.get("id") if root.get("id") else "mo-root"  # the id that scopes the motif's CSS rules
+
+    def fix(value):
+        return _URL_REF.sub(lambda m: "url(#mo-%s)" % m.group(2) if m.group(2) in ids else m.group(0), value)
+
+    def paint(value):
+        v = value.strip().lower()
+        return value if v in _NO_PAINT or _ZERO_ALPHA.fullmatch(v) else recolor
+
+    def css(text):
+        """The stylesheet `text`: ids prefixed, ``fill`` / ``stroke`` recolored, and (without at-rules) its rules scoped to the motif."""
+        def rule(m):
+            sel = m.group(1)
+            sel = re.sub(r"#([\w-]+)", lambda i: "#mo-" + i.group(1) if i.group(1) in ids else i.group(0), sel)
+            if "@" not in text:
+                sel = ",".join("#%s %s" % (scope, part.strip()) for part in sel.split(",") if part.strip())
+            body = m.group(2)
+            if recolor:
+                body = re.sub(r"(?<![\w-])(fill|stroke)(\s*:\s*)([^;}!]*)",
+                              lambda d: d.group(1) + d.group(2) + paint(d.group(3)), body)
+            return sel + "{" + body + "}"
+        return re.sub(r"([^{}]+)\{([^{}]*)\}", rule, fix(text))
+
+    for parent in list(root.iter()):
+        for child in list(parent):
+            tag = _local(child.tag)
+            if tag in _BAD_TAGS:
+                raise GimgError("brand.bad_overlay_svg", path=str(path), reason="it has <%s>: only shapes, groups and gradients" % tag)
+            if (skip_rect and tag == "rect") or (recolor and tag in ("lineargradient", "radialgradient")):
+                parent.remove(child)
+    for el in root.iter():
+        for name in list(el.attrib):
+            val = el.attrib[name]
+            if name.lower().startswith("on"):
+                raise GimgError("brand.bad_overlay_svg", path=str(path), reason="it has event handlers")
+            if name == "id":
+                val = "mo-" + val
+            elif name.rsplit("}", 1)[-1] == "href":
+                if not val.startswith("#"):
+                    raise GimgError("brand.bad_overlay_svg", path=str(path), reason="it links outside itself")
+                val = "#mo-" + val[1:] if val[1:] in ids else val
+            else:
+                val = fix(val)
+            if recolor and name in ("fill", "stroke"):
+                val = paint(val)
+            if recolor and name == "style":
+                val = _PAINT.sub(lambda m: m.group("k") + paint(m.group("v")), val)
+            el.set(name, val)
+        if _local(el.tag) == "style" and el.text:
+            el.text = css(el.text)
+    if any(_local(el.tag) == "style" and el.text for el in root.iter()):
+        root.set("id", scope)
+    return root, box
+
+
+def overlay(base, motif, out=None, fit: float = 0.5, box=None, recolor=None, skip_rect: bool = False) -> dict:
+    """Write `base` unchanged plus the `motif` SVG placed centred on its viewBox, in a nested ``<svg>``.
+
+    The motif's box (its viewBox, or `box` = ``(x, y, w, h)`` in its units) is scaled uniformly so that its longer side is
+    ``fit`` x the base's viewBox width. ``recolor`` (``#rgb``/``#rrggbb``/``currentColor``) paints every fill and stroke that is not ``none``;
+    ``skip_rect`` drops the motif's ``<rect>``. The motif's ids get the prefix ``mo-``.
+    """
+    if not 0 < fit <= 10:
+        raise GimgError("brand.bad_option", reason="fit must be above 0 and at most 10 (got %s)" % fit)
+    if recolor is not None and str(recolor).lower() == "currentcolor":
+        recolor = "currentColor"
+    elif recolor is not None and not _HEXCOLOR.fullmatch(str(recolor)):
+        raise GimgError("brand.bad_option", reason="recolor %r is not #rgb, #rrggbb or currentColor" % (recolor,))
+    if isinstance(box, str):
+        try:
+            box = tuple(float(v) for v in box.split(","))
+        except ValueError:
+            box = ()
+        if len(box) != 4:
+            raise GimgError("brand.bad_option", reason="box must be x,y,w,h (four numbers)")
+    out = str(out or "overlay.svg")
+    for src in (base, motif):
+        _check_out(src, out)
+    try:
+        with open(base, "r", encoding="utf-8") as fh:
+            text = fh.read(32 * 1024 * 1024)
+    except (OSError, UnicodeDecodeError) as exc:
+        raise GimgError("brand.bad_overlay_svg", path=str(base), reason=str(getattr(exc, "strerror", None) or exc))
+    m = _SVG.match(text)
+    vb = _VIEWBOX.search(m.group(1)) if m else None
+    if not vb:
+        raise GimgError("brand.bad_overlay_svg", path=str(base), reason="not an SVG with a viewBox")
+    vx, vy, vw, vh = (float(v) for v in vb.groups())
+    if not all(math.isfinite(v) for v in (vx, vy, vw, vh)) or not (vw > 0 and vh > 0):
+        raise GimgError("brand.bad_overlay_svg", path=str(base), reason="the viewBox has no area")
+    root, (bx, by, bw, bh) = _overlay_motif(motif, box, recolor, skip_rect)
+    s = fit * vw / max(bw, bh)
+    w, h = bw * s, bh * s
+    x, y = vx + (vw - w) / 2, vy + (vh - h) / 2
+    from xml.etree import ElementTree as ET
+    ET.register_namespace("", _SVG_NS)
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    for attr in ("x", "y", "width", "height", "viewBox", "preserveAspectRatio", "role"):
+        root.attrib.pop(attr, None)
+    root.set("x", _num(x))
+    root.set("y", _num(y))
+    root.set("width", _num(w))
+    root.set("height", _num(h))
+    root.set("viewBox", " ".join(_num(v) for v in (bx, by, bw, bh)))
+    root.set("overflow", "visible")
+    if recolor:
+        root.set("fill", recolor)  # what the motif leaves unpainted is black by default: it takes the colour too
+    nested = ET.tostring(root, encoding="unicode")
+    end = text.rindex("</svg>")
+    svg = text[:end] + nested + text[end:]
+    write_file(out, svg.encode("utf-8"))
+    return {"out": out, "size": [round(vw, 1), round(vh, 1)], "scale": round(s, 6), "box": [round(x, 3), round(y, 3), round(w, 3), round(h, 3)],
+            "bytes": len(svg.encode("utf-8"))}
+
+
 def _fit(piece: dict, x: float, y: float, w: float, h: float, ink=None) -> str:
     """`piece` centered in the box ``x, y, w, h``, as large as fits; `ink` is the ``color`` its ``currentColor`` resolves to."""
     vx, vy, vw, vh = piece["vb"]
@@ -489,7 +875,7 @@ def _fit(piece: dict, x: float, y: float, w: float, h: float, ink=None) -> str:
 
 
 SQUARE = 128
-_PAINT = re.compile(r'(?<![\w:.-])(fill|stroke)="([^"]*)"')
+_PAINT_ATTR = re.compile(r'(?<![\w:.-])(fill|stroke)="([^"]*)"')
 _STYLE = re.compile(r'(?<![\w:.-])style="([^"]*)"')
 _DECL = re.compile(r'(?<![\w-])(fill|stroke)(\s*:\s*)((?:[^;!]|!(?!\s*important))*)(!\s*important)?')
 _NO_PAINT = ("", "none", "currentcolor", "inherit", "unset", "transparent")
@@ -517,11 +903,11 @@ def _square_ink(inner: str, ink: str, root: str = "") -> str:
 
     def recolor(text):
         text = _STYLE.sub(lambda m: 'style="%s"' % _DECL.sub(decl, m.group(1)), text)
-        return _PAINT.sub(lambda m: m.group(0) if not _paints(m.group(2)) else '%s="%s"' % (m.group(1), ink), text)
+        return _PAINT_ATTR.sub(lambda m: m.group(0) if not _paints(m.group(2)) else '%s="%s"' % (m.group(1), ink), text)
 
     kept = _root_text(root, ("fill", "stroke"))
     if not _has_fill(kept):  # an `inherit`, `unset` or malformed root fill gives way to the ink: one fill attribute only
-        kept = _PAINT.sub(lambda m: "" if m.group(1) == "fill" else m.group(0), kept).strip()
+        kept = _PAINT_ATTR.sub(lambda m: "" if m.group(1) == "fill" else m.group(0), kept).strip()
     return "<g %s%s>%s</g>" % ("" if _has_fill(kept) else 'fill="%s" ' % ink, recolor(kept), recolor(inner))
 
 
@@ -643,12 +1029,12 @@ def _paint_colors(inner: str, root: str = "") -> set:
     # and a group stroke that every child overrides paints nothing.
     flat = inner if has_css else _TAG.sub(lambda m: m.group(0) if m.group(1) or m.group(2) != "g"
                                           else "<g%s>" % _no_paint(m.group(3), ("fill", "stroke")), inner)
-    found = [m.group(2) for m in _PAINT.finditer(flat)]
+    found = [m.group(2) for m in _PAINT_ATTR.finditer(flat)]
     for st in _STYLE.finditer(flat):
         found += [m.group(3) for m in _DECL.finditer(st.group(1))]
     colors = {_ink(v) for v in found} - {None}  # alpha aside: same color
     root_paint = {}  # property -> value the root sets; it counts only if a shape inherits it (rsvg: stroke too)
-    for m in _PAINT.finditer(root):
+    for m in _PAINT_ATTR.finditer(root):
         root_paint[m.group(1)] = m.group(2)
     for st in _STYLE.finditer(root):
         for m in _DECL.finditer(st.group(1)):
@@ -690,7 +1076,7 @@ def _paint_colors(inner: str, root: str = "") -> set:
 
 def _paint_value(attrs: str, prop: str):
     """The value that the attribute or ``style`` declaration `prop` of `attrs` gives (a declaration wins, the last one wins), or None."""
-    found = [m.group(2) for m in _PAINT.finditer(attrs) if m.group(1) == prop]
+    found = [m.group(2) for m in _PAINT_ATTR.finditer(attrs) if m.group(1) == prop]
     found += [d.group(3) for st in _STYLE.finditer(attrs) for d in _DECL.finditer(st.group(1)) if d.group(1) == prop]
     found = [v for v in found if _norm_color(v) != ""]  # rsvg drops a malformed rgb() / hsl(): the one before it stands
     return found[-1] if found else None
@@ -740,7 +1126,7 @@ def _paint_none(attrs: str, prop: str) -> str:
 
 def _no_paint(attrs: str, props=("fill",)) -> str:
     """`attrs` with its `props` (attributes and ``style`` declarations) turned into ``none``: the element paints none of them itself."""
-    attrs = _PAINT.sub(lambda m: '%s="none"' % m.group(1) if m.group(1) in props else m.group(0), attrs)
+    attrs = _PAINT_ATTR.sub(lambda m: '%s="none"' % m.group(1) if m.group(1) in props else m.group(0), attrs)
     for prop in props:
         attrs = _STYLE.sub(lambda m: 'style="%s"' % re.sub(r"(?<![\w-])%s(\s*:\s*)[^;]*" % prop, r"%s\g<1>none" % prop,
                                                             m.group(1)), attrs)
@@ -1024,5 +1410,5 @@ def system(src, name: str, font, out_dir, weight: int = DEFAULT_WEIGHT, spacing=
             "contact_size": list(sheet_size), "overwritten": sorted(clash), "seconds": round(time.monotonic() - t0, 1)}
 
 
-__all__ = ["contact_sheet", "targets_of", "check_targets", "matte", "trace", "wordmark", "lockup", "system", "slugify", "parse_palette", "default_out", "MODES", "SPACING", "SPACING_OTHER", "default_spacing", "LAYOUTS",
+__all__ = ["contact_sheet", "targets_of", "check_targets", "matte", "fit", "trace", "wordmark", "lockup", "system", "slugify", "parse_palette", "default_out", "MODES", "SPACING", "SPACING_OTHER", "default_spacing", "LAYOUTS",
            "SYSTEM_FILES", "TOOL"]

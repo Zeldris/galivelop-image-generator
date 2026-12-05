@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/02-tablon-panel-c",
+  "profile": "texturamapa",
+  "seed": 4601,
+  "draft": false,
+  "count": 3,
+  "prompt": "Seamless tileable texture, flat top view, edge to edge: aged dark wood planks laid tight side by side, exactly four long boards of equal height stacked from top to bottom, each board running horizontally in one piece across the whole image from the left edge to the right edge. Plank faces in #332415 and #46311d, with fine straight parallel grain lines of muted dull brown #5c4126 running along each board. Clean plain boards, smooth and even along their whole length, with narrow straight dark joints in #1b130c between them. Soft worn matte surface, muted low-saturation brown wood only, the same brown tone and the same brightness in every corner. Even, soft, diffuse light, shadowless. Physically plausible wood, crisp fine detail, low contrast, no haze."
+}

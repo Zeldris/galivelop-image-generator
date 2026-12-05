@@ -135,8 +135,12 @@ def resolve_font(family, weight=None) -> str:
         raise GimgError("brand.font_unknown", font=family)
     if not lines[0].lower().endswith(FONT_SUFFIXES):
         raise GimgError("brand.font_unreadable", path=lines[0], reason="not a .ttf, .otf, .ttc or .otc file")
-    if lines[2].strip() not in ("", "0"):  # brand reads the names of face 0 of a collection: the family would not be this one
-        raise GimgError("brand.font_unreadable", path=lines[0], reason="the face is number %s of a font collection: only a face 0 is read" % lines[2].strip())
+    # fontconfig packs the named instance of a variable font in the high 16 bits (131072 = face 0, instance 1): only the
+    # face (low 16 bits) matters, since brand reads the names of face 0 of a collection
+    raw = lines[2].strip()
+    face = int(raw) & 0xFFFF if raw.isdigit() else raw
+    if face not in ("", 0):
+        raise GimgError("brand.font_unreadable", path=lines[0], reason="the face is number %s of a font collection: only a face 0 is read" % face)
     return lines[0]
 
 

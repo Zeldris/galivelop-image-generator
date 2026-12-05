@@ -72,6 +72,25 @@ Hechos los cinco en `4c297c1` (barrido B, 2026-11-16).
 - ~~`export.py:157, 173` `_STATS`: contador global de módulo que solo sirve a un test y se actualiza por fila en producción (compartido entre hilos); que el test parchee el paso de filas y quitarlo.~~ hecho (2026-11-17, tanda 1 de leves)
 - ~~`brand-workshop.js:197`: la guarda tolerancia ≥ suavizado no mira `tol >= 0` (`numOf` no recorta al `min`); con -5/110 el botón sigue activo y el servidor devuelve el error crudo de `remove_bg`.~~ hecho (2026-11-17, tanda 1 de leves)
 
+## Revisión del bloque de `hojas-repos` (`6398948..d877030`, 2026-11-17): leves de la fase 1
+
+- `brand.overlay`: un `viewBox` malformado en la base (`"0 0 . 100"`) sale como traza de `ValueError`, no como
+  `brand.bad_overlay_svg` (el del motivo sí se captura).
+- `brand.fit`: `--min-x nan` pasa las guardas y revienta en `int(round(nan))`; `overlay` ya mira `math.isfinite`.
+- `brand.fit` ignora el alfa: un PNG sin fondo toma `#000000` como papel, y el camino «sin cambios» lo deja opaco.
+- `brand.overlay`: prefijo `mo-` fijo sin mirar los ids de la base; dos `overlay` seguidos con `id="g1"` chocan.
+- `brand.overlay --skip-rect` quita también los `<rect>` de `<clipPath>`, `<mask>` y `<pattern>`.
+- `brand.overlay`: la guarda de referencias externas solo mira `href`; `url(https://…)` en `fill`, `style` o
+  `@import` pasa.
+- `brand.rose`: `-o x.svg --png x.svg` borra el SVG recién escrito.
+- La docstring de `fit` dice que un motivo que ya cabe deja la imagen igual; con `--max-scale` > 1 la amplía.
+- `overlay` repite la validación de color de `_rose_color` con otro texto de error.
+- `_PAINT` nuevo (CSS) y `_PAINT_ATTR` renombrado: cuatro expresiones solapadas (`_PAINT`, `_PAINT_ATTR`, `_DECL`,
+  `_STYLE`).
+- `_fit_compose`: bilineal en Python puro por píxel (decenas de segundos a 2048²).
+- `server.py` mapea `brand.no_ink`/`brand.empty_zone` a 400 sin ruta que llame a `fit`, y no `brand.bad_overlay_svg`.
+- `brand.__all__` añade `fit` pero no `overlay` ni `rose`.
+
 ## Fase 1 del bloque desde `78975bf` (2026-11-17, barrido de color): leves
 
 - ~~`brand.py` `_paint_value`: se queda con el último valor aunque esté mal formado; `<path fill="#f00" style="fill:rgb(1,2)">` lo pinta rojo en rsvg, pero `_paint_colors` da también `#000000` (`flattened` de más). Saltar los valores con `_norm_color == ""` antes de tomar el último.~~ hecho (2026-11-17, barrido de leves) (rsvg pinta un tono infinito como gris, sin croma: igualado)

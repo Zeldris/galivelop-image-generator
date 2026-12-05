@@ -67,8 +67,16 @@ export async function orderView(host, route) {
   let retouch;
   let texts;
   const reload = async () => {
-    try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return; }
+    try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return false; }
     paint();
+    return true;
+  };
+  const staleForm = () => {
+    const slot = panel.querySelector('[data-slot=troubleshoot]');
+    if (!slot) return;
+    const again = h('button.btn', { type: 'button', onclick: reload }, '⟳ ', t('ui.order.refresh'));
+    slot.replaceChildren(h('p.notice.notice-warn', { role: 'alert', data: { slot: 'ts-stale' } }, t('ui.ts.savedStale')), again);
+    again.focus();
   };
   const guard = (fn) => async (...args) => { try { await fn(...args); } catch (e) { toastError(describeError(e, t)); } };
 
@@ -96,7 +104,7 @@ export async function orderView(host, route) {
       await api.addTroubleshooting(project, body);
       ctx.order.failures = { ...(ctx.order.failures || {}), count: 0, reasons: [] }; // la fila pone el contador a cero
       toastOk(t('ui.ts.saved'));
-      await reload();
+      if (!(await reload())) { staleForm(); return; } // la fila ya está: sin formulario, otro clic no la duplica
       const subject = document.getElementById('retouch-subject'); // el panel de pieza, con el sujeto vacío
       if (subject) { subject.value = ''; subject.dispatchEvent(new Event('input')); subject.focus(); }
     },
@@ -202,6 +210,7 @@ export async function orderView(host, route) {
     // res.estimateMs es lo que tarda una entrada (la primera): el total del aviso es ese tiempo por n
     toastOk(t('ui.retouch.queued', { n, t: res && Number.isFinite(res.estimateMs) ? ` · ~${Math.round((res.estimateMs * n) / 1000)} s` : '' }));
     if (res && Number.isFinite(res.estimateMs)) ctx.estimateMs = res.estimateMs;
+    if (spec.mode) await reload(); // el pedido cambió de modo: el sondeo solo lo relee al acabar una entrada
     await poll.refreshNow();
   }
 
@@ -289,9 +298,9 @@ export async function orderView(host, route) {
       const { note, ...rest } = a; // la nota la escribe la propia tarjeta: no cuenta como cambio
       const st = stateOf(order, a);
       const compared = ctx.compare.includes(a.id);
-      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked]), make: () => attemptCard(ctx, a) };
+      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked]), make: () => attemptCard(ctx, a) };
     };
-    const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
+    const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, order.mode, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
     // la elegida, fijada arriba del todo; luego una sección por tanda (la más nueva primero) y, al final, lo que no tiene tanda
     const chosen = attempts.find((a) => a.id === order.chosen);
     if (chosen) wanted.push(cardOf(chosen));
@@ -350,15 +359,25 @@ export async function orderView(host, route) {
     const card = closest(e.target, '[data-kind]');
     const cards = [...gallery.querySelectorAll('[data-kind]')];
     const i = cards.indexOf(card);
-    const cols = Math.max(1, Math.round(gallery.clientWidth / (cards[0] ? cards[0].offsetWidth + 12 : 320)));
     const go = (j) => { const c = cards[Math.max(0, Math.min(cards.length - 1, j))]; if (c) { c.focus(); c.scrollIntoView({ block: 'nearest' }); } };
+    // ↑/↓ por posición en pantalla: las cabeceras de tanda parten las filas, así que `i ± columnas` no vale
+    const goRow = (dir) => {
+      if (i < 0) { go(0); return; }
+      const from = cards[i].getBoundingClientRect();
+      const beyond = cards.map((c, j) => ({ j, r: c.getBoundingClientRect() })).filter(({ r }) => dir * (r.top - from.top) > 1);
+      if (!beyond.length) { go(dir > 0 ? cards.length - 1 : 0); return; }
+      const dy = (x) => Math.abs(x.r.top - from.top);
+      const row = Math.min(...beyond.map(dy));
+      const dx = (x) => Math.abs(x.r.left - from.left);
+      go(beyond.filter((x) => dy(x) - row <= 1).sort((a, b) => dx(a) - dx(b))[0].j);
+    };
     const k = e.key;
     const letter = k.length === 1 && /[a-z]/i.test(k);
     if (letter && (!oneKeyEnabled() || panel.contains(e.target))) return; // atajos de una tecla: apagados, o el foco está en el panel
     if (k === 'ArrowRight') { e.preventDefault(); go(i < 0 ? 0 : i + 1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); go(i < 0 ? 0 : i - 1); }
-    else if (k === 'ArrowDown') { e.preventDefault(); go(i < 0 ? 0 : i + cols); }
-    else if (k === 'ArrowUp') { e.preventDefault(); go(i < 0 ? 0 : i - cols); }
+    else if (k === 'ArrowDown') { e.preventDefault(); goRow(1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); goRow(-1); }
     else if (k === 'f' || k === 'F') { const b = galleryBar.querySelector('.btn-toggle'); if (b) b.click(); }
     else if (k === 'g' || k === 'G') { if (retouch) retouch.another(); }
     else if (k === 'r' || k === 'R') { e.preventDefault(); if (retouch) retouch.focusPrompt(); }

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/38f-portada-models",
+  "profile": "portada",
+  "seed": 7540,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/38f-models-atlas-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea floats one open chart atlas, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a single thin book lying flat and open on the water, two off-white paper pages side by side, one ink grey spine line down the middle, a thin dark cover rim. The pages stay off-white, with only a few fine cerulean coast lines. Beside the book, float two small round off-white ball buoys, one each side. The right buoy carries a thin mast with one little pennant, flat orchid magenta #b455c8, the only magenta in the picture. The water under the book stays light. The left third and the lower third are only calm engraved water. No second book, no blue pages, no flag on the book, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, orchid magenta #b455c8 on the pennant only."
+}

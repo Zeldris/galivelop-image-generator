@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "ui/e10-insignia-a9",
+  "profile": "banda",
+  "prompt": "Epic fantasy game asset. Materials: aged dark wood planks with raised grain in #332415 and #46311d, dark forged iron in #171310, old carved gold in #b8862b with dark patina #7a5a1e in the recesses and bright worn edges in #f2c45a, dark cracked stone in #3a342d. Warm raking light from the upper left, deep cool shadows in every groove. A thin dark bronze outline separates gold from background. Physically plausible materials, crisp edges, high contrast, no haze. A wide heraldic banner plate stretched horizontally, seen straight on, shaped as one long low rectangle four times as wide as it is tall with a shallow swallow-tailed notch cut into each short end. It fills the frame from side to side, 90 percent of the width and 80 percent of the height. A face of aged dark wood planks running lengthwise, a rim of dark forged iron with rivets all around, one thin strip of old gold just inside the rim. At its centre a square plate of dark iron, plain and empty, as tall as two thirds of the banner. No pole, no cords, nothing hanging, no small pennant. Centred on a solid, uniform, evenly lit chroma-key green background #00ff00, one flat colour edge to edge, the object lit evenly and floating, with only a thin 5 percent margin on every side.",
+  "seed": 9109,
+  "draft": false,
+  "count": 3
+}

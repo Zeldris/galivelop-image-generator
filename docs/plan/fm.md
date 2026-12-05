@@ -98,6 +98,7 @@ que 5». La nota se calibra con lo que ya hay (aprobadas y descartes del Portal)
 | **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio «nota menor que 5» | El «pasa si» del punto 10 |
 | **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
 | **0.11.0 Bandeja** | `gimg agent todo/answer`, API y pestaña Bandeja; F6 la atiende con Ollama después | Una tanda con un juicio pedido y contestado desde la bandeja |
+| **0.12.0 Instalador** | Pedido de la persona del 2026-12-05: instalar la app sin clonar el repo ni usar la terminal, en Linux y la Steam Deck, sobre `instalar.sh` (hoy: lanzador, motor y modelos): descarga desde la release, acceso directo en el menú, actualizar y desinstalar sin perder datos ni modelos. Windows y macOS siguen en F7 (`docs/plan.md`). **Con Freya, como galivelop-ade** (decidido por la persona el 2026-12-05; a esa fecha su instalador, T32, está pendiente y sin código, y la referencia de funciones es la de su hoja de ruta: instalar, actualizar y quitar desde las releases, versión instalada y publicada, marca): instalador gráfico en Rust, compilado y publicado como asset de la release; la app sigue siendo Python solo stdlib (D6) | En una Deck sin el repo: instalar desde la release, abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos (manual, persona) |
 
 ### 0.8.0 en pasos (2026-11-26)
 
@@ -123,6 +124,11 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    `body` al cancelar `confirmAction` (l. 55); aviso de Problema vacío envuelto en «Algo falló:» (l. 47); `ui.ts.count` sin
    singular (l. 84); `aria-live` sobre todo el contenedor (l. 72); `rowLabel` devuelve `row.key` (`brand-prompt.js:26`).
    (0.9.0/F6, con la bandeja). «Una tanda más»: una sola vez por ciclo de fallos (`order.extend_used`).
+   **Para 0.9.0 (aprobado el 2026-12-05):** pruebas de navegador en la Deck: traer el soporte de Firefox por BiDi
+   (`0fc31f4`; le falta `BidiPage.close`), porque `tests/browser.py` solo busca Chrome y aquí se saltan.
+   **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
+   `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
+   petición y conserva el primero (confirmar si se quiere).
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 

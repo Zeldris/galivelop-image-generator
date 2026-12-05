@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/52b-og-worlds",
+  "profile": "social",
+  "seed": 7552,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place and size: one small armillary sphere floating half out of the water, an open skeleton globe of three thin crossing rings around a tiny ball, with one thin axis rod. Rings and rod are off-white with fine ink grey hatching. The tiny ball at the centre alone is flat fresh leaf green #5aa832, the only green in the picture. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. Everything else, the left half and the lower half, is only calm engraved water, unchanged. Never sky, horizon, mast, flag, boat or text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, fresh leaf green #5aa832 on the tiny ball only.",
+  "initImage": "referencias/52b-og-worlds-colocado-q1670.png",
+  "strength": 0.6
+}

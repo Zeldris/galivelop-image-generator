@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/56d-portada-toveriai",
+  "profile": "portada",
+  "seed": 7957,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place, size and shape: one long carpenter's spirit level floating flat on the water, a straight horizontal bar with rounded ends, its off-white body inside a thick ink grey outline, and in the middle of the bar one small horizontal glass vial window with two thin ink grey marks, and inside the vial one single oval bubble resting exactly between the two marks. Body and vial are off-white with fine ink grey hatching, drawn with the same burin. The bubble alone is flat forest green #2f7a55, the only green in the picture. Only the bar, the vial, its two marks and the bubble: no dial, no clock, no watch, no ring, no crown, no digits, no scale. Around the bar, two thin off-white ripple lines, long flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea. It sits small in the upper right quarter of the picture; everything else, the left half and the lower half, is only calm engraved water with even wave lines, no foam patches, no object. No reflection, no cast shadow. Never sky, horizon, mast, flag, boat, text or numerals. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, forest green #2f7a55 on the bubble only.",
+  "initImage": "referencias/56d-portada-toveriai-colocado-q1670.png",
+  "strength": 0.55
+}

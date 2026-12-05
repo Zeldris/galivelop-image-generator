@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/24j-og-runtime-flux",
+  "profile": "social",
+  "seed": 5451,
+  "count": 4,
+  "prompt": "Flat vector illustration, view from slightly above, almost top-down, like a simple map. No horizon, no sky, no perspective depth, no cast shadows, no 3D rendering. The whole image is a flat, even cerulean blue sea, colour #0072a8, with many thin pale parallel horizontal wave lines spread evenly over the water. The left half of the image is completely empty: only calm flat blue water with its thin wave lines, no object, no ripple, nothing. In the right third of the image, one small life ring floats flat on the water, drawn as a simple flat shape seen from directly above: one wide round ring with an empty round hole in the middle, the blue water showing through the hole. The ring is plain off-white #fbfcfd with a thin dark grey #13212b outline. Four short bands cross the width of the ring at the top, the bottom, the left and the right, each band filled solid amber, a warm amber yellow #e3a008, clearly warmer and brighter than the blue sea. The four bands are the only amber things in the image. Around the ring, three thin pale concentric oval rings on the water, wider than tall, centred on the ring. The rings stay inside the right half of the image and do not reach the centre of the image. The life ring is small, about one fifth of the image height. Wide margins of empty water on all four sides. Nothing touches any edge of the image. Only four colours: cerulean blue #0072a8, off-white #fbfcfd, dark grey #13212b, and amber #e3a008 on the four bands only. No text, no letters, no numbers, no second ring, no rope, no boats, no people, no animals, no frame, no border, no compass."
+}

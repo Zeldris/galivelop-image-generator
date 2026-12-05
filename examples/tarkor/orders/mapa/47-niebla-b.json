@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/47-niebla-b",
+  "profile": "texturamapa",
+  "prompt": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze. Seamless tileable texture of soft drifting low cloud seen from directly above, warm grey #8a8068 and #a39a80 billows with soft blurred feathered edges, no hard outlines, no land showing through, edge to edge.",
+  "seed": 12047,
+  "draft": false,
+  "count": 1
+}

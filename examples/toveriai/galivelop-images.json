@@ -3,6 +3,7 @@
   "minVersion": "0.1.0",
   "name": "toveriai",
   "brand": {
+    "sheet": "marca.json",
     "palette": [
       "#F7F5F2",
       "#9B2335",

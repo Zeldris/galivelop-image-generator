@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/04-mar-profundo-b",
+  "profile": "texturamapa",
+  "prompt": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze. Seamless tileable texture of open ocean water only, seen from directly above, nothing but water from edge to edge: dark blue #1f3a52 with faint long parallel swell lines in #2f5a70, calm, uniform. No land, no islands, no coast, no shore anywhere.",
+  "seed": 12004,
+  "draft": false,
+  "count": 1
+}

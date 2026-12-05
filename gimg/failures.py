@@ -32,15 +32,21 @@ _ROW_FIELDS = ("key", "profile", "problem", "attempts", "redesign", "terms", "by
 _MAX_TERMS = 30
 
 
-def _failures(order: dict) -> dict:
+def _failures(project: str, order: dict) -> dict:
+    """The order's counter with its defaults. ``limit`` is the project's as it is configured now; the stored one (what it
+    was at the last failure) only stands in when the project cannot be read."""
     stored = order.get("failures") if isinstance(order.get("failures"), dict) else {}
-    return {"count": stored.get("count", 0), "limit": stored.get("limit", orders.FAILURE_LIMIT),
+    try:
+        limit = orders.failure_limit(project)
+    except GimgError:
+        limit = stored.get("limit", orders.FAILURE_LIMIT)
+    return {"count": stored.get("count", 0), "limit": limit,
             "reasons": list(stored.get("reasons", []))}
 
 
-def is_blocked(order: dict) -> bool:
+def is_blocked(project: str, order: dict) -> bool:
     """A brand order whose counter reached its limit."""
-    record = _failures(order)
+    record = _failures(project, order)
     return order.get("mode") == "brand" and record["count"] >= record["limit"]
 
 
@@ -49,24 +55,24 @@ def _stored(order: dict) -> dict:
     return stored if isinstance(stored, dict) else {}
 
 
-def state_of(order: dict) -> str:
+def state_of(project: str, order: dict) -> str:
     """``open``, ``blocked`` or ``extended`` (blocked, with one more batch allowed and not yet used)."""
-    if not is_blocked(order):
+    if not is_blocked(project, order):
         return "open"
     return "extended" if _stored(order).get("extendPending") else "blocked"
 
 
-def view(order: dict) -> dict:
+def view(project: str, order: dict) -> dict:
     """The order with ``failures`` filled in and ``troubleshooting`` as ``{state, row?}`` (a copy)."""
     out = dict(order)
-    out["failures"] = _failures(order)
-    out["troubleshooting"] = _state_view(order)
+    out["failures"] = _failures(project, order)
+    out["troubleshooting"] = _state_view(project, order)
     return out
 
 
-def _state_view(order: dict) -> dict:
+def _state_view(project: str, order: dict) -> dict:
     rows = _stored(order).get("rows") or []
-    got = {"state": state_of(order)}
+    got = {"state": state_of(project, order)}
     if _stored(order).get("extendUsed"):
         got["extensionUsed"] = True
     if rows:
@@ -74,8 +80,8 @@ def _state_view(order: dict) -> dict:
     return got
 
 
-def _blocked_error(order: dict) -> GimgError:
-    record = _failures(order)
+def _blocked_error(project: str, order: dict) -> GimgError:
+    record = _failures(project, order)
     return GimgError("order.troubleshooting", order=order["key"], profile=order["profile"], count=record["count"],
                      limit=record["limit"])
 
@@ -83,33 +89,47 @@ def _blocked_error(order: dict) -> GimgError:
 def check_open(project: str, key: str, profile: str) -> None:
     """``order.troubleshooting`` if the order is blocked and has no extension to use; an order that does not exist is open."""
     order = orders.peek(project, key, profile)
-    if order is not None and is_blocked(order) and not _stored(order).get("extendPending"):
-        raise _blocked_error(order)
+    if order is not None and is_blocked(project, order) and not _stored(order).get("extendPending"):
+        raise _blocked_error(project, order)
 
 
 def admit(project: str, key: str, profile: str) -> bool:
     """A new batch is going to be queued: ``False`` if the order is open; ``True`` if it is blocked and uses its pending
     extension (consumed here); ``order.troubleshooting`` if blocked without one."""
     order = orders.peek(project, key, profile)
-    if order is None or not is_blocked(order):
+    if order is None:
+        return False
+    if not is_blocked(project, order):
+        if _stored(order).get("extendPending"):
+            _drop_unused_extension(project, key, profile)
         return False
 
     def change(current):
-        if not is_blocked(current):
+        if not is_blocked(project, current):
             return False
         stored = current.setdefault("troubleshooting", {})
         if not stored.get("extendPending"):
-            raise _blocked_error(current)
+            raise _blocked_error(project, current)
         stored["extendPending"] = False
         return True
 
     return orders._modify(project, key, profile, change)
 
 
+def _drop_unused_extension(project: str, key: str, profile: str) -> None:
+    """An extension allowed before the configured limit was raised: the order is open without it, so it must not wait for
+    the new limit, and the person may allow one again there."""
+    def change(order):
+        if not is_blocked(project, order) and _stored(order).get("extendPending"):
+            _stored(order).update(extendPending=False, extendUsed=False)
+
+    orders._modify(project, key, profile, change)
+
+
 def restore_extension(project: str, key: str, profile: str) -> None:
     """`admit` consumed the extension but what came after failed (best effort): it is pending again."""
     def change(order):
-        if is_blocked(order):
+        if is_blocked(project, order):
             _stored(order)["extendPending"] = True
 
     try:
@@ -133,7 +153,7 @@ def held_entry(entry: dict):
     if entry.get("state") != "queued" or entry.get("mode") != "brand" or entry.get("extended") is True:
         return None
     order = orders.peek(entry["project"], entry["key"], entry["profile"])
-    return "troubleshooting" if order is not None and is_blocked(order) else None
+    return "troubleshooting" if order is not None and is_blocked(entry["project"], order) else None
 
 
 def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
@@ -157,7 +177,7 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
             item["state"] = "discarded"
         found[0].update(failed=True, reason=dict(reason))
         orders.add_failure(order, project, batch=batch_id, reason=reason)
-        return {"failures": _failures(order), "troubleshooting": _state_view(order)}
+        return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
     return orders._modify(project, key, profile, change)
 
@@ -181,7 +201,7 @@ def extend(project: str, key: str, profile: str) -> dict:
     Errors: ``order.not_blocked`` (the order is not blocked), ``order.extend_pending`` (one is already waiting to be used),
     ``order.extend_used`` (the cycle already used its extension)."""
     def change(order):
-        if not is_blocked(order):
+        if not is_blocked(project, order):
             raise GimgError("order.not_blocked", order=key, profile=profile)
         stored = order.setdefault("troubleshooting", {})
         if stored.get("extendPending"):
@@ -191,18 +211,19 @@ def extend(project: str, key: str, profile: str) -> dict:
         stored["extendPending"] = True
         stored["extendUsed"] = True
         stored.setdefault("extensions", []).append({"at": orders._now()})
-        return {"failures": _failures(order), "troubleshooting": _state_view(order)}
+        return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
     return orders._modify(project, key, profile, change)
 
 
 def _row_text(body: dict, name: str, required: bool, maximum: int):
+    """The text `name` of `body`, stripped; blank is the same as absent (``None``, or ``api.bad_param`` if `required`)."""
     value = body.get(name)
     if value is None and not required:
         return None
     if not isinstance(value, str) or (required and not value.strip()) or len(value) > maximum:
         raise GimgError("api.bad_param", name=name)
-    return value
+    return value.strip() or None
 
 
 def _row(project: str, body, order: dict) -> dict:
