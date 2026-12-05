@@ -8,6 +8,12 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
+- **Descartes en la interfaz (`nota-090`, 2026-12-05):** el mock (`api-mock.js`) no tiene pedido de marca ni tandas, ni
+  `POST` de `discard-proposal`, ni `discardedAt` en `mark`, ni `auto-discard`; sin `red-without-fix` de `BrandDiscards`;
+  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
+  tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
+  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. Servidor: `discard-proposal`
+  no filtra por tanda, recuperar con el archivo perdido no da error y el intento no guarda el estado previo al descarte.
 - **Leves de la interfaz de la nota (2026-12-05):** `api-mock.js:73` el intento 2 dice 8,1 y sus rasgos dan 9,3; el mock
   no trae `scoreFailed` ni `sheetVersion`; «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
   entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.

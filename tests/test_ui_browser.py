@@ -1204,9 +1204,10 @@ class BrandGallery(OrderPages):
         self.assertIsNone(self.js("document.querySelector('[data-slot=fail-notice]')"))
         # the first batch is the failed one: its header says so, with the sheet's label
         self.assertIn("FALLO: Horizonte", self.js("document.querySelector('.gallery .batch-head[data-batch] [data-slot=batch-failed]').textContent"))
-        # the cards come after their header, newest section first
+        # the cards come after their header, newest section first; the failed batch was discarded whole, so its header
+        # stays and its cards live in «Descartes»
         order = self.js("[...document.querySelectorAll('.gallery > *')].map(n => n.classList.contains('batch-head') ? 'H' : 'A').join('')")
-        self.assertEqual(order, "HAAHAA")
+        self.assertEqual(order, "HAAH")
         self.assertEqual(self.js("document.querySelector('.gallery .attempt [data-mode]').textContent"), "Marca")
         self.no_problems()
 

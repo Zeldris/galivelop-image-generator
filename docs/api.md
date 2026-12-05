@@ -200,7 +200,8 @@ curl -s -X POST -H 'Content-Type: application/json' \
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/mark
 
 Marca un intento. Cuerpo: `{"state": "new|candidate|discarded", "reason"?: {"trait", "text"?}}`. `reason` es el «No» con motivo
-(solo con `discarded`; los rasgos de la hoja u `other` con `text`) y se guarda en el intento. Cuando todos los intentos de una tanda de
+(solo con `discarded`; los rasgos de la hoja u `other` con `text`) y se guarda en el intento. Al descartar, el intento lleva
+`discardedAt`, que se quita al dejar `discarded`. Cuando todos los intentos de una tanda de
 marca están descartados (la tanda tiene los `size` intentos: una entrada cancelada o fallida por el motor no cuenta) la tanda falla: un fallo
 en `failures`, con el motivo del último. Respuesta: el intento. Errores: `order.reason_invalid` (400),
 `order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
