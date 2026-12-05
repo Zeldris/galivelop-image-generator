@@ -131,21 +131,27 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-15
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-05
 - Question: «Descartar los N» propuestos: ¿con el total del pedido (como está) o por tanda (pide un filtro en el servidor)?
 - Recommendation: dejarlo con el total del pedido
+- Answer: ok
+- Answered: 2026-12-05
 
 ## Q-16
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-05
 - Question: ¿Vale el interruptor del descarte automático en Marca › Hoja › Aceptación?
 - Recommendation: sí, ahí
+- Answer: ok
+- Answered: 2026-12-05
 
 ## Q-17
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-05
 - Question: ¿El botón «Recalcular notas» entra en la 0.9.0?
 - Recommendation: dejarlo para la versión siguiente; falta el backend
+- Answer: ok
+- Answered: 2026-12-05
