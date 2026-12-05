@@ -577,6 +577,18 @@ def add_batch(project: str, key: str, profile: str, record: dict) -> None:
     _modify(project, key, profile, lambda order: order.setdefault("batches", []).append(copy.deepcopy(record)))
 
 
+def drop_batch(project: str, key: str, profile: str, batch_id: int) -> None:
+    """Undo `add_batch`: remove the latest record of batch `batch_id` (its entries were never queued)."""
+    def change(order):
+        batches = order.get("batches", [])
+        for index in range(len(batches) - 1, -1, -1):
+            if batches[index]["id"] == batch_id:
+                del batches[index]
+                break
+
+    _modify(project, key, profile, change)
+
+
 def attempt_for_entry(project: str, key: str, profile: str, entry_id: int):
     """The attempt made by queue entry `entry_id` (a copy), or ``None``."""
     for item in get(project, key, profile)["attempts"]:

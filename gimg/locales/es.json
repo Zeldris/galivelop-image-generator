@@ -1252,6 +1252,8 @@
   "error.cli.md_target": "da como mucho una de --write o --check",
   "error.brandsheet.markdown_marker_in_data": "el valor de {field} contiene un marcador de gimg brand md; no se puede generar el bloque",
   "error.queue.batch_not_found": "no hay ninguna tanda {id} en la cola",
+  "error.queue.batch_not_movable": "la tanda {id} no tiene entradas esperando y no se puede mover",
+  "error.queue.batch_not_cancellable": "la tanda {id} ya terminó y no se puede cancelar",
   "error.queue.bad_target": "indica un número de entrada o --batch <id>, no los dos ni ninguno (move: [entrada] up|down|top)",
   "cli.arg.queue_batch": "actuar sobre una tanda entera (su id es el de su primera entrada)",
   "cli.arg.queue_move_words": "el número de entrada y adónde moverla (up, down o top); con --batch, solo adónde",

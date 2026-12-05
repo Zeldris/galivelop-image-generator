@@ -18,6 +18,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Una tanda que no se puede apuntar en su pedido ya no se encola (el reintento la duplicaba); mover o cancelar una tanda terminada responde `queue.batch_not_movable` / `queue.batch_not_cancellable` en vez de nombrar una entrada.
 - Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
   Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
   fila conocida se muestra como «clave @ perfil».

@@ -73,7 +73,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `api.bad_param`, `*.invalid`, `limit.*`, `path.*`, `key.*`); 403 Host or Origin; 404 `project.unknown`,
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
-`order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `compose.busy`, `measure.busy`,
+`order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
 `api.heavy_busy`, `delivery.target_taken`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
@@ -462,7 +462,7 @@ batch (even of one entry), free ones only when there is more than one. Each batc
 `batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`. The
 batch's `queued` entries move together as one block: `up`/`down` pass one neighbouring entry or batch; `top` makes
 them first. Body: `{"to": "up|down|top"}`. Response: `{"entries": [...]}` (the ones moved). Errors:
-`queue.batch_not_found` (404), `queue.not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
+`queue.batch_not_found` (404), `queue.batch_not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
 `gimg queue move --batch <id> up|down|top`.
 
 ```sh
@@ -472,7 +472,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 ### POST /api/queue/batches/{id}/cancel
 
 Cancels the batch's `queued` entries and requests the cancellation of the running one (like `cancel`). Body: `{}`.
-Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.not_cancellable`
+Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, none is `queued` or `running` any more). CLI: `gimg queue cancel --batch <id>`. Stop on score: when an attempt
 of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the score arrives in 0.9.0), the worker cancels the
 batch's remaining `queued` entries and sets `stoppedBy: <attempt id>` on them.
