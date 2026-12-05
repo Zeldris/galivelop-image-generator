@@ -258,8 +258,14 @@ export async function orderView(host, route) {
     const FOCUSABLE = 'button, a, input, select, summary';
     const active = document.activeElement;
     const idx = node.contains(active) ? [...node.querySelectorAll(FOCUSABLE)].indexOf(active) : -1;
+    const card = node.contains(active) ? closest(active, '[data-discard]') : null; // un descarte se busca por su id: por índice caería en el vecino
     node.replaceChildren(...[].concat(build()).filter(Boolean));
-    if (idx >= 0) { const again = node.querySelectorAll(FOCUSABLE)[idx]; if (again) again.focus(); }
+    let again = null;
+    if (card) {
+      const same = node.querySelector(`[data-discard="${card.dataset.discard}"]`);
+      again = same && active !== card ? same.querySelector(`[data-action="${active.dataset.action}"]`) : same;
+    } else if (idx >= 0) again = node.querySelectorAll(FOCUSABLE)[idx];
+    if (again) again.focus();
   }
 
   function paint() {
@@ -371,9 +377,10 @@ export async function orderView(host, route) {
       wanted.push(...sec.loose.map(entryOf), ...rest.map(cardOf));
     }
     if (!wanted.length) {
-      if (cardsByKey.size || !gallery.firstChild) {
+      const empty = discarded.length ? 'allDiscarded' : 'noAttempts'; // con descartes sí hubo intentos
+      if (cardsByKey.size || !gallery.firstChild || gallery.firstChild.dataset.empty !== empty) {
         cardsByKey.clear();
-        gallery.replaceChildren(h('div.empty', {}, h('p', {}, t('ui.order.noAttempts')), h('p.hint', {}, t('ui.order.noAttemptsHint'))));
+        gallery.replaceChildren(h('div.empty', { data: { empty } }, h('p', {}, t(`ui.order.${empty}`)), h('p.hint', {}, t(`ui.order.${empty}Hint`))));
       }
       return;
     }

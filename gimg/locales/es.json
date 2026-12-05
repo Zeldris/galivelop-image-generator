@@ -586,6 +586,8 @@
   "ui.order.refresh": "Actualizar",
   "ui.order.noAttempts": "Todavía no hay intentos.",
   "ui.order.noAttemptsHint": "«Otra semilla» o «N seguidas» en el panel de la derecha encolan los primeros.",
+  "ui.order.allDiscarded": "Todos los intentos están descartados.",
+  "ui.order.allDiscardedHint": "En «Descartes», al final, se recupera cualquiera; o encola más en el panel de la derecha.",
   "ui.order.undo": "Deshacer",
   "ui.order.undone": "Deshecho: la elegida vuelve a ser {id}",
   "ui.order.chosenToast": "q{id} elegida y entregada",

@@ -1921,6 +1921,43 @@ class BrandDiscards(OrderPages):
         cls.submit("portada/d2", count=3, seed=910, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
         for attempt, value in ((1, 5.2), (2, 8.1), (3, 6.0)):  # the worker's grading is patched out
             orders.set_score(PROJECT, "portada/d2", PROFILE, attempt, {"value": value, "traits": cls.TRAITS, "unmeasured": []})
+        cls.submit("fondos/foco", count=3, seed=920)
+        cls.submit("fondos/todos", count=1, seed=930)  # a single image: no batch, so no header is left in the gallery
+
+    def mark_discarded(self, key, n):
+        self.api("POST", "/api/projects/%s/orders/%s/%s/attempts/%d/mark" % (PROJECT, PROFILE, quote(key, safe=""), n),
+                 {"state": "discarded"})
+
+    def test_the_focus_in_the_discards_follows_its_card_and_then_the_restored_one(self):
+        key = "fondos/foco"
+        self.open(order_route(key), "document.querySelector('.gallery .attempt')")
+        for n in (1, 2, 3):
+            self.mark_discarded(key, n)
+        self.open(order_route(key) + "?a=0", "document.querySelectorAll('.discards [data-discard]').length === 3")
+        self.js(self.SECTION + ".open = true")
+        # a repaint of the section (here, the error of U) leaves the focus on the same card
+        self.js("""(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes('/mark')
+            ? (window.fetch = real, Promise.reject(new TypeError('offline'))) : real(u, o); })()""")
+        self.js(self.discarded(2) + ".focus(); true")
+        self.page.key("u")
+        self.page.wait(self.discarded(2) + ".querySelector('[data-slot=restore-error]')")
+        self.assertEqual(self.js("document.activeElement.dataset.discard"), "2")
+        # «Recuperar» with the focus on its button: it goes to the restored card, not to the neighbour's button
+        self.js(self.discarded(2) + ".querySelector('[data-action=restore]').focus(); true")
+        self.js("document.activeElement.click(); true")
+        self.page.wait("document.querySelector(\"%s\") && !%s" % (self.card(2), self.discarded(2)))
+        self.page.pump(0.3)
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "2")
+        self.assertEqual([a["state"] for a in self.data(key)["attempts"]], ["discarded", "new", "discarded"])
+        self.browser.take_problems()
+
+    def test_an_order_with_every_attempt_discarded_does_not_say_it_has_none(self):
+        key = "fondos/todos"
+        self.open(order_route(key), "document.querySelector('.gallery .attempt')")
+        self.mark_discarded(key, 1)
+        self.open(order_route(key) + "?a=0", "document.querySelector('.discards [data-discard]')")
+        self.assertEqual(self.js("document.querySelector('.gallery .empty p').textContent"), "Todos los intentos están descartados.")
+        self.no_problems()
 
     def discarded(self, n):
         return "document.querySelector(\".discards [data-discard='%d']\")" % n
