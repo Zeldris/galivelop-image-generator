@@ -28,8 +28,9 @@ Acento de Terminal: `#6C5CE7`, el índigo vivo de `docs/marca.md` del repo `Zeld
 
 ## Encolado el 2026-12-05 (sin generar; Q-5 a Q-8)
 
-- **Cola:** en pausa y sin servicio. Delante: 3 del banco (#1984-1986) y 20 mapas de Tarkor (#1925-1944). Los ocho
-  intentos nuevos suman unos 57 min (estimado del motor: 398-437 s por intento). `gimg queue resume` solo con el
+- **Cola:** en pausa y sin servicio. El Portal va el primero (pedido por la persona el 2026-12-05): #1987-1994, unos
+  57 min (estimado del motor: 398-437 s por intento); detrás, 3 del banco (#1984-1986) y 20 mapas de Tarkor
+  (#1925-1944). `queue list` ordena por id: el orden real es `position` (`--json`). `gimg queue resume` solo con el
   servicio del equipo vivo.
 - **Bases:** formas pintadas sobre el mar q1670, img2img (`bases-cola-portal-2026-12-04.py`). El aviso `hex … no es de la
   paleta` al encolar es el acento de cada proyecto.
