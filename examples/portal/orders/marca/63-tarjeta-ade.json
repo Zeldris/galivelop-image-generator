@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/63-tarjeta-ade",
+  "profile": "portada",
+  "seed": 6301,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/63-tarjeta-ade-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea floats one square beacon, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a flat off-white square block with a crisp ink grey outline, sharp corners, and its top right corner cut off straight at 45 degrees. One flat band of deep teal #008094 crosses its lower part. From its top rises a thin mast with one little pennant, flat teal #0097ac. Three straight ink grey ropes run from the foot of the beacon to three small round off-white ball buoys around it. Flat inks with hard edges: no gradient, no blur, no rounded corner on the beacon. The water under it stays light. The left third and the lower third are only calm engraved water. No reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, teal #0097ac on the pennant and deep teal #008094 on the band only."
+}

@@ -5,7 +5,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
-- **Cola del Portal del 2026-12-04 (sin generar):** 9 piezas en `docs/records/cola-portal-2026-12-04.md` (Voice Generator 60-61, Model Atlas 38-39, Terminal 57-59 con acento `#6C5CE7`, ADE 62-63); generar en la Deck e informar del `q…` de cada una.
+- **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59/62 (SVG, 8,5) esperan a la persona; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P2 (aplazada):** cinco tests (`test_measure`, `test_server_brand`) fallan en la Deck también sobre `main`, al parecer por una fuente Cinzel local ilegible; que se salten con motivo.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
 - **Leve de la revisión del barrido B (2026-11-26):** `lint` de `gimg/brandsheet.py` cuenta las frases de la frase de paleta con `(?<=[.!?])\s+`, así que una abreviatura («e.g.») sube `n` y el hex que falta se busca también en frases anteriores (registro, cierre): puede dar `missing="-"`.

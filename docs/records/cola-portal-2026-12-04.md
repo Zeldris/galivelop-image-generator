@@ -14,32 +14,37 @@ OG: 1200×630, tercio izquierdo de agua tranquila, motivo a la derecha. Icono: S
 
 | # | Fila | Pieza | Acento | Motivo | Destino en el Portal | Estado |
 |---|---|---|---|---|---|---|
-| 1 | 60 | Voice Generator, portada + `-mini` | `#D9467A` | boya de campana con ondas de sonido y banderín rosa; puede partir de la tarjeta 15v (`proxima.webp`) | `src/img/galivelop-voice-generator/60-portada-voice-generator.png` | por generar |
-| 2 | 61 | Voice Generator, OG | `#D9467A` | la boya con sus ondas, a la derecha | `tools/og/fuentes/galivelop-voice-generator/og-base.png` | por generar |
-| 3 | 38 | Model Atlas, portada + `-mini` | `#b455c8` (no el `#8A6A3B` del 2026-11-27) | atlas de cartas abierto flotando, dos boyas que marcan páginas, una con banderín en el acento | `src/img/galivelop-models/38-portada-models.png` (la `proxima.webp` q1913 es otra imagen) | por generar |
-| 4 | 39 | Model Atlas, OG | `#b455c8` | el mismo atlas abierto, a la derecha | `tools/og/fuentes/galivelop-models/og-base.png` | por generar |
-| 5 | 57 | Galivelop Terminal, portada + `-mini` | `#6C5CE7` (índigo vivo, confirmado) | terminal de papel con banda en el hondo `#5341c9` y barco de papel en la línea de estado; aros en el agua | `src/img/galivelop-terminal/57-portada-terminal.png` | por generar (la última de la cola) |
-| 6 | 58 | Galivelop Terminal, OG | `#6C5CE7` | la terminal con su barco, a la derecha | `tools/og/fuentes/galivelop-terminal/og-base.png` | por generar |
-| 7 | 59 | Galivelop Terminal, icono SVG | `#6C5CE7` | monograma **GVT** (trazo 12/128, una tinta, sin cuadrado de fondo; sirve a los dos repos) | `public/proyectos/galivelop-terminal/icono.svg` | por generar |
-| 8 | 62 | Galivelop ADE, icono SVG | `#0097ac` (hondo `#008094`) | monograma **GVA**, como el 59; sin degradados, desenfoques ni esquinas redondeadas | `public/proyectos/galivelop-ade/icono.svg` | por generar |
-| 9 | 63 | Galivelop ADE, tarjeta (1600×900 → 720×405) | `#0097ac` | baliza cuadrada con la esquina superior derecha cortada a 45°, unida por cabos a tres boyas pequeñas, banderín en el acento | `public/proyectos/galivelop-ade/proxima.webp` | por generar |
+| 1 | 60 | Voice Generator, portada + `-mini` | `#D9467A` | boya de campana con ondas de sonido y banderín rosa; puede partir de la tarjeta 15v (`proxima.webp`) | `src/img/galivelop-voice-generator/60-portada-voice-generator.png` | encolada #1987-1989 (`60-portada-voz`, sin generar) |
+| 2 | 61 | Voice Generator, OG | `#D9467A` | la boya con sus ondas, a la derecha | `tools/og/fuentes/galivelop-voice-generator/og-base.png` | sin pedido: vale q1153; falta copiarla en el Portal |
+| 3 | 38 | Model Atlas, portada + `-mini` | `#b455c8` (no el `#8A6A3B` del 2026-11-27) | atlas de cartas abierto flotando, dos boyas que marcan páginas, una con banderín en el acento | `src/img/galivelop-models/38-portada-models.png` (la `proxima.webp` q1913 es otra imagen) | encolada #1990 (`38f-portada-models`, atlas pintado, sin generar) |
+| 4 | 39 | Model Atlas, OG | `#b455c8` | el mismo atlas abierto, a la derecha | `tools/og/fuentes/galivelop-models/og-base.png` | encolada #1991 (`39f-og-models`, sin generar) |
+| 5 | 57 | Galivelop Terminal, portada + `-mini` | `#6C5CE7` (índigo vivo, confirmado) | terminal de papel con banda en el hondo `#5341c9` y barco de papel en la línea de estado; aros en el agua | `src/img/galivelop-terminal/57-portada-terminal.png` | encolada #1992 (`57-portada-terminal`, sin generar) |
+| 6 | 58 | Galivelop Terminal, OG | `#6C5CE7` | la terminal con su barco, a la derecha | `tools/og/fuentes/galivelop-terminal/og-base.png` | encolada #1993 (`58-og-terminal`, sin generar) |
+| 7 | 59 | Galivelop Terminal, icono SVG | `#6C5CE7` | monograma **GVT** (trazo 12/128, una tinta, sin cuadrado de fondo; sirve a los dos repos) | `public/proyectos/galivelop-terminal/icono.svg` | SVG por código, 8,5: espera a la persona |
+| 8 | 62 | Galivelop ADE, icono SVG | `#0097ac` (hondo `#008094`) | monograma **GVA**, como el 59; sin degradados, desenfoques ni esquinas redondeadas | `public/proyectos/galivelop-ade/icono.svg` | SVG por código, 8,5: espera a la persona |
+| 9 | 63 | Galivelop ADE, tarjeta (1600×900 → 720×405) | `#0097ac` | baliza cuadrada con la esquina superior derecha cortada a 45°, unida por cabos a tres boyas pequeñas, banderín en el acento | `public/proyectos/galivelop-ade/proxima.webp` | encolada #1994 (`63-tarjeta-ade`, sin generar) |
 
 Acento de Terminal: `#6C5CE7`, el índigo vivo de `docs/marca.md` del repo `Zeldris/galivelop-terminal` (7f79c6d; hondo `#5341c9` para texto en claro, `#8f82ee` en oscuro). Confirmado por la persona el 2026-12-04; ya no se usa `#3B5BDB`. Queda cerca del violeta del generador (`#7C5CD6`): se mira en la prueba.
 
-## Antes de encolar (revisado el 2026-12-05; nada encolado)
+## Encolado el 2026-12-05 (sin generar; Q-5 a Q-8)
 
-- **Pedidos:** no hay ninguno escrito para 57, 58, 60 ni 63; van en `examples/portal/orders/marca/` (perfiles `portada` y
-  `social`), con formas pintadas sobre el mar q1670 (`docs/records/coloca-formas.py`) e img2img, como `38e` y `31h`.
-- **38/39:** el atlas abierto falló cuatro rondas (q1701, q1704, q1905, q1906) y se cambió por las boyas q1913/q1912
-  (`troubleshooting-hojas-repos.md`). Los pedidos `38e`/`39e` son los de las boyas, no los del atlas.
-- **60/61:** existen q909 (tarjeta 15v, base posible de la 60) y q1153 (`24-og-voz.png`, el motivo de la 61, sin copiar a
-  `tools/og/fuentes/` en el Portal).
-- **59/62:** monogramas; no salen de pedidos al modelo (letras poco fiables): SVG por código.
+- **Cola:** en pausa y sin servicio. Delante: 3 del banco (#1984-1986) y 20 mapas de Tarkor (#1925-1944). Los ocho
+  intentos nuevos suman unos 57 min (estimado del motor: 398-437 s por intento). `gimg queue resume` solo con el
+  servicio del equipo vivo.
+- **Bases:** formas pintadas sobre el mar q1670, img2img (`bases-cola-portal-2026-12-04.py`). El aviso `hex … no es de la
+  paleta` al encolar es el acento de cada proyecto.
+- **38/39:** el atlas abierto falló cuatro rondas (q1701, q1704, q1905, q1906). Esta es la prueba con formas pintadas; si
+  en 2-3 intentos no sale, se proponen al Portal las boyas q1913/q1912.
+- **60/61:** la 60 parte de la idea de q909 (tarjeta 15v), repintada sobre q1670. La 61 es q1153 (`24-og-voz.png`): el
+  Portal la copia a `tools/og/fuentes/galivelop-voice-generator/og-base.png`.
+- **59/62:** SVG en `piloto/portal-marca/portal-web-final/galivelop-{terminal,ade}/svg/` (`59-icono-terminal.svg`,
+  `62-icono-ade.svg`; hoja `59-62-monogramas-hoja.png`). Nota 8,5: no llega a la autoaprobación.
+- **Mirar al revisar:** las rayas grises de la terminal (que no salgan letras), los dos índigos, la banda `#008094` de la
+  baliza ADE y el contorno de la campana de la 60.
 - **Hojas de marca:** de los cuatro proyectos, solo Voice Generator la tiene en `docs/marcas/`; Terminal y ADE tienen
   `docs/marca.md` en su repo.
 - **Por aplicar en el Portal, sin generar nada:** 35 (el entregado es q1756, la fila aún dice q1146), 39 (q1912), 48
   (q1919), 50 (q1947) y 52 (q1949).
-- **Cola del motor:** en pausa y sin servicio; delante hay 3 del banco (#1984-1986) y 20 mapas de Tarkor (#1925-1944).
 
 Al acabar cada pieza: apuntar su intento (`q…`) en la columna «Estado» y devolverlo a la persona para anotarlo como
 «entregado» en el Portal.
