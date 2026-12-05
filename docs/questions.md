@@ -38,3 +38,31 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí: 50 s/(Mpx·paso), el equivalente de la regla aprobada a 6 pasos
 - Answer: ok
 - Answered: 2026-11-30
+
+## Q-5
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: Cola del Portal, 60/61 (Voice): ya existen q909 y q1153; ¿se reutiliza o se regenera?
+- Recommendation: entregar q1153 para la 61; para la 60, 2-3 candidatas nuevas en el grabado q1670 con q909 de referencia
+
+## Q-6
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: Cola del Portal, 38/39 (Model Atlas): vuelven a pedir el atlas, que falló cuatro rondas; ¿se insiste?
+- Recommendation: un intento del atlas con las formas pintadas sobre q1670 (máximo 2-3); si no sale, proponer al Portal las boyas q1913/q1912
+
+## Q-7
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: Cola del Portal, 59/62 (monogramas GVT y GVA): ¿se dibujan por código?
+- Recommendation: sí, SVG por código: el modelo no da letras fiables
+
+## Q-8
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: ¿Escribo ahora los pedidos de 57, 58, 60, 63 (y 38/39 según tu respuesta) y los encolo sin reanudar la cola?
+- Recommendation: escribirlos ya y encolarlos detrás de lo que hay, con la cola en pausa

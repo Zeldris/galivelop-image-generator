@@ -118,6 +118,9 @@ class GetEngineTests(unittest.TestCase):
     def setUp(self):
         for k in ("GIMG_ENGINE", "GIMG_FAKE_DELAY", "GIMG_FAKE_FAIL"):
             self.env(**{k: ""})
+        config = tempfile.TemporaryDirectory()  # not the config.json of whoever runs the tests
+        self.addCleanup(config.cleanup)
+        self.env(GIMG_CONFIG_HOME=config.name)
 
     def test_default_fake(self):
         e = engine.get_engine()

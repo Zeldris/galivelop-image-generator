@@ -63,7 +63,7 @@ class InstalarBase(unittest.TestCase):
         """A folder of symlinks to everything in the system bin folders except `names` (to simulate a missing tool)."""
         folder = self.tmp / ("bin-without-" + "-".join(names))
         folder.mkdir()
-        for bindir in ("/usr/bin", "/bin"):
+        for bindir in ("/usr/bin", "/bin", "/usr/bin/core_perl"):  # Arch and SteamOS keep shasum in core_perl
             for entry in os.listdir(bindir) if os.path.isdir(bindir) else ():
                 if entry not in names and not os.path.lexists(folder / entry):
                     os.symlink(os.path.join(bindir, entry), folder / entry)
