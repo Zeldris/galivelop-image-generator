@@ -1741,5 +1741,150 @@ class BrandTroubleshoot(OrderPages):
         self.no_problems()
 
 
+class BrandScores(OrderPages):
+    """0.9.0 paso 5b: el chip de nota de la tarjeta, su desglose, el orden por nota y el chip D31 sin la paleta."""
+
+    KEY = "portada/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}, {"id": "frame", "value": 1.0, "weight": 1, "score": 10.0}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=4, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):  # q4 keeps no grade (the worker's grading is patched out)
+            score = {"value": value, "traits": cls.TRAITS, "unmeasured": ["luminance"]}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"  # graded with a sheet that is no longer the current one
+            orders.set_score(PROJECT, cls.KEY, PROFILE, attempt, score)
+        from gimg import failures
+        if not failures.fail_on_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2}):  # what the worker does after grading
+            raise AssertionError("the grade under 5 did not count as a failure")
+        other = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 0.0, "weight": 1, "score": 0.0}]
+        orders.set_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2, "traits": other, "unmeasured": []})
+
+    def test_a_batch_failed_by_its_grade_says_so_in_its_header_and_counts(self):
+        self.open_graded()
+        self.assertEqual(self.js("document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"), "FALLO: nota 4,2")
+        self.assertIn("Fallos 1 de 3", self.js("document.querySelector('.fail-marker').textContent"))
+        self.no_problems()
+
+    def test_compare_shows_both_grades_and_the_trait_where_they_differ_most(self):
+        self.open_graded()
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.page.wait("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].every(c => c.dataset.level !== 'pending')")
+        chips = self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.textContent)")
+        self.assertEqual(chips, ["8,1 / 10 · propuesta", "4,2 / 10 · bajo el umbral"])
+        # sin zona de texto y con la paleta en la nota no queda nada que medir: ni chip D31 vacío (como en la tarjeta)
+        self.assertEqual(self.js("document.querySelectorAll('section.compare .measure').length"), 0)
+        gap = self.js("document.querySelector('section.compare [data-slot=score-gap]').textContent")
+        self.assertEqual(gap, "Donde más difieren las notas: Sin marco en el borde (100 % en A, 0 % en B)")
+        self.no_problems()
+
+    def chip(self, n):
+        return "document.querySelector(\"%s [data-slot=score-chip]\")" % self.card(n)
+
+    def regrade(self, n, value):
+        """Changes (``None``: removes) the grade of attempt ``n`` behind the page's back, until the test ends."""
+        def put(score):
+            def change(order):
+                item = next(a for a in order["attempts"] if a["id"] == n)
+                item.pop("score", None)
+                if score:
+                    item["score"] = score
+            orders._modify(PROJECT, self.KEY, PROFILE, change)
+        before = next(a for a in orders.get(PROJECT, self.KEY, PROFILE)["attempts"] if a["id"] == n).get("score")
+        self.addCleanup(put, before)
+        put({"value": value, "traits": self.TRAITS, "unmeasured": []} if value is not None else None)
+
+    def refresh(self, wait):
+        self.press(".gallery-bar, #main", "Actualizar")
+        self.page.wait(wait)
+
+    def details(self, n, slot):
+        return "document.querySelector(\"%s details[data-slot=%s]\")" % (self.card(n), slot)
+
+    def test_a_rebuilt_card_keeps_more_and_the_breakdown_open_each_on_its_own(self):
+        self.open_graded()
+        self.js(self.details(2, "more") + ".open = true")
+        self.regrade(2, 8.3)
+        self.refresh("%s.textContent.startsWith('8,3')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [True, False])
+        self.js("%s.open = false; %s.open = true" % (self.details(2, "more"), self.details(2, "score-details")))
+        self.regrade(2, 8.4)
+        self.refresh("%s.textContent.startsWith('8,4')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [False, True])
+        self.no_problems()
+
+    def test_a_card_that_moves_up_with_its_new_grade_keeps_the_focus(self):
+        self.open_graded()
+        self.js("document.querySelector(\"%s\").focus()" % self.card(4))
+        self.regrade(4, 9.9)
+        self.refresh("%s.textContent.startsWith('9,9')" % self.chip(4))
+        self.assertEqual(self.js("document.querySelector('.gallery .attempt').dataset.attempt"), "4")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt || document.activeElement.tagName"), "4")
+        self.no_problems()
+
+    def test_the_batch_header_follows_a_grade_that_changes_alone(self):
+        self.open_graded()
+        header = "document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"
+        self.regrade(1, 3.1)  # same attempts and states, only the lowest grade moves
+        self.refresh("%s.textContent.startsWith('3,1')" % self.chip(1))
+        self.assertEqual(self.js(header), "FALLO: nota 3,1")
+        self.no_problems()
+
+    def open_graded(self):
+        self.open(order_route(self.KEY), "%s && %s.dataset.level === 'ok'" % (self.chip(2), self.chip(2)))
+        self.page.wait("%s.dataset.level === 'bad'" % self.chip(1))
+
+    def test_the_cards_of_a_batch_come_by_grade_and_each_says_its_number_and_word(self):
+        self.open_graded()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1", "4"])  # 8,1 · 6,4 · 4,2 · no grade
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · propuesta")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · bajo el umbral")
+        self.assertEqual(self.js(self.chip(3) + ".textContent"), "6,4 / 10 · nota de la hoja anterior")
+        self.assertEqual(self.js(self.chip(4) + ".textContent"), "sin nota")
+        self.assertIsNone(self.js("document.querySelector(\"%s details.score-details\")" % self.card(4)))
+        self.no_problems()
+
+    def test_d_opens_the_breakdown_on_its_table_and_escape_goes_back_to_the_card(self):
+        self.open_graded()
+        details = "document.querySelector(\"%s details.score-details\")" % self.card(2)
+        self.js("document.querySelector(\"%s\").focus()" % self.card(2))
+        self.page.key("d")
+        self.page.wait(details + ".open")
+        self.assertEqual(self.js("document.activeElement.tagName"), "TABLE")
+        rows = self.js("[...%s.querySelectorAll('tbody tr')].map(r => r.textContent)" % details)
+        self.assertEqual(len(rows), 2)
+        for expected in ("Ajuste a paleta", "91 %", "2,7 / 3"):
+            self.assertIn(expected, rows[0])
+        self.assertIn("Luminancia", self.js(details + ".querySelector('[data-slot=score-partial]').textContent"))
+        unmeasured = self.js(details + ".querySelector('[data-slot=score-unmeasured]').textContent")
+        self.assertIn("No medido", unmeasured)
+        self.assertIn("Horizonte", unmeasured)
+        self.page.key("Escape")
+        self.page.wait("!" + details + ".open")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "2")
+        self.no_problems()
+
+    @unittest.skipUnless(TOOLS, "ffmpeg is needed to measure")
+    def test_the_measure_chip_leaves_the_palette_to_the_breakdown_when_there_is_a_grade(self):
+        self.open_graded()
+        measure = lambda n: "document.querySelector(\"%s .measure\")" % self.card(n)
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(4))
+        self.page.wait("%s && %s.textContent.includes('%%')" % (measure(4), measure(4)))  # no grade: the palette stays in the chip
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(2))
+        self.page.pump(0.5)
+        self.page.wait("!%s || (!%s.querySelector('.spin') && %s.textContent !== 'Sin medir')" % (measure(2), measure(2), measure(2)))
+        self.assertNotIn("%", self.js("%s ? %s.textContent : ''" % (measure(2), measure(2))))
+        self.no_problems()
+
+
 if __name__ == "__main__":
     unittest.main()

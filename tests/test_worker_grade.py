@@ -48,6 +48,23 @@ class WorkerGrade(CoreBase):
         self.run_worker(None)
         self.assertNotIn("score", self.attempts()[0])
 
+    def test_the_entry_is_done_only_once_the_attempt_has_its_grade(self):
+        self.submit(brand_order(count=1))
+        seen = []
+        finish = queue.finish
+
+        def spy(entry_id, state, **kw):
+            [att] = self.attempts()
+            seen.append((state, (att.get("score") or {}).get("value"), self.order_failures()))
+            return finish(entry_id, state, **kw)
+
+        with mock.patch.object(queue, "finish", spy):
+            self.run_worker(3.0)
+        self.assertEqual(seen, [("done", 3.0, 1)])
+
+    def order_failures(self):
+        return orders.get("proj", "portada/uno", "banner").get("failures", {}).get("count", 0)
+
     def test_a_grade_of_9_stops_the_batch(self):
         self.submit(brand_order(count=3))
         self.run_worker(9.5)

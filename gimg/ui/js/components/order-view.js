@@ -287,7 +287,7 @@ export async function orderView(host, route) {
   }
 
   /** Concilia la galería por clave: solo se rehace la tarjeta cuya firma cambió; el resto (con su foco, su nota a
-      medio escribir y su «Más» abierto) no se toca. Una tarjeta con el foco en un campo se deja hasta que lo pierda. */
+      medio escribir, su «Más» y su desglose abiertos) no se toca. Una tarjeta con el foco en un campo se deja hasta que lo pierda. */
   const cardsByKey = new Map(); // 'attempt:3' | 'entry:11' -> {sig, node}
   function paintGalleryOnly() {
     const order = ctx.order;
@@ -312,9 +312,13 @@ export async function orderView(host, route) {
         const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !head.pending && sec.attempts.length > 0
           && !sec.attempts.some((a) => a.id === order.chosen);
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
-        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state]), head.pending, Boolean(ctx.sheet), Boolean(head.actions.length)]), make: () => batchHead(ctx, head) });
+        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), Boolean(head.actions.length)]), make: () => batchHead(ctx, head) });
       }
-      wanted.push(...sec.loose.map(entryOf), ...sec.attempts.filter((a) => a !== chosen).map(cardOf)); // la elegida ya está fijada arriba
+      const rest = sec.attempts.filter((a) => a !== chosen); // la elegida ya está fijada arriba
+      // dentro de una tanda, por nota descendente (sin nota, al final); a igual nota, el orden que traían (el más nuevo primero)
+      const grade = (a) => (a.score && Number.isFinite(a.score.value) ? a.score.value : -1);
+      if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));
+      wanted.push(...sec.loose.map(entryOf), ...rest.map(cardOf));
     }
     if (!wanted.length) {
       if (cardsByKey.size || !gallery.firstChild) {
@@ -327,6 +331,7 @@ export async function orderView(host, route) {
     for (const [k, rec] of cardsByKey) if (!keep.has(k)) { rec.node.remove(); cardsByKey.delete(k); }
     if (!cardsByKey.size) gallery.replaceChildren();
     const active = document.activeElement;
+    let refocus = gallery.contains(active) ? active : null; // recolocar un nodo le quita el foco: se devuelve al final
     wanted.forEach((w, i) => {
       const old = cardsByKey.get(w.k);
       let node = old && old.node;
@@ -338,12 +343,13 @@ export async function orderView(host, route) {
           if (old) {
             const els = [...old.node.querySelectorAll('button, a, input, select, summary')];
             const idx = old.node.contains(active) ? (active === old.node ? -1 : els.indexOf(active)) : -2;
-            const was = old.node.querySelector('details');
-            const det = fresh.querySelector('details');
-            if (was && det && was.open) det.open = true;
+            for (const was of old.node.querySelectorAll('details[data-slot]')) { // «Más» y el desglose, cada uno por su data-slot
+              const det = was.open ? fresh.querySelector(`details[data-slot="${was.dataset.slot}"]`) : null;
+              if (det) det.open = true;
+            }
             old.node.replaceWith(fresh);
-            if (idx === -1) fresh.focus();
-            else if (idx >= 0) { const again = [...fresh.querySelectorAll('button, a, input, select, summary')][idx]; (again || fresh).focus(); }
+            if (idx === -1) refocus = fresh;
+            else if (idx >= 0) refocus = [...fresh.querySelectorAll('button, a, input, select, summary')][idx] || fresh;
           }
           node = fresh;
           cardsByKey.set(w.k, { sig: w.sig, node });
@@ -351,6 +357,7 @@ export async function orderView(host, route) {
       }
       if (gallery.children[i] !== node) gallery.insertBefore(node, gallery.children[i] || null);
     });
+    if (refocus && refocus.isConnected && document.activeElement !== refocus) refocus.focus({ preventScroll: true });
   }
 
   // atajos de la galería

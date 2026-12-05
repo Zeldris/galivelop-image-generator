@@ -7,7 +7,7 @@ every order, and a crash can only leave a pending file for an entry that was run
 
 Per entry: claim -> if an attempt with ``queueEntry == entry id`` already exists (crash after `add_attempt`), skip
 the engine and finish ``done`` -> machine profile and limits again (the profile may have changed since enqueue) ->
-resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> finish.
+resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> grade (brand entries) -> finish.
 
 While the engine runs the entry shows its ``progress`` (the job's ``on_progress``, `queue.set_progress`) and ``preview`` (the
 path the engine writes its preview to, `queue.set_preview`; the file appears when the engine makes it and is deleted with
@@ -488,11 +488,13 @@ def _process(entry: dict, eng, lang=None) -> None:
                 compose_error=(state["compose_error"] or {}).get("code")))
         except Exception as exc:
             print(i18n.t("worker.log_failed", lang, id=entry_id, reason=exc), file=sys.stderr)
-    _finish(entry_id, "done", lang, attempt_id=attempt_id)
+    # graded before ``done``: whoever sees the entry finished reads the attempt with its grade, counter and discard; a kill
+    # in between leaves the entry ``running``, and the next worker finds the attempt and grades it
     _grade_attempt(entry, attempt_id, lang)
     _stop_on_score(entry, attempt_id)
     _count_score(entry)
     _discard_on_score(entry, attempt_id, lang)
+    _finish(entry_id, "done", lang, attempt_id=attempt_id)
 
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:

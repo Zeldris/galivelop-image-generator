@@ -93,8 +93,9 @@ function render(node, res, ctx, retry) {
   let lvl = 'ok';
   const parts = [];
   if (worst !== null && worst !== undefined) { parts.push(`${worst.toFixed(1)}:1`); lvl = worse(lvl, level(worst >= 4.5, worst >= 3)); }
-  if (pct !== null && pct !== undefined) { parts.push(`${Math.round(pct)} %`); lvl = worse(lvl, level(pct >= paletteMin, pct >= paletteMin - 12)); }
-  const title = worst !== null && worst !== undefined
+  // con nota (`ctx.hidePalette`), el ajuste a paleta está en su desglose: aquí no se repite ni colorea el chip
+  if (pct !== null && pct !== undefined && !ctx.hidePalette) { parts.push(`${Math.round(pct)} %`); lvl = worse(lvl, level(pct >= paletteMin, pct >= paletteMin - 12)); }
+  const title = ctx.hidePalette && worst !== null && worst !== undefined ? t('ui.measure.onlyContrast', { c: res.contrast.mean.toFixed(1), w: worst.toFixed(1) }) : worst !== null && worst !== undefined
     ? t('ui.measure.title', { c: res.contrast.mean.toFixed(1), w: worst.toFixed(1), p: Math.round(pct ?? 0) })
     : t('ui.measure.onlyPalette', { p: Math.round(pct ?? 0) });
   replace(node, h('span.chip', { class: `chip-${lvl}`, title, tabindex: 0, role: 'img', aria: { label: `${t('ui.measure.label')}: ${title}` } }, parts.join(' · ') || '—'));

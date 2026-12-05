@@ -782,7 +782,10 @@ class Step5bUi(unittest.TestCase):
         # «Ninguno vale» is not offered on the batch with the chosen attempt, which the section counts (order.discard_chosen)
         self.assertIn("sectionsOf(order, attempts, loose)", view)
         self.assertIn("!sec.attempts.some((a) => a.id === order.chosen)", view)
-        self.assertIn("sec.attempts.filter((a) => a !== chosen).map(cardOf)", view)
+        self.assertIn("const rest = sec.attempts.filter((a) => a !== chosen);", view)
+        self.assertIn("...rest.map(cardOf)", view)
+        # 0.9.0: inside a batch the cards come by grade, highest first (an attempt without one goes last)
+        self.assertIn("if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));", view)
         # the queue drawer follows `position` alone: no batch pulled together at the place of its first entry
         bar = self.comp("queue-bar.js")
         order_fn = bar[bar.index("export function queuedOrder"):bar.index("export function batchId")]
