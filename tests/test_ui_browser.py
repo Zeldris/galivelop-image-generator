@@ -1193,6 +1193,125 @@ class BrandGallery(OrderPages):
         self.no_problems()
 
 
+class BrandPromptHeld(OrderPages):
+    """0.8.1: nada de marca se encola ni se copia con una comprobación sin responder (`/brand/prompt` retenida)."""
+
+    KEYS = ("portada/v1", "portada/f1")
+    HOLD = """(() => { window.__held = []; window.__posts = []; const real = window.fetch.bind(window);
+        window.fetch = (u, o) => { const path = new URL(String(u.url || u), location.href).pathname; // sin `?lang=`
+            if (o && o.method === 'POST' && path.endsWith('/attempts')) {
+                window.__posts.push(JSON.parse(o.body));
+                return real(u, o).then((r) => { window.__status = r.status; return r; }); }
+            if (path.endsWith('/brand/prompt')) return new Promise((ok) => window.__held.push((r) => ok(r || real(u, o))));
+            return real(u, o); };
+        window.__release = (body) => window.__held.splice(0).forEach((f) => f(body
+            ? new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } }) : null)); })()"""
+    VARY = "[...document.querySelectorAll('.gallery .attempt details .btn')].find(b => b.textContent.includes('Variar')).click()"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in cls.KEYS:
+            cls.submit(key, count=2, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("portada/copia", count=1, seed=900, mode="brand", piece="cover", subject=SUBJECT, prompt=None,
+                   params={"steps": 7})
+
+    def set_value(self, element, value, event="input"):
+        self.js("(() => { const s = document.getElementById(%s); s.value = %s; s.dispatchEvent(new Event(%s)); })()"
+                % (json.dumps(element), json.dumps(value), json.dumps(event)))
+
+    def held_brand_order(self, key):
+        self.order(key)
+        self.page.wait("document.querySelector('.order-panel [data-out=prompt] [data-slot=prompt]')")
+        self.js(self.HOLD)
+
+    def release(self, body=None):
+        self.page.wait("window.__held.length > 0")
+        self.js("window.__release(%s)" % json.dumps(body))
+
+    def test_vary_waits_for_the_check_and_queues_only_when_ready(self):
+        self.held_brand_order("portada/v1")
+        self.js(self.VARY)
+        self.page.pump(0.6)
+        self.assertEqual(self.js("window.__posts"), [], "queued before the check answered")
+        self.release({"prompt": "x", "blocked": True, "checks": []})
+        self.page.wait("document.querySelector('.order-panel [data-slot=why] .notice-bad')")
+        self.page.pump(0.3)
+        self.assertEqual(self.js("window.__posts"), [], "queued although the check blocks")
+        self.js(self.VARY)
+        self.release()
+        self.page.wait("window.__posts.length === 1")
+        self.assertIn(self.js("window.__posts[0].seed"), (801, 802))
+        self.no_problems()
+
+    def test_to_free_in_the_retouch_waits_for_the_check_and_keeps_the_parameters(self):
+        self.held_brand_order("portada/f1")
+        button = "document.querySelector('.order-panel [data-slot=to-free]')"
+        self.set_value("retouch-subject", SUBJECT + " at dawn")
+        self.assertTrue(self.js(button + ".disabled"), "enabled while the assembled prompt is the old one")
+        self.release()
+        self.page.wait("!%s.disabled" % button)
+        self.set_value("retouch-negative", "blurry")
+        self.set_value("retouch-steps", "9")
+        self.js(button + ".click()")
+        self.page.wait("document.querySelector('dialog.confirm[open]')")
+        self.js("[...document.querySelectorAll('dialog.confirm button')].find(x => x.textContent !== 'Cancelar').click()")
+        self.page.wait("window.__posts.length === 1")
+        body = self.js("window.__posts[0]")
+        self.assertEqual((body.get("mode"), body.get("negative"), body.get("steps"), body.get("draft"), body.get("count")),
+                         ("free", "blurry", 9, False, 1), body)
+        self.assertIn("at dawn", body["prompt"])
+        self.assertNotIn("subject", body)
+        self.page.wait("window.__status")  # the server's answer; the order page only repaints when an entry ends
+        self.assertLess(self.js("window.__status"), 300, "the server refused the free body")
+        self.assertEqual(self.data("portada/f1")["mode"], "free")
+        self.no_problems()
+
+    def new_order(self):
+        self.open("/p/tarkor/pedidos", "document.querySelector('button[data-slot=new-order]')")
+        self.click("button[data-slot=new-order]")
+        self.page.wait("document.querySelector('dialog.new-order[open]') && !document.getElementById('no-copy').closest('.field').hidden")
+
+    def ready(self):
+        self.page.wait("!document.querySelector('dialog.new-order button[type=submit]').disabled")
+
+    def test_a_profile_change_made_by_the_piece_keeps_what_was_copied(self):
+        self.new_order()
+        self.set_value("no-copy", "portada/copia", "change")
+        self.page.wait("document.getElementById('no-copy-note').textContent.includes('steps 7')")
+        self.ready()
+        self.set_value("no-piece", "icon", "change")
+        self.page.wait("document.getElementById('no-profile').value === 'social'")
+        self.page.pump(0.5)  # the lists of the new profile arrive
+        self.assertIn("steps 7", self.js("document.getElementById('no-copy-note').textContent"), "the piece wiped the copy")
+        self.assertFalse(self.js("document.getElementById('no-copy-note').closest('.field').hidden"))
+        self.no_problems()
+
+    def test_new_order_follows_the_piece_and_offers_free_only_after_the_check(self):
+        self.new_order()
+        button = "document.querySelector('dialog.new-order [data-slot=to-free]')"
+        self.set_value("no-piece", "icon", "change")
+        self.set_value("no-subject", SUBJECT)
+        self.page.wait("document.getElementById('no-profile').value === 'social'")
+        self.ready()
+        self.click("#no-mode-free")
+        self.set_value("no-profile", PROFILE, "change")
+        self.js(self.HOLD)
+        self.set_value("no-subject", SUBJECT + " at dawn")
+        self.click("#no-mode-brand")
+        self.assertTrue(self.js(button + ".disabled"), "enabled while the assembled prompt is the old one")
+        self.assertEqual(self.js("document.getElementById('no-profile').value"), PROFILE, "followed the stale defaults")
+        self.release()
+        self.page.wait("!%s.disabled && document.getElementById('no-profile').value === 'social'" % button)
+        self.js(button + ".click()")
+        self.assertIn("at dawn", self.js("document.getElementById('no-prompt').value"))
+        self.no_problems()
+
+
 class BrandMarks(OrderPages):
     """0.8.0 paso 5b: «No» con motivo (o sin él) y «Ninguno vale» en un pedido de marca."""
 

@@ -156,11 +156,13 @@ export async function openNewOrder(project, { profile = '', opener = null } = {}
   }
 
   /** Plantillas y pedidos del perfil elegido (las dos peticiones pueden fallar sin romper el panel). */
-  async function loadProfile() {
+  async function loadProfile({ fromPiece = false } = {}) {
     const name = profileSel.value;
     const seq = ++loadSeq;
-    copiedParams = null;
-    copyNote.textContent = '';
+    if (!fromPiece) { // cambiar de perfil a mano descarta lo copiado; que lo cambie la pieza, no
+      copiedParams = null;
+      copyNote.textContent = '';
+    }
     fillModels();
     fillTexts();
     checkPrompt();
@@ -173,7 +175,7 @@ export async function openNewOrder(project, { profile = '', opener = null } = {}
     const found = (Array.isArray(list) ? list : (list && list.orders) || []).slice()
       .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     replace(copySel, h('option', { value: '' }, t('ui.newOrder.copyNone')), found.map((o) => h('option', { value: o.key }, o.key)));
-    copyField.hidden = !found.length;
+    copyField.hidden = !found.length && !copyNote.textContent;
   }
 
   async function copyFrom() {
@@ -255,12 +257,15 @@ export async function openNewOrder(project, { profile = '', opener = null } = {}
     const wait = Boolean(s) && s.status !== 'ready';
     send.disabled = busy || wait;
     if (wait) send.setAttribute('aria-describedby', builder.reasonId); else send.removeAttribute('aria-describedby');
+    // el prompt montado y los ajustes de la pieza son los de lo escrito solo tras la respuesta de la comprobación
+    const checked = Boolean(s) && ['ready', 'blocked'].includes(s.status);
+    toFree.disabled = !checked;
     if (!s) { seed.placeholder = ''; return; }
     if (!keyTouched) { const k = suggestKey(s.piece, s.subject); if (k) key.value = k; }
     const d = s.defaults || {};
     seed.placeholder = d.seed !== undefined ? String(d.seed) : '';
     if (!countTouched && d.count) count.value = d.count;
-    if (d.profile && profiles.includes(d.profile) && profileSel.value !== d.profile) { profileSel.value = d.profile; loadProfile(); }
+    if (checked && d.profile && profiles.includes(d.profile) && profileSel.value !== d.profile) { profileSel.value = d.profile; loadProfile({ fromPiece: true }); }
   }
 
   function showError(message, focusOn) {
