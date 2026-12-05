@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic discard per project, off by default (`GET`/`POST /api/projects/{p}/auto-discard`): it only works with
   `brand.gradeCalibrated` and the switch on (by default the sheet's `acceptance.autoDiscard`). The worker then discards the brand
   attempts graded under `brand.discardBelow`, never the chosen one, without counting a "whole batch discarded" failure.
+- UI for the grade: a grade chip with its breakdown on each attempt, ordering by grade, discards that leave the gallery for
+  a folded «Descartes» section and can be brought back («Recuperar», the U key, «Deshacer» on the notice), the proposed
+  discard in the batch header and on the cards, and the automatic discard switch in Brand › Sheet.
 
 ### Fixed
 

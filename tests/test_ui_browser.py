@@ -358,10 +358,10 @@ class OrderScreen(OrderPages):
         self.page.wait(self.pressed(1, ".btn-yes"))
         self.assertEqual(self.data(key)["attempts"][0]["state"], "candidate")
         self.press(self.card(1), "No")
-        self.page.wait(self.pressed(1, ".btn-no"))
+        self.page.wait("document.querySelector(\".discards [data-discard='1']\")")  # it leaves the gallery for «Descartes»
         self.assertEqual(self.data(key)["attempts"][0]["state"], "discarded")
-        self.press(self.card(1), "No")  # pressing again clears the verdict
-        self.page.wait("!(%s)" % self.pressed(1, ".btn-no"))
+        self.press(".discards [data-discard='1']", "Recuperar")  # restoring clears the verdict
+        self.page.wait("document.querySelector(\"%s\") && !(%s)" % (self.card(1), self.pressed(1, ".btn-no")))
         self.js("""(() => { const i = document.querySelector("%s input.note"); i.value = 'me gusta la luz';
             i.dispatchEvent(new Event('change')); })()""" % self.card(2))
         self.page.pump(0.6)
@@ -1387,7 +1387,7 @@ class BrandMarks(OrderPages):
         self.page.wait("document.querySelector('dialog.reason[open] [data-trait=horizon]')")
         self.assertTrue(self.js("!!document.querySelector('dialog.reason [data-trait=other]')"))
         self.js("document.querySelector('dialog.reason [data-trait=horizon]').click()")
-        self.page.wait("document.querySelector('.gallery .attempt .btn-no[aria-pressed=true]')")
+        self.page.wait("document.querySelector('.discards [data-discard]')")
         order = self.order_json("portada/n1")
         self.assertEqual([a.get("reason") for a in order["attempts"] if a["state"] == "discarded"], [{"trait": "horizon"}])
         self.assertEqual(order["failures"]["count"], 0)
@@ -1409,7 +1409,7 @@ class BrandMarks(OrderPages):
         self.page.key("n")
         self.page.wait("document.querySelector('dialog.reason[open]')")
         self.page.key("n")
-        self.page.wait("!document.querySelector('dialog.reason') && document.querySelector('.gallery .attempt .btn-no[aria-pressed=true]')")
+        self.page.wait("!document.querySelector('dialog.reason') && document.querySelector('.discards [data-discard]')")
         order = self.order_json("portada/n2")
         self.assertEqual([a.get("reason") for a in order["attempts"] if a["state"] == "discarded"], [None])
         self.no_problems()
@@ -1888,6 +1888,116 @@ class BrandScores(OrderPages):
         self.page.pump(0.5)
         self.page.wait("!%s || (!%s.querySelector('.spin') && %s.textContent !== 'Sin medir')" % (measure(2), measure(2), measure(2)))
         self.assertNotIn("%", self.js("%s ? %s.textContent : ''" % (measure(2), measure(2))))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class BrandDiscards(OrderPages):
+    """0.9.0 paso 5b: los descartes recuperables, el descarte propuesto y el interruptor del descarte automático."""
+
+    TRAITS = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 1.0, "weight": 1, "score": 10.0}]
+    SECTION = "document.querySelector('details.discards')"
+    SWITCH = "document.querySelector('[data-card=acceptance] [data-slot=auto-discard]')"
+    WHY = "document.querySelector('[data-card=acceptance] [data-slot=auto-discard-why]')"
+
+    @classmethod
+    def calibrate(cls, on):
+        """``brand.gradeCalibrated`` of the project: what turns the proposal and the switch on in the server."""
+        path = cls.root / "galivelop-images.json"
+        cfg = json.loads(path.read_text())
+        cfg.setdefault("brand", {})["gradeCalibrated"] = on
+        path.write_text(json.dumps(cfg))
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.calibrate(True)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("portada/d1", count=2, seed=900, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("portada/d2", count=3, seed=910, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        for attempt, value in ((1, 5.2), (2, 8.1), (3, 6.0)):  # the worker's grading is patched out
+            orders.set_score(PROJECT, "portada/d2", PROFILE, attempt, {"value": value, "traits": cls.TRAITS, "unmeasured": []})
+
+    def discarded(self, n):
+        return "document.querySelector(\".discards [data-discard='%d']\")" % n
+
+    def discard(self, n):
+        """«No» with a reason on the card of attempt ``n``, until it is in «Descartes» and out of the gallery."""
+        self.press(self.card(n), "No")
+        self.click("dialog.reason[open] [data-trait=horizon]")
+        self.page.wait("%s && !document.querySelector(\"%s\")" % (self.discarded(n), self.card(n)))
+
+    def back_in_the_gallery(self, n):
+        self.page.wait("document.querySelector(\"%s\") && !%s" % (self.card(n), self.SECTION))
+
+    def test_a_discard_leaves_the_gallery_for_the_folded_section_and_comes_back(self):
+        key = "portada/d1"
+        self.order(key)
+        self.discard(1)
+        self.assertEqual(self.js(self.SECTION + ".querySelector('summary').textContent"), "Descartes (1)")
+        self.assertFalse(self.js(self.SECTION + ".open"))  # folded
+        card = self.discarded(1)
+        self.assertEqual(self.js(card + ".querySelector('.id').textContent"), "q1")
+        self.assertRegex(self.js(card + ".querySelector('[data-slot=discard-reason]').textContent"), r"^a mano: \S")
+        self.assertEqual(self.js(card + ".querySelector('[data-slot=discard-grade]').textContent"), "sin nota")
+        self.assertTrue(self.js(card + ".querySelector('[data-slot=discard-when]').textContent.length > 0"))
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "discarded")
+        self.press("#toasts", "Deshacer")  # the toast undoes it
+        self.back_in_the_gallery(1)
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
+        self.discard(1)  # and so does U on its card
+        self.js(self.SECTION + ".open = true")
+        self.js(card + ".scrollIntoView(); true")
+        self.page.wait("%s.querySelector('img').complete && %s.querySelector('img').naturalWidth > 0" % (card, card))
+        self.js(card + ".focus(); true")
+        self.page.key("u")
+        self.back_in_the_gallery(1)
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "1")
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
+        self.no_problems()
+
+    def test_the_proposed_discard_is_offered_in_the_batch_header_and_applied(self):
+        self.open(order_route("portada/d2"), "document.querySelector('.gallery .batch-head [data-slot=proposal-apply]')")
+        self.assertEqual(self.js("document.querySelector('.gallery .batch-head [data-slot=proposal-count]').textContent"), "2 bajo el umbral")
+        self.assertEqual(self.js("document.querySelector('.gallery [data-slot=proposal-apply]').textContent"), "Descartar los 2")
+        badged = self.js("[...document.querySelectorAll('.gallery .attempt')].filter(c => c.querySelector('[data-slot=proposed]')).map(c => c.dataset.attempt).sort()")
+        self.assertEqual(badged, ["1", "3"])
+        self.assertEqual(self.js("document.querySelector(\"%s [data-slot=proposed]\").textContent" % self.card(1)), "Descarte propuesto")
+        self.click(".gallery [data-slot=proposal-apply]")
+        self.page.wait("document.querySelectorAll('.discards [data-discard]').length === 2")
+        self.assertEqual(self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)"), ["2"])
+        self.assertIsNone(self.js("document.querySelector('.gallery [data-slot=proposal-count]')"))
+        reason = self.js(self.discarded(1) + ".querySelector('[data-slot=discard-reason]').textContent")
+        self.assertIn("nota 5,2", reason)
+        self.assertIn("Ajuste a paleta 41 %", reason)
+        self.assertEqual(self.js(self.discarded(1) + ".querySelector('[data-slot=discard-grade]').textContent"), "5,2")
+        self.no_problems()
+
+    def auto(self):
+        return self.api("GET", "/api/projects/%s/auto-discard" % PROJECT)
+
+    def test_the_switch_turns_the_automatic_discard_on_and_off(self):
+        self.open("/p/%s/marca" % PROJECT, "%s && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertFalse(self.js(self.SWITCH + ".checked"))
+        self.assertIn("7,0", self.js(self.WHY + ".textContent"))
+        self.js(self.SWITCH + ".click(); true")
+        self.page.wait("%s.checked && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertTrue(self.auto()["enabled"])
+        self.js(self.SWITCH + ".click(); true")
+        self.page.wait("!%s.checked && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertFalse(self.auto()["enabled"])
+        self.no_problems()
+
+    def test_the_switch_is_disabled_with_the_reason_while_the_grade_is_not_calibrated(self):
+        self.calibrate(False)
+        self.addCleanup(self.calibrate, True)
+        self.open("/p/%s/marca" % PROJECT, "%s && %s.textContent" % (self.WHY, self.WHY))
+        self.assertTrue(self.js(self.SWITCH + ".disabled"))
+        self.assertFalse(self.js(self.SWITCH + ".checked"))
+        self.assertIn("no está calibrada", self.js(self.WHY + ".textContent"))
         self.no_problems()
 
 

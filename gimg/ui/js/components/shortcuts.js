@@ -21,6 +21,7 @@ export const SHORTCUTS = [
     [['E'], 'ui.shortcuts.choose'],
     [['C'], 'ui.shortcuts.compare'],
     [['D'], 'ui.shortcuts.breakdown'],
+    [['U'], 'ui.shortcuts.restore'],
     [['F'], 'ui.shortcuts.raw'],
     [['G'], 'ui.shortcuts.another'],
     [['R'], 'ui.shortcuts.prompt'],

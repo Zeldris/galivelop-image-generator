@@ -26,6 +26,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta
   entonces los intentos de marca con nota bajo `brand.discardBelow`, nunca el elegido, sin contar el fallo de «tanda descartada
   entera».
+- Interfaz de la nota: chip de nota con su desglose en cada intento, orden por nota, descartes que salen de la galería a una
+  sección plegada «Descartes» y se recuperan («Recuperar», tecla U, «Deshacer» en el aviso), descarte propuesto en la
+  cabecera de la tanda y en las tarjetas, e interruptor del descarte automático en Marca › Hoja.
 
 ### Corregido
 
