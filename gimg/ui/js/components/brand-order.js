@@ -5,7 +5,7 @@
    `modeChanges`, `batches`. La lista de pedidos (GET …/orders) trae el pedido tal cual está guardado: sin `failures` vale 0 de 3. */
 
 import { h } from '../dom.js';
-import { t } from '../i18n.js';
+import { t, lang } from '../i18n.js';
 import { loc } from './sheet-view.js';
 
 export const isBrand = (order) => Boolean(order) && order.mode === 'brand';
@@ -52,9 +52,14 @@ export function failureMarker(order) {
     text, ' ', h('span', { aria: { hidden: true } }, squares));
 }
 
-/** Etiqueta de un rasgo: «otro», el rótulo de la hoja (`acceptance.unmeasured`) o el propio id. */
-export function traitLabel(sheet, trait) {
+/** Etiqueta de un rasgo: «otro», «nota 6,2» (`score`, con la nota en `text`; sin ella, «nota baja»), el rótulo de la
+ * hoja (`acceptance.unmeasured`) o el propio id. */
+export function traitLabel(sheet, trait, text) {
   if (trait === 'other') return t('ui.reason.other');
+  if (trait === 'score') {
+    const value = text ? Number(text) : NaN;
+    return Number.isFinite(value) ? t('ui.reason.score', { score: value.toLocaleString(lang(), { minimumFractionDigits: 1 }) }) : t('ui.reason.lowScore');
+  }
   const un = ((sheet && sheet.acceptance && sheet.acceptance.unmeasured) || []).find((u) => u.id === trait);
   return (un && loc(un.label)) || trait;
 }
@@ -75,7 +80,7 @@ export function reasonChoices(sheet) {
 export function reasonsText(reasons, sheet) {
   const counts = new Map();
   for (const r of reasons || []) {
-    const label = r.trait === 'other' && r.text ? r.text : traitLabel(sheet, r.trait || 'other');
+    const label = r.trait === 'other' && r.text ? r.text : traitLabel(sheet, r.trait || 'other', r.text);
     counts.set(label, (counts.get(label) || 0) + 1);
   }
   return [...counts].map(([label, n]) => (n > 1 ? `${label} ×${n}` : label)).join(', ');

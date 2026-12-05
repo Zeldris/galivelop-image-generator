@@ -940,7 +940,38 @@ def mark(project: str, key: str, profile: str, attempt_id: int, state: str, reas
             _fail_whole_batch(order, project, item, reason)
         return copy.deepcopy(item)
 
-    return _modify(project, key, profile, change)
+    return modify_moving(project, key, profile, _only(attempt_id), change)
+
+
+class _MoreToLock(Exception):
+    """`modify_moving`: the order grew an attempt to move whose compose lock is not held."""
+
+
+def _only(attempt_id):
+    """The `touched` of `modify_moving` for one attempt (none if the order does not have it: `change` says so)."""
+    return lambda order: [a["id"] for a in order["attempts"] if type(attempt_id) is int and a["id"] == attempt_id]
+
+
+def modify_moving(project: str, key: str, profile: str, touched, change):
+    """`_modify` for a `change` that may move the files of the attempts ``touched(order)`` (their ids): their compose locks
+    are held, so no composition is writing them meanwhile. The compose locks are taken first, in id order, and then the
+    order's: the same order the worker and `compose.recompose` follow (D25: nothing waits for a compose lock inside
+    `_modify`). If by then `touched` names an attempt that is not locked, nothing is changed and it starts again."""
+    while True:
+        ids = set(touched(get(project, key, profile)))
+
+        def checked(order):
+            if not set(touched(order)) <= ids:
+                raise _MoreToLock()
+            return change(order)
+
+        with contextlib.ExitStack() as locks:
+            for attempt_id in sorted(ids):
+                locks.enter_context(fsutil.lock(compose_lock_path(project, key, profile, attempt_id)))
+            try:
+                return _modify(project, key, profile, checked)
+            except _MoreToLock:
+                continue
 
 
 def set_state(project: str, key: str, profile: str, item: dict, state: str) -> None:
@@ -976,7 +1007,8 @@ def _relocate(project: str, key: str, profile: str, item: dict, source: str, tar
 
 
 def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
-    """`mark` discarded `item`: if that leaves its batch with every attempt discarded, the batch is a failure (once)."""
+    """`item` was discarded by the person: if that leaves its batch with every attempt discarded, the batch is a failure
+    (once: one already counted for a grade, ``scoreFailed``, is marked ``failed`` without counting again)."""
     if order.get("mode") != "brand" or type(item.get("batch")) is not int:
         return
     for record in order.get("batches", ()):
@@ -986,7 +1018,8 @@ def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
                 record["failed"] = True
                 if reason:
                     record["reason"] = dict(reason)
-                add_failure(order, project, batch=record["id"], attempt=item["id"], reason=reason)
+                if not record.get("scoreFailed"):
+                    add_failure(order, project, batch=record["id"], attempt=item["id"], reason=reason)
 
 
 def _discard_config(project: str) -> tuple:
@@ -1088,16 +1121,34 @@ def auto_discard(project: str, key: str, profile: str, attempt_id: int) -> bool:
         item["reason"] = _score_reason(value)
         return True
 
-    return _modify(project, key, profile, change)
+    return modify_moving(project, key, profile, _only(attempt_id), change)
 
 
 def discard_proposed(project: str, key: str, profile: str) -> dict:
-    """Apply `discard_proposal`: discard those attempts (files to ``discarded/``, the grade as their reason). Returns
-    ``{enabled, below, attempts}`` with what was discarded; nothing happens while the proposal is off."""
+    """Apply `discard_proposal`: discard those attempts (files to ``discarded/``, the grade as their reason; a batch left
+    with every attempt discarded fails, as with `mark`). What is discarded is decided and saved in one locked change.
+    Returns ``{enabled, below, attempts}`` with what was discarded; nothing happens while the proposal is off."""
     proposal = discard_proposal(project, key, profile)
-    for entry in proposal["attempts"]:
-        mark(project, key, profile, entry["id"], "discarded", reason=_score_reason(entry["score"]))
-    return proposal
+    if not proposal["attempts"]:
+        return proposal
+    below = proposal["below"]
+
+    def touched(order):
+        return [a["id"] for a in order["attempts"] if _grade_under(order, a, below) is not None]
+
+    def change(order):
+        done = []
+        for item in order["attempts"]:
+            value = _grade_under(order, item, below)
+            if value is None:
+                continue
+            set_state(project, key, profile, item, "discarded")
+            item["reason"] = _score_reason(value)
+            _fail_whole_batch(order, project, item, item["reason"])
+            done.append({"id": item["id"], "score": value})
+        return {"enabled": True, "below": below, "attempts": done}
+
+    return modify_moving(project, key, profile, touched, change)
 
 
 def note(project: str, key: str, profile: str, attempt_id: int, text: str) -> dict:

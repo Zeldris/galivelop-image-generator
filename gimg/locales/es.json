@@ -1349,6 +1349,8 @@
   "ui.batch.pending": "{n} por llegar",
   "ui.batch.failed": "FALLO: {reason}",
   "ui.reason.other": "otro",
+  "ui.reason.score": "nota {score}",
+  "ui.reason.lowScore": "nota baja",
   "ui.reason.title": "¿Por qué no vale {id}?",
   "ui.reason.otherText": "Cuéntalo en pocas palabras",
   "ui.reason.none": "Sin motivo",

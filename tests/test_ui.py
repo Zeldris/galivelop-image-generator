@@ -1,6 +1,9 @@
 """F4a: checks on the web interface in gimg/ui without a browser (CSP rules, imports, texts, API routes, contrast)."""
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
