@@ -159,7 +159,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 The order with its attempts, like `order show --json`, plus `deliveredTo`: path of the delivered file relative to the
 project root, or `null` if there is no chosen attempt. On a brand order (`order.json` stores `failures: {count, limit, reasons}` and
 `troubleshooting: {rows, extendPending, extensions}`; an old one without them is fine) the response carries `failures` (always, with `count: 0` and
-`limit: 3` by default) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
+by default; `limit` is the project's current `brand.failureLimit`, 3 without it, not the stored one) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo

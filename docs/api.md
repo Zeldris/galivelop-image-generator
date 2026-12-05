@@ -152,8 +152,8 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 El pedido con sus intentos, como `order show --json`, más `deliveredTo`: ruta del archivo entregado relativa a la raíz
 del proyecto, o `null` si no hay elegida. En un pedido de marca (`order.json`, que guarda `failures: {count, limit, reasons}` y
-`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0` y `limit: 3`
-por omisión) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
+`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0`
+por omisión; `limit` es el `brand.failureLimit` actual del proyecto, 3 sin él, no el guardado) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo

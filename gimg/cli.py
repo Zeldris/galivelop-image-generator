@@ -867,10 +867,12 @@ def _order(args, sub, out: _Out) -> None:
         else:
             f = res["failures"]
             out.line("cli.out.batch_failed", id=args.batch, count=f["count"], limit=f["limit"])
-            if res["troubleshooting"]["state"] != "open":
-                out.line("cli.out.order_blocked", order=args.key, profile=args.profile)
+            state = res["troubleshooting"]["state"]
+            if state != "open":
+                out.line("cli.out.troubleshoot_extended" if state == "extended" else "cli.out.order_blocked",
+                         order=args.key, profile=args.profile)
     else:
-        o = failures.view(orders.get(args.project, args.key, args.profile))
+        o = failures.view(args.project, orders.get(args.project, args.key, args.profile))
         if out.as_json:
             out.data(o)
             return

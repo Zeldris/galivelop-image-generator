@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Brand orders: concurrent attempts no longer lose a mode change; the failure limit shown and applied follows `brand.failureLimit`; `gimg order fail` says when one more batch is allowed; blank `by`/`redesign` of a troubleshooting row count as absent.
 - A batch that cannot be recorded in its order is no longer queued (a retry duplicated it); moving or cancelling a finished batch answers `queue.batch_not_movable` / `queue.batch_not_cancellable` instead of naming an entry.
 - Troubleshooting tab and «Try a subject»: focus returns to the opener when the confirmation is cancelled, the empty
   Problem notice no longer reads «Something failed:», the row count has a singular form, `aria-live` moves to a small

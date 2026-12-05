@@ -541,8 +541,7 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     if mode == "free":
         if prompt is None or subject is not None or clean_zone is not None:
             raise GimgError("order.mode_conflict", reason="mode free needs a prompt and takes no subject or cleanZone")
-        changes = {"mode": "free", "prompt": prompt,
-                   "modeChanges": list(order.get("modeChanges", [])) + [{"from": "brand", "to": "free", "at": _now()}]}
+        changes = {"mode": "free", "prompt": prompt}  # `apply_changes` notes the switch in ``modeChanges``
         return {**order, **changes}, changes, _free_checks(project, prompt)
     if prompt is not None:
         raise GimgError("order.brand_prompt")
@@ -559,8 +558,17 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
 
 
 def apply_changes(project: str, key: str, profile: str, changes: dict) -> None:
-    """Store the `changes` of `plan_attempt` in the order (a ``None`` value removes the key)."""
+    """Store the `changes` of `plan_attempt` in the order (a ``None`` value removes the key).
+
+    The mode is checked again under the lock: a switch to free is noted in ``modeChanges`` (nothing changes if the order
+    is free by now), and brand changes for an order that became free meanwhile are ``order.not_brand``."""
     def change(order):
+        if order.get("mode") != "brand":
+            if changes.get("mode") == "free":
+                return
+            raise GimgError("order.not_brand", order=key, profile=profile)
+        if changes.get("mode") == "free":
+            order.setdefault("modeChanges", []).append({"from": "brand", "to": "free", "at": _now()})
         if "subject" in changes and changes["subject"] != order.get("subject"):
             reset_failures(order)  # a new subject starts the count again
         for name, value in changes.items():

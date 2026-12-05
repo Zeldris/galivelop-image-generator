@@ -705,7 +705,7 @@ def new_attempts_checked(project: str, key: str, profile: str, count: int = 1, *
     specs = orders.attempt_specs(project, key, profile, count, seed=seed, prompt=prompt if changes is None else None,
                                  params=params, draft=draft, template=template, model=model, negative=negative,
                                  record=record)
-    if changes is not None or failures.is_blocked(record):
+    if changes is not None or failures.is_blocked(project, record):
         check_specs(project, profile, specs)  # before an extension is used up
     extended = failures.admit(project, key, profile) if record.get("mode") == "brand" else False
     if extended:

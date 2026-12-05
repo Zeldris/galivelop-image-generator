@@ -467,7 +467,7 @@ def _delivered_to(project: str, key: str, profile: str, chosen) -> str | None:
 @route("GET", "/api/projects/{p}/orders/{profile}/{key}")
 def order_show(req):
     q = req.params
-    order = failures.view(orders.get(q["p"], q["key"], q["profile"]))
+    order = failures.view(q["p"], orders.get(q["p"], q["key"], q["profile"]))
     order["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], order["chosen"])
     return order
 
@@ -691,7 +691,7 @@ def order_submit(req):
     entries, provider, checks = queue.submit_order_checked(req.params["p"], order, template=template, model=model)
     _after_enqueue()
     # the order itself is read back by its own key: `submit` normalises it (profile, params)
-    record = failures.view(orders.get(req.params["p"], entries[0]["key"], entries[0]["profile"])) if entries else None
+    record = failures.view(req.params["p"], orders.get(req.params["p"], entries[0]["key"], entries[0]["profile"])) if entries else None
     view = queue.queued_view(entries, provider, req.lang)
     return Reply(201, {"order": record, **view, **({"checks": checks} if checks is not None else {})}, json=True)
 
