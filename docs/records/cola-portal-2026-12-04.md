@@ -20,8 +20,8 @@ OG: 1200×630, tercio izquierdo de agua tranquila, motivo a la derecha. Icono: S
 | 4 | 39 | Model Atlas, OG | `#b455c8` | el mismo atlas abierto, a la derecha | `tools/og/fuentes/galivelop-models/og-base.png` | encolada #1991 (`39f-og-models`, sin generar) |
 | 5 | 57 | Galivelop Terminal, portada + `-mini` | `#6C5CE7` (índigo vivo, confirmado) | terminal de papel con banda en el hondo `#5341c9` y barco de papel en la línea de estado; aros en el agua | `src/img/galivelop-terminal/57-portada-terminal.png` | encolada #1992 (`57-portada-terminal`, sin generar) |
 | 6 | 58 | Galivelop Terminal, OG | `#6C5CE7` | la terminal con su barco, a la derecha | `tools/og/fuentes/galivelop-terminal/og-base.png` | encolada #1993 (`58-og-terminal`, sin generar) |
-| 7 | 59 | Galivelop Terminal, icono SVG | `#6C5CE7` | monograma **GVT** (trazo 12/128, una tinta, sin cuadrado de fondo; sirve a los dos repos) | `public/proyectos/galivelop-terminal/icono.svg` | SVG por código, 8,5: espera a la persona |
-| 8 | 62 | Galivelop ADE, icono SVG | `#0097ac` (hondo `#008094`) | monograma **GVA**, como el 59; sin degradados, desenfoques ni esquinas redondeadas | `public/proyectos/galivelop-ade/icono.svg` | SVG por código, 8,5: espera a la persona |
+| 7 | 59 | Galivelop Terminal, icono SVG | `#6C5CE7` | monograma **GVT** (trazo 12/128, una tinta, sin cuadrado de fondo; sirve a los dos repos) | `public/proyectos/galivelop-terminal/icono.svg` | SVG por código, aprobado por la persona el 2026-12-05 |
+| 8 | 62 | Galivelop ADE, icono SVG | `#0097ac` (hondo `#008094`) | monograma **GVADE** (la persona, 2026-12-05: GVA es de Artifacts), como el 59; sin degradados, desenfoques ni esquinas redondeadas | `public/proyectos/galivelop-ade/icono.svg` | SVG por código, 62b y 62c: pregunta Q-10 |
 | 9 | 63 | Galivelop ADE, tarjeta (1600×900 → 720×405) | `#0097ac` | baliza cuadrada con la esquina superior derecha cortada a 45°, unida por cabos a tres boyas pequeñas, banderín en el acento | `public/proyectos/galivelop-ade/proxima.webp` | encolada #1994 (`63-tarjeta-ade`, sin generar) |
 
 Acento de Terminal: `#6C5CE7`, el índigo vivo de `docs/marca.md` del repo `Zeldris/galivelop-terminal` (7f79c6d; hondo `#5341c9` para texto en claro, `#8f82ee` en oscuro). Confirmado por la persona el 2026-12-04; ya no se usa `#3B5BDB`. Queda cerca del violeta del generador (`#7C5CD6`): se mira en la prueba.
@@ -38,8 +38,11 @@ Acento de Terminal: `#6C5CE7`, el índigo vivo de `docs/marca.md` del repo `Zeld
   en 2-3 intentos no sale, se proponen al Portal las boyas q1913/q1912.
 - **60/61:** la 60 parte de la idea de q909 (tarjeta 15v), repintada sobre q1670. La 61 es q1153 (`24-og-voz.png`): el
   Portal la copia a `tools/og/fuentes/galivelop-voice-generator/og-base.png`.
-- **59/62:** SVG en `piloto/portal-marca/portal-web-final/galivelop-{terminal,ade}/svg/` (`59-icono-terminal.svg`,
-  `62-icono-ade.svg`; hoja `59-62-monogramas-hoja.png`). Nota 8,5: no llega a la autoaprobación.
+- **59/62:** SVG en `piloto/portal-marca/portal-web-final/`. Aprobados por la persona el 2026-12-05: GVT
+  (`galivelop-terminal/svg/59-icono-terminal.svg`) y GVA, que es de **Artifacts**
+  (`galivelop-artifacts/svg/62-icono-artifacts-gva.svg`, `#B0683A`; no sustituye aún su icono). El del ADE es **GVADE**:
+  `galivelop-ade/svg/62b-…` (una línea) y `62c-…` (dos), hoja `62b-gvade-hoja.png`. El Portal y
+  `galivelop-ade/docs/marca.md` aún dicen GVA para el ADE: lo corrigen sus sesiones.
 - **Mirar al revisar:** las rayas grises de la terminal (que no salgan letras), los dos índigos, la banda `#008094` de la
   baliza ADE y el contorno de la campana de la 60.
 - **Hojas de marca:** de los cuatro proyectos, solo Voice Generator la tiene en `docs/marcas/`; Terminal y ADE tienen

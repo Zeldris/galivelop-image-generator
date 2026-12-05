@@ -77,7 +77,16 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-9
 - Refs: hojas-repos
-- Status: open
+- Status: answered
 - Asked: 2026-12-05
 - Question: ¿Apruebas los monogramas GVT (fila 59) y GVA (fila 62), nota 8,5, hoja en piloto/portal-marca/portal-web-final/59-62-monogramas-hoja.png?
 - Recommendation: aprobarlos como están (puntas rectas) y copiarlos al Portal
+- Answer: ok: GVT aprobado; GVA es el monograma de Artifacts (aprobado); el del ADE es GVADE
+- Answered: 2026-12-05
+
+## Q-10
+- Refs: hojas-repos
+- Status: open
+- Asked: 2026-12-05
+- Question: ADE: ¿monograma GVADE en una línea (62b, 8,5) o en dos, GV sobre ADE (62c)? Hoja en piloto/portal-marca/portal-web-final/62b-gvade-hoja.png
+- Recommendation: la de dos líneas (62c) como icono
