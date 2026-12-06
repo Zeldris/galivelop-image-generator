@@ -61,3 +61,7 @@ las notas: lo de ≥ 9 se autoaprueba (`docs/records/nota-marca-autoaprobacion.m
   sin 9, se presenta o se propone cambiar el motivo (`troubleshooting-portal-marca.md`).
 - Un atlas con mástil en las dos boyas o con marcas en las páginas no sale con el motor actual en tres rondas: se propone
   otro motivo.
+- La rúbrica de nota son las líneas 1-23 de `docs/records/nota-marca-autoaprobacion.md`: se leen una vez por sesión;
+  una nota anterior, con `grep -n '<pedido o q>'` (13 lecturas, 164k arrastrados el 2026-12-06).
+- Esperar el CI: `ci-status.py --wait` en segundo plano (`run_in_background`), nunca en primer plano ni repetido
+  (5 vueltas, ~0,5 M el 2026-12-06).

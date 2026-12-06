@@ -185,28 +185,36 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-21
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-06
 - Question: gw-opt-tokens P1 — La bitácora se sigue leyendo con cat/sed/head (28 lecturas en 4 sesiones de nota-090, ~660k arrastrados) aunque desde el 2026-11-29 se lee con recover.py --state. ¿Añado un gancho PreToolUse de Bash (en .claude/hooks/, del proyecto) que avise, sin bloquear, cuando un comando lea docs/handoff.md, y diga que el gancho de inicio ya da la bitácora? a) sí b) no
 - Recommendation: a) sí: aviso sin bloquear, riesgo nulo
+- Answer: a
+- Answered: 2026-12-06
 
 ## Q-22
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-06
 - Question: gw-opt-tokens P2 — docs/records/nota-marca-autoaprobacion.md (319 líneas) se leyó 13 veces en la sesión de notas del Portal (164k arrastrados). ¿Lo añado a GRANDES de leer-entero.py con la pista «sed -n 1,40p para la rúbrica; grep -n '<pedido>' para una nota»? a) sí b) no
 - Recommendation: a) sí, en GRANDES de leer-entero.py y en un Bash que lo lea entero
+- Answer: a
+- Answered: 2026-12-06
 
 ## Q-23
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-06
 - Question: gw-opt-tokens P3 — La principal va a 113-120k de media con techos de ~165k (ventana de compactación 200000). Bajarla a 160000 dejaría la media en ~95-100k (~15 % menos en la principal, ~7 M en estas 4 sesiones) a cambio de más compactaciones. a) bajar a 160000 b) dejarla
 - Recommendation: b) no por ahora: los techos (~165k) ya están por debajo de 200k y bajarla traería más compactaciones con la tarea a medias; se vuelve a medir en la próxima versión
+- Answer: b
+- Answered: 2026-12-06
 
 ## Q-24
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-06
 - Question: gw-opt-tokens P4 — ci-status.py --wait se lanzó 5 veces en primer plano (cada vuelta, ~113k de contexto) en vez de en segundo plano como dice AGENTS.md. ¿Lo apunto como coste conocido en gw-opt-tokens.md y en /gvig-portal? a) sí b) no
 - Recommendation: a) sí: una línea en .claude/gw/gw-opt-tokens.md y en /gvig-portal
+- Answer: a
+- Answered: 2026-12-06
