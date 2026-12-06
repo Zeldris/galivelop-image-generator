@@ -248,6 +248,22 @@ class MeasureTests(WriteBase):
         with mock.patch.object(server.measure, "measure", side_effect=gone) as read:  # a file that is really broken
             self.bad("GET", url, None, 500, "measure.tool_failed")
         self.assertEqual(read.call_count, 4)
+        held = []  # between tries `_heavy()` is free: a broken file does not block other heavy tasks for its retries
+
+        def probe(*args):
+            free = server._HEAVY.acquire(blocking=False)
+            if free:
+                server._HEAVY.release()
+            held.append(not free)
+            raise gone
+
+        with mock.patch.object(server.measure, "measure", side_effect=probe), \
+                mock.patch.object(server.time, "sleep", side_effect=lambda s: held.append(
+                    not (server._HEAVY.acquire(blocking=False) and (server._HEAVY.release() or True)))):
+            resp, payload = self.get(url)
+            self.err(resp, payload, 500, "measure.tool_failed")
+            self.assertIn(b"No such file", payload)
+        self.assertEqual(held, [True, False, True, False, True, False, True])
 
     def test_busy_semaphore_gives_409(self):
         url = self.att(self.key, self.profile, 1, "/measure")
