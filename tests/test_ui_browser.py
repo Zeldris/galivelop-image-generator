@@ -13,6 +13,7 @@ import re
 import shutil
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -364,8 +365,11 @@ class OrderScreen(OrderPages):
         self.page.wait("document.querySelector(\"%s\") && !(%s)" % (self.card(1), self.pressed(1, ".btn-no")))
         self.js("""(() => { const i = document.querySelector("%s input.note"); i.value = 'me gusta la luz';
             i.dispatchEvent(new Event('change')); })()""" % self.card(2))
-        self.page.pump(0.6)
-        self.assertEqual([a["note"] for a in self.data(key)["attempts"] if a["id"] == 2], ["me gusta la luz"])
+        notes = lambda: [a["note"] for a in self.data(key)["attempts"] if a["id"] == 2]
+        deadline = time.monotonic() + 10  # the save is a request: a fixed 0.6 s failed under load (2026-12-06)
+        while notes() != ["me gusta la luz"] and time.monotonic() < deadline:
+            self.page.pump(0.2)
+        self.assertEqual(notes(), ["me gusta la luz"])
         self.no_problems()
 
     def test_choose_and_undo(self):

@@ -105,5 +105,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **`mock-nota` (retro de `nota-090`, R4, para la versión siguiente):** barrido de `gimg/web/api-mock.js`: el intento 2
   dice 8,1 y sus rasgos dan 9,3; sin `scoreFailed` ni `sheetVersion`; sin pedido de marca ni tandas, `POST
   discard-proposal`, `discardedAt` en `mark` ni `auto-discard`.
-- **Test intermitente (retro de `nota-090`, R3):** si los tests relacionados vuelven a fallar en un push y pasan al
-  repetir, apuntar aquí el nombre del test y su salida antes de repetirlo.
+- **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
+  (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
+  pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.
