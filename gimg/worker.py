@@ -79,7 +79,7 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
+from . import brandsheet, failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
@@ -490,10 +490,11 @@ def _process(entry: dict, eng, lang=None) -> None:
             print(i18n.t("worker.log_failed", lang, id=entry_id, reason=exc), file=sys.stderr)
     # graded before ``done``: whoever sees the entry finished reads the attempt with its grade, counter and discard; a kill
     # in between leaves the entry ``running``, and the next worker finds the attempt and grades it
-    _grade_attempt(entry, attempt_id, lang)
-    _stop_on_score(entry, attempt_id)
-    _count_score(entry)
-    _discard_on_score(entry, attempt_id, lang)
+    if entry.get("draft") is not True:  # a draft is never graded: no score, stop, failure or discard (Q-29)
+        _grade_attempt(entry, attempt_id, lang)
+        _stop_on_score(entry, attempt_id)
+        _count_score(entry)
+        _discard_on_score(entry, attempt_id, lang)
     _finish(entry_id, "done", lang, attempt_id=attempt_id)
 
 
@@ -507,13 +508,16 @@ def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
         attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
         if attempt is None:
             return
-        palette, refs, traits = grade_mod.project_inputs(project_name, need_palette=False)
+        palette, refs, traits = grade_mod.project_inputs(project_name, need_palette=False, lang=lang)
         res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
         if res.get("score") is None:
             return
         score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
-        if attempt.get("sheetVersion"):
-            score["sheetVersion"] = attempt["sheetVersion"]
+        sheet_version = None  # graded against the current sheet: its version, not the attempt's
+        with contextlib.suppress(Exception):
+            sheet_version = brandsheet.resolve(project_name).get("version")
+        if sheet_version:
+            score["sheetVersion"] = sheet_version
         orders.set_score(project_name, key, profile, attempt["id"], score)
     except Exception as exc:
         with contextlib.suppress(Exception):
