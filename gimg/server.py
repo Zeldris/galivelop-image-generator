@@ -753,7 +753,14 @@ def batch_fail(req):
 @route("GET", _ORD + "/discard-proposal")
 def discard_proposal(req):
     q = req.params
-    return orders.discard_proposal(q["p"], q["key"], q["profile"])
+    batch = (req.query.get("batch") or [None])[0]
+    batch = None if batch is None else _int_param("batch", batch)
+    proposal = orders.discard_proposal(q["p"], q["key"], q["profile"])
+    if batch is not None:  # only the attempts of that batch (its first entry's id)
+        order = orders.get(q["p"], q["key"], q["profile"])
+        ids = {a["id"] for a in order["attempts"] if a.get("batch") == batch}
+        proposal["attempts"] = [a for a in proposal["attempts"] if a["id"] in ids]
+    return proposal
 
 
 @route("POST", _ORD + "/discard-proposal")
@@ -870,12 +877,12 @@ def attempt_measure(req):
     brand = proj["config"].get("brand") or {}
     dest_zone = measure.parse_zone(zone) if base == "1" and zone is not None else None
     with _heavy():
-        if dest_zone is not None:  # F4c: the zone is in pixels of the delivered image; the raw one is measured
-            raw_size = measure.image_size(path)
-            zone = ",".join(str(v) for v in compose.zone_to_raw(_config_profile(proj["config"], q["profile"]),
-                                                                *raw_size, dest_zone))
         for tries in (3, 2, 1, 0):  # a discard (or its undo) can move the file between resolving it and reading it
             try:
+                if dest_zone is not None:  # F4c: the zone is in pixels of the delivered image; the raw one is measured
+                    raw_size = measure.image_size(path)
+                    zone = ",".join(str(v) for v in compose.zone_to_raw(_config_profile(proj["config"], q["profile"]),
+                                                                        *raw_size, dest_zone))
                 result = measure.measure(path, brand.get("palette") or None, (), zone, text)
                 break
             except GimgError as exc:

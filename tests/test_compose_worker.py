@@ -339,6 +339,18 @@ class AbortTests(ComposeWorkerBase):
         queue.recover_orphans()
         self.assertEqual((mine.exists(), other.exists(), manual.exists()), (False, True, True))
 
+    def test_recovery_removes_the_composition_folder_left_in_discarded(self):
+        self.submit("og")
+        self.enqueue("og")
+        queue.claim()
+        gone = self.folder("og").parent / orders.DISCARD_DIR
+        gone.mkdir(parents=True)
+        mine, other = gone / ".compose-q1-abc123", gone / ".compose-q12-abc"
+        for stale in (mine, other):
+            stale.mkdir()
+        queue.recover_orphans()
+        self.assertEqual((mine.exists(), other.exists()), (False, True))
+
     def test_the_worker_asks_render_for_a_temporary_folder_of_its_own_entry(self):
         self.submit("og")
         self.enqueue("og")
