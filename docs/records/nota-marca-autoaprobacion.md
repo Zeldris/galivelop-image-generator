@@ -308,3 +308,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | og 58 terminal, ronda 2 | q1999 | 8 | pantalla sobre un poste, sin franja sobrante; reflejo gris; q1993 7,5 |
 | 2026-12-06 | portada 38f models, primera con éxito | q1995 | 8,5 | atlas abierto con costas y un río azules, dos boyas y banderín magenta; el #2000 (ronda 2) murió por el vigilante de memoria |
 | 2026-12-06 | og 39f models, ronda 2 | q2001 | 7 | mismo atlas con líneas cruzadas en X y una marca parecida a una firma abajo a la derecha; q1991 6,5 |
+| 2026-12-06 | portada 49b runtime | q2002 | 8 | tres boyas iguales, ámbar a la derecha, cabo y agua tranquila bien; franjas blancas de reflejo bajo cada boya (el pedido decía sin reflejo) |
