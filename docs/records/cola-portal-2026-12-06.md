@@ -12,7 +12,7 @@ Recogida con `/gvig-portal`. Pedido del Portal: `docs/records/pedido-generador-2
 | 51 | Portada de Worlds | generada: q2003 7,5 y q2007 (51c) 7,5, reflejo del islote en ambas; **elegida q2003** por la persona; entregada en `galivelop-worlds/` |
 | 64 | Portada de Artifacts | **elegida q2004 (nota 9)**; entregada en `galivelop-artifacts/`; por aplicar en el Portal |
 | 62, 63 | ADE | fuera de esta publicación; ya entregadas (GVADE y q1994) |
-| 38, 39 | Model Atlas | 38: **elegida q1995** por la persona (atlas, 8,5), entregada en `galivelop-models/` y sustituye a q1913 (en `aprobadas/`). 39: se queda q1912 (boyas); la 39f/g no pasó de 7 en tres rondas |
+| 38, 39 | Model Atlas | 38: **elegida q1995** (atlas, 8,5), entregada y sustituye a q1913 (en `aprobadas/`). 39: por decisión de la persona, OG = recorte de q1995; las boyas q1912 a `aprobadas/` |
 | 50, 52, 48 | OG de Runtime, Worlds y Forge | entregadas; el Portal solo las integra |
 | OG de Artifacts | `24-og-artifacts.png` | el Portal la mira antes de usarla; sin pedido aquí |
 
