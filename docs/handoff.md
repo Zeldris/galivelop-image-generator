@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/cierre-0.9.0` (desde `main` `98b9059`, 2026-12-06). Forma: trabajo → PR → `v/X.Y.Z` → PR → `main` (`AGENTS.md`); versión en curso: `v/0.9.1`. |
-| **Fase / tarea** | 0.9.0 «Nota y descarte» cerrada en `main` (PR #34 → `v/0.9.0` → PR #35, `98b9059`, CI en verde, fusión pedida por la persona). |
+| **Rama** | `claude/mock-nota` (desde `v/0.9.1` `fc6a0e7`, 2026-12-07). Forma: trabajo → PR → `v/X.Y.Z` → PR → `main` (`AGENTS.md`); versión en curso: `v/0.9.1`. |
+| **Fase / tarea** | 0.9.1 · `mock-nota`: barrido de `gimg/ui/mock/api-mock.js` hecho (notas coherentes, `sheetVersion`, pedido de marca `marca/og` con tandas y `scoreFailed`, `POST discard-proposal`, `discardedAt` en `mark`, `auto-discard`). |
 | **Último punto estable** | `main` en `98b9059` (PR #35, 0.9.0, 2026-12-06), etiqueta `v0.9.0`. |
-| **Siguiente paso** | 0.9.1 con PR a `v/0.9.1`: barrido `mock-nota` y leves de `nota-090` (`pending.md`). La persona calibra la nota en su máquina (`gimg grade --approved … --discarded …`). |
+| **Siguiente paso** | Siguiente bloque de 0.9.1: leves de `nota-090` en `pending.md` (fase 1, interfaz, descartes, revisión del bloque), en encargos de 4-5 puntos por archivo; luego fase 1 y PR a `v/0.9.1`. La persona calibra la nota en su máquina (`gimg grade --approved … --discarded …`). |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
 | **Tarea en curso · `portal-marca`** | Fusionada en `hojas-repos`; sus imágenes del Portal están completas en `piloto/portal-marca/portal-web-final/portal/` (LEEME; raíz = aprobado, `svg/`, `aprobadas/`, `pendiente/`, `descartes/`). Historia de rondas, intentos aprobados y reglas en «Hecho». Falta: la sesión del Portal aplica `docs/proposals/portal/entrega-marca-2026-11-12.md`. Siguiente: nada aquí; seguir por la fila de `hojas-repos`. |
 | **Tarea en curso · `hojas-repos`** | Nota ≥ 9 se autoaprueba; un intento por pedido. **Cola del motor en pausa**: banco #1984-1986 (P3 gw-opt-ai) y 20 mapas de Tarkor. En `tarkor-final/pendiente/` para la persona: trampa q1653, gema q1836 y antiguas; UX-41 metal, piedra y piel a rediseñar. 2026-12-05: fusionadas `main` (0.10.1) y la cola del Portal del 12-04 (9 piezas sin encolar, `cola-portal-2026-12-04.md`). Pedidos 60, 38, 39, 57, 58, 63 encolados (#1987-1994) y primeros de la cola, en pausa; GVT y GVA (de Artifacts) aprobados; ADE lleva GVADE en dos líneas (62c, aprobado). 12-06: `/gvig-portal` cerrada: elegidas 64 (q2004), 49 (q2006), 51 (q2003) y 38 (q1995); 39 = recorte de q1995. Todo entregado. Siguiente: el Portal copia lo entregado; luego fase 2 de nota-090. |

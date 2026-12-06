@@ -18,14 +18,12 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
-- **Descartes en la interfaz (`nota-090`, 2026-12-05):** el mock (`api-mock.js`) no tiene pedido de marca ni tandas, ni
-  `POST` de `discard-proposal`, ni `discardedAt` en `mark`, ni `auto-discard`; sin `red-without-fix` de `BrandDiscards`;
+- **Descartes en la interfaz (`nota-090`, 2026-12-05):** sin `red-without-fix` de `BrandDiscards`;
   sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
   tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
   `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. Servidor: `discard-proposal`
   no filtra por tanda, recuperar con el archivo perdido no da error y el intento no guarda el estado previo al descarte.
-- **Leves de la interfaz de la nota (2026-12-05):** `api-mock.js:73` el intento 2 dice 8,1 y sus rasgos dan 9,3; el mock
-  no trae `scoreFailed` ni `sheetVersion`; «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
+- **Leves de la interfaz de la nota (2026-12-05):** «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
   entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
 - **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
   el patrón en su propia orden.
@@ -102,9 +100,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
 - **Ramas viejas sin fusionar `main` (2026-11-15):** `f4e-piezas` (contiene `claude/ui5-retoque` y `claude/f4e2c-texto`) y `fix-editor-escala-y` (contiene `claude/ui9-talla-mando`) llevan 40-75 commits propios sin equivalente en `main` y chocan en 16-19 archivos de la interfaz y el editor por los dos lados: no se fusionaron, decide la persona. `piloto-imagenes` y `release-install` (1 commit cada una, ya superadas) chocan en un archivo; `claude/gimg-overlay` ya está en `hojas-repos`.
 - **gw-opt-ai del 14-11 (aprobadas, sin aplicar):** P1 perfil `icono` del Portal a 768² con prueba previa, y P2 tope de portadas 1344×768 (p95 ≤ 630 s); detalle en `.claude/gw/gw-opt-ai.md` («Ya en marcha»). Aplicar cuando la persona lo diga, no a mitad de la cola actual.
-- **`mock-nota` (retro de `nota-090`, R4, para la versión siguiente):** barrido de `gimg/web/api-mock.js`: el intento 2
-  dice 8,1 y sus rasgos dan 9,3; sin `scoreFailed` ni `sheetVersion`; sin pedido de marca ni tandas, `POST
-  discard-proposal`, `discardedAt` en `mark` ni `auto-discard`.
 - **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
   (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
   pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.

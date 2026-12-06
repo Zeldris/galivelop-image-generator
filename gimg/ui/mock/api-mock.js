@@ -67,18 +67,48 @@ const lintChecks = (prompt) => {
 let nextAttempt = 7;
 let nextEntry = 12;
 const att = (id, seed, state, extra = {}) => ({ id, state, seed, prompt: null, params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 1280, height: 640 }, image: `attempts/q${id}.png`, raw: `attempts/q${id}.raw.png`, note: '', createdAt: ago(3600 - id * 300), log: `attempts/q${id}.log`, durationMs: 11000 + id * 700, compose: { templateId: 'default' }, ...extra });
+/* intento de marca con su nota calculada como grade.grade: 10 * Σ(peso·valor) / Σ(peso), a una cifra */
+function brandAtt(id, seed, batch, palette, frame, createdAt) {
+  const traits = [{ id: 'palette', value: palette, weight: 3, score: Math.round(100 * palette) / 10 }, { id: 'frame', value: frame, weight: 1, score: Math.round(100 * frame) / 10 }];
+  const value = Math.round(100 * (3 * palette + frame) / 4) / 10;
+  return { ...att(id, seed, 'new'), compose: undefined, batch, sheetVersion: SHEET.version, createdAt, score: { value, traits, unmeasured: ['horizon'], sheetVersion: SHEET.version } };
+}
+/* ajustes del descarte (orders._discard_config, auto_discard_state): calibrada solo la nota de PROJECT; el interruptor, el de la hoja */
+const discardCfg = { [PROJECT]: { calibrated: true, below: 7 } };
+const autoSwitch = {};
+const discardConfig = (p) => discardCfg[p] || { calibrated: false, below: 7 };
+const autoState = (p) => { const c = discardConfig(p); const on = p in autoSwitch ? autoSwitch[p] : (p === PROJECT && SHEET.acceptance.autoDiscard === true); return { enabled: c.calibrated && on, calibrated: c.calibrated, below: c.below }; };
+const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
+const proposal = (p, order) => { const { below } = discardConfig(p); const enabled = order.mode === 'brand'; return { enabled, below, attempts: enabled ? order.attempts.filter((a) => gradeUnder(order, a, below) !== null).map((a) => ({ id: a.id, score: a.score.value })) : [] }; };
+function setState(a, state) {   // orders.set_state: discardedAt al entrar en discarded, fuera al salir
+  const was = a.state === 'discarded'; a.state = state;
+  if (state === 'discarded' && !was) a.discardedAt = now(); else if (state !== 'discarded' && was) delete a.discardedAt;
+}
+function failWholeBatch(order, a, reason) {   // orders._fail_whole_batch (sin el contador: solo marca la tanda)
+  if (order.mode !== 'brand' || !Number.isInteger(a.batch)) return;
+  const rec = (order.batches || []).find((b) => b.id === a.batch && !b.failed);
+  if (!rec) return;
+  const mine = order.attempts.filter((x) => x.batch === rec.id);
+  if (mine.length >= rec.size && mine.every((x) => x.state === 'discarded')) { rec.failed = true; if (reason) rec.reason = { ...reason }; }
+}
 const orders = [
   { key: 'portada/og', profile: 'og', prompt: 'a vast dark abyssal ocean, violet bioluminescent filaments rising, calm, cinematic, no text', params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 12, draft: false,
     text: { title1: 'Galivelop', title2: 'Image Generator', subtitle: 'Imágenes de marca en local', subtitle2: 'Steam Deck · sin instalaciones' },
-    attempts: [att(1, 12, 'discarded', { note: 'demasiado claro' }), att(2, 13, 'candidate', { score: { value: 8.1, traits: [{ id: 'palette', value: 0.91, weight: 3, score: 9.1 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }),
-      att(3, 14, 'new', { durationMs: 12400, score: { value: 5.6, traits: [{ id: 'palette', value: 0.41, weight: 3, score: 4.1 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }), att(4, 15, 'candidate', { note: 'la mejor luz' }), att(5, 20, 'new', { draft: true, compose: undefined, params: { steps: 4, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 640, height: 320 } }), att(6, 16, 'new', { compose: undefined, composeError: { code: 'compose.font_missing', message: 'Falta la fuente Sora' } })],
+    attempts: [att(1, 12, 'discarded', { note: 'demasiado claro' }), att(2, 13, 'candidate', { score: { value: 9.3, sheetVersion: SHEET.version, traits: [{ id: 'palette', value: 0.91, weight: 3, score: 9.1 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }),
+      att(3, 14, 'new', { durationMs: 12400, score: { value: 5.5, sheetVersion: SHEET.version, traits: [{ id: 'palette', value: 0.4, weight: 3, score: 4 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }), att(4, 15, 'candidate', { note: 'la mejor luz' }), att(5, 20, 'new', { draft: true, compose: undefined, params: { steps: 4, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 640, height: 320 } }), att(6, 16, 'new', { compose: undefined, composeError: { code: 'compose.font_missing', message: 'Falta la fuente Sora' } })],
     chosen: 4, chosenHistory: [null], createdAt: ago(7200), updatedAt: ago(600) },
   { key: 'portada/cuadrado', profile: 'cuadrado', prompt: 'dark abyssal blue, violet filaments, centered, calm, no text', params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 40, draft: false, text: { title1: 'GVIG', subtitle: 'local' },
     attempts: [], chosen: null, chosenHistory: [], createdAt: ago(900), updatedAt: ago(900) },
   { key: 'icono', profile: 'icono', prompt: 'glowing violet b letter, dark background', params: { steps: 8, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 7, draft: false, text: {},
     attempts: [{ ...att(8, 7, 'new'), params: { steps: 8, cfg: 1, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 512, height: 512 }, compose: undefined }], chosen: null, chosenHistory: [], createdAt: ago(5000), updatedAt: ago(4000) },
+  /* pedido de marca con dos tandas: la 1 fallada por nota (`scoreFailed`, failures.fail_on_score), la 2 con una buena */
+  { key: 'marca/og', profile: 'og', mode: 'brand', subject: 'a lighthouse on a calm sea', sheetVersion: SHEET.version, prompt: null, params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 42, draft: false, text: {},
+    batches: [{ id: 1, size: 2, mode: 'brand', warnings: [], createdAt: ago(3000), scoreFailed: true }, { id: 2, size: 2, mode: 'brand', warnings: [], createdAt: ago(1500) }],
+    failures: { count: 1, limit: 3, reasons: [{ batch: 1, attempt: 9, trait: 'score', text: '6.6', at: ago(2900) }] },
+    attempts: [brandAtt(9, 42, 1, 0.55, 1, ago(2900)), brandAtt(10, 43, 1, 0.5, 0.9, ago(2800)), brandAtt(11, 44, 2, 0.95, 1, ago(1400)), brandAtt(12, 45, 2, 0.6, 0.8, ago(1300))],
+    chosen: null, chosenHistory: [], createdAt: ago(3000), updatedAt: ago(1300) },
 ];
-nextAttempt = 9;
+nextAttempt = 13;
 const ordersOf = { [PROJECT]: orders, tarkor: [{ key: 'og', profile: 'og', prompt: 'desert fortress at dusk', params: { steps: 6, cfg: 1, sampler: 'euler' }, seed: 1, draft: false, text: {}, attempts: [], chosen: null, chosenHistory: [], createdAt: ago(100), updatedAt: ago(100) }] };
 
 const queue = [
@@ -197,6 +227,13 @@ export async function transport(method, url, body) {
       if (!body || typeof body.prompt !== 'string') return err(400, 'api.bad_param', 'Falta «prompt»', { field: 'prompt' });
       return ok({ checks: lintChecks(body.prompt) });
     }
+    if (r2 === 'auto-discard' && method === 'GET') return ok(autoState(p.name));
+    if (r2 === 'auto-discard' && method === 'POST') {   // server.auto_discard_set + orders.set_auto_discard
+      if (!body || typeof body.enabled !== 'boolean') return err(400, 'api.bad_param', 'Parámetro «enabled» no válido', { name: 'enabled' });
+      if (body.enabled && !discardConfig(p.name).calibrated) return err(409, 'brand.not_calibrated', `la nota del proyecto ${p.name} no está calibrada: el descarte automático no se puede encender`, { project: p.name });
+      autoSwitch[p.name] = body.enabled;
+      return ok(autoState(p.name));
+    }
     if (r2 === 'check') {
       return ok([
         ...(p.name === PROJECT ? [
@@ -257,7 +294,20 @@ export async function transport(method, url, body) {
         order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
         return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
       }
-      if (r5 === 'discard-proposal' && method === 'GET') return ok({ enabled: false, below: 7, attempts: [] }); // apagado: solo da el umbral de la nota
+      if (r5 === 'discard-proposal' && method === 'GET') return ok(proposal(r1, order));
+      if (r5 === 'discard-proposal' && method === 'POST') {   // orders.discard_proposed
+        const prop = proposal(r1, order);
+        if (!prop.attempts.length) return ok(prop);
+        const done = [];
+        for (const a of order.attempts) {
+          const v = gradeUnder(order, a, prop.below);
+          if (v === null) continue;
+          setState(a, 'discarded'); a.reason = { trait: 'score', text: v.toFixed(1) }; failWholeBatch(order, a, a.reason);
+          done.push({ id: a.id, score: v });
+        }
+        order.updatedAt = now();
+        return ok({ enabled: true, below: prop.below, attempts: done });
+      }
       if (r5 === 'undo') {
         if (!order.chosenHistory.length) return err(409, 'order.nothing_to_undo', 'No hay nada que deshacer');
         const old = order.chosen; order.chosen = order.chosenHistory.pop(); order.updatedAt = now();
@@ -278,7 +328,7 @@ export async function transport(method, url, body) {
       if (r5 === 'attempts' && r6) {
         const a = order.attempts.find((x) => x.id === Number(r6));
         if (!a) return err(404, 'attempt.not_found', `No hay intento q${r6}`, { id: r6 });
-        if (r7 === 'mark') { if (body.state === 'discarded' && order.chosen === a.id) return err(409, 'order.discard_chosen', 'No se descarta la elegida: deshaz primero'); a.state = body.state; return ok(a); }
+        if (r7 === 'mark') { if (body.state === 'discarded' && order.chosen === a.id) return err(409, 'order.discard_chosen', 'No se descarta la elegida: deshaz primero'); setState(a, body.state); delete a.reason; if (body.state === 'discarded') { if (body.reason) a.reason = { ...body.reason }; failWholeBatch(order, a, body.reason); } return ok(a); }
         if (r7 === 'note') { a.note = body.text; return ok(a); }
         if (r7 === 'compose') {
           if (a.composeError && a.id === 6) return err(422, 'compose.font_missing', 'Falta la fuente Sora (gimg doctor)', { font: 'Sora' });
