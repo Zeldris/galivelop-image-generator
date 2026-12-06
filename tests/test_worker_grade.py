@@ -77,7 +77,32 @@ class WorkerGrade(CoreBase):
         self.assertEqual(queue.get(2)["stoppedBy"], 1)
         self.assertEqual(len(self.attempts()), 1)
 
-    def test_a_low_grade_does_not_touch_the_failure_counter(self):
+    def test_a_draft_is_not_graded_nor_stops_its_batch(self):
+        self.submit(brand_order(count=2), draft=True)
+        with mock.patch.object(failures, "fail_on_score") as fail:
+            seen, _ = self.run_worker(9.5)
+        self.assertEqual(seen, [])
+        fail.assert_not_called()
+        self.assertEqual([queue.get(i)["state"] for i in (1, 2)], ["done", "done"])
+        self.assertTrue(all("score" not in a for a in self.attempts()))
+
+    def test_the_grade_keeps_the_version_of_the_sheet_it_was_graded_with(self):
+        self.submit(brand_order(count=1))
+        with mock.patch("gimg.brandsheet.resolve", return_value={"version": "hojanueva123", "acceptance": {}}):
+            self.run_worker(6.5)
+        [att] = self.attempts()
+        self.assertNotEqual(att["sheetVersion"], "hojanueva123")
+        self.assertEqual(att["score"]["sheetVersion"], "hojanueva123")
+
+    def test_project_inputs_gets_the_language(self):
+        self.submit(brand_order(count=1))
+        inputs = grade.project_inputs
+        with mock.patch.object(grade, "project_inputs", side_effect=inputs) as spy, \
+                mock.patch.object(grade, "grade", return_value=result(6.5)):
+            worker.run(lang="es")
+        self.assertEqual(spy.call_args.kwargs.get("lang"), "es")
+
+    def test_every_grade_reaches_the_failure_counter(self):
         self.submit(brand_order(count=2))
         with mock.patch.object(failures, "reset_on_score") as reset:
             self.run_worker(3.0)
