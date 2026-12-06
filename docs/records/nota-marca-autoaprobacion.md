@@ -302,3 +302,9 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | portada 57 terminal | q1992 | 8 | banda índigo, rayas grises sin letras y barco de papel bien; la pantalla queda plana y pegada sobre el grabado, y el índigo sale más azul que `#6C5CE7` |
 | 2026-12-06 | og 58 terminal | q1993 | 7,5 | pantalla con franja inferior sobrante y reflejo bajo la base; barco pequeño |
 | 2026-12-06 | tarjeta 63 ADE | q1994 | 8,5 | baliza con esquina cortada a 45°, banda y banderín en turquesa, tres boyas; las cuerdas siguen más allá de las boyas y una boya cae en el tercio inferior |
+| 2026-12-06 | portada 60 voz, ronda 2 | q1997 | 8,5 | elegida por la persona (q1989 8,5 queda en gimg); el reflejo gris es igual en las dos |
+| 2026-12-06 | tarjeta 63 ADE, ronda 2 | q1996 | 7,5 | esquina doblada y no cortada a 45°; boyas en el tercio inferior; la persona elige q1994 |
+| 2026-12-06 | portada 57 terminal, ronda 2 | q1998 | 8 | reflejo bajo la pantalla; la persona elige q1992 (8) |
+| 2026-12-06 | og 58 terminal, ronda 2 | q1999 | 8 | pantalla sobre un poste, sin franja sobrante; reflejo gris; q1993 7,5 |
+| 2026-12-06 | portada 38f models, primera con éxito | q1995 | 8,5 | atlas abierto con costas y un río azules, dos boyas y banderín magenta; el #2000 (ronda 2) murió por el vigilante de memoria |
+| 2026-12-06 | og 39f models, ronda 2 | q2001 | 7 | mismo atlas con líneas cruzadas en X y una marca parecida a una firma abajo a la derecha; q1991 6,5 |
