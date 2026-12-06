@@ -102,3 +102,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
 - **Ramas viejas sin fusionar `main` (2026-11-15):** `f4e-piezas` (contiene `claude/ui5-retoque` y `claude/f4e2c-texto`) y `fix-editor-escala-y` (contiene `claude/ui9-talla-mando`) llevan 40-75 commits propios sin equivalente en `main` y chocan en 16-19 archivos de la interfaz y el editor por los dos lados: no se fusionaron, decide la persona. `piloto-imagenes` y `release-install` (1 commit cada una, ya superadas) chocan en un archivo; `claude/gimg-overlay` ya está en `hojas-repos`.
 - **gw-opt-ai del 14-11 (aprobadas, sin aplicar):** P1 perfil `icono` del Portal a 768² con prueba previa, y P2 tope de portadas 1344×768 (p95 ≤ 630 s); detalle en `.claude/gw/gw-opt-ai.md` («Ya en marcha»). Aplicar cuando la persona lo diga, no a mitad de la cola actual.
+- **`mock-nota` (retro de `nota-090`, R4, para la versión siguiente):** barrido de `gimg/web/api-mock.js`: el intento 2
+  dice 8,1 y sus rasgos dan 9,3; sin `scoreFailed` ni `sheetVersion`; sin pedido de marca ni tandas, `POST
+  discard-proposal`, `discardedAt` en `mark` ni `auto-discard`.
+- **Test intermitente (retro de `nota-090`, R3):** si los tests relacionados vuelven a fallar en un push y pasan al
+  repetir, apuntar aquí el nombre del test y su salida antes de repetirlo.
