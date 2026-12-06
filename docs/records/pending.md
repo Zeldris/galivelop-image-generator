@@ -108,3 +108,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
   (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
   pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.
+- **Pre-push al crear una rama en un commit de `main` (2026-12-06):** `git push origin origin/main:refs/heads/version/0.9.0`
+  corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
+  (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
+  crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.
