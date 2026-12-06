@@ -314,3 +314,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | portada 49c runtime, ronda 2 | q2006 | 8,5 | tres boyas, ámbar a la derecha, aros; casi sin reflejo, queda una franja naranja pequeña bajo la boya ámbar; q2002 8 |
 | 2026-12-06 | portada 51c worlds, ronda 2 | q2007 | 7,5 | islote y banderín bien; sigue el reflejo invertido de las montañas; q2003 7,5 |
 | 2026-12-06 | og 39g models, ronda 3 | q2005 | 5,5 | atlas con una X grande en cada página y mástil también en la boya izquierda; q1991 6,5, q2001 7 |
+| 2026-12-06 | elección de la persona, 49 y 51 | q2006, q2003 | — | la persona elige q2006 (49c, 8,5) y q2003 (51b, 7,5, con reflejo) entre mis dos de cada una |
