@@ -4,7 +4,8 @@ Only brand orders (``mode: brand``) count failures; free ones never do, and neit
 or a cancellation. ``order.json`` carries, written by the generator (a client cannot set them):
 
 - ``failures``: ``{count, limit, reasons}``. A failed batch adds one (`fail_batch` = "Ninguno vale"; `orders.mark` when the
-  person discards every attempt of a batch; `orders.add_failure` is the hook for the failure by score of 0.9.0).
+  person discards every attempt of a batch; `fail_on_score` counts, with a calibrated grade, a batch with an attempt
+  graded under 5 and none reaching it, once per batch).
   An attempt scoring `orders.RESET_SCORE` or more (`reset_on_score`), a new subject (`orders.apply_changes`) or a
   troubleshooting row (`add_row`) put it back to zero. An old order without the key has no failures.
 - ``troubleshooting``: ``{rows, extendPending, extendUsed, extensions}``. The rows are data (``{piece, key, problem, attempts, redesign,
@@ -149,11 +150,23 @@ def note_extension(project: str, key: str, profile: str, batch_id: int) -> None:
 
 
 def held_entry(entry: dict):
-    """``"troubleshooting"`` if the queued `entry` belongs to a blocked brand order (and is not the extension's), else ``None``."""
+    """``"troubleshooting"`` if the queued `entry` belongs to a blocked brand order (and is not the extension's, nor of the
+    batch whose grade failure reached the limit), else ``None``."""
     if entry.get("state") != "queued" or entry.get("mode") != "brand" or entry.get("extended") is True:
         return None
     order = orders.peek(entry["project"], entry["key"], entry["profile"])
-    return "troubleshooting" if order is not None and is_blocked(entry["project"], order) else None
+    if order is None or not is_blocked(entry["project"], order):
+        return None
+    return None if _blocked_by_its_batch(entry["project"], order, entry) else "troubleshooting"
+
+
+def _blocked_by_its_batch(project: str, order: dict, entry: dict) -> bool:
+    """The limit was reached only with the grade failure of the entry's own batch, which a good attempt of it still takes
+    back: that batch runs to its end."""
+    batch = (entry.get("batch") or {}).get("id")
+    record = _failures(project, order)
+    return (batch is not None and record["count"] == record["limit"]
+            and any(r.get("batch") == batch and r.get("trait") == "score" for r in record["reasons"]))
 
 
 def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
@@ -174,25 +187,76 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
         if any(a["id"] == order["chosen"] for a in mine):
             raise GimgError("order.discard_chosen", attempt=order["chosen"])
         for item in mine:
-            item["state"] = "discarded"
+            orders.set_state(project, key, profile, item, "discarded")
         found[0].update(failed=True, reason=dict(reason))
-        orders.add_failure(order, project, batch=batch_id, reason=reason)
+        orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
         return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
-    return orders._modify(project, key, profile, change)
+    def touched(order):
+        return [a["id"] for a in order["attempts"] if type(batch_id) is int and a.get("batch") == batch_id]
+
+    return orders.modify_moving(project, key, profile, touched, change)
 
 
-def reset_on_score(project: str, key: str, profile: str, score) -> bool:
-    """A finished attempt with `score` (``{"value": n}``) of `orders.RESET_SCORE` or more puts the counter to zero.
-    Returns whether it did (best effort for the worker: the caller ignores errors)."""
+def _grade_value(score):
+    """The number of a `score` (``{"value": n}``), or ``None``."""
     value = (score or {}).get("value") if isinstance(score, dict) else None
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < orders.RESET_SCORE:
+    return value if type(value) in (int, float) else None
+
+
+def _is_good(score) -> bool:
+    value = _grade_value(score)
+    return value is not None and value >= orders.RESET_SCORE
+
+
+def reset_on_score(project: str, key: str, profile: str, score, attempt_id: int | None = None) -> bool:
+    """A finished attempt with `score` (``{"value": n}``) of `orders.RESET_SCORE` or more puts the counter to zero, and the
+    batch of `attempt_id` is no longer failed by grade (``scoreFailed``). Returns whether it changed something (best effort
+    for the worker: the caller ignores errors)."""
+    if not _is_good(score):
         return False
     order = orders.peek(project, key, profile)
-    if order is None or not order.get("failures", {}).get("count"):
+    if order is None:
         return False
-    orders._modify(project, key, profile, orders.reset_failures)
+    batch = next((a.get("batch") for a in order["attempts"] if a["id"] == attempt_id), None)
+    marked = any(b["id"] == batch and b.get("scoreFailed") for b in order.get("batches", ()))
+    if not marked and not order.get("failures", {}).get("count"):
+        return False
+
+    def change(current):
+        for record in current.get("batches", ()):
+            if record["id"] == batch:
+                record.pop("scoreFailed", None)
+        orders.reset_failures(current)
+
+    orders._modify(project, key, profile, change)
     return True
+
+
+def fail_on_score(project: str, key: str, profile: str, attempt_id: int, score) -> bool:
+    """A finished attempt of a brand order with a grade under `orders.RESET_SCORE` is a failure if the grade of the project
+    is calibrated (``brand.gradeCalibrated``; otherwise it is only informative) and no attempt of its batch reaches that
+    grade, at most one per batch (``scoreFailed`` in its ``batches`` record; a batch already failed by hand does not count
+    twice). A good attempt that comes later takes it back (`reset_on_score`). The reason is ``{trait: "score", text:
+    "<grade>"}``. Returns whether it counted (best effort for the worker: the caller ignores errors)."""
+    value = _grade_value(score)
+    if value is None or value >= orders.RESET_SCORE or not orders._discard_config(project)[0]:
+        return False
+
+    def change(order):
+        if order.get("mode") != "brand":
+            return False
+        batch = orders._attempt(order, attempt_id).get("batch")
+        record = next((b for b in order.get("batches", ()) if type(batch) is int and b["id"] == batch), None)
+        if record is None or record.get("failed") or record.get("scoreFailed"):
+            return False
+        if any(_is_good(a.get("score")) for a in order["attempts"] if a.get("batch") == batch):
+            return False
+        record["scoreFailed"] = True
+        orders.add_failure(order, project, batch=batch, attempt=attempt_id, reason={"trait": "score", "text": "%.1f" % value})
+        return True
+
+    return orders._modify(project, key, profile, change)
 
 
 def extend(project: str, key: str, profile: str) -> dict:

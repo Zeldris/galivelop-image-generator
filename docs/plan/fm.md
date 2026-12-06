@@ -42,8 +42,9 @@ marcadas «(abierta)» son de la persona.
 4. **Tanda = una entrada de la cola con su count.** No hace falta otro concepto: los intentos llevan el id de la
    entrada que los generó y la cola y la galería los agrupan; mover y vaciar ya trabajan por entrada.
 5. **Fallo y contador** (persona, 2026-11-16: valen **los dos criterios**). Hay fallo cuando la persona dice «Ninguno
-   vale» o descarta todos los intentos de una tanda, con motivo, **o** cuando un intento saca **menos de 5** de nota
-   (desde que exista la nota). Al **tercer fallo seguido** el pedido se bloquea hasta apuntar una fila de troubleshooting (motivo, cambio de sujeto), que pone
+   vale» o descarta todos los intentos de una tanda, con motivo, **o** cuando una tanda no tiene ningún intento que
+   llegue a **5** de nota, sin que importe el orden (desde que exista la nota, y solo con la nota calibrada; persona,
+   2026-12-05, Q-18/19). Al **tercer fallo seguido** el pedido se bloquea hasta apuntar una fila de troubleshooting (motivo, cambio de sujeto), que pone
    el contador a cero; un intento de 5 o más también lo pone a cero. El contador vive en `order.json`. Al escribir el
    sujeto, la comprobación avisa si coincide con uno que ya falló. El «No» a mano lleva motivo (los `unmeasured` más
    «colores», «marco», «otro»). Umbrales, número de fallos y el resto de valores de una pieza son **configurables con
@@ -95,8 +96,8 @@ que 5». La nota se calibra con lo que ya hay (aprobadas y descartes del Portal)
 | **0.6.0 Recortar** | Punto 9: `gimg crop`, intento derivado, «Llevar a otro pedido», `crop-editor.js` | Las portadas 06 y los iconos 07 de una hoja 2×2 salen recortados sin tocar archivos a mano |
 | **0.7.0 Hoja como datos** | Esquema `brand-sheet` con `extends`; `gimg/brandsheet.py`; `gimg brand init`, `gimg brand prompt` y `gimg brand lint`; migrar el Portal y sus productos (y corregir la retícula de `hoja.md`, que no coincide con el CSS del Portal); hoja.md ↔ datos; pestaña Marca con Hoja y Comprobación, «Probar un sujeto», Piezas por tipo | `brand prompt` reproduce los prompts aprobados del Portal desde su sujeto; `brand lint` rechaza los descartes de vetos del troubleshooting por su motivo |
 | **0.8.0 Pieza de marca** | Modo en el pedido y en el retoque; montaje y comprobación en el servidor; tandas agrupadas y parada con 9; contador de fallos a mano, bloqueo y troubleshooting; esquema de la tarea de bandeja fijado | Un pedido de marca del Portal hecho de principio a fin desde la interfaz, sin escribir el prompt entero |
-| **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio «nota menor que 5» | El «pasa si» del punto 10 |
-| **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
+| **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio de nota (tanda sin ningún intento de 5 o más, con la nota calibrada) | El «pasa si» del punto 10 |
+| **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder; «Recalcular notas» con su backend (aplazado de la 0.9.0, Q-17); nota informativa de lo libre de un proyecto con hoja (aplazada de la 0.9.0; persona, 2026-12-05, Q-20) | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
 | **0.11.0 Bandeja** | `gimg agent todo/answer`, API y pestaña Bandeja; F6 la atiende con Ollama después | Una tanda con un juicio pedido y contestado desde la bandeja |
 | **0.12.0 Instalador** | Pedido de la persona del 2026-12-05: instalar la app sin clonar el repo ni usar la terminal, en Linux y la Steam Deck, sobre `instalar.sh` (hoy: lanzador, motor y modelos): descarga desde la release, acceso directo en el menú, actualizar y desinstalar sin perder datos ni modelos. Windows y macOS siguen en F7 (`docs/plan.md`). **Con Freya, como galivelop-ade** (decidido por la persona el 2026-12-05; a esa fecha su instalador, T32, está pendiente y sin código, y la referencia de funciones es la de su hoja de ruta: instalar, actualizar y quitar desde las releases, versión instalada y publicada, marca): instalador gráfico en Rust, compilado y publicado como asset de la release; la app sigue siendo Python solo stdlib (D6) | En una Deck sin el repo: instalar desde la release, abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos (manual, persona) |
 
@@ -126,6 +127,7 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    (0.9.0/F6, con la bandeja). «Una tanda más»: una sola vez por ciclo de fallos (`order.extend_used`).
    **Para 0.9.0 (aprobado el 2026-12-05):** pruebas de navegador en la Deck: traer el soporte de Firefox por BiDi
    (`0fc31f4`; le falta `BidiPage.close`), porque `tests/browser.py` solo busca Chrome y aquí se saltan.
+   **Hecho (2026-12-05, `90118ba`).**
    **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
    `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
    petición y conserva el primero (confirmar si se quiere).
@@ -154,6 +156,10 @@ sola con un 9 o más. 8. La hoja se edita desde la interfaz y lo ya generado se 
 
 Segunda ronda (2026-11-16):
 
+- **Nota y contador** (persona, 2026-12-05, Q-18/19/20): una tanda solo falla por nota si ninguno de sus intentos
+  llega a 5, sin depender del orden (un intento bueno posterior retira el fallo); la nota menor que 5 solo suma con
+  `brand.gradeCalibrated: true`, sin calibrar es informativa (un intento de 5 o más pone la cuenta a cero igual); la
+  nota informativa de lo libre se aplaza a la 0.10.0.
 - **Contador:** fallo a mano (una tanda) y fallo por nota (como mucho uno por tanda) suman en la misma cuenta; un
   intento de 5 o más, cambiar el sujeto o una fila de troubleshooting la ponen a cero. Por pedido. Al tercero se puede
   seguir con «una tanda más», que queda apuntada. El troubleshooting vive en `order.json` y gimg genera el `.md`.

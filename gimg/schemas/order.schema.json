@@ -141,6 +141,7 @@
           "warnings": {"type": "array", "description": "The lint checks with status warn.", "items": {"type": "object"}},
           "createdAt": {"type": "string"},
           "failed": {"type": "boolean", "description": "The batch was counted as a failure (\"Ninguno vale\", or every attempt discarded)."},
+          "scoreFailed": {"type": "boolean", "description": "The batch was counted as a failure by grade (calibrated, no attempt reaching 5; once per batch); a good attempt that comes later removes it."},
           "reason": {"$ref": "#/$defs/failReason"},
           "extended": {"type": "boolean", "description": "It is the batch an extension of the troubleshooting block allowed."}
         }

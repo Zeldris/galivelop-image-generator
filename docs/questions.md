@@ -128,3 +128,130 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí
 - Answer: sí
 - Answered: 2026-12-05
+
+## Q-15
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: «Descartar los N» propuestos: ¿con el total del pedido (como está) o por tanda (pide un filtro en el servidor)?
+- Recommendation: dejarlo con el total del pedido
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-16
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: ¿Vale el interruptor del descarte automático en Marca › Hoja › Aceptación?
+- Recommendation: sí, ahí
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-17
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: ¿El botón «Recalcular notas» entra en la 0.9.0?
+- Recommendation: dejarlo para la versión siguiente; falta el backend
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-18
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: El fallo por nota depende hoy del orden: la tanda [8, 3] suma un fallo y sale «fallida» aunque tenga un 8; la [3, 8] acaba a cero. ¿Cómo debe contar?
+- Recommendation: que una tanda solo falle por nota si ninguno de sus intentos llega a 5 (un intento bueno posterior de la misma tanda quita el fallo)
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-19
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: Sin calibrar, una nota menor de 5 ya suma fallos y puede bloquear un pedido (así lo dice el plan: «desde que exista la nota»). ¿Se mantiene?
+- Recommendation: que la nota menor de 5 solo sume al contador con la nota calibrada (brand.gradeCalibrated); antes, informativa
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-20
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-05
+- Question: El plan pide nota informativa en lo libre de un proyecto con hoja y no está hecha. ¿Entra en la 0.9.0 o se aplaza?
+- Recommendation: dejarla para la 0.10.0 y apuntarla en pendientes
+- Answer: ok
+- Answered: 2026-12-05
+
+## Q-21
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: gw-opt-tokens P1 — La bitácora se sigue leyendo con cat/sed/head (28 lecturas en 4 sesiones de nota-090, ~660k arrastrados) aunque desde el 2026-11-29 se lee con recover.py --state. ¿Añado un gancho PreToolUse de Bash (en .claude/hooks/, del proyecto) que avise, sin bloquear, cuando un comando lea docs/handoff.md, y diga que el gancho de inicio ya da la bitácora? a) sí b) no
+- Recommendation: a) sí: aviso sin bloquear, riesgo nulo
+- Answer: a
+- Answered: 2026-12-06
+
+## Q-22
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: gw-opt-tokens P2 — docs/records/nota-marca-autoaprobacion.md (319 líneas) se leyó 13 veces en la sesión de notas del Portal (164k arrastrados). ¿Lo añado a GRANDES de leer-entero.py con la pista «sed -n 1,40p para la rúbrica; grep -n '<pedido>' para una nota»? a) sí b) no
+- Recommendation: a) sí, en GRANDES de leer-entero.py y en un Bash que lo lea entero
+- Answer: a
+- Answered: 2026-12-06
+
+## Q-23
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: gw-opt-tokens P3 — La principal va a 113-120k de media con techos de ~165k (ventana de compactación 200000). Bajarla a 160000 dejaría la media en ~95-100k (~15 % menos en la principal, ~7 M en estas 4 sesiones) a cambio de más compactaciones. a) bajar a 160000 b) dejarla
+- Recommendation: b) no por ahora: los techos (~165k) ya están por debajo de 200k y bajarla traería más compactaciones con la tarea a medias; se vuelve a medir en la próxima versión
+- Answer: b
+- Answered: 2026-12-06
+
+## Q-24
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: gw-opt-tokens P4 — ci-status.py --wait se lanzó 5 veces en primer plano (cada vuelta, ~113k de contexto) en vez de en segundo plano como dice AGENTS.md. ¿Lo apunto como coste conocido en gw-opt-tokens.md y en /gvig-portal? a) sí b) no
+- Recommendation: a) sí: una línea en .claude/gw/gw-opt-tokens.md y en /gvig-portal
+- Answer: a
+- Answered: 2026-12-06
+
+## Q-25
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: Rama de versión — ¿cómo se llama? a) version/X.Y.Z b) release/X.Y.Z c) otro
+- Recommendation: a) version/<X.Y.Z>, por ejemplo version/0.9.0
+- Answer: a
+- Answered: 2026-12-06
+- Changed: 2026-12-06, la persona prefiere `v/X.Y.Z` (más corto); `version/0.9.0` borrada y el PR #34 movido a `v/0.9.0`.
+
+## Q-26
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: ¿Empieza ya con la 0.9.0? a) sí: version/0.9.0 desde main; nota-090 entra por PR y la 0.9.0 va a main por otro PR b) desde la siguiente versión
+- Recommendation: a) sí: creo version/0.9.0 desde main, PR de nota-090 a ella y luego PR de version/0.9.0 a main
+- Answer: a
+- Answered: 2026-12-06
+
+## Q-27
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: ¿Dónde va cada fase de «Antes de ir a main»? a) fase 1 en cada PR de trabajo → versión; fases 2-3, etiqueta y release en el PR versión → main b) las tres en cada PR
+- Recommendation: a) fase 1 (revisión de código) en cada PR de trabajo a la rama de versión; fases 2 y 3, etiqueta y release en el PR de versión a main
+- Answer: a
+- Answered: 2026-12-06
+
+## Q-28
+- Refs: nota-090
+- Status: answered
+- Asked: 2026-12-06
+- Question: Retro de nota-090 (docs/records/retro-2026-12-06-nota-090.md): R1 regla de ramas de versión en AGENTS.md y propuesta al flujo; R2 propuesta a gw-orchestrate-dealer; R3 apuntar el test intermitente cuando vuelva a salir; R4 barrido mock-nota de api-mock.js en la versión siguiente; R5 borrar el worktree fusionado. a) sí a todas b) di cuáles no
+- Recommendation: a) sí a todas
+- Answer: a
+- Answered: 2026-12-06

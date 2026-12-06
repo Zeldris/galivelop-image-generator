@@ -210,3 +210,40 @@ class IntentosEnHojaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+_spec3 = importlib.util.spec_from_file_location('lectura_bash', R / '.claude' / 'hooks' / 'lectura-bash.py')
+lectura_bash = importlib.util.module_from_spec(_spec3)
+_spec3.loader.exec_module(lectura_bash)
+
+
+class LecturaBashTests(unittest.TestCase):
+    def aviso(self, orden):
+        d = lectura_bash.decision({'tool_name': 'Bash', 'tool_input': {'command': orden}})
+        return d and d['hookSpecificOutput']['additionalContext']
+
+    def test_avisa_al_leer_la_bitacora_y_dice_recover(self):
+        for orden in ('cat docs/handoff.md | head -60', 'sed -n 1,80p docs/handoff.md', 'git fetch; head -30 docs/handoff.md'):
+            with self.subTest(orden=orden):
+                self.assertIn('recover.py --state', self.aviso(orden))
+        self.assertEqual(self.aviso('cat docs/handoff.md; head docs/handoff.md').count('docs/handoff.md:'), 1)
+
+    def test_avisa_al_leer_la_rubrica_y_dice_el_rango(self):
+        self.assertIn('sed -n 1,23p', self.aviso('sed -n 1,60p docs/records/nota-marca-autoaprobacion.md'))
+
+    def test_calla_con_grep_git_add_sed_i_u_otra_herramienta(self):
+        for orden in ("grep -n 'Siguiente' docs/handoff.md", 'git add docs/handoff.md && git commit -m x',
+                      "sed -i 's/a/b/' docs/handoff.md", 'cat AGENTS.md'):
+            with self.subTest(orden=orden):
+                self.assertIsNone(self.aviso(orden))
+        self.assertIsNone(self.aviso("python3 - <<'EOF'\nprint('cat docs/handoff.md')\nEOF\necho ok"))
+        self.assertIsNone(lectura_bash.decision({'tool_name': 'Read', 'tool_input': {'file_path': 'docs/handoff.md'}}))
+
+    def test_la_rubrica_acaba_antes_de_la_linea_24(self):
+        lineas = (R / 'docs' / 'records' / 'nota-marca-autoaprobacion.md').read_text(encoding='utf-8').splitlines()
+        self.assertEqual(lineas[23], '## Notas')
+
+    def test_leer_entero_frena_la_rubrica(self):
+        d = leer_entero.decision({'tool_name': 'Read', 'tool_input': {
+            'file_path': str(R / 'docs' / 'records' / 'nota-marca-autoaprobacion.md')}}, str(R))
+        self.assertEqual(d['hookSpecificOutput']['permissionDecision'], 'deny')
