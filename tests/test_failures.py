@@ -18,6 +18,12 @@ REASON = {"trait": "horizon"}
 
 
 class FailBase(CoreBase):
+    def setUp(self):
+        super().setUp()
+        patch = mock.patch.object(worker, "_grade_attempt")  # the grade of the fake image would stop batches
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def run_cli(self, *argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -368,6 +374,9 @@ class Derived(FailBase):
 class FailuresApi(WriteBase):
     def setUp(self):
         super().setUp()
+        patch = mock.patch.object(worker, "_grade_attempt")  # the grade of the fake image would stop batches
+        patch.start()
+        self.addCleanup(patch.stop)
         (self.root / "marca.json").write_text(json.dumps(SHEET))
         path = self.root / "galivelop-images.json"
         cfg = json.loads(path.read_text())

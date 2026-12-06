@@ -9,6 +9,33 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-06
+
+### Añadido
+
+- `gimg grade IMAGEN... [--project P | --palette HEX,...] [--ref IMG]` puntúa de 0 a 10 (paleta con CIEDE2000, luminancia,
+  saturación, marco y grabado) con desglose y «No medido»; `--approved DIR --discarded DIR` calibra y dice si la nota separa.
+  Solo hay nota si se midió la paleta o un rasgo de referencia (con peso mayor que 0): el marco solo no puntúa.
+  Umbrales provisionales, a calibrar.
+- El trabajador pone nota a cada intento de un pedido de marca al terminar (imagen cruda, paleta y aceptación del
+  proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
+  el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
+- Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
+  el motivo y el comentario se conservan). Con la nota calibrada (`brand.gradeCalibrated`; sin calibrar es informativa),
+  una tanda sin ningún intento de 5 o más suma un fallo al pedido (una vez por tanda, motivo `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
+  defecto) funciona sin calibrar: decide la persona.
+- Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
+  `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta
+  entonces los intentos de marca con nota bajo `brand.discardBelow`, nunca el elegido, sin contar el fallo de «tanda descartada
+  entera».
+- Interfaz de la nota: chip de nota con su desglose en cada intento, orden por nota, descartes que salen de la galería a una
+  sección plegada «Descartes» y se recuperan («Recuperar», tecla U, «Deshacer» en el aviso), descarte propuesto en la
+  cabecera de la tanda y en las tarjetas, e interruptor del descarte automático en Marca › Hoja.
+
+### Corregido
+
+- En Firefox, Intro sobre una tarjeta de intento abría el visor y lo cerraba en el acto.
+
 ## [0.8.1] - 2026-12-05
 
 ### Añadido

@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.8.1**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.9.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -109,7 +109,8 @@ se rechaza) y la semilla, `count` y el modelo salen de él si el pedido no los d
 los definen la hoja y el proyecto). Sin `mode`, o con `"free"`, es un pedido libre como el de
 arriba. Con `attempt new --mode free --prompt …` («Pasar a imagen libre») un pedido de marca pasa a libre y queda
 apuntado. Los intentos salen en **tandas**, que la cola y la galería agrupan y que se mueven o cancelan enteras. Los
-fallos a mano (el «No» con motivo en toda una tanda, o «Ninguno vale») se cuentan: al tercero seguido
+fallos se cuentan, los de mano (el «No» con motivo en toda una tanda, o «Ninguno vale») y los de nota (con la nota
+calibrada, una tanda sin ningún intento de 5 o más): al tercero seguido
 (`brand.failureLimit`) el pedido se bloquea hasta apuntar una fila de troubleshooting
 (`brand.troubleshootingMarkdown`), con «una tanda más» una sola vez por ciclo de fallos.
 
@@ -142,6 +143,7 @@ python3 -m gimg compose mi-proyecto fauna/red-howler banner 1 --template cartel 
 python3 -m gimg templates mi-proyecto banner          # plantillas de composición del perfil
 python3 -m gimg measure imagen.png --project mi-proyecto   # paleta, contraste y distancia a la marca
 python3 -m gimg measure imagen.png --family "madera=#1b130c,#332415" --family "oro=#b8862b,#f2c45a"   # % de píxeles por familia de color (+ otros)
+python3 -m gimg grade imagen.png --project mi-proyecto   # nota de 0 a 10 con desglose por rasgo (paleta, luminancia, saturación, marco, grabado)
 python3 -m gimg sheet --out hoja.png a.png b.png      # hoja de contactos para revisar una ronda
 python3 -m gimg crop mi-proyecto fauna/red-howler portada 3 --box 0,64,1536,928   # recorta el intento 3 a un intento derivado (el original no se toca; --free suelta la proporción, --to y --to-profile lo llevan a otro pedido; en la interfaz, «Recortar» en Más acciones)
 python3 -m gimg export a.png a.webp --size 960x540  # copia a WebP, ICO o BMP (la entrega sigue en PNG)

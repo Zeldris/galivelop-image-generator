@@ -4,6 +4,7 @@ import os
 import shutil
 import threading
 import unittest
+from unittest import mock
 from urllib.parse import quote
 
 from gimg.errors import GimgError
@@ -236,6 +237,17 @@ class MeasureTests(WriteBase):
         self.assertEqual((got["image"], got["raw"]), (1, False))
         resp, payload = self.get(url + "?zone=0,0,99999,10&text=%23ffffff")
         self.err(resp, payload, 400, "measure.zone_outside")
+
+    def test_measure_retries_a_failed_read_even_if_the_file_is_back(self):
+        url = self.att(self.key, self.profile, 1, "/measure")
+        gone = GimgError("measure.tool_failed", tool="ffmpeg", reason="No such file or directory")
+        # a discard and its undo while it is read: the read fails and the file is already back when it is checked
+        with mock.patch.object(server.measure, "measure", side_effect=[gone, {"yavg": 1}]) as read:
+            self.assertEqual(self.ok("GET", url)["yavg"], 1)
+        self.assertEqual(read.call_count, 2)
+        with mock.patch.object(server.measure, "measure", side_effect=gone) as read:  # a file that is really broken
+            self.bad("GET", url, None, 500, "measure.tool_failed")
+        self.assertEqual(read.call_count, 4)
 
     def test_busy_semaphore_gives_409(self):
         url = self.att(self.key, self.profile, 1, "/measure")

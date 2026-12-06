@@ -7,7 +7,7 @@ every order, and a crash can only leave a pending file for an entry that was run
 
 Per entry: claim -> if an attempt with ``queueEntry == entry id`` already exists (crash after `add_attempt`), skip
 the engine and finish ``done`` -> machine profile and limits again (the profile may have changed since enqueue) ->
-resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> finish.
+resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> grade (brand entries) -> finish.
 
 While the engine runs the entry shows its ``progress`` (the job's ``on_progress``, `queue.set_progress`) and ``preview`` (the
 path the engine writes its preview to, `queue.set_preview`; the file appears when the engine makes it and is deleted with
@@ -41,6 +41,9 @@ later (it cannot be chosen meanwhile). A generation is never lost to a compositi
 Once the attempt exists nothing can fail the entry: the success log line and `queue.finish` are best effort (an
 entry whose `finish` failed stays ``running`` and recovery deals with it), and no failure line is written. No
 `finish` error ever stops `run()`.
+
+Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
 
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
@@ -76,7 +79,7 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
+from . import failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
@@ -304,6 +307,10 @@ def _compose_locked(entry: dict, project: dict, attempt_id: int, raw: Path, fina
         error = (current or {}).get("composeError")
         if not (isinstance(error, dict) and error.get("code") == COMPOSE_PENDING["code"]):
             return None  # `gimg compose` got there first (and then it says how it went)
+        # where the files are now: a discard (or restore) before the lock was ours moved them, and one that a crash cut
+        # short left them in the other folder than the record says (`orders.raw_image` looks there too)
+        raw = orders.raw_image(project_name, key, profile, current)
+        final = raw.with_name(Path(orders.compose_names(current)[1]).name)
         info = compose_mod.render(
             project["root"], compose_mod.merged_profile(project, profile), raw, final, entry.get("text") or {}, profile,
             prefix=".compose-q%d-" % entry_id, **_template_kw(entry.get("template")))
@@ -481,9 +488,36 @@ def _process(entry: dict, eng, lang=None) -> None:
                 compose_error=(state["compose_error"] or {}).get("code")))
         except Exception as exc:
             print(i18n.t("worker.log_failed", lang, id=entry_id, reason=exc), file=sys.stderr)
-    _finish(entry_id, "done", lang, attempt_id=attempt_id)
+    # graded before ``done``: whoever sees the entry finished reads the attempt with its grade, counter and discard; a kill
+    # in between leaves the entry ``running``, and the next worker finds the attempt and grades it
+    _grade_attempt(entry, attempt_id, lang)
     _stop_on_score(entry, attempt_id)
-    _reset_on_score(entry)
+    _count_score(entry)
+    _discard_on_score(entry, attempt_id, lang)
+    _finish(entry_id, "done", lang, attempt_id=attempt_id)
+
+
+def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
+    """Grade the attempt of a brand entry and store it (`orders.set_score`), best effort: a failure is printed and never
+    fails the entry. The raw image is measured when there is one (composing adds text); no grade (``None``): nothing stored."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        project_name, key, profile = entry["project"], entry["key"], entry["profile"]
+        attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
+        if attempt is None:
+            return
+        palette, refs, traits = grade_mod.project_inputs(project_name, need_palette=False)
+        res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
+        if res.get("score") is None:
+            return
+        score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
+        if attempt.get("sheetVersion"):
+            score["sheetVersion"] = attempt["sheetVersion"]
+        orders.set_score(project_name, key, profile, attempt["id"], score)
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.grade_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _stop_on_score(entry: dict, attempt_id) -> None:
@@ -498,13 +532,28 @@ def _stop_on_score(entry: dict, attempt_id) -> None:
             queue.stop_batch(batch, attempt["id"])
 
 
-def _reset_on_score(entry: dict) -> None:
-    """An attempt of a brand order scoring `orders.RESET_SCORE` or more puts the order's failure counter to zero (best effort)."""
+def _count_score(entry: dict) -> None:
+    """The grade of a finished brand attempt moves the order's failure counter (best effort): under `orders.RESET_SCORE` it may
+    fail its batch (`failures.fail_on_score`), at or over it puts the counter to zero."""
     if entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])
-        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], (attempt or {}).get("score"))
+        score = (attempt or {}).get("score")
+        failures.fail_on_score(entry["project"], entry["key"], entry["profile"], attempt["id"], score)
+        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score, attempt["id"])
+
+
+def _discard_on_score(entry: dict, attempt_id, lang=None) -> None:
+    """The automatic discard of a finished brand attempt (`orders.auto_discard`, off unless the project has it on), best
+    effort: a failure is printed and never fails the entry."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        orders.auto_discard(entry["project"], entry["key"], entry["profile"], attempt_id)
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.auto_discard_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _terminate(signum, frame):

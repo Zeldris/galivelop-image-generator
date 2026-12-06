@@ -70,7 +70,8 @@ const att = (id, seed, state, extra = {}) => ({ id, state, seed, prompt: null, p
 const orders = [
   { key: 'portada/og', profile: 'og', prompt: 'a vast dark abyssal ocean, violet bioluminescent filaments rising, calm, cinematic, no text', params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 12, draft: false,
     text: { title1: 'Galivelop', title2: 'Image Generator', subtitle: 'Imágenes de marca en local', subtitle2: 'Steam Deck · sin instalaciones' },
-    attempts: [att(1, 12, 'discarded', { note: 'demasiado claro' }), att(2, 13, 'candidate'), att(3, 14, 'new', { durationMs: 12400 }), att(4, 15, 'candidate', { note: 'la mejor luz' }), att(5, 20, 'new', { draft: true, compose: undefined, params: { steps: 4, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 640, height: 320 } }), att(6, 16, 'new', { compose: undefined, composeError: { code: 'compose.font_missing', message: 'Falta la fuente Sora' } })],
+    attempts: [att(1, 12, 'discarded', { note: 'demasiado claro' }), att(2, 13, 'candidate', { score: { value: 8.1, traits: [{ id: 'palette', value: 0.91, weight: 3, score: 9.1 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }),
+      att(3, 14, 'new', { durationMs: 12400, score: { value: 5.6, traits: [{ id: 'palette', value: 0.41, weight: 3, score: 4.1 }, { id: 'frame', value: 1, weight: 1, score: 10 }], unmeasured: ['luminance', 'saturation', 'engraving'] } }), att(4, 15, 'candidate', { note: 'la mejor luz' }), att(5, 20, 'new', { draft: true, compose: undefined, params: { steps: 4, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', width: 640, height: 320 } }), att(6, 16, 'new', { compose: undefined, composeError: { code: 'compose.font_missing', message: 'Falta la fuente Sora' } })],
     chosen: 4, chosenHistory: [null], createdAt: ago(7200), updatedAt: ago(600) },
   { key: 'portada/cuadrado', profile: 'cuadrado', prompt: 'dark abyssal blue, violet filaments, centered, calm, no text', params: { steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8' }, seed: 40, draft: false, text: { title1: 'GVIG', subtitle: 'local' },
     attempts: [], chosen: null, chosenHistory: [], createdAt: ago(900), updatedAt: ago(900) },
@@ -256,6 +257,7 @@ export async function transport(method, url, body) {
         order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
         return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
       }
+      if (r5 === 'discard-proposal' && method === 'GET') return ok({ enabled: false, below: 7, attempts: [] }); // apagado: solo da el umbral de la nota
       if (r5 === 'undo') {
         if (!order.chosenHistory.length) return err(409, 'order.nothing_to_undo', 'No hay nada que deshacer');
         const old = order.chosen; order.chosen = order.chosenHistory.pop(); order.updatedAt = now();

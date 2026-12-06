@@ -53,10 +53,17 @@ las crea una vez; desde entonces son del proyecto.
   y devuelve una tabla de hunks; la principal no los abre enteros (~160k arrastrados el 2026-11-29; aprobado ese día).
 - La bitácora se lee con `python3 .claude/gw/scripts/recover.py --state`, no con `sed`/`Read` sobre `docs/handoff.md`
   (~50k arrastrados; aprobado el 2026-11-29).
+- `.claude/hooks/lectura-bash.py` (PreToolUse de Bash): avisa, sin bloquear, cuando un comando lee con
+  `cat`/`head`/`sed` la bitácora (pesa menos que `wholeReadWarnBytes`, así que `whole-read.py` no la avisa) o la
+  rúbrica de nota; `leer-entero.py` frena además la rúbrica entera con Read (Q-21, Q-22; aprobado el 2026-12-06).
 
 ## Costes conocidos
 
 <!-- Lo que se ha visto que cuesta mucho en este proyecto (archivos grandes leídos enteros, salidas largas...). -->
+- 2026-12-06, `nota-090` (4 sesiones, 5-6 de diciembre): principales ~46 M (113-120k de media, techos ~165k);
+  subagentes ~33 M (revisión duplicada ~5,1 M en Opus; interfaz con Fable 3,6 M). `ci-status.py --wait` en primer
+  plano 5 veces (~0,5 M): va en segundo plano (Q-24). La ventana de compactación se queda en 200000 (Q-23: se vuelve a
+  medir en la próxima versión).
 - Leer enteros los documentos del flujo (`README.es.md`, `docs/es/apply.md`, `gw-init/SKILL.md`): 7,5k tokens
   arrastrados 362k (6 % de la sesión). Para aplicar o actualizar el flujo: `apply.py --help` o `--check`, o la
   lectura a un subagente.

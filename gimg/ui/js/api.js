@@ -153,6 +153,8 @@ export const api = {
   /** `reason` ({trait, text?}) es el «No» con motivo de un pedido de marca (solo con `discarded`). */
   mark: (p, profile, key, id, st, reason) => post(paths.mark(p, profile, key, id), reason ? { state: st, reason } : { state: st }),
   failBatch: (p, profile, key, batch, reason) => post(paths.failBatch(p, profile, key, batch), { reason }),
+  /** El descarte propuesto: {enabled, below, attempts}; `below` es el umbral de la nota. */
+  discardProposal: (p, profile, key) => get(`${paths.order(p, profile, key)}/discard-proposal`),
   troubleshootingRows: (p) => get(paths.troubleshooting(p)),
   addTroubleshooting: (p, body) => post(paths.troubleshooting(p), body),
   extend: (p, profile, key) => post(paths.extend(p, profile, key), {}),

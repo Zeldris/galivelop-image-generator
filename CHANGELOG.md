@@ -9,6 +9,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+### Added
+
+- `gimg grade IMAGE... [--project P | --palette HEX,...] [--ref IMG]` grades 0-10 (CIEDE2000 palette, luminance,
+  saturation, frame and engraving) with a breakdown and «Not measured»; `--approved DIR --discarded DIR` calibrates and
+  says whether the grade separates. There is a grade only if the palette or a reference trait was measured (weight
+  above 0): the frame alone does not grade. Provisional thresholds, to be calibrated.
+- The worker grades every attempt of a brand order when it finishes (raw image, palette and acceptance of the project) and
+  stores `score` (`value`, breakdown, `unmeasured`, `sheetVersion`) on the attempt; a grade of 9 or more stops the rest
+  of its batch. Best effort: a grading failure is printed and never fails the entry.
+- Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back, and the
+  grade, reason and note stay). With a calibrated grade (`brand.gradeCalibrated`; otherwise it is only informative), a
+  batch with no attempt reaching 5 adds one failure to the order (once per batch, reason `score`). The
+  proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) works
+  without calibration: the person decides.
+- Automatic discard per project, off by default (`GET`/`POST /api/projects/{p}/auto-discard`): it only works with
+  `brand.gradeCalibrated` and the switch on (by default the sheet's `acceptance.autoDiscard`). The worker then discards the brand
+  attempts graded under `brand.discardBelow`, never the chosen one, without counting a "whole batch discarded" failure.
+- UI for the grade: a grade chip with its breakdown on each attempt, ordering by grade, discards that leave the gallery for
+  a folded «Discards» section and can be brought back («Restore», the U key, «Undo» on the notice), the proposed
+  discard in the batch header and on the cards, and the automatic discard switch in Brand › Sheet.
+
+### Fixed
+
+- In Firefox, Enter on an attempt card opened the viewer and closed it at once.
+
 ## [0.8.1] - 2026-12-05
 
 ### Added

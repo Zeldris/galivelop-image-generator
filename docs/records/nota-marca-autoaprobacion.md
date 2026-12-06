@@ -297,3 +297,23 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-11-30 | icono Evaluator 36 (Portal) | q1982 | **9** | dos barras huecas y visto, trazo único limpio; salió amarillo y se pasó a #C27A1A solo en el trazo. **Autoaprobada** (`galivelop-evaluator/36-icono-gve.png` + svg) |
 | 2026-11-30 | og Evaluator 34 (Portal) | q1981 | 8 | grabado y banderola bien; franja de cielo prohibida y balanza nivelada. Rediseño 34-og-gve-b (vista cenital, inclinación reforzada), q1983 |
 | 2026-11-30 | og Evaluator 34-b (Portal) | q1983 | **9** | sin cielo, balanza inclinada a la izquierda, banderola ámbar y tercio izquierdo limpio; marco fino de papel recortado. **Autoaprobada** (`galivelop-evaluator/24-og-gve.png`; q1175 a aprobadas/) |
+| 2026-12-06 | portada 60 voz (cola Portal 12-04) | q1989 | 8,5 | campana con banderín rosa y aros bien, tercio izquierdo libre; reflejo gris bajo la boya; q1987 y q1988 murieron por el vigilante de memoria (1446 y 1365 MB libres) |
+| 2026-12-06 | og 39f models | q1991 | 6,5 | el atlas sale pequeño y con tachones azules en lugar de cartas; boyas bien, banderín magenta correcto |
+| 2026-12-06 | portada 57 terminal | q1992 | 8 | banda índigo, rayas grises sin letras y barco de papel bien; la pantalla queda plana y pegada sobre el grabado, y el índigo sale más azul que `#6C5CE7` |
+| 2026-12-06 | og 58 terminal | q1993 | 7,5 | pantalla con franja inferior sobrante y reflejo bajo la base; barco pequeño |
+| 2026-12-06 | tarjeta 63 ADE | q1994 | 8,5 | baliza con esquina cortada a 45°, banda y banderín en turquesa, tres boyas; las cuerdas siguen más allá de las boyas y una boya cae en el tercio inferior |
+| 2026-12-06 | portada 60 voz, ronda 2 | q1997 | 8,5 | elegida por la persona (q1989 8,5 queda en gimg); el reflejo gris es igual en las dos |
+| 2026-12-06 | tarjeta 63 ADE, ronda 2 | q1996 | 7,5 | esquina doblada y no cortada a 45°; boyas en el tercio inferior; la persona elige q1994 |
+| 2026-12-06 | portada 57 terminal, ronda 2 | q1998 | 8 | reflejo bajo la pantalla; la persona elige q1992 (8) |
+| 2026-12-06 | og 58 terminal, ronda 2 | q1999 | 8 | pantalla sobre un poste, sin franja sobrante; reflejo gris; q1993 7,5 |
+| 2026-12-06 | portada 38f models, primera con éxito | q1995 | 8,5 | atlas abierto con costas y un río azules, dos boyas y banderín magenta; el #2000 (ronda 2) murió por el vigilante de memoria |
+| 2026-12-06 | og 39f models, ronda 2 | q2001 | 7 | mismo atlas con líneas cruzadas en X y una marca parecida a una firma abajo a la derecha; q1991 6,5 |
+| 2026-12-06 | portada 49b runtime | q2002 | 8 | tres boyas iguales, ámbar a la derecha, cabo y agua tranquila bien; franjas blancas de reflejo bajo cada boya (el pedido decía sin reflejo) |
+| 2026-12-06 | portada 51b worlds | q2003 | 7,5 | islote de dos picos y banderín verde bien; reflejo invertido de las montañas bajo el islote |
+| 2026-12-06 | portada 64 artifacts | q2004 | 9 | botella grande con tapón de cobre, aros y agua tranquila a izquierda y abajo; sin reflejo; autoaprobada |
+| 2026-12-06 | portada 49c runtime, ronda 2 | q2006 | 8,5 | tres boyas, ámbar a la derecha, aros; casi sin reflejo, queda una franja naranja pequeña bajo la boya ámbar; q2002 8 |
+| 2026-12-06 | portada 51c worlds, ronda 2 | q2007 | 7,5 | islote y banderín bien; sigue el reflejo invertido de las montañas; q2003 7,5 |
+| 2026-12-06 | og 39g models, ronda 3 | q2005 | 5,5 | atlas con una X grande en cada página y mástil también en la boya izquierda; q1991 6,5, q2001 7 |
+| 2026-12-06 | elección de la persona, 49 y 51 | q2006, q2003 | — | la persona elige q2006 (49c, 8,5) y q2003 (51b, 7,5, con reflejo) entre mis dos de cada una |
+| 2026-12-06 | elección de la persona, 38 y 39 | q1995, q1912 | — | la persona da por buena la q1995 (atlas, 8,5) como portada 38, que sustituye a q1913, y deja las boyas q1912 como OG 39 |
+| 2026-12-06 | decisión de la persona, 39 | q1995 (recorte) | — | el OG pasa a ser el atlas, recorte de la portada q1995; las boyas q1912 a aprobadas/ (ya hay muchas boyas en otras fichas) |
