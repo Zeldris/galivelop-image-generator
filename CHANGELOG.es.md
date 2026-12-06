@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- La interfaz de prueba sin servidor (`gimg/ui/mock/api-mock.js`) imita la nota y los descartes: notas coherentes con sus rasgos y con `sheetVersion`, un pedido de marca con tandas y `scoreFailed`, `POST discard-proposal`, `discardedAt` al descartar y `auto-discard`.
+
 ## [0.9.0] - 2026-12-06
 
 ### Añadido
