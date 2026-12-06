@@ -9,7 +9,7 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/mock-nota` (desde `v/0.9.1` `fc6a0e7`, 2026-12-07). Forma: trabajo → PR → `v/X.Y.Z` → PR → `main` (`AGENTS.md`); versión en curso: `v/0.9.1`. |
-| **Fase / tarea** | 0.9.1 · `mock-nota`: barrido de `gimg/ui/mock/api-mock.js` hecho (notas coherentes, `sheetVersion`, pedido de marca `marca/og` con tandas y `scoreFailed`, `POST discard-proposal`, `discardedAt` en `mark`, `auto-discard`). |
+| **Fase / tarea** | 0.9.1 · `mock-nota` hecho (CI verde en `c74967b`). En curso: leves de `nota-090` en cuatro encargos paralelos con worktree (A `worker.py`: borradores sin nota (Q-29), `sheetVersion` real, `lang`; B `grade.py`: caché de referencias, PNG corrupto, `has_frame`, `need_palette`; C `cli.py`/`orders.py`: umbral de calibración = `discardBelow` (Q-30), constante única, «sin datos», tope de `discardBelow`, `check_reason`; D `queue.py`/`server.py`: `.compose-q*` en `discarded/`, propuesta por tanda, recuperar sin archivo, reintento de `image_size`). Falta después: interfaz de descartes (`discards.js`, `api.js`, CSS, «Ninguno vale») y CHANGELOG. |
 | **Último punto estable** | `main` en `98b9059` (PR #35, 0.9.0, 2026-12-06), etiqueta `v0.9.0`. |
 | **Siguiente paso** | Siguiente bloque de 0.9.1: leves de `nota-090` en `pending.md` (fase 1, interfaz, descartes, revisión del bloque), en encargos de 4-5 puntos por archivo; luego fase 1 y PR a `v/0.9.1`. La persona calibra la nota en su máquina (`gimg grade --approved … --discarded …`). |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |

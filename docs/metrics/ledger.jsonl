@@ -1320,3 +1320,4 @@
 {"agent":"main","branch":"claude/mock-nota","cacheRead":255276,"cacheWrite":3497,"date":"2026-12-06","input":6,"model":"claude-sonnet-5-5","output":1979,"recorded":"2026-12-06T23:22:24Z","refs":[],"session":"af94fb95"}
 {"agent":"main","branch":"claude/mock-nota","cacheRead":711401,"cacheWrite":3382,"date":"2026-12-06","input":18,"model":"claude-sonnet-5-5","output":2118,"recorded":"2026-12-06T23:29:59Z","refs":[],"session":"af94fb95"}
 {"agent":"main","branch":"claude/mock-nota","cacheRead":90823,"cacheWrite":380,"date":"2026-12-06","input":2,"model":"claude-sonnet-5-5","output":205,"recorded":"2026-12-06T23:30:04Z","refs":[],"session":"af94fb95"}
+{"agent":"main","branch":"claude/mock-nota","cacheRead":651046,"cacheWrite":3547,"date":"2026-12-06","input":16,"model":"claude-sonnet-5-5","output":1904,"recorded":"2026-12-06T23:37:38Z","refs":[],"session":"af94fb95"}

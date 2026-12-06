@@ -258,14 +258,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-29
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-07
 - Question: ¿Se puntúan los borradores? Hoy puntúan, paran la tanda y se descartan.
 - Recommendation: No: los borradores no se puntúan ni cuentan como fallo de tanda
+- Answer: ok (recomendación)
+- Answered: 2026-12-07
 
 ## Q-30
 - Refs: nota-090
-- Status: open
+- Status: answered
 - Asked: 2026-12-07
 - Question: ¿Qué umbral usa la calibración de gimg grade? Hoy grade.PASS_SCORE; el descarte usa brand.discardBelow.
 - Recommendation: Sí: con --project, discardBelow del proyecto; quitar orders.DISCARD_BELOW duplicado
+- Answer: ok (recomendación)
+- Answered: 2026-12-07
