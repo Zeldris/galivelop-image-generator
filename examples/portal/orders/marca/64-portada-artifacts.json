@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/64-portada-artifacts",
+  "profile": "portada",
+  "seed": 6401,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/64-portada-artifacts-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly its place and size: one large corked glass bottle floating on its side, long rounded body, short narrow neck pointing to the left, one rolled sheet of blank paper inside. Glass and paper are off-white with fine ink grey hatching along the curve. The round stopper alone is flat warm copper #b0683a, the only copper in the picture. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea, no reflection, no dark streak or shadow. Everything else, the left third and the lower third, is only calm engraved water, unchanged. Never sky, horizon, border, text or numerals. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, warm copper #b0683a on the stopper only. No mast, no flag, no boat."
+}
