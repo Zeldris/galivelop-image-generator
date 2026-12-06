@@ -148,6 +148,6 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
 
 - Instalar: nada (Python 3.10+ solo stdlib, D6).
 - Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`.
-- **Ramas de versión (la persona, 2026-12-06):** rama de trabajo → PR → `version/X.Y.Z` (creada desde `main`) → PR →
+- **Ramas de versión (la persona, 2026-12-06):** rama de trabajo → PR → `v/X.Y.Z` (creada desde `main`) → PR →
   `main`. La fase 1 de «Antes de ir a `main`» va en cada PR de trabajo a la rama de versión; las fases 2 y 3, la
   etiqueta y el release, en el PR de la rama de versión a `main` (el gancho de PR solo vigila `main`).

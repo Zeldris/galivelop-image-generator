@@ -227,6 +227,7 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) version/<X.Y.Z>, por ejemplo version/0.9.0
 - Answer: a
 - Answered: 2026-12-06
+- Changed: 2026-12-06, la persona prefiere `v/X.Y.Z` (más corto); `version/0.9.0` borrada y el PR #34 movido a `v/0.9.0`.
 
 ## Q-26
 - Refs: nota-090
