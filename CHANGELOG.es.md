@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-06
+
 ### Añadido
 
 - `gimg grade IMAGEN... [--project P | --palette HEX,...] [--ref IMG]` puntúa de 0 a 10 (paleta con CIEDE2000, luminancia,
