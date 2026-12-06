@@ -367,6 +367,7 @@
   "cli.out.grade_summary": "  mínimo {min}, mediana {median}",
   "cli.out.grade_separates_yes": "separa: sí",
   "cli.out.grade_separates_no": "separa: no",
+  "cli.out.grade_separates_no_data": "separa: sin datos (ninguna imagen tuvo nota)",
   "error.cli.grade_no_input": "falta qué puntuar: pasa una o más imágenes, o --approved y --discarded",
   "error.grade.bad_dir": "«{path}» no es una carpeta",
   "cli.cmd.tile": "hace repetible una textura PNG sin costura (desplaza media pieza y funde la cruz) y, si se pide, saca la vista 4×4 para comprobarla",

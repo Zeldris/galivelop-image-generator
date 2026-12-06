@@ -367,6 +367,7 @@
   "cli.out.grade_summary": "  minimum {min}, median {median}",
   "cli.out.grade_separates_yes": "separates: yes",
   "cli.out.grade_separates_no": "separates: no",
+  "cli.out.grade_separates_no_data": "separates: no data (no image got a grade)",
   "error.cli.grade_no_input": "nothing to grade: pass one or more images, or --approved and --discarded",
   "error.grade.bad_dir": "\"{path}\" is not a folder",
   "cli.cmd.tile": "makes a PNG texture seamless (rolls half a piece and blends the cross) and, if asked, writes the 4x4 view to check it",

@@ -241,6 +241,22 @@ class Proposal(FailBase):
         orders.choose(P, K, PR, 1)
         self.assertEqual(orders.discard_proposal(P, K, PR)["attempts"], [])
 
+    def test_a_threshold_over_the_stop_score_falls_back_to_the_default(self):
+        self.made()
+        self.calibrate(discardBelow=queue.STOP_SCORE + 0.5)
+        self.assertEqual(orders._discard_config(P)[1], orders.DISCARD_BELOW)
+        self.calibrate(discardBelow=queue.STOP_SCORE)
+        self.assertEqual(orders._discard_config(P)[1], queue.STOP_SCORE)
+
+    def test_a_score_reason_needs_its_grade_as_text(self):
+        self.made()
+        self.assertEqual(orders.check_reason(P, {"trait": "score", "text": "2.0"}), {"trait": "score", "text": "2.0"})
+        for bad in ({"trait": "score"}, {"trait": "score", "text": "mala"}):
+            with self.assertRaises(GimgError) as cm:
+                orders.check_reason(P, bad)
+            self.assertEqual(cm.exception.code, "order.reason_invalid")
+            self.assertIn("score needs its grade", cm.exception.params["reason"])
+
     def test_a_free_order_has_no_proposal(self):
         from tests.test_batches import free
         from gimg import worker
