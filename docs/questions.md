@@ -218,3 +218,31 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) sí: una línea en .claude/gw/gw-opt-tokens.md y en /gvig-portal
 - Answer: a
 - Answered: 2026-12-06
+
+## Q-25
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-06
+- Question: Rama de versión — ¿cómo se llama? a) version/X.Y.Z b) release/X.Y.Z c) otro
+- Recommendation: a) version/<X.Y.Z>, por ejemplo version/0.9.0
+
+## Q-26
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-06
+- Question: ¿Empieza ya con la 0.9.0? a) sí: version/0.9.0 desde main; nota-090 entra por PR y la 0.9.0 va a main por otro PR b) desde la siguiente versión
+- Recommendation: a) sí: creo version/0.9.0 desde main, PR de nota-090 a ella y luego PR de version/0.9.0 a main
+
+## Q-27
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-06
+- Question: ¿Dónde va cada fase de «Antes de ir a main»? a) fase 1 en cada PR de trabajo → versión; fases 2-3, etiqueta y release en el PR versión → main b) las tres en cada PR
+- Recommendation: a) fase 1 (revisión de código) en cada PR de trabajo a la rama de versión; fases 2 y 3, etiqueta y release en el PR de versión a main
+
+## Q-28
+- Refs: nota-090
+- Status: open
+- Asked: 2026-12-06
+- Question: Retro de nota-090 (docs/records/retro-2026-12-06-nota-090.md): R1 regla de ramas de versión en AGENTS.md y propuesta al flujo; R2 propuesta a gw-orchestrate-dealer; R3 apuntar el test intermitente cuando vuelva a salir; R4 barrido mock-nota de api-mock.js en la versión siguiente; R5 borrar el worktree fusionado. a) sí a todas b) di cuáles no
+- Recommendation: a) sí a todas
