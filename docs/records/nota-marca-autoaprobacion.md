@@ -311,3 +311,6 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | portada 49b runtime | q2002 | 8 | tres boyas iguales, ámbar a la derecha, cabo y agua tranquila bien; franjas blancas de reflejo bajo cada boya (el pedido decía sin reflejo) |
 | 2026-12-06 | portada 51b worlds | q2003 | 7,5 | islote de dos picos y banderín verde bien; reflejo invertido de las montañas bajo el islote |
 | 2026-12-06 | portada 64 artifacts | q2004 | 9 | botella grande con tapón de cobre, aros y agua tranquila a izquierda y abajo; sin reflejo; autoaprobada |
+| 2026-12-06 | portada 49c runtime, ronda 2 | q2006 | 8,5 | tres boyas, ámbar a la derecha, aros; casi sin reflejo, queda una franja naranja pequeña bajo la boya ámbar; q2002 8 |
+| 2026-12-06 | portada 51c worlds, ronda 2 | q2007 | 7,5 | islote y banderín bien; sigue el reflejo invertido de las montañas; q2003 7,5 |
+| 2026-12-06 | og 39g models, ronda 3 | q2005 | 5,5 | atlas con una X grande en cada página y mástil también en la boya izquierda; q1991 6,5, q2001 7 |

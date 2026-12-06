@@ -8,11 +8,11 @@ Recogida con `/gvig-portal`. Pedido del Portal: `docs/records/pedido-generador-2
 | 59 | Icono de Terminal | cubierto por el monograma GVT del Portal (el propio pedido lo admite) y por el SVG entregado |
 | 60 | Portada de Voice Generator | elegida (q1997); por aplicar |
 | 61 | OG de Voice Generator | elegida antes (q1153); el Portal la copia |
-| 49 | Portada de Runtime | encolada #2002 (`49b-portada-runtime`, base de la tarjeta 44c, más grande) |
-| 51 | Portada de Worlds | encolada #2003 (`51b-portada-worlds`, base de la tarjeta 46d) |
-| 64 | Portada de Artifacts | encolada #2004 (`64-portada-artifacts`, base de la tarjeta 53b) |
+| 49 | Portada de Runtime | generada: q2002 8 y q2006 (49c) 8,5; presentada a la persona, mi preferida q2006 |
+| 51 | Portada de Worlds | generada: q2003 7,5 y q2007 (51c) 7,5, reflejo del islote en ambas; presentada, mi preferida q2007 |
+| 64 | Portada de Artifacts | **elegida q2004 (nota 9)**; entregada en `galivelop-artifacts/`; por aplicar en el Portal |
 | 62, 63 | ADE | fuera de esta publicación; ya entregadas (GVADE y q1994) |
-| 38, 39 | Model Atlas | el pedido las da por entregadas (q1913/q1912); las versiones `f` siguen sin decidir |
+| 38, 39 | Model Atlas | el pedido las da por entregadas (q1913/q1912). La 39f lleva tres rondas sin pasar de 7 (q1991, q2001, q2005 5,5); propongo dejar las boyas q1912 y la 38f q1995 (8,5) |
 | 50, 52, 48 | OG de Runtime, Worlds y Forge | entregadas; el Portal solo las integra |
 | OG de Artifacts | `24-og-artifacts.png` | el Portal la mira antes de usarla; sin pedido aquí |
 
