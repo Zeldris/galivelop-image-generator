@@ -297,3 +297,8 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-11-30 | icono Evaluator 36 (Portal) | q1982 | **9** | dos barras huecas y visto, trazo único limpio; salió amarillo y se pasó a #C27A1A solo en el trazo. **Autoaprobada** (`galivelop-evaluator/36-icono-gve.png` + svg) |
 | 2026-11-30 | og Evaluator 34 (Portal) | q1981 | 8 | grabado y banderola bien; franja de cielo prohibida y balanza nivelada. Rediseño 34-og-gve-b (vista cenital, inclinación reforzada), q1983 |
 | 2026-11-30 | og Evaluator 34-b (Portal) | q1983 | **9** | sin cielo, balanza inclinada a la izquierda, banderola ámbar y tercio izquierdo limpio; marco fino de papel recortado. **Autoaprobada** (`galivelop-evaluator/24-og-gve.png`; q1175 a aprobadas/) |
+| 2026-12-06 | portada 60 voz (cola Portal 12-04) | q1989 | 8,5 | campana con banderín rosa y aros bien, tercio izquierdo libre; reflejo gris bajo la boya; q1987 y q1988 murieron por el vigilante de memoria (1446 y 1365 MB libres) |
+| 2026-12-06 | og 39f models | q1991 | 6,5 | el atlas sale pequeño y con tachones azules en lugar de cartas; boyas bien, banderín magenta correcto |
+| 2026-12-06 | portada 57 terminal | q1992 | 8 | banda índigo, rayas grises sin letras y barco de papel bien; la pantalla queda plana y pegada sobre el grabado, y el índigo sale más azul que `#6C5CE7` |
+| 2026-12-06 | og 58 terminal | q1993 | 7,5 | pantalla con franja inferior sobrante y reflejo bajo la base; barco pequeño |
+| 2026-12-06 | tarjeta 63 ADE | q1994 | 8,5 | baliza con esquina cortada a 45°, banda y banderín en turquesa, tres boyas; las cuerdas siguen más allá de las boyas y una boya cae en el tercio inferior |
