@@ -103,6 +103,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
   (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
   pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.
+- **Test intermitente, otra vez (2026-12-07):** en el check de la fusión del encargo C (`d8a06cc`) falló `setUpClass (tests.test_ui_browser.BrandGallery)` con `CdpError: the browser exited (1)` en `browser.py:607 _find_ws_url` (el navegador se cerró al arrancar); repetida sola pasó (4 tests). Junto con el de 2026-12-06, el arranque del navegador de pruebas falla a veces con la suite entera.
 - **Pre-push al crear una rama en un commit de `main` (2026-12-06):** `git push origin origin/main:refs/heads/version/0.9.0`
   corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
