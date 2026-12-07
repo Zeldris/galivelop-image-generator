@@ -249,6 +249,25 @@ class MeasureTests(WriteBase):
             self.bad("GET", url, None, 500, "measure.tool_failed")
         self.assertEqual(read.call_count, 4)
 
+    def test_measure_retries_the_size_read_of_base_with_zone(self):
+        url = self.att(self.key, self.profile, 1, "/measure") + "?base=1&zone=0,0,10,10&text=%23ffffff"
+        gone = GimgError("measure.unreadable", path="x")
+        with mock.patch.object(server.measure, "image_size", side_effect=[gone, (64, 64)]) as size, \
+                mock.patch.object(server.compose, "zone_to_raw", return_value=(0, 0, 10, 10)), \
+                mock.patch.object(server.measure, "measure", return_value={"yavg": 1, "contrast": {}}):
+            self.assertEqual(self.ok("GET", url)["yavg"], 1)
+        self.assertEqual(size.call_count, 2)
+
+    def test_discard_proposal_limited_to_a_batch(self):
+        url = self.order_url(self.key, self.profile, "/discard-proposal")
+        proposal = {"enabled": True, "below": 6, "attempts": [{"id": 1, "score": 2}, {"id": 2, "score": 3}]}
+        order = {"attempts": [{"id": 1, "batch": 1}, {"id": 2, "batch": 5}]}
+        with mock.patch.object(server.orders, "discard_proposal", side_effect=lambda *a: json.loads(json.dumps(proposal))), \
+                mock.patch.object(server.orders, "get", return_value=order):
+            self.assertEqual([a["id"] for a in self.ok("GET", url + "?batch=5")["attempts"]], [2])
+            self.assertEqual(len(self.ok("GET", url)["attempts"]), 2)
+            self.bad("GET", url + "?batch=x", None, 400, "api.bad_param")
+
     def test_busy_semaphore_gives_409(self):
         url = self.att(self.key, self.profile, 1, "/measure")
         old = server.HEAVY_WAIT_S
