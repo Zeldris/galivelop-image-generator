@@ -128,6 +128,34 @@ class GradeTests(Base):
         self.assertEqual(grade.grade(rayas, refs=[rayas], traits={"engraving": 1})["score"], 10.0)
         self.assertEqual(grade.grade(lisa, refs=[rayas], traits={"engraving": 1})["score"], 0.0)
 
+    def test_las_referencias_se_miden_una_vez_por_proceso(self):
+        img, ref = self.tmp / "a.png", self.tmp / "ref.png"
+        color_png(img, "gray")
+        color_png(ref, "gray")
+        grade._REF_CACHE.clear()
+        self.addCleanup(grade._REF_CACHE.clear)
+        traits = {"luminance": 1, "engraving": 1}
+        with mock.patch.object(grade, "signalstats", wraps=grade.signalstats) as stats:
+            for _ in range(3):
+                grade.grade(img, refs=[ref], traits=traits)
+            self.assertEqual([c.args[0] for c in stats.call_args_list].count(ref), 1)
+            color_png(ref, "white", "32x32")  # another file at the same path: measured again
+            self.assertEqual(grade.grade(img, refs=[ref], traits={"luminance": 1})["score"], 0.0)
+            self.assertEqual([c.args[0] for c in stats.call_args_list].count(ref), 2)
+        old = grade.REF_CACHE_MAX
+        grade.REF_CACHE_MAX = 1
+        self.addCleanup(setattr, grade, "REF_CACHE_MAX", old)
+        grade.grade(img, refs=[ref, img], traits=traits)
+        self.assertEqual(len(grade._REF_CACHE), 1)
+
+    def test_marco_mas_ancho_que_el_alcance_no_se_ve(self):
+        """Deliberate limit of `has_frame`: from the border, a frame wider than `FRAME_REACH` is a margin."""
+        ancho = self.tmp / "ancho.png"
+        flt = "color=c=black:s=64x64,drawbox=x=20:y=20:w=24:h=24:color=white:t=fill"  # 20 px > 0.15 * 64
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", flt, "-frames:v", "1", str(ancho)], check=True)
+        self.assertEqual(grade.grade(ancho, traits={"frame": 1})["traits"][0]["value"], 1.0)
+        self.assertIn("FRAME_REACH", grade.has_frame.__doc__)
+
     def test_imagen_ilegible_es_error_con_codigo(self):
         self.assertEqual(self.code(grade.grade, self.tmp / "no.png", traits={"frame": 1}), "measure.unreadable")
 
@@ -233,6 +261,11 @@ class ProjectInputsTests(Env):
         with redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
             refs = grade.project_inputs(name, need_palette=False)[1]
         return refs, err.getvalue()
+
+    def test_without_brand_palette_the_palette_is_none_not_an_error(self):
+        self.family()
+        with redirect_stderr(io.StringIO()):
+            self.assertIsNone(grade.project_inputs("dev")[0])
 
     def test_inherited_references_resolve_in_the_owner_root(self):
         parent, child = self.family()

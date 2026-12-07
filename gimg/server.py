@@ -876,20 +876,22 @@ def attempt_measure(req):
     proj = projects.get(q["p"])
     brand = proj["config"].get("brand") or {}
     dest_zone = measure.parse_zone(zone) if base == "1" and zone is not None else None
-    with _heavy():
-        for tries in (3, 2, 1, 0):  # a discard (or its undo) can move the file between resolving it and reading it
-            try:
+    # A discard (or its undo) can move the file between resolving it and reading it: retried, but each try takes
+    # `_heavy()` on its own, so a really broken file (it fails every time, with ffmpeg's reason) never holds it between tries.
+    for tries in (3, 2, 1, 0):
+        try:
+            with _heavy():
                 if dest_zone is not None:  # F4c: the zone is in pixels of the delivered image; the raw one is measured
                     raw_size = measure.image_size(path)
                     zone = ",".join(str(v) for v in compose.zone_to_raw(_config_profile(proj["config"], q["profile"]),
                                                                         *raw_size, dest_zone))
                 result = measure.measure(path, brand.get("palette") or None, (), zone, text)
-                break
-            except GimgError as exc:
-                if exc.code not in ("measure.tool_failed", "measure.unreadable") or not tries:  # the file may be back already
-                    raise
-                time.sleep(0.05)
-                path = _guarded(lambda: find(q["p"], q["key"], q["profile"], _attempt_of(req)[1]))
+            break
+        except GimgError as exc:
+            if exc.code not in ("measure.tool_failed", "measure.unreadable") or not tries:  # the file may be back already
+                raise
+            time.sleep(0.05)
+            path = _guarded(lambda: find(q["p"], q["key"], q["profile"], _attempt_of(req)[1]))
     if dest_zone is not None:
         result["contrast"]["zone"] = list(dest_zone)
     result["image"] = attempt["id"]  # by id, never by path (D25)
