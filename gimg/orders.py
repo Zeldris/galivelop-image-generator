@@ -19,7 +19,7 @@ import random
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import brandsheet, fsutil, paths, projects, schema
+from . import brandsheet, fsutil, grade, paths, projects, schema
 from .errors import GimgError
 
 STATES = ("new", "candidate", "discarded")
@@ -34,7 +34,7 @@ DRAFT_SCALE = 0.5
 SIDE_STEP = 64
 FAILURE_LIMIT = 3  # failed batches in a row that block a brand order (``brand.failureLimit`` of the project config changes it)
 RESET_SCORE = 5  # an attempt scoring at least this puts the counter back to zero; one below it is a failure (once per batch)
-DISCARD_BELOW = 7  # a calibrar: the discard is proposed for the attempts under this grade (``brand.discardBelow`` changes it)
+DISCARD_BELOW = grade.PASS_SCORE  # a calibrar (one source with `gimg grade`): the discard is proposed for the attempts under this grade (``brand.discardBelow`` changes it)
 DISCARD_DIR = "discarded"  # a discarded attempt's files live here, inside the order folder (recoverable)
 _rng = random.SystemRandom()
 
@@ -908,7 +908,12 @@ def check_reason(project: str, reason, required: bool = False):
     if trait == "other":
         if text is None:
             raise bad("other needs a text")
-    elif trait != "score":  # "score": the reason of a discard by grade (`discard_proposed`, a failure by grade)
+    elif trait == "score":  # the reason of a discard by grade (`discard_proposed`, a failure by grade): its text is the grade
+        try:
+            float(text)
+        except (TypeError, ValueError):
+            raise bad("score needs its grade as text") from None
+    else:
         known = _reason_traits(project)
         if known is not None and trait not in known:
             raise bad("unknown trait %s" % trait)
@@ -977,8 +982,8 @@ def modify_moving(project: str, key: str, profile: str, touched, change):
 
 def set_state(project: str, key: str, profile: str, item: dict, state: str) -> None:
     """Set ``item["state"]`` (edits the attempt in place, inside `_modify`). Discarding moves its image (and the raw one) from
-    ``attempts/`` to ``discarded/`` and notes ``discardedAt``; leaving ``discarded`` moves them back. The grade, the reason and
-    the note stay in the attempt, so nothing is lost and the discard is undone by marking it again."""
+    ``attempts/`` to ``discarded/`` and notes ``discardedAt``; leaving ``discarded`` moves them back. The grade and the note stay in the attempt; the reason is not
+    touched here: `mark` removes it when the attempt leaves ``discarded`` and sets the new one when it is discarded again."""
     was = item.get("state") == "discarded"
     item["state"] = state
     if state == "discarded" and not was:
@@ -1040,7 +1045,8 @@ def _discard_config(project: str) -> tuple:
     """``(calibrated, below)`` of the project config: ``brand.gradeCalibrated`` and ``brand.discardBelow`` (`DISCARD_BELOW`)."""
     brand = projects.get(project)["config"].get("brand") or {}
     below = brand.get("discardBelow")
-    below = below if type(below) in (int, float) and 0 < below <= 10 else DISCARD_BELOW
+    from .queue import STOP_SCORE  # here: queue imports this module
+    below = below if type(below) in (int, float) and 0 < below <= STOP_SCORE else DISCARD_BELOW
     return brand.get("gradeCalibrated") is True, below
 
 

@@ -190,6 +190,25 @@ class CliTests(Base):
                                  "--lang", "es")
         self.assertIn("separa: no", out)
 
+    def test_sin_notas_dice_que_no_hay_datos(self):
+        ok = self.tmp / "ok"
+        ok.mkdir()
+        color_png(ok / "a.png", "blue")
+        _, out, _ = self.run_cli("grade", "--approved", str(ok), "--discarded", str(ok), "--lang", "es")
+        self.assertIn("separa: sin datos", out)
+        self.assertNotIn("separa: no\n", out)
+
+    def test_con_proyecto_calibra_con_su_umbral(self):
+        ok, mal = self.tmp / "ok", self.tmp / "mal"
+        ok.mkdir()
+        mal.mkdir()
+        color_png(ok / "a.png", "red")
+        color_png(mal / "b.png", "blue")  # nota 5
+        with mock.patch.object(grade, "project_inputs", return_value=(["#ff0000"], [], None)), \
+                mock.patch("gimg.orders._discard_config", return_value=(False, 4)):
+            _, out, _ = self.run_cli("grade", "--project", "p", "--approved", str(ok), "--discarded", str(mal), "--json")
+        self.assertFalse(json.loads(out)["separates"])  # 5 no queda por debajo de 4
+
     def test_sin_nada_que_puntuar(self):
         code, _, err = self.run_cli("grade", "--lang", "en")
         self.assertNotEqual(code, 0)
