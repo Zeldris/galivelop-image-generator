@@ -330,10 +330,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-37
 - Refs: P-f74xyc
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: Fondo de biblioteca 1920×620: recorte de esa misma cabecera (r3-fondo-desde-q2013.png) en vez de q2014 (6,5) o q2018 (7). a) sí; b) otro intento generado
 - Recommendation: a: sí; así fondo y cabecera son la misma escena, sin gastar GPU (la escala 1,45× apenas se nota en un fondo)
+- Answer: a
+- Answered: 2026-12-08
 
 ## Q-38
 - Refs: P-f74xyc
@@ -344,7 +346,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-39
 - Refs: P-f74xyc
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: Cápsula vertical 600×900 de GVSDealer: q2019 (piloto/gvsdealer-final/pendiente/r3-capsula-q2019-600x900.png), nota 8,5. a) aprobarla; b) otro intento con el mástil más bajo
 - Recommendation: a: aprobarla; casa con la cabecera aprobada y el azul ya es el de la marca sin retoque; el único fallo es el mástil alto
+- Answer: a
+- Answered: 2026-12-08
