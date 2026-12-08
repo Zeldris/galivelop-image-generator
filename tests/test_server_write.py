@@ -248,6 +248,55 @@ class MeasureTests(WriteBase):
         with mock.patch.object(server.measure, "measure", side_effect=gone) as read:  # a file that is really broken
             self.bad("GET", url, None, 500, "measure.tool_failed")
         self.assertEqual(read.call_count, 4)
+        held = []  # between tries `_heavy()` is free: a broken file does not block other heavy tasks for its retries
+
+        def probe(*args):
+            free = server._HEAVY.acquire(blocking=False)
+            if free:
+                server._HEAVY.release()
+            held.append(not free)
+            raise gone
+
+        with mock.patch.object(server.measure, "measure", side_effect=probe), \
+                mock.patch.object(server.time, "sleep", side_effect=lambda s: held.append(
+                    not (server._HEAVY.acquire(blocking=False) and (server._HEAVY.release() or True)))):
+            resp, payload = self.get(url)
+            self.err(resp, payload, 500, "measure.tool_failed")
+            self.assertIn(b"No such file", payload)
+        self.assertEqual(held, [True, False, True, False, True, False, True])
+
+    def test_measure_retries_the_size_read_of_base_with_zone(self):
+        url = self.att(self.key, self.profile, 1, "/measure") + "?base=1&zone=0,0,10,10&text=%23ffffff"
+        gone = GimgError("measure.unreadable", path="x")
+        with mock.patch.object(server.measure, "image_size", side_effect=[gone, (64, 64)]) as size, \
+                mock.patch.object(server.compose, "zone_to_raw", return_value=(0, 0, 10, 10)), \
+                mock.patch.object(server.measure, "measure", return_value={"yavg": 1, "contrast": {}}):
+            self.assertEqual(self.ok("GET", url)["yavg"], 1)
+        self.assertEqual(size.call_count, 2)
+
+    def test_discard_proposal_limited_to_a_batch(self):
+        url = self.order_url(self.key, self.profile, "/discard-proposal")
+        proposal = {"enabled": True, "below": 6, "attempts": []}
+        with mock.patch.object(server.orders, "discard_proposal", return_value=proposal) as listed:
+            self.assertEqual(self.ok("GET", url + "?batch=5"), proposal)
+            self.assertEqual(listed.call_args.kwargs, {"batch": 5})
+            self.ok("GET", url)
+            self.assertEqual(listed.call_args.kwargs, {"batch": None})
+            self.bad("GET", url + "?batch=x", None, 400, "api.bad_param")
+
+    def test_discard_proposal_applied_to_a_batch(self):
+        url = self.order_url(self.key, self.profile, "/discard-proposal")
+        done = {"enabled": True, "below": 6, "attempts": []}
+        with mock.patch.object(server.orders, "discard_proposed", return_value=done) as applied:
+            self.assertEqual(self.ok("POST", url, {"batch": 5}), done)
+            self.assertEqual(applied.call_args.kwargs, {"batch": 5})
+            self.ok("POST", url, {})
+            self.assertEqual(applied.call_args.kwargs, {"batch": None})
+            for bad in ({"batch": "5"}, {"batch": True}, {"batch": 1.5}, {"other": 1}):
+                with self.subTest(body=bad):
+                    error = self.bad("POST", url, bad, 400, "api.bad_param")
+                    self.assertIn(next(iter(bad)), json.dumps(error))
+            self.assertEqual(applied.call_count, 2)
 
     def test_busy_semaphore_gives_409(self):
         url = self.att(self.key, self.profile, 1, "/measure")

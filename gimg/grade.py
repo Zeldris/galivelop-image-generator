@@ -14,8 +14,11 @@ reference trait (`ANCHORED`) was measured with weight > 0; otherwise ``None`` (`
 """
 from __future__ import annotations
 
+import os
 import statistics
 import sys
+import threading
+from collections import OrderedDict
 
 from . import measure
 from .measure import image_size, parse_hex, pixels, rgb_lab, signalstats
@@ -36,6 +39,28 @@ PASS_SCORE = 7.0     # a calibrar: grade from which an image counts as good (app
 
 TRAITS = ("palette", "luminance", "saturation", "frame", "engraving")
 ANCHORED = ("palette", "luminance", "saturation", "engraving")  # measured against the brand
+
+REF_CACHE_MAX = 64   # references whose measure is kept in memory (the sheet's are measured once per process, not per attempt)
+_REF_CACHE: OrderedDict = OrderedDict()
+_REF_LOCK = threading.Lock()
+
+
+def _ref_measure(path, what) -> object:
+    """`what` (``"stats"``: `signalstats`; ``"edges"``: `edge_density`) of reference `path`, cached by path, mtime and
+    size (a changed file is measured again), at most `REF_CACHE_MAX` entries, least recently used out first."""
+    measure._check_file(path)  # measure.unreadable, not FileNotFoundError, for a missing reference
+    st = os.stat(path)
+    key = (os.path.abspath(path), st.st_mtime_ns, st.st_size, what)
+    with _REF_LOCK:
+        if key in _REF_CACHE:
+            _REF_CACHE.move_to_end(key)
+            return _REF_CACHE[key]
+    value = signalstats(path) if what == "stats" else edge_density(*_grid(path))
+    with _REF_LOCK:
+        _REF_CACHE[key] = value
+        while len(_REF_CACHE) > REF_CACHE_MAX:
+            _REF_CACHE.popitem(last=False)
+    return value
 
 
 def ciede2000(lab1, lab2) -> float:
@@ -106,6 +131,8 @@ def _grid(path) -> tuple:
 
 
 def has_frame(rows, w, h) -> bool:
+    """Whether the luma grid has a frame. Deliberate limit: a frame wider than `FRAME_REACH` of a side is NOT seen,
+    since from the border it looks the same as a flat background with a margin around the drawing (which is no frame)."""
     bx, by = max(1, round(w * FRAME_BAND)), max(1, round(h * FRAME_BAND))
     if w <= 2 * bx or h <= 2 * by:
         return False
@@ -140,17 +167,14 @@ def _near(value, target, tol) -> float:
     return 1 - min(1.0, abs(value - target) / tol)
 
 
-def project_inputs(name, palette=None, refs=None, need_palette=True, lang=None) -> tuple:
+def project_inputs(name, palette=None, refs=None, lang=None) -> tuple:
     """``(palette, refs, traits)`` for grading against project `name`: the given `palette` and `refs` first, then the
-    project's ``brand.palette`` (missing: an error, unless `need_palette` is false) and the ``acceptance`` of its sheet (traits, references inside the project that owns them; a missing one is warned about on stderr)."""
+    project's ``brand.palette`` (missing: ``None``, the trait goes unmeasured) and the ``acceptance`` of its sheet (traits, references inside the project that owns them; a missing one is warned about on stderr)."""
     from . import brandsheet, i18n, paths, projects
-    from .errors import GimgError
     project = projects.get(name)
     refs = list(refs or ())
     brand_cfg = project["config"].get("brand") or {}
     if palette is None:
-        if need_palette and not brand_cfg.get("palette"):
-            raise GimgError("measure.no_brand_palette", name=name)
         palette = brand_cfg.get("palette") or None
     traits = None
     if brand_cfg.get("sheet"):
@@ -178,7 +202,7 @@ def grade(image, palette=None, refs=(), traits=None) -> dict:
 
     def ref_stats():
         if "ref" not in cache:
-            cache["ref"] = [signalstats(r) for r in refs]
+            cache["ref"] = [_ref_measure(r, "stats") for r in refs]
         return cache["ref"]
 
     def grid():
@@ -197,7 +221,7 @@ def grade(image, palette=None, refs=(), traits=None) -> dict:
         elif tid == "frame":
             value = 0.0 if has_frame(*grid()) else 1.0
         elif tid == "engraving" and refs:
-            target = statistics.median(edge_density(*_grid(r)) for r in refs)
+            target = statistics.median(_ref_measure(r, "edges") for r in refs)
             value = _near(edge_density(*grid()), target, EDGE_TOL)
         if value is None:
             unmeasured.append(tid)

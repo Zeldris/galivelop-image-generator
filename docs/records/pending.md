@@ -4,13 +4,32 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Mensajes gvsd (enviados 2026-12-08, revisión de `docs/proposals/` y `pending.md`):** respuestas en `gvsd inbox`;
+  comprobar cada Entrega y `gvsd close <id>`. Al flujo (`gw`): `P-7t0fym` `tests-for.py --run` sin `tests/__init__.py`
+  (parche en `tests/test_cli.py`), `P-p25ncy` `check.py` de Reddit `u/`, `P-mv3kem` operación de imagen en
+  `log-format.md` (D26), `P-hwwzdk` pre-push de rama nueva en un commit de `main`, `P-gr64sv` `apply.py --update` y
+  `gw-update` (retro 2026-12-08). Portal: `P-w9kr3m` OG de Developer q1756, `P-t07fgf` ADE icono 62c y tarjeta q1994,
+  `A-c2z61p` `gv-logo.svg` prototipo. Hojas de marca: `P-x0cnq8` developer, `P-b55kqz` voice-generator, `P-00hahv`
+  workflow, `P-3vsnvr` evaluator (recopiar con `#6b7509`). World-Maker-Fantasy: `P-qj8m1p` UX-41 restantes, favicon y
+  og:image, `P-7k6wsx` mapa de Helek (MAP-19), `P-ww0pzr` front del generador, `A-r34134` sombras de `mundo.json` y
+  paleta. Instalador: `P-10aj8n` INS-56 e INS-58 (E14, I2 e I4 sin entregar). Familia nueva (acento y motivo):
+  `A-mf1a55` artifacts, `A-yda2v3` forge, `A-789j3r` models, `A-z20xb7` runtime, `A-k75wh4` watch, `A-cxabfh` worlds,
+  `A-xb3w7c` client-catcher. toVeriAI: `P-82621v` (VeriNews_AI dado de alta como `verinews`, confirmado por la persona).
+  Sin enviar: las piezas de `piloto/tarkor-final/pendiente/` cuando la persona las apruebe (otro mensaje a WMF).
+  Ya hechos en su destino, quitados de aquí: gw-worker en barridos (E68), retro 11-16 P1/P4, stash de
+  `red-without-fix.sh` (D98), retros del 2026-10-25 (hechas o rechazadas por el flujo el 2026-11-03), autor del agente
+  (E41/E55); retro 11-16 P2 (ledger fuera del árbol) recogida en el flujo como E79/E127.
 - **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
   (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
-- **Leves de la fase 1 de `nota-090` (2026-12-05):** `grade.py` vuelve a medir todas las referencias de la hoja en cada
-  intento; el temporal `.compose-q*` de un intento descartado mientras se montaba queda en `discarded/` si el
-  trabajador muere (`queue._clean_pending` solo mira `attempts/`); la medida de un PNG corrupto reintenta con ffmpeg
-  cuatro veces con `_heavy()` tomado; `tests/test_worker_grade.py:75` se llama al revés de lo que pasa; el trabajador
-  no tiene prueba de humo con `grade` y ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH`.
+- **Leves de la fase 1 de `nota-090` que siguen (2026-12-05):** el trabajador no tiene prueba de humo con `grade` y
+  ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH` (limitación documentada).
+- **Leves de la fase 1 de `mock-nota` (2026-12-08):** (a) en una tanda `scoreFailed` la interfaz quita «Ninguno vale»
+  pero `fail_batch` la sigue aceptando y `reset_on_score` puede borrar luego el fallo: decidir si el servidor la
+  rechaza o vuelve el botón; (b) Q-29 a medias: `orders._fail_whole_batch` (en `mark`), `failures.fail_batch` y
+  «Ninguno vale» no saltan los borradores, y tres tandas de borradores descartadas bloquean el pedido;
+  (c) `worker._grade_attempt` resuelve la hoja dos veces (rasgos de v1 con `sheetVersion` v2 si se guarda en medio);
+  (d) la calibración de `gimg grade` con `--json` da `separates: false` en vez de `null` cuando no hay datos; (e) el mock acepta
+  `?batch=-1` y el servidor no (`/^\d{1,9}$/`).
 - **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
   persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
   separa solo avisa; versión de la medida guardada con cada nota.
@@ -18,51 +37,36 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
-- **Descartes en la interfaz (`nota-090`, 2026-12-05):** el mock (`api-mock.js`) no tiene pedido de marca ni tandas, ni
-  `POST` de `discard-proposal`, ni `discardedAt` en `mark`, ni `auto-discard`; sin `red-without-fix` de `BrandDiscards`;
-  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
-  tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
-  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. Servidor: `discard-proposal`
-  no filtra por tanda, recuperar con el archivo perdido no da error y el intento no guarda el estado previo al descarte.
-- **Leves de la interfaz de la nota (2026-12-05):** `api-mock.js:73` el intento 2 dice 8,1 y sus rasgos dan 9,3; el mock
-  no trae `scoreFailed` ni `sheetVersion`; «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
+- **Descartes en la interfaz (`nota-090`, 2026-12-05):** sin `red-without-fix` de `BrandDiscards`;
+  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`;
+  `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
+  `document` al cargarse y rompe la sonda de node). El intento no guarda el estado previo al descarte.
+- **Leves de la interfaz de la nota (2026-12-05):** si el proceso muere
   entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
 - **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
   el patrón en su propia orden.
-- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** `cli.py` calibra con `grade.PASS_SCORE` y el descarte usa
-  `brand.discardBelow` (el 7 está además en `orders.DISCARD_BELOW`; con `--project` debería usarse `discardBelow`); la
-  docstring de `orders.set_state` y el CHANGELOG dicen que el motivo se conserva al restaurar y `mark` lo borra;
-  `orders.check_reason` acepta `trait: score` del cliente sin texto o con texto no numérico (la interfaz lo muestra como
-  «nota baja» y el texto desaparece); `worker.py`: `score.sheetVersion` copia la del intento aunque se puntúa con la hoja
-  actual, los borradores también
-  puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
-  movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
-  la calibración imprime «separa: no» cuando nada tuvo nota; el camino `need_palette=True` de `grade.py` no se usa;
-  los textos de `gimg grade` dicen «nota sin nota»; un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
+- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** los textos de `gimg grade` dicen «nota sin nota»;
+  un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
   de la hoja (y sin referencias queda sin nota); parte de `HostilePaths` (`tests/test_discard.py`) no llega a la guardia
   D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
   ni `modify_moving`.
 - **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
 - **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59 aprobado; 62 es GVADE (62c, aprobado); GVA pasa a Artifacts; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
-- **Al flujo (retro del 2026-11-17 «barrido-color», P1, aprobada):** `gw-selector` y el gancho de inicio señalan `gw-worker` para barridos y arreglos de revisión (la regla del 2026-11-16 se rompió otra vez).
-- **`tests-for.py --run` sin `tests/__init__.py` (2026-11-16):** `test-run.py` descubre con `top_level_dir=tests`, así que no se importa `tests/__init__.py` y `GIMG_AUTOSTART=0` no se fija: `ComposeCliTests` y `FullCycleTests` fallan con el aviso `service_failed` y dejan un `gimg serve` vivo. El check completo pasa. Parcheado en `tests/test_cli.py` (fija `GIMG_AUTOSTART=0` al importarse); el arreglo general, en el flujo (`.claude/gw/scripts/`, necesita permiso) o con un `testMap.command` del proyecto que use `-t .`.
-- **Al flujo (retro del 2026-11-16, P1, P2, P4, aprobadas):** comprobar filas de la tabla de estado; registro de tokens
   en un archivo ignorado volcado en el `pre-commit`; dos líneas en el encargo de `gw-orchestrate-dealer`. Detalle en
   `docs/records/retro-2026-11-16-barrido-b.md`, «For Galivelop-workflow».
 - **Leves de la fase 1 de la sexta tanda (2026-11-15):** `tile`: la copia que no se pudo borrar, en ejecuciones siguientes, `recover_backups` la da por «puede ser el original», contradiciendo el aviso anterior (el estado no queda en el nombre); `brand`: un `fill` explícito en un `<line>` sigue contando como color (aplanado de más); `trace`: `min_island` sigue en píxeles reducidos, así que con reducción una forma pequeña de un color se pierde aunque el trazo no salga vacío (dividir siempre por factor² deja de quitar motas: descartado).
 - **Leves de las tandas 1-5 de `ccr-85e9d14e-zt7p8b` (2026-11-13/14):** los abiertos, en `docs/records/leves-ccr-85e9d14e-zt7p8b.md` («Tandas 1-5»); la próxima tanda los elige de ahí.
 - **Huecos de `gimg` vistos en `hojas-repos` (2026-11-12):** todos hechos en `ccr-85e9d14e-zt7p8b` (`system --mono` y `--margin`, espaciado 0,01; perfiles nuevos; `gimg export` a WebP, ICO y BMP con `--crop`/`--anchor`; `measure --family`; `brand square`) salvo Big Shoulders Display sin `.ttf` en el equipo (depende del equipo de la persona). Aviso: `red-without-fix.sh` usa el stash compartido y, con varios worktrees a la vez, uno puede recoger el stash de otro (pasó el 2026-11-13, otra vez con dos subagentes: cada uno recogió el stash del otro; recuperado, nada perdido). Proponer al flujo que use `git worktree`/copia temporal en vez de `git stash`, o `--fix-at HEAD` por omisión.
-- **`examples/` de developer y workflow** siguen con la identidad anterior (paleta, perfiles FLUX; `tests/test_examples.py` l.312 fija el lockup `b` de workflow); r10 de image-generator rompería `tests/test_ui.py` l.564-597 y `tests/test_brand_assets.py` l.58 al aplicarse.
+- **`examples/` de developer y workflow** siguen con la identidad anterior (paleta, perfiles FLUX; `tests/test_examples.py` l.312 fija el lockup `b` de workflow).
 
 - **Hueco de `gimg brand trace` (2026-11-11, `portal-marca`):** hecho en `42e7c02` (tinta = todo menos el papel; líneas de 1 px con `_thin`); quedan los leves de la tercera tanda.
-- **`portal-marca` (2026-11-10):** el generador de Tarkor y gimg comparten Ollama y GPU y cada uno aborta si el otro corre; antes de generar, `curl localhost:11434/api/ps`, `free -m`, `pgrep -x sd-cli`; nunca `LIBERAR_OLLAMA=1` (descarga el narrador del juego). Avisar al Portal: el encabezado de su `docs/marca.md` (l.3-4) aún dice «pendiente de elegir tipografía».
+- **`portal-marca` (2026-11-10):** el generador de Tarkor y gimg comparten Ollama y GPU y cada uno aborta si el otro corre; antes de generar, `curl localhost:11434/api/ps`, `free -m`, `pgrep -x sd-cli`; nunca `LIBERAR_OLLAMA=1` (descarga el narrador del juego).
 - **Archivado (2026-11-16):** los detalles de `portal-marca` del 2026-11-10 (ronda FLUX, mapa de Helek, emblema plano, `brand lockup/system`, leves de la hoja de Tarkor y de `gimg/brand.py`) en [handoff-archive.md](records/handoff-archive.md), «portal-marca (2026-11-10)».
-- **`check.py` de `gw-media-content` y los perfiles de Reddit (2026-11-05):** una pieza publicada en `u/<persona>` no pasa («Subreddit:» exige `r/<nombre>` y bloque de reglas); que acepte `u/<nombre>` sin reglas. Es del flujo: proponerlo allí.
 - **Archivado (2026-11-16):** 3 elemento(s) de versiones ya publicadas (≤ 0.5.0) en [handoff-archive.md](records/handoff-archive.md)
 - **Releases en GitHub** (pedido de la persona del 2026-11-05, `docs/plan.md` tras la tabla de fases): v0.1.0, v0.3.0 y v0.4.0 hechas (v0.4.0 a mano: ver `release-install`); las siguientes, con `releases.py bump` y la etiqueta (`release.yml`) (`python3 releases.py check` en cada cierre de fase).
 - **Tras r7 (pedido de la persona del 2026-11-04):** (a) y (b) hechas el 2026-11-05 (hojas r8, D39); (c) hecha el 2026-11-11 en `claude/marca-r9` (D38 en la hoja de estilo, los README, `cli.description` y la interfaz; los textos de `examples/galivelop-image-generator` no nombran el producto).
-- **Tras aplicar las hojas (2026-11-04), lo que queda:** (a) prompts por rehacer en la próxima ronda: Tarkor `estilo.txt`, `r2-hex/palabras/material` y `r5-*` sin `sun` ni «muted» (`r2-luz.txt` candidato a `estilo.txt`), `r5-cuadrado`/`r5-vertical` con la mitad inferior; developer `og.txt`/`r5-cabecera.txt` con la mitad inferior y «departs from»; (b) piloto: alinear `caja_zona` de `componer.py` y `piezas.json` con la zona de cada hoja (Portal 55 % frente a 1/2; toVeriAI `og` arriba 1/3), subtítulo de voice-generator (67 car.) y volver a medir su og; (c) `icon`, y `compose` con logos para voice-generator y developer (los otros 5, hechos el 2026-11-04); con gimg, `GIMG_CONFIG_HOME=~/.config/gimg GIMG_DATA_HOME=~/.local/share/gimg` desde el sandbox de VS Code; (d) el validador (`gimg doctor --project`) con las comprobaciones 5, 8, 9 y 11 nuevas de la plantilla; (e) propuestas a otros repos (`docs/proposals/`): toVeriAI (og:image, PNG «VeriNews», ShareCard), WMF (`Palette:`), Instalador de Tarkor (icono), Portal (`generar-marca.mjs`, `#2F7A55`); (f) revisar la hoja del Portal cuando su ADR 0002 llegue a `main`; (g) Portal: trazo del logo `#EAF4FA` en los SVG; (h) hecho el 2026-11-10 (`docs/marcas/README.md` y `docs/plan.md` remiten a `tarkor/hoja.md`); (i) hecho el 2026-11-10: el flaky de `test_second_worker_refused_other_process` venía de que `_single_worker` se rendía ante un sondeo `LOCK_SH` de `_no_worker`; ahora espera mientras solo haya sondeos (`_only_probes`, test en `tests/test_service.py` `Races`). `service._single_instance` tiene el mismo patrón sin tocar: va con el `fsutil` común.
+- **Tras aplicar las hojas (2026-11-04), lo que queda:** (a) prompts por rehacer en la próxima ronda: Tarkor `estilo.txt`, `r2-hex/palabras/material` y `r5-*` sin `sun` ni «muted» (`r2-luz.txt` candidato a `estilo.txt`), `r5-cuadrado`/`r5-vertical` con la mitad inferior; developer `og.txt`/`r5-cabecera.txt` con la mitad inferior y «departs from»; (b) piloto: alinear `caja_zona` de `componer.py` y `piezas.json` con la zona de cada hoja (Portal 55 % frente a 1/2; toVeriAI `og` arriba 1/3), subtítulo de voice-generator (67 car.) y volver a medir su og; (c) `icon`, y `compose` con logos para voice-generator y developer (los otros 5, hechos el 2026-11-04); con gimg, `GIMG_CONFIG_HOME=~/.config/gimg GIMG_DATA_HOME=~/.local/share/gimg` desde el sandbox de VS Code; (d) el validador (`gimg doctor --project`) con las comprobaciones 5, 8, 9 y 11 nuevas de la plantilla; (e) propuestas a otros repos: enviadas por gvsd el 2026-12-08 (ver «Mensajes gvsd»), salvo toVeriAI; (f) y (g) hechas u obsoletas (2026-12-08); (h) hecho el 2026-11-10 (`docs/marcas/README.md` y `docs/plan.md` remiten a `tarkor/hoja.md`); (i) hecho el 2026-11-10: el flaky de `test_second_worker_refused_other_process` venía de que `_single_worker` se rendía ante un sondeo `LOCK_SH` de `_no_worker`; ahora espera mientras solo haya sondeos (`_only_probes`, test en `tests/test_service.py` `Races`). `service._single_instance` tiene el mismo patrón sin tocar: va con el `fsutil` común.
 - **LoRA de Tarkor (lectura del 2026-11-04, `docs/records/lectura-2026-11-04-tarkor.md`):** propuestas 1-7 **aprobadas por la persona el 2026-11-04** y repartidas en `docs/plan.md` (F2.10: hojas de contactos y aviso de `maxVram` en `doctor`; F2.11: huella de la LUT, sin LoRA; F2.12: `master-1039`; F5: LoRA en el perfil; proceso: revisión por paso y a `main` por bloques). Hojas y aviso se hacen antes de revisar r2.
 - **Hoja de estilo mínima por proyecto (pedido de la persona del 2026-11-04, fila F2.12 de `docs/plan.md`):** borrador hecho (`docs/marcas/plantilla-hoja-de-estilo.md`, Fable, revisado): 18 filas obligatorias, lista de 14 comprobaciones (7 sin validar aún) y 11 huecos del perfil (sección 15). Presentado a la persona el 2026-11-04, pendiente de su visto bueno. Caso real hecho: `docs/marcas/galivelop-image-generator/hoja.md` (15 obligatorios del repo, 3 **[P]**), con 17 cambios propuestos a la plantilla al final, pendientes de la persona; falta decidir dónde vive el validador (`gimg doctor --project` o script del piloto) antes de r5. Hechos `gimg sheet` (hoja de contactos con rótulos vía rsvg-convert; el ffmpeg de la Deck no trae `drawtext`) y el aviso `doctor.vram` (umbral 2 GB, el de `steam-deck.json`), 950 tests; las rondas se revisan con `gimg sheet`.
 - **Carpeta de datos en flatpak (resuelto en F2.5, `49e6176`):** VS Code en flatpak fija `XDG_DATA_HOME=~/.var/app/…`, y `gimg` desde su terminal usaría otra carpeta de datos que desde una terminal normal (`docs/records/contenido/r0-humo.md`). Decidido: no se ignora el XDG; `gimg doctor` lo avisa y dice que se fije `GIMG_DATA_HOME`/`GIMG_CONFIG_HOME` (mandan sobre XDG). Visto en la Deck el 2026-10-27: el aviso sale y, con las dos variables, instalación y datos van a `~/.local/share/gimg` y `~/.config/gimg`.
@@ -87,28 +91,19 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   del zip `master-1000-95ff762` de stable-diffusion.cpp y de los modelos de `installDefault` desde Hugging Face: ninguna
   descarga se ha probado, solo con fakes) y `gimg doctor --verify` en verde. Si `instalar.sh` ya encuentra el motor y los
   modelos de WMF-imagenes, `--models-from` evita bajarlos otra vez.
-- **Flujo:** `red-without-fix.sh` falla con «cannot stash» si antes se hizo `git add -N` de archivos nuevos (funciona
-  sin añadirlos); proponerlo al flujo con el resto (`gw-harvest`).
 - **Cuando la persona avise:** revisar las actualizaciones de Tarkor (otro repo) sobre su generador de imágenes: lo lee
   un subagente `Explore` que devuelve un resumen con rutas (`gw-orchestrate-dealer`); desde aquí no se modifica.
-- Proponer al flujo (`gw-harvest`) lo de `docs/records/retro-2026-10-25-diseno.md` (R1-R4, R7) y de
-  `docs/records/retro-2026-10-25-f0.md` (R1, R3, R4); el hallazgo
-  MEDIO de R7 (claves pegadas a una letra en `pre-commit`) conviene arreglarlo antes de publicar la 0.4.0.
-- Proponer al flujo (`gw-harvest`) R3a y R3b de `docs/records/retro-2026-10-25-f1.md`.
-- Proponer al flujo (`gw-harvest`) una operación de imagen en el `log-format.md` de `gw-opt-ai` (D26).
 - 0.8.0 paso 1 (`860a79f`), leve: «Pasar a imagen libre» (`orders.plan_attempt`) deja `piece`, `subject`, `cleanZone` y `sheetVersion` en un pedido ya libre; sirven para «Convertir en pieza de marca», pero la interfaz no debe leerlos como vigentes.
 - 0.8.1 (revisión del bloque), observaciones no bloqueantes: `failures.held_entry` lee registro y configuración por cada entrada de marca en cola en cada sondeo; `orders.apply_changes` sobre un pedido ya pasado a libre encola con el prompt de la petición y el pedido conserva el primero (fijado por un test: confirmar que se quiere); `queue._record` deja la nota de ampliación apuntando a un id reutilizable si `note_extension` falla; `retouch-panel.js:189-192` «Variar» sin encolar no avisa y deja la semilla avanzada.
 - 0.8.1 (revisión del bloque), leve probable: `troubleshoot.js:91` cada repintado recrea el `span[role=status]` del contador y el lector de pantalla puede no anunciar el cambio de filtro; un único elemento de estado fuera de `body`. Observaciones: `queue.py:316`, si falla la escritura de la cola no se deshace lo que `apply_changes` guardó en el pedido (anterior); `docs/records/bases-cola-portal-2026-12-04.py:4` deja la carpeta `mkdtemp` y escribe el pedido aunque no valide.
 - De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
 - **Ramas viejas sin fusionar `main` (2026-11-15):** `f4e-piezas` (contiene `claude/ui5-retoque` y `claude/f4e2c-texto`) y `fix-editor-escala-y` (contiene `claude/ui9-talla-mando`) llevan 40-75 commits propios sin equivalente en `main` y chocan en 16-19 archivos de la interfaz y el editor por los dos lados: no se fusionaron, decide la persona. `piloto-imagenes` y `release-install` (1 commit cada una, ya superadas) chocan en un archivo; `claude/gimg-overlay` ya está en `hojas-repos`.
 - **gw-opt-ai del 14-11 (aprobadas, sin aplicar):** P1 perfil `icono` del Portal a 768² con prueba previa, y P2 tope de portadas 1344×768 (p95 ≤ 630 s); detalle en `.claude/gw/gw-opt-ai.md` («Ya en marcha»). Aplicar cuando la persona lo diga, no a mitad de la cola actual.
-- **`mock-nota` (retro de `nota-090`, R4, para la versión siguiente):** barrido de `gimg/web/api-mock.js`: el intento 2
-  dice 8,1 y sus rasgos dan 9,3; sin `scoreFailed` ni `sheetVersion`; sin pedido de marca ni tandas, `POST
-  discard-proposal`, `discardedAt` en `mark` ni `auto-discard`.
 - **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
   (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
   pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.
-- **Pre-push al crear una rama en un commit de `main` (2026-12-06):** `git push origin origin/main:refs/heads/version/0.9.0`
+- **Test intermitente, otra vez (2026-12-07):** en el check de la fusión del encargo C (`d8a06cc`) falló `setUpClass (tests.test_ui_browser.BrandGallery)` con `CdpError: the browser exited (1)` en `browser.py:607 _find_ws_url` (el navegador se cerró al arrancar); repetida sola pasó (4 tests). Junto con el de 2026-12-06, el arranque del navegador de pruebas falla a veces con la suite entera.
+- **Pre-push al crear una rama en un commit de `main` (2026-12-06):** `git push origin origin/main:refs/heads/version/0.9.0` Enviado al flujo: `P-hwwzdk` (2026-12-08).
   corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
   crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.

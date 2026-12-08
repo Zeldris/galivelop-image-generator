@@ -9,7 +9,7 @@
 
 import { h, when } from '../dom.js';
 import { t, lang } from '../i18n.js';
-import { get, post, paths, describeError, ApiError } from '../api.js';
+import { api, paths, describeError, ApiError } from '../api.js';
 import { reasonsText } from './brand-order.js';
 import { imageVersion } from './attempt-util.js';
 import { isTyping, oneKeyEnabled } from './shortcuts.js';
@@ -88,11 +88,12 @@ export function proposedIds(proposal) {
   return new Set(proposal && proposal.enabled ? (proposal.attempts || []).map((x) => x.id) : []);
 }
 
-/** Lo que la cabecera de una tanda añade: «N bajo el umbral» (`mine`, los de esa tanda) y, si `total`, «Descartar los N». */
-export function proposalActions(mine, total, onApply) {
+/** Lo que la cabecera de una tanda añade cuando tiene propuestos: «N bajo el umbral» y «Descartar los N», los dos con
+    `mine` (los de esa tanda); `onApply` descarta solo los de esa tanda (POST …/discard-proposal con `{batch}`). */
+export function proposalActions(mine, onApply) {
   if (!mine) return [];
   return [h('span.chip.chip-warn', { data: { slot: 'proposal-count' } }, t('ui.proposal.below', { n: mine })),
-    total ? h('button.btn', { type: 'button', data: { slot: 'proposal-apply' }, onclick: onApply }, t('ui.proposal.apply', { n: total })) : null].filter(Boolean);
+    h('button.btn', { type: 'button', data: { slot: 'proposal-apply' }, onclick: onApply }, t('ui.proposal.apply', { n: mine }))];
 }
 
 /** El distintivo «Descarte propuesto» de una tarjeta de intento. */
@@ -100,11 +101,6 @@ export function markProposed(card, on) {
   if (on) (card.querySelector('.badges') || card).append(h('span.chip.chip-warn', { data: { slot: 'proposed' } }, t('ui.proposal.badge')));
   return card;
 }
-
-/** POST …/discard-proposal: descarta lo propuesto y devuelve `{enabled, below, attempts}` con lo descartado. */
-export const applyProposal = (p, profile, key) => post(`${paths.order(p, profile, key)}/discard-proposal`, {});
-
-const autoDiscardPath = (p) => `/api/projects/${encodeURIComponent(p)}/auto-discard`;
 
 /** El interruptor del descarte automático del proyecto, añadido a la ficha `card`. Deshabilitado, con el motivo, mientras
     la nota no esté calibrada (`calibrated: false`, o el 409 `brand.not_calibrated` al encenderlo). */
@@ -121,14 +117,14 @@ export function withAutoDiscard(card, project) {
   input.addEventListener('change', async () => {
     const want = input.checked;
     input.disabled = true;
-    try { show(await post(autoDiscardPath(project), { enabled: want })); } catch (e) {
+    try { show(await api.setAutoDiscard(project, want)); } catch (e) {
       if (e instanceof ApiError && e.code === 'brand.not_calibrated') { notCalibrated(); return; }
       input.checked = !want;
       input.disabled = false;
       toastError(describeError(e, t));
     }
   });
-  get(autoDiscardPath(project)).then(show, (e) => { why.textContent = describeError(e, t); });
+  api.autoDiscard(project).then(show, (e) => { why.textContent = describeError(e, t); });
   card.append(h('div.stack', { data: { slot: 'auto-discard-box' } }, h('label.check', {}, input, h('span', {}, t('ui.autoDiscard.label'))), why));
   return card;
 }

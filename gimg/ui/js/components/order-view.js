@@ -20,7 +20,7 @@ import { toast, toastError, toastOk } from './toast.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
-import { discardsSection, proposedIds, proposalActions, markProposed, applyProposal } from './discards.js';
+import { discardsSection, proposedIds, proposalActions, markProposed } from './discards.js';
 import { batchSpecOf, modeBadge, isBrand, isBlocked, blockedReason, failureMarker, failureNotice, modeChangeNotice } from './brand-order.js';
 
 const PENDING = ['queued', 'running'];
@@ -123,8 +123,9 @@ export async function orderView(host, route) {
       const back = gallery.querySelector(`[data-attempt="${a.id}"]`);
       if (back && !host.contains(document.activeElement)) back.focus(); // el foco sigue a la tarjeta recuperada
     },
-    applyProposal: guard(async () => {
-      const res = await applyProposal(project, profile, key);
+    /** «Descartar los N» de una tanda: solo los propuestos de esa tanda (`batch`, el id de su primera entrada). */
+    applyProposal: guard(async (batch) => {
+      const res = await api.applyDiscardProposal(project, profile, key, batch);
       toastOk(t('ui.proposal.done', { n: res && res.attempts ? res.attempts.length : 0 }));
       await reload();
     }),
@@ -338,7 +339,6 @@ export async function orderView(host, route) {
     const loose = ctx.loose || [];
     const wanted = [];
     const proposed = proposedIds(ctx.proposal);
-    let offered = false; // «Descartar los N» ya está en una cabecera
     // los descartados salen de la galería y van a su sección plegada, al final (§2.4), el más reciente primero
     const discarded = attempts.filter((a) => a.state === 'discarded' && a.id !== order.chosen)
       .sort((a, b) => String(b.discardedAt || '').localeCompare(String(a.discardedAt || '')) || b.id - a.id);
@@ -357,17 +357,15 @@ export async function orderView(host, route) {
       if (sec.id !== null) {
         const head = { id: sec.id, rec: sec.rec, n: sec.n, attempts: sec.attempts, pending: sec.loose.filter((e) => PENDING.includes(e.state)).length };
         // «Ninguno vale»: solo en una tanda de un pedido de marca ya terminada (con intentos, sin entradas en la cola), aún no fallada
-        // y sin la elegida (el servidor da `order.discard_chosen`)
-        const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !head.pending && sec.attempts.length > 0
+        // (ni a mano, `failed`, ni por nota, `scoreFailed`) y sin la elegida (el servidor da `order.discard_chosen`)
+        const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !sec.rec.scoreFailed && !head.pending && sec.attempts.length > 0
           && !sec.attempts.some((a) => a.id === order.chosen);
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
-        // descarte propuesto (§2.4): cuántos de la tanda están bajo el umbral; «Descartar los N» va una sola vez, en la
-        // primera tanda que tenga alguno, con el total del pedido (el servidor descarta todos los propuestos a la vez)
+        // descarte propuesto (§2.4): cuántos de la tanda están bajo el umbral y «Descartar los N» de esa tanda (el servidor
+        // descarta solo los propuestos de la tanda que se le manda)
         const mine = sec.attempts.filter((a) => proposed.has(a.id) && a.state !== 'discarded').length;
-        const total = mine && !offered ? proposed.size : 0;
-        if (mine) offered = true;
-        head.actions.unshift(...proposalActions(mine, total, () => ctx.actions.applyProposal()));
-        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), head.actions.length, mine, total]), make: () => batchHead(ctx, head) });
+        head.actions.unshift(...proposalActions(mine, () => ctx.actions.applyProposal(sec.id)));
+        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), head.actions.length, mine]), make: () => batchHead(ctx, head) });
       }
       const rest = sec.attempts.filter((a) => a !== chosen); // la elegida ya está fijada arriba
       for (let i = rest.length - 1; i >= 0; i -= 1) if (rest[i].state === 'discarded') rest.splice(i, 1); // los descartados, en su sección
