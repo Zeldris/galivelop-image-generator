@@ -317,3 +317,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | elección de la persona, 49 y 51 | q2006, q2003 | — | la persona elige q2006 (49c, 8,5) y q2003 (51b, 7,5, con reflejo) entre mis dos de cada una |
 | 2026-12-06 | elección de la persona, 38 y 39 | q1995, q1912 | — | la persona da por buena la q1995 (atlas, 8,5) como portada 38, que sustituye a q1913, y deja las boyas q1912 como OG 39 |
 | 2026-12-06 | decisión de la persona, 39 | q1995 (recorte) | — | el OG pasa a ser el atlas, recorte de la portada q1995; las boyas q1912 a aprobadas/ (ya hay muchas boyas en otras fichas) |
+| 2026-12-08 | GVSDealer cápsula R3 oscura (gvsd-r3-capsula) | q2012 | 7 | mástil a media altura (pedido un quinto), una bandera triangular, azul más oscuro que `#4391d7`, marco oscuro, agua casi foto; rehecho en `gvsd-r3-capsula-b` (#2016, delante de Tarkor) |
