@@ -21,11 +21,15 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   (E41/E55); retro 11-16 P2 (ledger fuera del árbol) recogida en el flujo como E79/E127.
 - **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
   (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
-- **Leves de la fase 1 de `nota-090` (2026-12-05):** `grade.py` vuelve a medir todas las referencias de la hoja en cada
-  intento; el temporal `.compose-q*` de un intento descartado mientras se montaba queda en `discarded/` si el
-  trabajador muere (`queue._clean_pending` solo mira `attempts/`); la medida de un PNG corrupto reintenta con ffmpeg
-  cuatro veces con `_heavy()` tomado; `tests/test_worker_grade.py:75` se llama al revés de lo que pasa; el trabajador
-  no tiene prueba de humo con `grade` y ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH`.
+- **Leves de la fase 1 de `nota-090` que siguen (2026-12-05):** el trabajador no tiene prueba de humo con `grade` y
+  ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH` (limitación documentada).
+- **Leves de la fase 1 de `mock-nota` (2026-12-08):** (a) en una tanda `scoreFailed` la interfaz quita «Ninguno vale»
+  pero `fail_batch` la sigue aceptando y `reset_on_score` puede borrar luego el fallo: decidir si el servidor la
+  rechaza o vuelve el botón; (b) Q-29 a medias: `orders._fail_whole_batch` (en `mark`), `failures.fail_batch` y
+  «Ninguno vale» no saltan los borradores, y tres tandas de borradores descartadas bloquean el pedido;
+  (c) `worker._grade_attempt` resuelve la hoja dos veces (rasgos de v1 con `sheetVersion` v2 si se guarda en medio);
+  (d) la calibración de `gimg grade` con `--json` da `separates: false` en vez de `null` cuando no hay datos; (e) el mock acepta
+  `?batch=-1` y el servidor no (`/^\d{1,9}$/`).
 - **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
   persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
   separa solo avisa; versión de la medida guardada con cada nota.
