@@ -361,3 +361,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: aceptarla; son 8 piezas (2 portadas con 2-4 candidatas, 2 OG, 3 iconos SVG, 1 tarjeta), unas 12-16 imágenes, ~2 h de GPU; los 3 iconos salen de monogramas sin GPU
 - Answer: a
 - Answered: 2026-12-08
+
+## Q-41
+- Refs: P-gqhy1q
+- Status: open
+- Asked: 2026-12-09
+- Question: P-gqhy1q (Portal, filas 73-74): icono SVG de Tarkor y base del OG 1200×630, pasados del naranja #E0703A al oro #b8862b. a) aceptar: el icono se recolorea sin GPU (el SVG de q1417) y el OG se rehace con img2img desde q1438 con el acento en oro, después de P-bktr0n; b) aceptar solo el icono; c) rechazar
+- Recommendation: a: el icono solo cambia de color y el OG parte de q1438, así que son unos minutos de GPU
