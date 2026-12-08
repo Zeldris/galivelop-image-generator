@@ -14,8 +14,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   og:image, `P-7k6wsx` mapa de Helek (MAP-19), `P-ww0pzr` front del generador, `A-r34134` sombras de `mundo.json` y
   paleta. Instalador: `P-10aj8n` INS-56 e INS-58 (E14, I2 e I4 sin entregar). Familia nueva (acento y motivo):
   `A-mf1a55` artifacts, `A-yda2v3` forge, `A-789j3r` models, `A-z20xb7` runtime, `A-k75wh4` watch, `A-cxabfh` worlds,
-  `A-xb3w7c` client-catcher. Sin enviar: toVeriAI (`VeriNews_AI` no está en gvsd y es de otra persona; decide la
-  persona), y las piezas de `piloto/tarkor-final/pendiente/` cuando la persona las apruebe (otro mensaje a WMF).
+  `A-xb3w7c` client-catcher. toVeriAI: `P-82621v` (VeriNews_AI dado de alta como `verinews`, confirmado por la persona).
+  Sin enviar: las piezas de `piloto/tarkor-final/pendiente/` cuando la persona las apruebe (otro mensaje a WMF).
   Ya hechos en su destino, quitados de aquí: gw-worker en barridos (E68), retro 11-16 P1/P4, stash de
   `red-without-fix.sh` (D98), retros del 2026-10-25 (hechas o rechazadas por el flujo el 2026-11-03), autor del agente
   (E41/E55); retro 11-16 P2 (ledger fuera del árbol) recogida en el flujo como E79/E127.
