@@ -321,10 +321,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-36
 - Refs: P-f74xyc
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: Cabecera de Steam de GVSDealer: q2013 con las banderas recoloreadas a #4391d7 y sin marco (piloto/gvsdealer-final/pendiente/r3-cabecera-q2013-recolor.png). a) aprobarla; b) otro intento
 - Recommendation: a: aprobarla; es la mejor de las seis (grabado y composición bien) y con las banderas ya en el acento queda en 8,5
+- Answer: a
+- Answered: 2026-12-08
 
 ## Q-37
 - Refs: P-f74xyc
