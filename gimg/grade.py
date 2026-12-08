@@ -166,10 +166,9 @@ def _near(value, target, tol) -> float:
     return 1 - min(1.0, abs(value - target) / tol)
 
 
-def project_inputs(name, palette=None, refs=None, need_palette=False, lang=None) -> tuple:
+def project_inputs(name, palette=None, refs=None, lang=None) -> tuple:
     """``(palette, refs, traits)`` for grading against project `name`: the given `palette` and `refs` first, then the
-    project's ``brand.palette`` (missing: ``None``, the trait goes unmeasured; `need_palette` is ignored, kept only
-    for the callers that still pass it) and the ``acceptance`` of its sheet (traits, references inside the project that owns them; a missing one is warned about on stderr)."""
+    project's ``brand.palette`` (missing: ``None``, the trait goes unmeasured) and the ``acceptance`` of its sheet (traits, references inside the project that owns them; a missing one is warned about on stderr)."""
     from . import brandsheet, i18n, paths, projects
     project = projects.get(name)
     refs = list(refs or ())

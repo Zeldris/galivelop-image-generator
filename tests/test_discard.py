@@ -64,6 +64,16 @@ class DiscardFiles(FailBase):
         self.assertTrue((folder / "discarded" / "q1.raw.png").is_file() and not raw.exists())
         self.assertEqual(orders.mark(P, K, PR, 2, "discarded")["image"], "attempts/missing.png")
 
+    def test_restoring_a_discarded_attempt_whose_image_is_gone_fails_and_changes_nothing(self):
+        self.made()
+        item = orders.mark(P, K, PR, 1, "discarded", reason={"trait": "horizon", "text": "flat"})
+        self.path().unlink()
+        with self.assertRaises(GimgError) as cm:
+            orders.mark(P, K, PR, 1, "candidate")
+        self.assertEqual(cm.exception.code, "order.file_missing")
+        self.assertEqual(cm.exception.params["path"], item["image"])
+        self.assertEqual(self.attempt(), item)  # still discarded, with its reason and its date
+
     def test_a_free_attempt_is_moved_too(self):
         from tests.test_batches import free
         self.submit(free(key="libre", count=1))
@@ -251,11 +261,23 @@ class Proposal(FailBase):
     def test_a_score_reason_needs_its_grade_as_text(self):
         self.made()
         self.assertEqual(orders.check_reason(P, {"trait": "score", "text": "2.0"}), {"trait": "score", "text": "2.0"})
-        for bad in ({"trait": "score"}, {"trait": "score", "text": "mala"}):
+        for bad in ({"trait": "score"}, {"trait": "score", "text": "mala"}, {"trait": "score", "text": "nan"},
+                    {"trait": "score", "text": "inf"}, {"trait": "score", "text": "-Infinity"}):
             with self.assertRaises(GimgError) as cm:
                 orders.check_reason(P, bad)
             self.assertEqual(cm.exception.code, "order.reason_invalid")
             self.assertIn("score needs its grade", cm.exception.params["reason"])
+
+    def test_the_proposal_and_its_discard_can_be_limited_to_a_batch(self):
+        first = self.made()
+        second = self.more()
+        for attempt_id in (1, 2, 3):
+            orders.set_score(P, K, PR, attempt_id, graded(2.0))
+        self.assertEqual([a["id"] for a in orders.discard_proposal(P, K, PR, batch=second)["attempts"]], [3])
+        self.assertEqual(orders.discard_proposal(P, K, PR, batch=999)["attempts"], [])
+        done = orders.discard_proposed(P, K, PR, batch=first)
+        self.assertEqual([a["id"] for a in done["attempts"]], [1, 2])
+        self.assertEqual([a["state"] for a in orders.get(P, K, PR)["attempts"]], ["discarded", "discarded", "new"])
 
     def test_a_free_order_has_no_proposal(self):
         from tests.test_batches import free

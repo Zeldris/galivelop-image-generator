@@ -54,7 +54,7 @@ _EXACT = {
           "brandsheet.markdown_marker_in_data"),
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
-    409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
+    409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
           "brand.not_calibrated"),
     400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
@@ -754,20 +754,16 @@ def batch_fail(req):
 def discard_proposal(req):
     q = req.params
     batch = (req.query.get("batch") or [None])[0]
-    batch = None if batch is None else _int_param("batch", batch)
-    proposal = orders.discard_proposal(q["p"], q["key"], q["profile"])
-    if batch is not None:  # only the attempts of that batch (its first entry's id)
-        order = orders.get(q["p"], q["key"], q["profile"])
-        ids = {a["id"] for a in order["attempts"] if a.get("batch") == batch}
-        proposal["attempts"] = [a for a in proposal["attempts"] if a["id"] in ids]
-    return proposal
+    batch = None if batch is None else _int_param("batch", batch)  # only that batch (its first entry's id)
+    return orders.discard_proposal(q["p"], q["key"], q["profile"], batch=batch)
 
 
 @route("POST", _ORD + "/discard-proposal")
 def discard_proposal_apply(req):
     q = req.params
-    _fields(req.body, ())
-    return orders.discard_proposed(q["p"], q["key"], q["profile"])
+    body = _fields(req.body, ("batch",))
+    batch = None if body.get("batch") is None else _int(body, "batch", None)  # optional, as the GET's ?batch=
+    return orders.discard_proposed(q["p"], q["key"], q["profile"], batch=batch)
 
 
 @route("GET", "/api/projects/{p}/auto-discard")

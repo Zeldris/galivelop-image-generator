@@ -857,7 +857,7 @@ def _grade_inputs(args, lang=None) -> tuple:
     """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
     palette = args.palette.split(",") if args.palette else None
     if args.project:
-        return grade.project_inputs(args.project, palette, list(args.ref), need_palette=False, lang=lang)
+        return grade.project_inputs(args.project, palette, list(args.ref), lang=lang)
     return palette, list(args.ref), None
 
 

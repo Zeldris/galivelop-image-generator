@@ -259,7 +259,7 @@ class ProjectInputsTests(Env):
     def inputs(self, name="dev"):
         err = io.StringIO()
         with redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
-            refs = grade.project_inputs(name, need_palette=False)[1]
+            refs = grade.project_inputs(name)[1]
         return refs, err.getvalue()
 
     def test_without_brand_palette_the_palette_is_none_not_an_error(self):

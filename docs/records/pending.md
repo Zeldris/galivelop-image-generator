@@ -36,8 +36,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Descartes en la interfaz (`nota-090`, 2026-12-05):** sin `red-without-fix` de `BrandDiscards`;
   sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
   tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
-  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. Servidor: `discard-proposal`
-  no filtra por tanda, recuperar con el archivo perdido no da error y el intento no guarda el estado previo al descarte.
+  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. El intento no guarda el estado previo al descarte.
 - **Leves de la interfaz de la nota (2026-12-05):** «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
   entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
 - **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
@@ -50,7 +49,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   actual, los borradores también
   puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
   movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
-  la calibración imprime «separa: no» cuando nada tuvo nota; el camino `need_palette=True` de `grade.py` no se usa;
+  la calibración imprime «separa: no» cuando nada tuvo nota;
   los textos de `gimg grade` dicen «nota sin nota»; un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
   de la hoja (y sin referencias queda sin nota); parte de `HostilePaths` (`tests/test_discard.py`) no llega a la guardia
   D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`

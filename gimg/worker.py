@@ -508,7 +508,7 @@ def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
         attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
         if attempt is None:
             return
-        palette, refs, traits = grade_mod.project_inputs(project_name, need_palette=False, lang=lang)
+        palette, refs, traits = grade_mod.project_inputs(project_name, lang=lang)
         res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
         if res.get("score") is None:
             return

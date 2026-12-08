@@ -1285,6 +1285,7 @@
   "cli.out.batch_cancelled": "Tanda {id}: cancelada o cancelación pedida; entradas {ids}.",
   "error.order.troubleshooting": "el pedido {order} ({profile}) está en troubleshooting: {count} tandas fallidas seguidas (el límite es {limit}); escribe una fila de troubleshooting o permite una tanda más",
   "error.order.reason_invalid": "el motivo no vale: {reason} (es {{\"trait\": <rasgo de la hoja u other>, \"text\": nota}}; other necesita la nota)",
+  "error.order.file_missing": "el intento {attempt} no se puede recuperar: su imagen {path} no está ni en discarded/ ni en attempts/",
   "error.order.init_image_missing": "la imagen de partida (initImage) {path} no existe en el proyecto",
   "error.order.batch_unknown": "el pedido {order} ({profile}) no tiene la tanda {id}",
   "error.order.batch_failed": "la tanda {id} ya cuenta como fallo",

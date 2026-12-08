@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import math
 import os
 import re
 import random
@@ -910,9 +911,11 @@ def check_reason(project: str, reason, required: bool = False):
             raise bad("other needs a text")
     elif trait == "score":  # the reason of a discard by grade (`discard_proposed`, a failure by grade): its text is the grade
         try:
-            float(text)
+            finite = math.isfinite(float(text))
         except (TypeError, ValueError):
-            raise bad("score needs its grade as text") from None
+            finite = False
+        if not finite:  # "nan", "inf"... are no grade
+            raise bad("score needs its grade as text")
     else:
         known = _reason_traits(project)
         if known is not None and trait not in known:
@@ -983,8 +986,12 @@ def modify_moving(project: str, key: str, profile: str, touched, change):
 def set_state(project: str, key: str, profile: str, item: dict, state: str) -> None:
     """Set ``item["state"]`` (edits the attempt in place, inside `_modify`). Discarding moves its image (and the raw one) from
     ``attempts/`` to ``discarded/`` and notes ``discardedAt``; leaving ``discarded`` moves them back. The grade and the note stay in the attempt; the reason is not
-    touched here: `mark` removes it when the attempt leaves ``discarded`` and sets the new one when it is discarded again."""
+    touched here: `mark` removes it when the attempt leaves ``discarded`` and sets the new one when it is discarded again.
+    Leaving ``discarded`` with the image in neither folder raises ``order.file_missing`` before anything changes (the raw one
+    may be missing)."""
     was = item.get("state") == "discarded"
+    if state != "discarded" and was:
+        _check_image_present(project, key, profile, item, DISCARD_DIR, "attempts")
     item["state"] = state
     if state == "discarded" and not was:
         _relocate(project, key, profile, item, "attempts", DISCARD_DIR)
@@ -992,6 +999,16 @@ def set_state(project: str, key: str, profile: str, item: dict, state: str) -> N
     elif state != "discarded" and was:
         _relocate(project, key, profile, item, DISCARD_DIR, "attempts")
         item.pop("discardedAt", None)
+
+
+def _check_image_present(project: str, key: str, profile: str, item: dict, source: str, target: str) -> None:
+    """``order.file_missing`` if the ``image`` of `item` is in `source` and its file is neither there nor in `target`."""
+    rel = item.get("image")
+    if not isinstance(rel, str) or not rel.startswith(source + "/"):
+        return
+    folder = _order_dir(project, key, profile)
+    if not paths.inside(folder, rel).is_file() and not paths.inside(folder, target + rel[len(source):]).is_file():
+        raise GimgError("order.file_missing", attempt=item.get("id"), path=rel)
 
 
 def _relocate(project: str, key: str, profile: str, item: dict, source: str, target: str) -> None:
@@ -1062,16 +1079,22 @@ def _score_reason(value) -> dict:
     return {"trait": "score", "text": "%.1f" % value}
 
 
-def discard_proposal(project: str, key: str, profile: str) -> dict:
+def _in_batch(item: dict, batch) -> bool:
+    """Whether `item` belongs to `batch` (the id of its first entry); every attempt when `batch` is ``None``."""
+    return batch is None or item.get("batch") == batch
+
+
+def discard_proposal(project: str, key: str, profile: str, batch=None) -> dict:
     """The discard that is proposed ("Descartar los N"): ``{enabled, below, attempts: [{id, score}]}``. It lists the attempts of
     a brand order (``enabled``; no calibration needed: the person decides, only `auto_discard` waits for it) that are not
-    discarded nor chosen and whose grade is under ``brand.discardBelow`` (`DISCARD_BELOW`). Nothing is changed."""
+    discarded nor chosen and whose grade is under ``brand.discardBelow`` (`DISCARD_BELOW`); with `batch`, only those of that
+    batch (the id of its first entry). Nothing is changed."""
     order = get(project, key, profile)
     _, below = _discard_config(project)
     enabled = order.get("mode") == "brand"
     listed = []
     for item in order["attempts"] if enabled else ():
-        value = _grade_under(order, item, below)
+        value = _grade_under(order, item, below) if _in_batch(item, batch) else None
         if value is not None:
             listed.append({"id": item["id"], "score": value})
     return {"enabled": enabled, "below": below, "attempts": listed}
@@ -1143,11 +1166,12 @@ def auto_discard(project: str, key: str, profile: str, attempt_id: int) -> bool:
     return modify_moving(project, key, profile, _only(attempt_id), change)
 
 
-def discard_proposed(project: str, key: str, profile: str) -> dict:
+def discard_proposed(project: str, key: str, profile: str, batch=None) -> dict:
     """Apply `discard_proposal`: discard those attempts (files to ``discarded/``, the grade as their reason; a batch left
-    with every attempt discarded fails, as with `mark`). What is discarded is decided and saved in one locked change.
-    Returns ``{enabled, below, attempts}`` with what was discarded; nothing happens while the proposal is off."""
-    proposal = discard_proposal(project, key, profile)
+    with every attempt discarded fails, as with `mark`); with `batch`, only those of that batch, as `discard_proposal`.
+    What is discarded is decided and saved in one locked change. Returns ``{enabled, below, attempts}`` with what was
+    discarded; nothing happens while the proposal is off."""
+    proposal = discard_proposal(project, key, profile, batch=batch)
     if not proposal["attempts"]:
         return proposal
     below = proposal["below"]
@@ -1155,14 +1179,14 @@ def discard_proposed(project: str, key: str, profile: str) -> dict:
     def touched(order):
         if order.get("mode") != "brand":  # it may have become free since the proposal
             return []
-        return [a["id"] for a in order["attempts"] if _grade_under(order, a, below) is not None]
+        return [a["id"] for a in order["attempts"] if _in_batch(a, batch) and _grade_under(order, a, below) is not None]
 
     def change(order):
         if order.get("mode") != "brand":
             return {"enabled": False, "below": below, "attempts": []}
         done = []
         for item in order["attempts"]:
-            value = _grade_under(order, item, below)
+            value = _grade_under(order, item, below) if _in_batch(item, batch) else None
             if value is None:
                 continue
             set_state(project, key, profile, item, "discarded")
