@@ -118,5 +118,8 @@
   },
   "checkLockWait": 300,
   "pendingFile": "docs/records/pending.md",
-  "legacyNames": false
+  "legacyNames": false,
+  "gvsd": {
+    "enabled": true
+  }
 }
