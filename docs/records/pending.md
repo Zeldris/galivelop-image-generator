@@ -4,10 +4,47 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
-- **Cola del Portal del 2026-12-04 (sin generar):** 7 piezas en `docs/records/cola-portal-2026-12-04.md` (Voice Generator 60-61, Model Atlas 38-39, Terminal 57-59 con acento `#6C5CE7`, al final); generar en la Deck e informar del `q…` de cada una.
-- **Retro del 2026-11-27 «docs-080», P2 (aplazada):** cinco tests (`test_measure`, `test_server_brand`) fallan en la Deck también sobre `main`, al parecer por una fuente Cinzel local ilegible; que se salten con motivo.
+- **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
+  (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
+- **Leves de la fase 1 de `nota-090` (2026-12-05):** `grade.py` vuelve a medir todas las referencias de la hoja en cada
+  intento; el temporal `.compose-q*` de un intento descartado mientras se montaba queda en `discarded/` si el
+  trabajador muere (`queue._clean_pending` solo mira `attempts/`); la medida de un PNG corrupto reintenta con ffmpeg
+  cuatro veces con `_heavy()` tomado; `tests/test_worker_grade.py:75` se llama al revés de lo que pasa; el trabajador
+  no tiene prueba de humo con `grade` y ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH`.
+- **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
+  persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
+  separa solo avisa; versión de la medida guardada con cada nota.
+- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** recalcular la nota («Calcular»/«Recalcular»), juicio
+  «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
+  en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
+  llega por `discard-proposal` y queda en caché por pedido.
+- **Descartes en la interfaz (`nota-090`, 2026-12-05):** el mock (`api-mock.js`) no tiene pedido de marca ni tandas, ni
+  `POST` de `discard-proposal`, ni `discardedAt` en `mark`, ni `auto-discard`; sin `red-without-fix` de `BrandDiscards`;
+  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
+  tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
+  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. Servidor: `discard-proposal`
+  no filtra por tanda, recuperar con el archivo perdido no da error y el intento no guarda el estado previo al descarte.
+- **Leves de la interfaz de la nota (2026-12-05):** `api-mock.js:73` el intento 2 dice 8,1 y sus rasgos dan 9,3; el mock
+  no trae `scoreFailed` ni `sheetVersion`; «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
+  entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
+- **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
+  el patrón en su propia orden.
+- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** `cli.py` calibra con `grade.PASS_SCORE` y el descarte usa
+  `brand.discardBelow` (el 7 está además en `orders.DISCARD_BELOW`; con `--project` debería usarse `discardBelow`); la
+  docstring de `orders.set_state` y el CHANGELOG dicen que el motivo se conserva al restaurar y `mark` lo borra;
+  `orders.check_reason` acepta `trait: score` del cliente sin texto o con texto no numérico (la interfaz lo muestra como
+  «nota baja» y el texto desaparece); `worker.py`: `score.sheetVersion` copia la del intento aunque se puntúa con la hoja
+  actual, los borradores también
+  puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
+  movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
+  la calibración imprime «separa: no» cuando nada tuvo nota; el camino `need_palette=True` de `grade.py` no se usa;
+  los textos de `gimg grade` dicen «nota sin nota»; un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
+  de la hoja (y sin referencias queda sin nota); parte de `HostilePaths` (`tests/test_discard.py`) no llega a la guardia
+  D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
+  ni `modify_moving`.
+- **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
+- **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59 aprobado; 62 es GVADE (62c, aprobado); GVA pasa a Artifacts; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
-- **Leve de la revisión del barrido B (2026-11-26):** `lint` de `gimg/brandsheet.py` cuenta las frases de la frase de paleta con `(?<=[.!?])\s+`, así que una abreviatura («e.g.») sube `n` y el hex que falta se busca también en frases anteriores (registro, cierre): puede dar `missing="-"`.
 - **Al flujo (retro del 2026-11-17 «barrido-color», P1, aprobada):** `gw-selector` y el gancho de inicio señalan `gw-worker` para barridos y arreglos de revisión (la regla del 2026-11-16 se rompió otra vez).
 - **`tests-for.py --run` sin `tests/__init__.py` (2026-11-16):** `test-run.py` descubre con `top_level_dir=tests`, así que no se importa `tests/__init__.py` y `GIMG_AUTOSTART=0` no se fija: `ComposeCliTests` y `FullCycleTests` fallan con el aviso `service_failed` y dejan un `gimg serve` vivo. El check completo pasa. Parcheado en `tests/test_cli.py` (fija `GIMG_AUTOSTART=0` al importarse); el arreglo general, en el flujo (`.claude/gw/scripts/`, necesita permiso) o con un `testMap.command` del proyecto que use `-t .`.
 - **Al flujo (retro del 2026-11-16, P1, P2, P4, aprobadas):** comprobar filas de la tabla de estado; registro de tokens
@@ -60,22 +97,14 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Proponer al flujo (`gw-harvest`) R3a y R3b de `docs/records/retro-2026-10-25-f1.md`.
 - Proponer al flujo (`gw-harvest`) una operación de imagen en el `log-format.md` de `gw-opt-ai` (D26).
 - 0.8.0 paso 1 (`860a79f`), leve: «Pasar a imagen libre» (`orders.plan_attempt`) deja `piece`, `subject`, `cleanZone` y `sheetVersion` en un pedido ya libre; sirven para «Convertir en pieza de marca», pero la interfaz no debe leerlos como vigentes.
-- 0.8.0 pasos 1-2 (revisión de bloque), leve: `queue.enqueue` corre `orders.add_batch` tras confirmar la transacción de la cola; si falla, quedan entradas encoladas sin registro en `batches` y el reintento duplica la tanda (capturar y registrar el fallo, o escribir antes y deshacer).
-- 0.8.0 pasos 1-2 (revisión de bloque), leve: `plan_attempt` lee el pedido sin bloqueo y `apply_changes` escribe una copia de `modeChanges`: dos POST concurrentes pierden una actualización (añadir a `modeChanges` y recomprobar `mode` dentro del callback de `_modify`).
-- 0.8.0 pasos 1-2 (revisión de bloque), leve: `move_batch`/`cancel_batch` lanzan `queue.not_movable`/`not_cancellable` con el id de la tanda, y el texto dice «entry N is not waiting» (usar los textos `queue.batch_not_movable`/`batch_not_cancellable`).
-- 0.8.0 pasos 3-4 (revisión de bloque), leve: `failures.view` pone `limit` 3 por omisión aunque `brand.failureLimit` sea otro, y el límite guardado en un pedido bloqueado no sigue a la config (usar `orders.failure_limit(project)`; documentarlo).
-- 0.8.0 pasos 3-4 (revisión de bloque), leve: `cli.py` `order fail` imprime «bloqueado» también cuando el estado es `extended`.
-- 0.8.0 pasos 3-4 (revisión de bloque), leve: `failures._row_text` acepta `by`/`redesign` en blanco, que `agent-task.schema.json` rechaza (strip; vacío = ausente, `by` → `person`).
-- 0.8.0 pasos 5a-5b (revisión), leve: `retouch-panel.js:181` «Variar» en marca llama a `load()` y encola en el acto, saltándose el bloqueo de `syncButtons`; esperar a `builder.flush()` y encolar solo con `status === 'ready'`.
-- 0.8.0 pasos 5a-5b (revisión), leve: `retouch-panel.js:124` (y `new-order.js:99`) «Pasar a imagen libre» manda solo `{count, mode, prompt, seed}` (pierde negativo, pasos, cfg, sampler, borrador, plantilla, modelo) y, en `loading`, un `state().prompt` viejo; montar el cuerpo con `spec({mode:'free', prompt})` y apagar el botón fuera de ready/blocked.
-- 0.8.0 pasos 5a-5b (revisión), leve: `new-order.js:263` `onBuilder` llama a `loadProfile()` cuando el perfil de la pieza difiere y borra `copiedParams` y la nota de copia; seguir `d.profile` solo con estado ready/blocked y no borrar lo copiado si el cambio viene de la pieza.
-- 0.8.0 pasos 5a-5b (revisión), leve: `batch-head.js:23` una tanda fallada con «otro» y nota muestra solo «otro»; usar `rec.reason.text` si el rasgo es `other` (como `reasonsText`).
-- 0.8.0 pasos 5a-5b (revisión), leve: `order-view.js:269` la firma de la tarjeta no incluye `ctx.order.mode` (el chip Marca/Libre queda viejo tras «Pasar a imagen libre») y ↑/↓ de la galería (`i ± cols`) no cuenta las cabeceras de tanda; meter `order.mode` en la firma y hacer la navegación vertical consciente de secciones.
-- 0.8.0 pasos 5a-5b (revisión), leve: `reason-picker.js:259` la repetición automática de la tecla N abre el diálogo y el keydown repetido cae dentro (N = «Sin motivo»), descartando sin motivo; `if (ev.repeat) return;` en el keydown del diálogo.
-- 0.8.0 paso 5c (revisión), medio, decisión de la persona: `order-view.js:269` «una tanda más» es repetible: `failures.admit` gasta `extendPending` al encolar la extensión, el estado vuelve a `blocked`, el formulario reaparece (roba el foco) y `failures.extend` acepta otra sin rediseñar. Decidir si es «una sola vez por ciclo» (marca.md §2.5.3: el backend rechaza `extend` si ya se usó desde el último reinicio y la interfaz trata esa tanda como «extendida» hasta juzgarla) o repetible.
-- 0.8.0 paso 5c (revisión), leve: `troubleshoot.js:55` `run()` deshabilita los botones antes de `confirmAction`; al cancelar, el foco cae en `body` (abrir la confirmación antes de `run()` o `opener` como función que rehabilite y devuelva el botón).
-- 0.8.0 paso 5c (revisión), leve: `order-view.js:95-99` `reload()` se traga el error con un toast; si falla tras el 201 de la fila, el formulario sigue y otro clic apunta una fila duplicada (que `reload` diga si falló y quitar o deshabilitar el formulario).
-- 0.8.0 paso 5c (revisión), leve: `troubleshoot.js:47` con Problema vacío el aviso sale como «Algo falló: Escribe el problema…» (`describeError` envuelve el `Error`); pintar `ui.ts.problemRequired` en `errorHost` y salir sin lanzar.
-- 0.8.0 paso 5c (revisión), leve: `brand-prompt.js:26` `rowLabel` devuelve `row.key` pero `ui.prompt.known` (es.json:1042, en.json) dice «fila {row} de troubleshooting»; usar «(pedido {row})» como `knownRedesign`.
-- 0.8.0 paso 5c (revisión), leve: `troubleshoot.js:84` `ui.ts.count` sin singular («1 filas» / «1 rows»); clave singular o «Filas: {n}».
-- 0.8.0 paso 5c (revisión), leve: `troubleshoot.js:72` `aria-live=polite` cubre todo el contenedor y `draw()` lo rehace entero, así que cada filtro hace leer la tabla; dejar la región viva solo en el contador.
+- 0.8.1 (revisión del bloque), observaciones no bloqueantes: `failures.held_entry` lee registro y configuración por cada entrada de marca en cola en cada sondeo; `orders.apply_changes` sobre un pedido ya pasado a libre encola con el prompt de la petición y el pedido conserva el primero (fijado por un test: confirmar que se quiere); `queue._record` deja la nota de ampliación apuntando a un id reutilizable si `note_extension` falla; `retouch-panel.js:189-192` «Variar» sin encolar no avisa y deja la semilla avanzada.
+- 0.8.1 (revisión del bloque), leve probable: `troubleshoot.js:91` cada repintado recrea el `span[role=status]` del contador y el lector de pantalla puede no anunciar el cambio de filtro; un único elemento de estado fuera de `body`. Observaciones: `queue.py:316`, si falla la escritura de la cola no se deshace lo que `apply_changes` guardó en el pedido (anterior); `docs/records/bases-cola-portal-2026-12-04.py:4` deja la carpeta `mkdtemp` y escribe el pedido aunque no valide.
+- De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
+- **Ramas viejas sin fusionar `main` (2026-11-15):** `f4e-piezas` (contiene `claude/ui5-retoque` y `claude/f4e2c-texto`) y `fix-editor-escala-y` (contiene `claude/ui9-talla-mando`) llevan 40-75 commits propios sin equivalente en `main` y chocan en 16-19 archivos de la interfaz y el editor por los dos lados: no se fusionaron, decide la persona. `piloto-imagenes` y `release-install` (1 commit cada una, ya superadas) chocan en un archivo; `claude/gimg-overlay` ya está en `hojas-repos`.
+- **gw-opt-ai del 14-11 (aprobadas, sin aplicar):** P1 perfil `icono` del Portal a 768² con prueba previa, y P2 tope de portadas 1344×768 (p95 ≤ 630 s); detalle en `.claude/gw/gw-opt-ai.md` («Ya en marcha»). Aplicar cuando la persona lo diga, no a mitad de la cola actual.
+- **`mock-nota` (retro de `nota-090`, R4, para la versión siguiente):** barrido de `gimg/web/api-mock.js`: el intento 2
+  dice 8,1 y sus rasgos dan 9,3; sin `scoreFailed` ni `sheetVersion`; sin pedido de marca ni tandas, `POST
+  discard-proposal`, `discardedAt` en `mark` ni `auto-discard`.
+- **Test intermitente (retro de `nota-090`, R3):** el 2026-12-06 falló `test_ui_browser.OrderScreen.test_vote_note_and_undo_vote`
+  (esperaba fijo 0,6 s a que se guardara la nota; ahora sondea hasta 10 s). Si vuelve a fallar otro test en un push y
+  pasa al repetir, apuntar aquí su nombre y su salida antes de repetirlo.

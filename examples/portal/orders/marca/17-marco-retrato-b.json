@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/17-marco-retrato-b",
+  "profile": "cuadrado",
+  "seed": 11264,
+  "count": 1,
+  "prompt": "Already drawn in the source image, kept exactly as it is in place, size and shape: A square picture frame drawn as the graduated edge of a nautical chart, seen straight on, centred: one plain square outline with four identical right-angled corners, each corner a clean sharp meeting of two straight lines. All four sides are perfectly straight and of equal length. On the inside of the outline, along all four sides, runs a ruler scale of small tick marks pointing inward: short ticks evenly spaced, every fifth tick a little longer, the same scale without a gap along the top side, the right side, the bottom side and the left side, from corner to corner. The four sides look exactly alike. The whole centre of the frame is completely empty plain off-white. Simple line drawing: one uniform stroke width, ruled with a straightedge, crisp sharp edges, no shading, no hatching, no fill, no texture, a single ink colour, ink grey #13212b on a plain flat off-white #fbfcfd background. Flat vector graphic, minimal, geometric. No diagonal corner, no cut corner, no bevel, no folded corner, no fifth side, no wobbly hand-drawn line, no side without ticks, no landscape, no sky, no sea, no plants, no photographic rendering, no gradients, no glow, no text, no letters, no numbers, no watermark.",
+  "initImage": "referencias/17-marco-retrato-b-colocado.png",
+  "strength": 0.3
+}

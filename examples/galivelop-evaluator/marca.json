@@ -1,0 +1,49 @@
+{
+  "$schema": "../../gimg/schemas/brand-sheet.schema.json",
+  "schemaVersion": 1,
+  "name": "galivelop-evaluator",
+  "extends": "portal",
+  "palette": {
+    "accent": {
+      "$value": "#b4c424",
+      "$type": "color",
+      "promptName": "a touch of chartreuse yellow-green"
+    }
+  },
+  "vetoes": {
+    "groups": [
+      {
+        "id": "evaluator-never",
+        "label": {
+          "es": "Nunca se muestra (Evaluator)",
+          "en": "Never shown (Evaluator)"
+        },
+        "reason": {
+          "es": "Hoja de galivelop-evaluator, «Nunca se muestra» y «Palabras vetadas»: gráficas, podios, medallas, estrellas, notas, jueces, balanzas de justicia, lupas, microscopios, batas, probetas y cifras",
+          "en": "Evaluator sheet, «Never shown» and «Vetoed words»: charts, podiums, medals, stars, grades, judges, scales of justice, magnifying glasses, microscopes, lab coats, test tubes and figures"
+        },
+        "terms": [
+          "graph",
+          "bar chart",
+          "growth",
+          "trophy",
+          "medal",
+          "podium",
+          "stars",
+          "score",
+          "percent",
+          "thumbs up",
+          "exam",
+          "teacher",
+          "judge",
+          "gavel",
+          "scales of justice",
+          "magnifying glass",
+          "microscope",
+          "lab coat",
+          "test tube"
+        ]
+      }
+    ]
+  }
+}

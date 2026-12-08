@@ -7,7 +7,7 @@ every order, and a crash can only leave a pending file for an entry that was run
 
 Per entry: claim -> if an attempt with ``queueEntry == entry id`` already exists (crash after `add_attempt`), skip
 the engine and finish ``done`` -> machine profile and limits again (the profile may have changed since enqueue) ->
-resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> finish.
+resolve references (`paths.inside`, must be files; D25) -> engine -> metadata chunk in the PNG -> `orders.add_attempt` -> log line -> grade (brand entries) -> finish.
 
 While the engine runs the entry shows its ``progress`` (the job's ``on_progress``, `queue.set_progress`) and ``preview`` (the
 path the engine writes its preview to, `queue.set_preview`; the file appears when the engine makes it and is deleted with
@@ -42,9 +42,21 @@ Once the attempt exists nothing can fail the entry: the success log line and `qu
 entry whose `finish` failed stays ``running`` and recovery deals with it), and no failure line is written. No
 `finish` error ever stops `run()`.
 
+Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
+
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
 the service relaunches). A worker started while paused exits at once with 0 handled.
+
+Low memory at start: an ``engine.low_memory`` raised by `generate` (the free-memory check before the engine starts,
+so nothing ran) does not fail the entry. The entry stays ``running`` at the head with ``memoryWait`` (``freeMb``,
+``neededMb``, ``sinceS``, ``limitS``) and the worker retries every ``lowMemoryRetryS`` (machine profile, default
+`LOW_MEMORY_RETRY_S`) for up to ``lowMemoryWaitS`` (default `LOW_MEMORY_WAIT_S`). The wait sleeps in steps of at most
+`WAIT_TICK_S` and stops on a cancel (the entry is ``cancelled``), on a pause (the entry goes back to ``queued``) or on a
+signal like any other run. When the limit runs out the entry goes back to ``queued`` untouched, the queue is paused
+(`queue.pause`, as `gimg queue pause`) and ``worker.low_memory_paused`` goes to stderr: the other entries are not
+burnt one after the other. ``engine.watch_memory`` (memory running out half way) still fails the entry.
 
 Errors: the entry ``error`` is ``{"code", "params"}`` plus ``"errors"`` (schema errors as path/code/params)
 when there are any (`queue.make_error`; render with `queue.error_text`):
@@ -67,13 +79,72 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
+from . import failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
 LOCK_RETRY_S = 0.3  # how long `_single_worker` keeps trying the lock before it says another worker is alive
 PROBE_GIVE_UP_S = 5.0  # a shared probe that outlasts this is a stuck process, not a probe: fail instead of spinning forever
 COMPOSE_PENDING = {"code": "compose.pending", "params": {}}  # the attempt is registered, its composition not finished
+
+
+LOW_MEMORY_RETRY_S = 60
+LOW_MEMORY_WAIT_S = 1800
+WAIT_TICK_S = 1.0
+_sleep = time.sleep  # tests replace these two
+_monotonic = time.monotonic
+
+
+class _Requeued(Exception):
+    """The entry goes back to ``queued`` (paused while waiting for memory, or the wait ran out)."""
+
+    def __init__(self, gave_up: bool, error=None):
+        super().__init__()
+        self.gave_up = gave_up
+        self.error = error
+
+
+def _seconds(machine: dict, key: str, default) -> float:
+    value = machine.get(key)
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0 else default
+
+
+def _generate_waiting_memory(eng, job, entry_id, machine: dict):
+    """`eng.generate`, retried while it raises ``engine.low_memory`` (see the module docstring)."""
+    retry = max(_seconds(machine, "lowMemoryRetryS", LOW_MEMORY_RETRY_S), 0.001)
+    limit = _seconds(machine, "lowMemoryWaitS", LOW_MEMORY_WAIT_S)
+    start = None
+    should_cancel = lambda: queue.is_cancel_requested(entry_id)  # noqa: E731
+    while True:
+        try:
+            result = eng.generate(job, should_cancel)
+        except GimgError as exc:
+            if exc.code != "engine.low_memory":
+                raise
+            now = _monotonic()
+            start = now if start is None else start
+            waited = now - start
+            if waited >= limit:
+                raise _Requeued(True, queue.make_error(exc.code, **exc.params))
+            with contextlib.suppress(Exception):
+                queue.set_memory_wait(entry_id, {
+                    "freeMb": exc.params.get("free_mb"), "neededMb": exc.params.get("needed_mb"),
+                    "sinceS": int(waited), "limitS": limit})
+            deadline = now + min(retry, limit - waited)
+            while True:
+                if should_cancel():
+                    raise engine_mod.Cancelled()
+                if queue.is_paused():
+                    raise _Requeued(False)
+                left = deadline - _monotonic()
+                if left <= 0:
+                    break
+                _sleep(min(WAIT_TICK_S, left))
+            continue
+        if start is not None:
+            with contextlib.suppress(Exception):
+                queue.set_memory_wait(entry_id, None)
+        return result
 
 
 def lock_path():
@@ -236,6 +307,10 @@ def _compose_locked(entry: dict, project: dict, attempt_id: int, raw: Path, fina
         error = (current or {}).get("composeError")
         if not (isinstance(error, dict) and error.get("code") == COMPOSE_PENDING["code"]):
             return None  # `gimg compose` got there first (and then it says how it went)
+        # where the files are now: a discard (or restore) before the lock was ours moved them, and one that a crash cut
+        # short left them in the other folder than the record says (`orders.raw_image` looks there too)
+        raw = orders.raw_image(project_name, key, profile, current)
+        final = raw.with_name(Path(orders.compose_names(current)[1]).name)
         info = compose_mod.render(
             project["root"], compose_mod.merged_profile(project, profile), raw, final, entry.get("text") or {}, profile,
             prefix=".compose-q%d-" % entry_id, **_template_kw(entry.get("template")))
@@ -321,7 +396,7 @@ def _generate(entry: dict, eng, machine: dict, state: dict, lang=None):
         machine=machine, timeout_s=machine.get("timeoutS"), on_progress=_progress_to_queue(entry_id),
         negative=entry.get("negative") or None)
     _expose_preview(entry_id, eng, tmp)
-    state["result"] = eng.generate(job, lambda: queue.is_cancel_requested(entry_id))
+    state["result"] = _generate_waiting_memory(eng, job, entry_id, machine)
     if queue.is_cancel_requested(entry_id):
         raise engine_mod.Cancelled()
     try:
@@ -382,6 +457,16 @@ def _process(entry: dict, eng, lang=None) -> None:
     except engine_mod.Cancelled:
         _finish(entry_id, "cancelled", lang)
         return
+    except _Requeued as exc:
+        with contextlib.suppress(Exception):
+            queue.requeue(entry_id)
+        if exc.gave_up:
+            with contextlib.suppress(Exception):
+                queue.pause()
+            with contextlib.suppress(Exception):
+                print(i18n.t("worker.low_memory_paused", lang, id=entry_id,
+                             reason=queue.error_text(exc.error, lang)), file=sys.stderr)
+        return
     except Exception as exc:  # a bug must not leave the entry running or kill the loop
         error = _error_for(exc)
         _log_failure(entry, machine, eng.provider, error)
@@ -403,9 +488,36 @@ def _process(entry: dict, eng, lang=None) -> None:
                 compose_error=(state["compose_error"] or {}).get("code")))
         except Exception as exc:
             print(i18n.t("worker.log_failed", lang, id=entry_id, reason=exc), file=sys.stderr)
-    _finish(entry_id, "done", lang, attempt_id=attempt_id)
+    # graded before ``done``: whoever sees the entry finished reads the attempt with its grade, counter and discard; a kill
+    # in between leaves the entry ``running``, and the next worker finds the attempt and grades it
+    _grade_attempt(entry, attempt_id, lang)
     _stop_on_score(entry, attempt_id)
-    _reset_on_score(entry)
+    _count_score(entry)
+    _discard_on_score(entry, attempt_id, lang)
+    _finish(entry_id, "done", lang, attempt_id=attempt_id)
+
+
+def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
+    """Grade the attempt of a brand entry and store it (`orders.set_score`), best effort: a failure is printed and never
+    fails the entry. The raw image is measured when there is one (composing adds text); no grade (``None``): nothing stored."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        project_name, key, profile = entry["project"], entry["key"], entry["profile"]
+        attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
+        if attempt is None:
+            return
+        palette, refs, traits = grade_mod.project_inputs(project_name, need_palette=False)
+        res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
+        if res.get("score") is None:
+            return
+        score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
+        if attempt.get("sheetVersion"):
+            score["sheetVersion"] = attempt["sheetVersion"]
+        orders.set_score(project_name, key, profile, attempt["id"], score)
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.grade_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _stop_on_score(entry: dict, attempt_id) -> None:
@@ -420,13 +532,28 @@ def _stop_on_score(entry: dict, attempt_id) -> None:
             queue.stop_batch(batch, attempt["id"])
 
 
-def _reset_on_score(entry: dict) -> None:
-    """An attempt of a brand order scoring `orders.RESET_SCORE` or more puts the order's failure counter to zero (best effort)."""
+def _count_score(entry: dict) -> None:
+    """The grade of a finished brand attempt moves the order's failure counter (best effort): under `orders.RESET_SCORE` it may
+    fail its batch (`failures.fail_on_score`), at or over it puts the counter to zero."""
     if entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])
-        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], (attempt or {}).get("score"))
+        score = (attempt or {}).get("score")
+        failures.fail_on_score(entry["project"], entry["key"], entry["profile"], attempt["id"], score)
+        failures.reset_on_score(entry["project"], entry["key"], entry["profile"], score, attempt["id"])
+
+
+def _discard_on_score(entry: dict, attempt_id, lang=None) -> None:
+    """The automatic discard of a finished brand attempt (`orders.auto_discard`, off unless the project has it on), best
+    effort: a failure is printed and never fails the entry."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        orders.auto_discard(entry["project"], entry["key"], entry["profile"], attempt_id)
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.auto_discard_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _terminate(signum, frame):

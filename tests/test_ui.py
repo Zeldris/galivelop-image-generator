@@ -1,6 +1,9 @@
 """F4a: checks on the web interface in gimg/ui without a browser (CSP rules, imports, texts, API routes, contrast)."""
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -212,8 +215,10 @@ class ReviewFixes(unittest.TestCase):
         self.assertIn("composeError.templateId", slots)
         self.assertIn("list.length < 2", slots)
         self.assertIn("templateSlot(ctx, attempt)", read(UI / "js" / "components" / "attempt-card.js"))
+        # la tarjeta y la comparación comparten `measureSlot`, que es quien llama a `measureFor`
+        self.assertIn("measureFor(ctx,", read(UI / "js" / "components" / "attempt-card.js"))
         for name in ("attempt-card.js", "compare-view.js"):
-            self.assertIn("measureFor(ctx,", read(UI / "js" / "components" / name))
+            self.assertIn("measureSlot(ctx,", read(UI / "js" / "components" / name))
         self.assertIn("s.template = template.value", read(UI / "js" / "components" / "retouch-panel.js"))
         self.assertIn("api.templates(project, profile)", read(UI / "js" / "components" / "order-view.js"))
         self.assertNotIn("templateSoon", "".join(read(f) for f in JS))
@@ -779,7 +784,10 @@ class Step5bUi(unittest.TestCase):
         # «Ninguno vale» is not offered on the batch with the chosen attempt, which the section counts (order.discard_chosen)
         self.assertIn("sectionsOf(order, attempts, loose)", view)
         self.assertIn("!sec.attempts.some((a) => a.id === order.chosen)", view)
-        self.assertIn("sec.attempts.filter((a) => a !== chosen).map(cardOf)", view)
+        self.assertIn("const rest = sec.attempts.filter((a) => a !== chosen);", view)
+        self.assertIn("...rest.map(cardOf)", view)
+        # 0.9.0: inside a batch the cards come by grade, highest first (an attempt without one goes last)
+        self.assertIn("if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));", view)
         # the queue drawer follows `position` alone: no batch pulled together at the place of its first entry
         bar = self.comp("queue-bar.js")
         order_fn = bar[bar.index("export function queuedOrder"):bar.index("export function batchId")]
@@ -818,11 +826,18 @@ class Step5bUi(unittest.TestCase):
         prompt = self.comp("brand-prompt.js")
         self.assertIn("k.row.redesign ? 'ui.prompt.knownRedesign' : 'ui.prompt.known'", prompt)
         self.assertIn("row.key ??", prompt)  # the row is an object {key, ...}: never printed as JSON
+        self.assertIn("`${row.key} @ ${row.profile}`", prompt)  # readable label, as in the troubleshooting table
+        ts = self.comp("troubleshoot.js")
+        self.assertIn("ui.ts.countOne", ts)  # singular row count
+        self.assertIn("refocus", ts)  # focus returns to the opener after cancelling the confirmation
+        self.assertNotIn("aria: { live: 'polite' }", ts)  # no live region over the whole table
+        self.assertIn("role: 'status'", ts)
+        self.assertIn("plain: true", ts)  # empty-problem notice is not wrapped by describeError
 
     def test_locales_have_the_same_step_5c_keys_in_both_languages(self):
         loc = {lang: json.loads(read(LOCALES / (lang + ".json"))) for lang in ("es", "en")}
         for key in ("ui.brand.sub.troubleshooting", "ui.prompt.knownRedesign", "ui.ts.title", "ui.ts.save", "ui.ts.extend", "ui.ts.extendedNotice",
-                    "ui.ts.col.attempts", "ui.ts.retry"):
+                    "ui.ts.col.attempts", "ui.ts.retry", "ui.ts.countOne"):
             for lang in loc:
                 self.assertIn(key, loc[lang])
         self.assertEqual(re.findall(r"\{(\w+)\}", loc["es"]["ui.prompt.knownRedesign"]), re.findall(r"\{(\w+)\}", loc["en"]["ui.prompt.knownRedesign"]))
@@ -1306,6 +1321,38 @@ class BrandWorkshopLimits(unittest.TestCase):
 
     def test_the_grow_maximum_is_the_one_of_the_matte(self):
         self.assertLessEqual(self.field("shop-grow")["max"], matte.MAX_GROW)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class ScoreReasonText(unittest.TestCase):
+    """The reason of a failure or discard by grade (``{trait: "score", text}``) has a label that keeps the grade."""
+
+    SCRIPT = """
+import { readFileSync } from 'node:fs';
+globalThis.window = {};
+globalThis.document = { documentElement: {} };
+const { api } = await import('./api.js');
+const { load } = await import('./i18n.js');
+const { reasonsText, traitLabel } = await import('./components/brand-order.js');
+const out = {};
+for (const l of ['es', 'en']) {
+  api.locales = async () => JSON.parse(readFileSync(`${process.argv[2]}/${l}.json`, 'utf8'));
+  await load(l);
+  out[l] = [reasonsText([{ trait: 'score', text: '6.2' }, { trait: 'score', text: '3.0' }], null), traitLabel(null, 'score')];
+}
+console.log(JSON.stringify(out));
+"""
+
+    def test_the_grade_is_shown_in_both_languages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            js = Path(tmp) / "js"
+            shutil.copytree(UI / "js", js)
+            (js / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+            (js / "probe.js").write_text(self.SCRIPT, encoding="utf-8")
+            done = subprocess.run(["node", str(js / "probe.js"), str(LOCALES)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), {"es": ["nota 6,2, nota 3,0", "nota baja"],
+                                                   "en": ["grade 6.2, grade 3.0", "low grade"]})
 
 
 if __name__ == "__main__":

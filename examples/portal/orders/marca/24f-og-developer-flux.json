@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/24f-og-developer-flux",
+  "profile": "social",
+  "seed": 2611,
+  "count": 4,
+  "prompt": "Flat vector illustration, view from slightly above, almost top-down, like a simple map. No horizon, no sky, no perspective depth, no cast shadows, no 3D rendering. The whole image is a flat, even cerulean blue sea, colour #0072a8, with many thin pale parallel horizontal wave lines spread evenly over the water. The left half of the image is completely empty: only calm flat blue water with its thin wave lines, no object, no ripple, nothing. In the right third of the image, one small folded paper boat floats flat on the water, drawn as a simple flat shape seen almost from above: a classic origami boat with two pointed ends, a flat hull and a triangular peak in the middle. The boat is plain off-white #fbfcfd with a thin dark grey #13212b outline and a few straight dark grey fold lines. From the peak rises one thin dark grey mast carrying one small triangular pennant, filled solid green, a deep teal green #0e9a93, clearly greener and darker than the blue sea. The pennant is the only green thing in the image. Around the boat, three thin pale concentric oval rings on the water, wider than tall, centred on the boat. The rings stay inside the right half of the image and do not reach the centre of the image. The boat is medium-small, about one quarter of the image height. Wide margins of empty water on all four sides. Nothing touches any edge of the image. Only four colours: cerulean blue #0072a8, off-white #fbfcfd, dark grey #13212b, and green #0e9a93 on the pennant only. No text, no letters, no numbers, no second boat, no people, no animals, no sail, no frame, no border, no compass."
+}

@@ -168,6 +168,7 @@ def _recover(data: dict, running_dead: bool) -> list:
             entry["startedAt"] = None
             entry.pop("progress", None)
             entry.pop("preview", None)
+            entry.pop("memoryWait", None)
             if entry.get("cancelRequested"):
                 entry["state"] = "cancelled"
                 entry["finishedAt"] = now
@@ -279,7 +280,24 @@ def enqueue(project: str, key: str, profile: str, specs: list, checks=None) -> l
                 entry["batch"] = {"id": added[0]["id"], "index": index, "size": len(added)}
         return added
 
-    added = _txn(change, recover=True)
+    recorded = []
+
+    def change_and_record(data):  # under the queue lock: if the order cannot take the record, nothing is queued
+        added = change(data)
+        _record(project, key, profile, order, added, checks, now, recorded)
+        return added
+
+    try:
+        return _txn(change_and_record, recover=True)
+    except BaseException:
+        if recorded:  # the queue was not written: its next id is reused, so the record must not stay
+            with contextlib.suppress(Exception):
+                orders.drop_batch(project, key, profile, recorded[0])
+        raise
+
+
+def _record(project: str, key: str, profile: str, order: dict, added: list, checks, now: str, recorded: list) -> None:
+    """Note the entries `enqueue` is adding in their order: the batch record (its id goes to `recorded`) and the extension."""
     if added and "batch" in added[0]:
         record = {"id": added[0]["id"], "size": len(added), "mode": added[0]["mode"],
                   "warnings": [c for c in checks or () if c.get("status") == "warn"], "createdAt": now}
@@ -291,11 +309,11 @@ def enqueue(project: str, key: str, profile: str, specs: list, checks=None) -> l
         if extended:
             record["extended"] = True
         orders.add_batch(project, key, profile, record)
+        recorded.append(record["id"])
         if extended:
             failures.note_extension(project, key, profile, record["id"])
     elif added and added[0].get("extended") is True:  # a single entry has no batch: the extension notes its id
         failures.note_extension(project, key, profile, added[0]["id"])
-    return added
 
 
 def list_runnable() -> list:
@@ -371,14 +389,14 @@ def _batch(data: dict, batch_id) -> list:
 def move_batch(batch_id, to: str) -> list:
     """`move` for a whole batch: its ``queued`` entries move as one contiguous block, ``up``/``down`` past the
     neighbouring entry or batch block, ``top`` to the head of the line. Returns the batch's entries that moved.
-    Unknown batch: ``queue.batch_not_found``; nothing queued in it: ``queue.not_movable``; another `to`: ``queue.bad_move``."""
+    Unknown batch: ``queue.batch_not_found``; nothing queued in it: ``queue.batch_not_movable``; another `to`: ``queue.bad_move``."""
     if to not in MOVES:
         raise GimgError("queue.bad_move", to=str(to), allowed=", ".join(MOVES))
 
     def change(data):
         mine = [e for e in _batch(data, batch_id) if e["state"] == "queued"]
         if not mine:
-            raise GimgError("queue.not_movable", id=batch_id, state="finished")
+            raise GimgError("queue.batch_not_movable", id=batch_id)
         line = sorted((e for e in data["entries"] if e["state"] == "queued"), key=_pos)
         slots = [_pos(e)[0] for e in line]
         ids = {e["id"] for e in mine}
@@ -402,11 +420,11 @@ def move_batch(batch_id, to: str) -> list:
 
 def cancel_batch(batch_id) -> list:
     """`cancel` for a whole batch: its queued entries become ``cancelled`` and the running one gets ``cancelRequested``.
-    Returns all of the batch's entries. Unknown: ``queue.batch_not_found``; nothing queued or running: ``queue.not_cancellable``."""
+    Returns all of the batch's entries. Unknown: ``queue.batch_not_found``; nothing queued or running: ``queue.batch_not_cancellable``."""
     def change(data):
         mine = _batch(data, batch_id)
         if not any(e["state"] in ("queued", "running") for e in mine):
-            raise GimgError("queue.not_cancellable", id=batch_id, state="finished")
+            raise GimgError("queue.batch_not_cancellable", id=batch_id)
         now = _now()
         for entry in mine:
             if entry["state"] == "queued":
@@ -556,6 +574,35 @@ def set_progress(entry_id, progress: dict) -> dict:
     return _set_running(entry_id, "progress", dict(progress))
 
 
+def set_memory_wait(entry_id, wait) -> dict:
+    """Store ``{"freeMb", "neededMb", "sinceS", "limitS"}`` in a running entry while the worker waits for free memory
+    before starting it (``engine.low_memory``), or remove it with ``None``: the queue shows it is waiting, not hung."""
+    if wait is None:
+        def change(data):
+            entry = _find(data, entry_id)
+            entry.pop("memoryWait", None)
+            return entry
+        return _txn(change)
+    return _set_running(entry_id, "memoryWait", dict(wait))
+
+
+def requeue(entry_id) -> dict:
+    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory and paused
+    the queue); ``queue.not_running`` if it is not running."""
+    def change(data):
+        entry = _find(data, entry_id)
+        if entry["state"] != "running":
+            raise GimgError("queue.not_running", id=entry["id"], state=entry["state"])
+        entry["state"] = "queued"
+        entry["pid"] = None
+        entry["startedAt"] = None
+        for field in ("progress", "preview", "memoryWait"):
+            entry.pop(field, None)
+        return entry
+
+    return _txn(change)
+
+
 def set_preview(entry_id, path) -> dict:
     """Store the path of the engine's preview image in a running entry (the file may not exist yet)."""
     if not isinstance(path, str) or not path or "\x00" in path or "\n" in path:
@@ -658,7 +705,7 @@ def new_attempts_checked(project: str, key: str, profile: str, count: int = 1, *
     specs = orders.attempt_specs(project, key, profile, count, seed=seed, prompt=prompt if changes is None else None,
                                  params=params, draft=draft, template=template, model=model, negative=negative,
                                  record=record)
-    if changes is not None or failures.is_blocked(record):
+    if changes is not None or failures.is_blocked(project, record):
         check_specs(project, profile, specs)  # before an extension is used up
     extended = failures.admit(project, key, profile) if record.get("mode") == "brand" else False
     if extended:

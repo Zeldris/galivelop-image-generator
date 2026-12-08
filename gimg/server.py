@@ -55,10 +55,11 @@ _EXACT = {
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
     409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
-          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "delivery.target_taken", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists"),
-    400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
+          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
+          "brand.not_calibrated"),
+    400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
-          "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square",
+          "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
           "export.size_not_for_ico", "export.icon_sizes_only_ico", "export.upscale", "export.too_big",
           "export.bad_crop", "export.crop_outside", "export.bad_anchor", "crop.outside", "crop.ratio_mismatch", "crop.compose_unsupported"),
 }
@@ -467,7 +468,7 @@ def _delivered_to(project: str, key: str, profile: str, chosen) -> str | None:
 @route("GET", "/api/projects/{p}/orders/{profile}/{key}")
 def order_show(req):
     q = req.params
-    order = failures.view(orders.get(q["p"], q["key"], q["profile"]))
+    order = failures.view(q["p"], orders.get(q["p"], q["key"], q["profile"]))
     order["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], order["chosen"])
     return order
 
@@ -691,7 +692,7 @@ def order_submit(req):
     entries, provider, checks = queue.submit_order_checked(req.params["p"], order, template=template, model=model)
     _after_enqueue()
     # the order itself is read back by its own key: `submit` normalises it (profile, params)
-    record = failures.view(orders.get(req.params["p"], entries[0]["key"], entries[0]["profile"])) if entries else None
+    record = failures.view(req.params["p"], orders.get(req.params["p"], entries[0]["key"], entries[0]["profile"])) if entries else None
     view = queue.queued_view(entries, provider, req.lang)
     return Reply(201, {"order": record, **view, **({"checks": checks} if checks is not None else {})}, json=True)
 
@@ -747,6 +748,32 @@ def batch_fail(req):
     if "reason" not in body:
         raise GimgError("api.bad_param", name="reason")
     return failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), body["reason"])
+
+
+@route("GET", _ORD + "/discard-proposal")
+def discard_proposal(req):
+    q = req.params
+    return orders.discard_proposal(q["p"], q["key"], q["profile"])
+
+
+@route("POST", _ORD + "/discard-proposal")
+def discard_proposal_apply(req):
+    q = req.params
+    _fields(req.body, ())
+    return orders.discard_proposed(q["p"], q["key"], q["profile"])
+
+
+@route("GET", "/api/projects/{p}/auto-discard")
+def auto_discard_state(req):
+    return orders.auto_discard_state(req.params["p"])
+
+
+@route("POST", "/api/projects/{p}/auto-discard")
+def auto_discard_set(req):
+    enabled = _fields(req.body, ("enabled",)).get("enabled")
+    if not isinstance(enabled, bool):
+        raise GimgError("api.bad_param", name="enabled")
+    return orders.set_auto_discard(req.params["p"], enabled)
 
 
 @route("POST", _ORD + "/troubleshooting/extend")
@@ -847,7 +874,15 @@ def attempt_measure(req):
             raw_size = measure.image_size(path)
             zone = ",".join(str(v) for v in compose.zone_to_raw(_config_profile(proj["config"], q["profile"]),
                                                                 *raw_size, dest_zone))
-        result = measure.measure(path, brand.get("palette") or None, (), zone, text)
+        for tries in (3, 2, 1, 0):  # a discard (or its undo) can move the file between resolving it and reading it
+            try:
+                result = measure.measure(path, brand.get("palette") or None, (), zone, text)
+                break
+            except GimgError as exc:
+                if exc.code not in ("measure.tool_failed", "measure.unreadable") or not tries:  # the file may be back already
+                    raise
+                time.sleep(0.05)
+                path = _guarded(lambda: find(q["p"], q["key"], q["profile"], _attempt_of(req)[1]))
     if dest_zone is not None:
         result["contrast"]["zone"] = list(dest_zone)
     result["image"] = attempt["id"]  # by id, never by path (D25)

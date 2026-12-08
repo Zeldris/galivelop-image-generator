@@ -5,11 +5,12 @@ import argparse
 import copy
 import json
 import os
+import statistics
 import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, i18n, measure, orders, projects, queue, service, sheet, tile, worker
+from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -133,6 +134,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--refs", "cli.arg.refs", nargs="+", default=[], metavar="IMAGE"),
          opt("--zone", "cli.arg.zone", metavar="X,Y,W,H"), opt("--text", "cli.arg.text_color", metavar="#RRGGBB"))
 
+    leaf(top, "grade", "cli.cmd.grade", arg("images", "cli.arg.grade_images", nargs="*", default=[], metavar="IMAGE"),
+         opt("--palette", "cli.arg.palette"),
+         opt("--project", "cli.arg.grade_project", metavar="PROJECT"),
+         opt("--ref", "cli.arg.grade_ref", action="append", default=[], metavar="IMAGE"),
+         opt("--approved", "cli.arg.grade_approved", metavar="DIR"),
+         opt("--discarded", "cli.arg.grade_discarded", metavar="DIR"))
+
     g = group(top, "brand", "cli.cmd.brand")
     leaf(g, "matte", "cli.cmd.brand_matte", arg("image", "cli.arg.brand_png"),
          opt("-o", "cli.arg.brand_out_matte", dest="out", metavar="PNG"),
@@ -141,6 +149,17 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--border", "cli.arg.brand_border", type=int, default=6),
          opt("--grow", "cli.arg.brand_grow", type=int, default=3),
          opt("--holes", "cli.arg.brand_holes", action="store_true"))
+    leaf(g, "fit", "cli.cmd.brand_fit", arg("image", "cli.arg.brand_png"),
+         opt("-o", "cli.arg.brand_out_fit", dest="out", metavar="PNG"),
+         opt("--anchor", "cli.arg.brand_fit_anchor", choices=brand.FIT_ANCHORS, default="right"),
+         opt("--min-x", "cli.arg.brand_fit_min_x", type=float, metavar="PX"),
+         opt("--max-x", "cli.arg.brand_fit_max_x", type=float, metavar="PX"),
+         opt("--margin", "cli.arg.brand_fit_margin", type=float, default=24),
+         opt("--paper", "cli.arg.brand_fit_paper", default="auto", metavar="auto|#RRGGBB"),
+         opt("--tol", "cli.arg.brand_fit_tol", type=float, default=40),
+         opt("--feather", "cli.arg.brand_fit_feather", type=float, default=400),
+         opt("--feather-y", "cli.arg.brand_fit_feather_y", type=float, default=60),
+         opt("--max-scale", "cli.arg.brand_fit_max_scale", type=float, default=1.0))
     leaf(g, "trace", "cli.cmd.brand_trace", arg("image", "cli.arg.brand_png"),
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--mode", "cli.arg.brand_mode", choices=tuple(brand.MODES), default="color"),
@@ -148,7 +167,9 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--colors", "cli.arg.brand_colors", type=int, metavar="N"),
          opt("--dp-tol", "cli.arg.brand_dp_tol", type=float, default=1.2),
          opt("--min-island", "cli.arg.brand_min_island", type=float, default=12),
-         opt("--matte", "cli.arg.brand_matte", action="store_true"))
+         opt("--matte", "cli.arg.brand_matte", action="store_true"),
+         opt("--ink-only", "cli.arg.brand_ink_only", action="store_true"),
+         opt("--paper", "cli.arg.brand_paper", metavar="#HEX"))
     leaf(g, "wordmark", "cli.cmd.brand_wordmark", arg("text", "cli.arg.brand_text"),
          opt("--font", "cli.arg.brand_font", required=True, metavar="TTF"),
          opt("--weight", "cli.arg.brand_weight", type=int, default=brand.DEFAULT_WEIGHT),
@@ -180,6 +201,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--color", "cli.arg.brand_ink", metavar="COLOR"),
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--force", "cli.arg.brand_force", action="store_true"), *props)
+    leaf(g, "overlay", "cli.cmd.brand_overlay", arg("base", "cli.arg.brand_overlay_base"),
+         arg("motif", "cli.arg.brand_overlay_motif"),
+         opt("-o", "cli.arg.brand_overlay_out", dest="out", metavar="SVG"),
+         opt("--fit", "cli.arg.brand_fit", type=float, default=0.5),
+         opt("--box", "cli.arg.brand_box", metavar="x,y,w,h"),
+         opt("--recolor", "cli.arg.brand_recolor", metavar="#HEX"),
+         opt("--skip-rect", "cli.arg.brand_skip_rect", action="store_true"))
     leaf(g, "square", "cli.cmd.brand_square", arg("drawing", "cli.arg.brand_drawing_svg"),
          opt("--fill", "cli.arg.brand_fill", required=True, metavar="#RRGGBB"),
          opt("--ink", "cli.arg.brand_ink_hex", required=True, metavar="#RRGGBB"),
@@ -188,6 +216,18 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("-o", "cli.arg.brand_out_svg", dest="out", metavar="SVG"),
          opt("--png", "cli.arg.brand_png_sizes", metavar="512,128,32"),
          opt("--force", "cli.arg.brand_force", action="store_true"))
+    leaf(g, "rose", "cli.cmd.brand_rose",
+         opt("-o", "cli.arg.brand_out_svg_rose", dest="out", metavar="SVG", required=True),
+         opt("--png", "cli.arg.brand_rose_png", metavar="PNG"),
+         opt("--size", "cli.arg.brand_rose_size", type=int, default=1024),
+         opt("--points", "cli.arg.brand_rose_points", type=int, default=8),
+         opt("--stroke", "cli.arg.brand_rose_stroke", type=float, default=0.02),
+         opt("--ink", "cli.arg.brand_rose_ink", default="#13212b", metavar="COLOR"),
+         opt("--accent", "cli.arg.brand_rose_accent", default="#0072a8", metavar="COLOR"),
+         opt("--paper", "cli.arg.brand_rose_paper", default="#fbfcfd", metavar="COLOR"),
+         opt("--no-ring", "cli.arg.brand_rose_no_ring", action="store_true"),
+         opt("--ticks", "cli.arg.brand_rose_ticks", type=int, default=32),
+         opt("--margin", "cli.arg.brand_rose_margin", type=float, default=0.08))
     leaf(g, "system", "cli.cmd.brand_system", arg("image", "cli.arg.brand_png"),
          opt("--name", "cli.arg.brand_name", required=True),
          opt("--font", "cli.arg.brand_font", required=True, metavar="TTF"),
@@ -463,9 +503,19 @@ def _brand(args, sub, out: _Out):
     if sub == "matte":
         res = brand.matte(args.image, args.out, args.tol, args.soft, args.border, args.grow, args.holes)
         key = "cli.out.brand_matte"
+    elif sub == "fit":
+        res = brand.fit(args.image, args.out, args.anchor, args.min_x, args.max_x, args.margin, args.paper, args.tol,
+                        args.feather, args.feather_y, args.max_scale)
+        if out.as_json:
+            out.data(res)
+            return
+        out.line("cli.out.brand_fit", out=res["out"], scale=res["scale"], dx=res["shift"][0], dy=res["shift"][1],
+                 paper=res["paper"], box=",".join(str(v) for v in res["box"]),
+                 box_after=",".join(str(v) for v in res["box_after"]))
+        return
     elif sub == "trace":
         res = brand.trace(args.image, args.out, args.mode, args.palette, args.colors, args.dp_tol, args.min_island,
-                          args.matte, lang=out.lang)
+                          args.matte, args.ink_only, args.paper, lang=out.lang)
         key = "cli.out.brand_trace"
         if not out.as_json:
             for note in res["warnings"]:
@@ -474,6 +524,9 @@ def _brand(args, sub, out: _Out):
         res = brand.lockup(args.emblem, args.wordmark, args.out, args.layout, args.cap, args.gap, args.width, args.margin,
                            args.color, force=args.force)
         key = "cli.out.brand_lockup"
+    elif sub == "overlay":
+        res = brand.overlay(args.base, args.motif, args.out, args.fit, args.box, args.recolor, args.skip_rect)
+        key = "cli.out.brand_overlay"
     elif sub == "square":
         try:
             sides = [int(v) for v in args.png.split(",")] if args.png else []
@@ -490,6 +543,16 @@ def _brand(args, sub, out: _Out):
             out.line("cli.out.brand_square_low", contrast=res["contrast"])
         if res.get("flattened"):
             out.line("cli.out.brand_square_flat", count=res["flattened"])
+        return
+    elif sub == "rose":
+        res = brand.rose(args.out, args.png, args.size, args.points, args.stroke, args.ink, args.accent,
+                         not args.no_ring, args.ticks, args.margin, args.paper)
+        if out.as_json:
+            out.data(res)
+            return
+        out.line("cli.out.brand_rose", **res)
+        if res["png"]:
+            out.line("cli.out.brand_file", path=res["png"])
         return
     elif sub == "system":
         res = brand.system(args.image, args.name, args.font, args.out_dir, args.weight, args.spacing, args.palette,
@@ -579,6 +642,8 @@ def _run(args, out: _Out) -> int:
         _template_save(args, out)
     elif cmd == "measure":
         _measure(args, out)
+    elif cmd == "grade":
+        _grade(args, out)
     elif cmd == "brand":
         return _brand(args, sub, out) or 0
     elif cmd == "sheet":
@@ -788,6 +853,76 @@ def _measure(args, out: _Out) -> None:
                  mean=c["mean"], p10=c["p10"], p90=c["p90"], worst=c["worst"])
 
 
+def _grade_inputs(args, lang=None) -> tuple:
+    """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
+    palette = args.palette.split(",") if args.palette else None
+    if args.project:
+        return grade.project_inputs(args.project, palette, list(args.ref), need_palette=False, lang=lang)
+    return palette, list(args.ref), None
+
+
+def _grade_dir(path) -> list:
+    if not os.path.isdir(path):
+        raise GimgError("grade.bad_dir", path=str(path))
+    return sorted(str(Path(path) / n) for n in os.listdir(path)
+                  if n.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+
+
+def _grade_print(out: _Out, res: dict) -> None:
+    score = res["score"]
+    out.line("cli.out.grade_head", image=res["image"], score=out.t("cli.out.grade_none") if score is None else score)
+    for tr in res["traits"]:
+        out.line("cli.out.grade_trait", id=tr["id"], score=tr["score"], value=tr["value"], weight=tr["weight"])
+    for tid in res["unmeasured"]:
+        out.line("cli.out.grade_unmeasured", id=tid)
+
+
+def _grade_group(out: _Out, head: str, files, palette, refs, traits, good) -> dict:
+    results = [grade.grade(f, palette, refs, traits) for f in files]
+    scores = [r["score"] for r in results if r["score"] is not None]
+    median = round(statistics.median(scores), 1) if scores else None
+    if not out.as_json:
+        out.line(head, count=len(files))
+        for r in results:
+            _grade_print(out, r)
+        if scores:
+            out.line("cli.out.grade_summary", min=min(scores), median=median)
+    return {"images": results, "min": min(scores) if scores else None, "median": median,
+            "ok": bool(scores) and len(scores) == len(results) and all(good(v) for v in scores)}
+
+
+def _grade(args, out: _Out) -> None:
+    if not (args.images or args.approved or args.discarded):
+        raise GimgError("cli.grade_no_input")
+    palette, refs, traits = _grade_inputs(args, out.lang)
+    limit = grade.PASS_SCORE
+    results = [grade.grade(i, palette, refs, traits) for i in args.images]
+    calibrating = bool(args.approved or args.discarded)
+    if not calibrating:
+        if out.as_json:
+            out.data(results[0] if len(results) == 1 else results)
+        else:
+            for r in results:
+                _grade_print(out, r)
+        return
+    if not out.as_json:
+        for r in results:
+            _grade_print(out, r)
+    report = {"images": results}
+    if args.approved:
+        report["approved"] = _grade_group(out, "cli.out.grade_group_approved", _grade_dir(args.approved), palette, refs, traits,
+                                          lambda v: v >= limit)
+    if args.discarded:
+        report["discarded"] = _grade_group(out, "cli.out.grade_group_discarded", _grade_dir(args.discarded), palette, refs, traits,
+                                           lambda v: v < limit)
+    if args.approved and args.discarded:
+        report["separates"] = report["approved"]["ok"] and report["discarded"]["ok"]
+        if not out.as_json:
+            out.line("cli.out.grade_separates_yes" if report["separates"] else "cli.out.grade_separates_no")
+    if out.as_json:
+        out.data(report)
+
+
 def _order(args, sub, out: _Out) -> None:
     if sub == "submit":
         order = _read_order(args.file)
@@ -812,10 +947,12 @@ def _order(args, sub, out: _Out) -> None:
         else:
             f = res["failures"]
             out.line("cli.out.batch_failed", id=args.batch, count=f["count"], limit=f["limit"])
-            if res["troubleshooting"]["state"] != "open":
-                out.line("cli.out.order_blocked", order=args.key, profile=args.profile)
+            state = res["troubleshooting"]["state"]
+            if state != "open":
+                out.line("cli.out.troubleshoot_extended" if state == "extended" else "cli.out.order_blocked",
+                         order=args.key, profile=args.profile)
     else:
-        o = failures.view(orders.get(args.project, args.key, args.profile))
+        o = failures.view(args.project, orders.get(args.project, args.key, args.profile))
         if out.as_json:
             out.data(o)
             return

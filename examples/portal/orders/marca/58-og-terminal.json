@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/58-og-terminal",
+  "profile": "social",
+  "seed": 5801,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/58-og-terminal-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea stands one paper terminal, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a flat upright off-white paper panel with a crisp ink grey outline, its foot in the water. Across its top runs one flat band of deep indigo #5341c9. Below the band, three short plain grey dashes, blank strokes only. Near the bottom runs one thin ink line, the status line, and on it sits one small folded paper boat, with a tiny pennant in vivid indigo #6C5CE7. Around the foot of the panel, two or three thin off-white ripple rings. The water under the panel stays light. The panel sits on the right; the left third is only calm engraved water. No keyboard, no second boat, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, deep indigo #5341c9 on the band, vivid indigo #6C5CE7 on the pennant only."
+}

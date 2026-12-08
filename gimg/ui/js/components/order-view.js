@@ -20,6 +20,7 @@ import { toast, toastError, toastOk } from './toast.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
+import { discardsSection, proposedIds, proposalActions, markProposed, applyProposal } from './discards.js';
 import { batchSpecOf, modeBadge, isBrand, isBlocked, blockedReason, failureMarker, failureNotice, modeChangeNotice } from './brand-order.js';
 
 const PENDING = ['queued', 'running'];
@@ -62,13 +63,27 @@ export async function orderView(host, route) {
   const title = h('div.page-head', {}, h('h1', {}, key), h('span.chip', {}, profile, profileCfg.width ? ` · ${profileCfg.width}×${profileCfg.height}` : ''),
     h('a.btn.btn-ghost', { href: to.project(project) }, '← ', t('ui.order.backToProject')));
   const statusHost = h('div.order-status');
-  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery), panel));
+  const discardsHost = h('div', { data: { slot: 'discards-host' } });
+  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
+  ctx.discardsUi = { open: false, errors: {}, toast: null }; // lo que la sección de descartes conserva entre repintados
+  ctx.proposal = null; // el descarte propuesto (GET …/discard-proposal): lo decide el servidor, aquí solo se pinta
+  const loadProposal = async () => { try { ctx.proposal = await api.discardProposal(project, profile, key); } catch { ctx.proposal = null; } };
+  loadProposal().then(() => { if (host.isConnected) paint(); });
 
   let retouch;
   let texts;
   const reload = async () => {
-    try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return; }
+    try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return false; }
+    await loadProposal();
     paint();
+    return true;
+  };
+  const staleForm = () => {
+    const slot = panel.querySelector('[data-slot=troubleshoot]');
+    if (!slot) return;
+    const again = h('button.btn', { type: 'button', onclick: reload }, '⟳ ', t('ui.order.refresh'));
+    slot.replaceChildren(h('p.notice.notice-warn', { role: 'alert', data: { slot: 'ts-stale' } }, t('ui.ts.savedStale')), again);
+    again.focus();
   };
   const guard = (fn) => async (...args) => { try { await fn(...args); } catch (e) { toastError(describeError(e, t)); } };
 
@@ -80,7 +95,37 @@ export async function orderView(host, route) {
         if (!got) return;
         if (!got.none) reason = got;
       }
+      const prev = a.state || 'new';
+      const at = [...gallery.querySelectorAll('[data-kind]')].findIndex((c) => c.dataset.attempt === String(a.id));
       await api.mark(project, profile, key, a.id, st, reason);
+      if (st === 'discarded') { // sale de la galería y entra en «Descartes»: el aviso deja deshacerlo
+        if (ctx.discardsUi.toast) ctx.discardsUi.toast.remove();
+        ctx.discardsUi.toast = toast(t('ui.discards.discarded', { id: `q${a.id}` }), { action: { label: t('ui.discards.undo'), onclick: () => ctx.actions.restore(a, prev) } });
+      }
+      await reload();
+      if (st === 'discarded' && at >= 0 && !host.contains(document.activeElement)) { // su tarjeta ya no está: el foco, a la que ocupa su puesto
+        const cards = [...gallery.querySelectorAll('[data-kind]')];
+        const next = cards[Math.min(at, cards.length - 1)] || discardsHost.querySelector('summary');
+        if (next) next.focus();
+      }
+    }),
+    /** «Recuperar» (o «Deshacer» del aviso): el intento vuelve a `st` y el servidor devuelve su imagen a `attempts/`.
+        Un error se queda escrito en su tarjeta de descartes, con la ruta. */
+    restore: async (a, st = 'new') => {
+      try { await api.mark(project, profile, key, a.id, st); } catch (e) {
+        ctx.discardsUi.errors[a.id] = describeError(e, t);
+        ctx.discardsUi.open = true;
+        paint();
+        return;
+      }
+      delete ctx.discardsUi.errors[a.id];
+      await reload();
+      const back = gallery.querySelector(`[data-attempt="${a.id}"]`);
+      if (back && !host.contains(document.activeElement)) back.focus(); // el foco sigue a la tarjeta recuperada
+    },
+    applyProposal: guard(async () => {
+      const res = await applyProposal(project, profile, key);
+      toastOk(t('ui.proposal.done', { n: res && res.attempts ? res.attempts.length : 0 }));
       await reload();
     }),
     failBatch: guard(async (id, opener = null) => {
@@ -96,7 +141,7 @@ export async function orderView(host, route) {
       await api.addTroubleshooting(project, body);
       ctx.order.failures = { ...(ctx.order.failures || {}), count: 0, reasons: [] }; // la fila pone el contador a cero
       toastOk(t('ui.ts.saved'));
-      await reload();
+      if (!(await reload())) { staleForm(); return; } // la fila ya está: sin formulario, otro clic no la duplica
       const subject = document.getElementById('retouch-subject'); // el panel de pieza, con el sujeto vacío
       if (subject) { subject.value = ''; subject.dispatchEvent(new Event('input')); subject.focus(); }
     },
@@ -202,6 +247,7 @@ export async function orderView(host, route) {
     // res.estimateMs es lo que tarda una entrada (la primera): el total del aviso es ese tiempo por n
     toastOk(t('ui.retouch.queued', { n, t: res && Number.isFinite(res.estimateMs) ? ` · ~${Math.round((res.estimateMs * n) / 1000)} s` : '' }));
     if (res && Number.isFinite(res.estimateMs)) ctx.estimateMs = res.estimateMs;
+    if (spec.mode) await reload(); // el pedido cambió de modo: el sondeo solo lo relee al acabar una entrada
     await poll.refreshNow();
   }
 
@@ -212,8 +258,14 @@ export async function orderView(host, route) {
     const FOCUSABLE = 'button, a, input, select, summary';
     const active = document.activeElement;
     const idx = node.contains(active) ? [...node.querySelectorAll(FOCUSABLE)].indexOf(active) : -1;
+    const card = node.contains(active) ? closest(active, '[data-discard]') : null; // un descarte se busca por su id: por índice caería en el vecino
     node.replaceChildren(...[].concat(build()).filter(Boolean));
-    if (idx >= 0) { const again = node.querySelectorAll(FOCUSABLE)[idx]; if (again) again.focus(); }
+    let again = null;
+    if (card) {
+      const same = node.querySelector(`[data-discard="${card.dataset.discard}"]`);
+      again = same && active !== card ? same.querySelector(`[data-action="${active.dataset.action}"]`) : same;
+    } else if (idx >= 0) again = node.querySelectorAll(FOCUSABLE)[idx];
+    if (again) again.focus();
   }
 
   function paint() {
@@ -278,20 +330,26 @@ export async function orderView(host, route) {
   }
 
   /** Concilia la galería por clave: solo se rehace la tarjeta cuya firma cambió; el resto (con su foco, su nota a
-      medio escribir y su «Más» abierto) no se toca. Una tarjeta con el foco en un campo se deja hasta que lo pierda. */
+      medio escribir, su «Más» y su desglose abiertos) no se toca. Una tarjeta con el foco en un campo se deja hasta que lo pierda. */
   const cardsByKey = new Map(); // 'attempt:3' | 'entry:11' -> {sig, node}
   function paintGalleryOnly() {
     const order = ctx.order;
     const attempts = ctx.attemptsSorted || [];
     const loose = ctx.loose || [];
     const wanted = [];
+    const proposed = proposedIds(ctx.proposal);
+    let offered = false; // «Descartar los N» ya está en una cabecera
+    // los descartados salen de la galería y van a su sección plegada, al final (§2.4), el más reciente primero
+    const discarded = attempts.filter((a) => a.state === 'discarded' && a.id !== order.chosen)
+      .sort((a, b) => String(b.discardedAt || '').localeCompare(String(a.discardedAt || '')) || b.id - a.id);
+    section(discardsHost, JSON.stringify([discarded, ctx.discardsUi.errors, Boolean(ctx.sheet)]), () => discardsSection(ctx, discarded));
     const cardOf = (a) => {
       const { note, ...rest } = a; // la nota la escribe la propia tarjeta: no cuenta como cambio
       const st = stateOf(order, a);
       const compared = ctx.compare.includes(a.id);
-      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked]), make: () => attemptCard(ctx, a) };
+      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id)]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
     };
-    const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
+    const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, order.mode, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
     // la elegida, fijada arriba del todo; luego una sección por tanda (la más nueva primero) y, al final, lo que no tiene tanda
     const chosen = attempts.find((a) => a.id === order.chosen);
     if (chosen) wanted.push(cardOf(chosen));
@@ -303,14 +361,26 @@ export async function orderView(host, route) {
         const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !head.pending && sec.attempts.length > 0
           && !sec.attempts.some((a) => a.id === order.chosen);
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
-        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state]), head.pending, Boolean(ctx.sheet), Boolean(head.actions.length)]), make: () => batchHead(ctx, head) });
+        // descarte propuesto (§2.4): cuántos de la tanda están bajo el umbral; «Descartar los N» va una sola vez, en la
+        // primera tanda que tenga alguno, con el total del pedido (el servidor descarta todos los propuestos a la vez)
+        const mine = sec.attempts.filter((a) => proposed.has(a.id) && a.state !== 'discarded').length;
+        const total = mine && !offered ? proposed.size : 0;
+        if (mine) offered = true;
+        head.actions.unshift(...proposalActions(mine, total, () => ctx.actions.applyProposal()));
+        wanted.push({ k: `batch:${sec.id}`, sig: JSON.stringify([sec.rec, sec.n, sec.attempts.map((a) => [a.id, a.state, a.score && a.score.value]),head.pending, Boolean(ctx.sheet), head.actions.length, mine, total]), make: () => batchHead(ctx, head) });
       }
-      wanted.push(...sec.loose.map(entryOf), ...sec.attempts.filter((a) => a !== chosen).map(cardOf)); // la elegida ya está fijada arriba
+      const rest = sec.attempts.filter((a) => a !== chosen); // la elegida ya está fijada arriba
+      for (let i = rest.length - 1; i >= 0; i -= 1) if (rest[i].state === 'discarded') rest.splice(i, 1); // los descartados, en su sección
+      // dentro de una tanda, por nota descendente (sin nota, al final); a igual nota, el orden que traían (el más nuevo primero)
+      const grade = (a) => (a.score && Number.isFinite(a.score.value) ? a.score.value : -1);
+      if (sec.id !== null) rest.sort((a, b) => grade(b) - grade(a));
+      wanted.push(...sec.loose.map(entryOf), ...rest.map(cardOf));
     }
     if (!wanted.length) {
-      if (cardsByKey.size || !gallery.firstChild) {
+      const empty = discarded.length ? 'allDiscarded' : 'noAttempts'; // con descartes sí hubo intentos
+      if (cardsByKey.size || !gallery.firstChild || gallery.firstChild.dataset.empty !== empty) {
         cardsByKey.clear();
-        gallery.replaceChildren(h('div.empty', {}, h('p', {}, t('ui.order.noAttempts')), h('p.hint', {}, t('ui.order.noAttemptsHint'))));
+        gallery.replaceChildren(h('div.empty', { data: { empty } }, h('p', {}, t(`ui.order.${empty}`)), h('p.hint', {}, t(`ui.order.${empty}Hint`))));
       }
       return;
     }
@@ -318,6 +388,7 @@ export async function orderView(host, route) {
     for (const [k, rec] of cardsByKey) if (!keep.has(k)) { rec.node.remove(); cardsByKey.delete(k); }
     if (!cardsByKey.size) gallery.replaceChildren();
     const active = document.activeElement;
+    let refocus = gallery.contains(active) ? active : null; // recolocar un nodo le quita el foco: se devuelve al final
     wanted.forEach((w, i) => {
       const old = cardsByKey.get(w.k);
       let node = old && old.node;
@@ -329,12 +400,13 @@ export async function orderView(host, route) {
           if (old) {
             const els = [...old.node.querySelectorAll('button, a, input, select, summary')];
             const idx = old.node.contains(active) ? (active === old.node ? -1 : els.indexOf(active)) : -2;
-            const was = old.node.querySelector('details');
-            const det = fresh.querySelector('details');
-            if (was && det && was.open) det.open = true;
+            for (const was of old.node.querySelectorAll('details[data-slot]')) { // «Más» y el desglose, cada uno por su data-slot
+              const det = was.open ? fresh.querySelector(`details[data-slot="${was.dataset.slot}"]`) : null;
+              if (det) det.open = true;
+            }
             old.node.replaceWith(fresh);
-            if (idx === -1) fresh.focus();
-            else if (idx >= 0) { const again = [...fresh.querySelectorAll('button, a, input, select, summary')][idx]; (again || fresh).focus(); }
+            if (idx === -1) refocus = fresh;
+            else if (idx >= 0) refocus = [...fresh.querySelectorAll('button, a, input, select, summary')][idx] || fresh;
           }
           node = fresh;
           cardsByKey.set(w.k, { sig: w.sig, node });
@@ -342,6 +414,7 @@ export async function orderView(host, route) {
       }
       if (gallery.children[i] !== node) gallery.insertBefore(node, gallery.children[i] || null);
     });
+    if (refocus && refocus.isConnected && document.activeElement !== refocus) refocus.focus({ preventScroll: true });
   }
 
   // atajos de la galería
@@ -350,15 +423,25 @@ export async function orderView(host, route) {
     const card = closest(e.target, '[data-kind]');
     const cards = [...gallery.querySelectorAll('[data-kind]')];
     const i = cards.indexOf(card);
-    const cols = Math.max(1, Math.round(gallery.clientWidth / (cards[0] ? cards[0].offsetWidth + 12 : 320)));
     const go = (j) => { const c = cards[Math.max(0, Math.min(cards.length - 1, j))]; if (c) { c.focus(); c.scrollIntoView({ block: 'nearest' }); } };
+    // ↑/↓ por posición en pantalla: las cabeceras de tanda parten las filas, así que `i ± columnas` no vale
+    const goRow = (dir) => {
+      if (i < 0) { go(0); return; }
+      const from = cards[i].getBoundingClientRect();
+      const beyond = cards.map((c, j) => ({ j, r: c.getBoundingClientRect() })).filter(({ r }) => dir * (r.top - from.top) > 1);
+      if (!beyond.length) { go(dir > 0 ? cards.length - 1 : 0); return; }
+      const dy = (x) => Math.abs(x.r.top - from.top);
+      const row = Math.min(...beyond.map(dy));
+      const dx = (x) => Math.abs(x.r.left - from.left);
+      go(beyond.filter((x) => dy(x) - row <= 1).sort((a, b) => dx(a) - dx(b))[0].j);
+    };
     const k = e.key;
     const letter = k.length === 1 && /[a-z]/i.test(k);
     if (letter && (!oneKeyEnabled() || panel.contains(e.target))) return; // atajos de una tecla: apagados, o el foco está en el panel
     if (k === 'ArrowRight') { e.preventDefault(); go(i < 0 ? 0 : i + 1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); go(i < 0 ? 0 : i - 1); }
-    else if (k === 'ArrowDown') { e.preventDefault(); go(i < 0 ? 0 : i + cols); }
-    else if (k === 'ArrowUp') { e.preventDefault(); go(i < 0 ? 0 : i - cols); }
+    else if (k === 'ArrowDown') { e.preventDefault(); goRow(1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); goRow(-1); }
     else if (k === 'f' || k === 'F') { const b = galleryBar.querySelector('.btn-toggle'); if (b) b.click(); }
     else if (k === 'g' || k === 'G') { if (retouch) retouch.another(); }
     else if (k === 'r' || k === 'R') { e.preventDefault(); if (retouch) retouch.focusPrompt(); }
@@ -366,7 +449,7 @@ export async function orderView(host, route) {
       const a = byId(ctx.order.attempts || [], Number(card.dataset.attempt));
       if (!a) return;
       const st = stateOf(ctx.order, a);
-      if (k === 'Enter' && e.target === card) card.querySelector('.open').click();
+      if (k === 'Enter' && e.target === card) { e.preventDefault(); card.querySelector('.open').click(); } // sin keypress: en Firefox caería en el botón que recibe el foco del visor y lo cerraría
       else if (k === 's' || k === 'S') ctx.actions.mark(a, st === 'candidate' ? 'new' : 'candidate');
       else if ((k === 'n' || k === 'N') && st !== 'chosen') ctx.actions.mark(a, st === 'discarded' ? 'new' : 'discarded');
       else if (k === 'e' || k === 'E') { if (st === 'chosen') ctx.actions.undo(); else if (st !== 'discarded' && !a.draft) ctx.actions.choose(a); }

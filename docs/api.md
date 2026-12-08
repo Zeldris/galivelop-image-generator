@@ -68,7 +68,7 @@ líneas del esquema cuando el pedido no valida. Idioma: `?lang=es|en`, si no el 
 si no el del sistema. Estados: 400 petición mal formada o valor no válido (`api.bad_json`, `api.bad_param`, `*.invalid`,
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
-(`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `compose.busy`, `measure.busy`,
+(`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
 `api.heavy_busy`, `delivery.target_taken`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
@@ -129,7 +129,7 @@ intentos (`gimg order submit --model`); si no está en el catálogo, `model.unkn
 es texto, `api.bad_param`. Cada entrada de la cola lleva `position` (la cola la sirve el worker de menor a mayor;
 `POST /api/queue/{id}/move` la cambia). Respuesta 201: `{"order", "entries",
 "estimateMs"}`. Errores: `order.invalid` (con `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
-`compose.template_unknown` (400).
+`order.init_image_missing` (el `initImage` no es un archivo del proyecto), `compose.template_unknown` (400).
 
 Modo marca (0.8.0): `"mode": "brand"` (ausente o `"free"` es el pedido de siempre) con `"piece"` (tipo de pieza de la
 hoja), `"subject"` (no vacío, hasta 4000 caracteres) y `"cleanZone"` (opcional). La hoja arma el prompt (`brand/prompt`)
@@ -152,8 +152,8 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 El pedido con sus intentos, como `order show --json`, más `deliveredTo`: ruta del archivo entregado relativa a la raíz
 del proyecto, o `null` si no hay elegida. En un pedido de marca (`order.json`, que guarda `failures: {count, limit, reasons}` y
-`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0` y `limit: 3`
-por omisión) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
+`troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0`
+por omisión; `limit` es el `brand.failureLimit` actual del proyecto, 3 sin él, no el guardado) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
@@ -200,7 +200,8 @@ curl -s -X POST -H 'Content-Type: application/json' \
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/mark
 
 Marca un intento. Cuerpo: `{"state": "new|candidate|discarded", "reason"?: {"trait", "text"?}}`. `reason` es el «No» con motivo
-(solo con `discarded`; los rasgos de la hoja u `other` con `text`) y se guarda en el intento. Cuando todos los intentos de una tanda de
+(solo con `discarded`; los rasgos de la hoja u `other` con `text`) y se guarda en el intento. Al descartar, el intento lleva
+`discardedAt`, que se quita al dejar `discarded`. Cuando todos los intentos de una tanda de
 marca están descartados (la tanda tiene los `size` intentos: una entrada cancelada o fallida por el motor no cuenta) la tanda falla: un fallo
 en `failures`, con el motivo del último. Respuesta: el intento. Errores: `order.reason_invalid` (400),
 `order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
@@ -216,16 +217,61 @@ curl -s -X POST -H 'Content-Type: application/json' \
 intentos (el elegido no: `order.discard_chosen`), marca la tanda `failed` con su `reason` y suma un fallo al pedido. Cuerpo:
 `{"reason": {"trait": "<rasgo de la hoja u other>", "text": "nota"}}` (`other` necesita `text`; los rasgos son los de
 `acceptance.traits` y `acceptance.unmeasured` de la hoja). Respuesta: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca, y solo el fallo a mano: un fallo técnico del motor o una
-cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del proyecto lo cambia)
-y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más (cuando haya nota), cambiar el sujeto o una fila de
+"troubleshooting": {"state", "row?"}}`. Solo cuentan los pedidos de marca: suman el fallo a mano y, con la nota calibrada, una tanda sin ningún intento de 5 o más; un fallo
+técnico del motor o una cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del
+proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
-Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`).
+Fallo por nota: solo con `brand.gradeCalibrated: true` (sin calibrar, la nota baja es informativa), un intento con nota menor de 5 suma un fallo si ningún intento de su tanda llega a 5 (una vez por tanda, motivo `score`); un intento de 5 o más que salga después en la tanda lo retira y pone el contador a cero. Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`) y, si es ese fallo el que llega al límite, se siguen generando.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/batches/3/fail -d '{"reason":{"trait":"horizon"}}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+El descarte propuesto («Descartar los N»): `{"enabled", "below", "attempts": [{"id", "score"}]}`. Solo vale para pedidos de marca
+(`enabled: false`, `attempts: []` en los demás) y no necesita la nota calibrada: decide la persona (solo el descarte automático espera
+a `brand.gradeCalibrated`). Lista los intentos con nota menor que `below`
+(7, o `brand.discardBelow`) que no están descartados ni son el elegido. No cambia nada. Errores: `project.unknown`, `order.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+Aplica el descarte propuesto: marca como descartados los intentos de `GET` (con motivo `{"trait": "score", "text": "<nota>"}`) y
+devuelve lo mismo que `GET` con lo descartado. Con la propuesta apagada no hace nada (`attempts: []`). Cuerpo: `{}`. Descartar mueve la
+imagen del intento (y la cruda) de `attempts/` a `discarded/` del pedido; volver a marcarlo `new` o `candidate` la devuelve a su sitio.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### GET /api/projects/{p}/auto-discard
+
+El descarte automático del proyecto: `{"enabled", "calibrated", "below"}`. `enabled` es lo que obedece el trabajador: vale `true`
+solo con la nota calibrada (`brand.gradeCalibrated: true`) **y** el interruptor encendido. El interruptor lo guarda gimg en sus
+datos (`<datos>/projects/<p>/settings.json`, nunca en la configuración ni en la hoja); si nunca se ha tocado, vale
+`acceptance.autoDiscard` de la hoja. `below` es el umbral (7, o `brand.discardBelow`). Encendido, el trabajador descarta cada intento
+de marca con nota menor que `below` (motivo `{"trait": "score", "text": "<nota>"}`), nunca el elegido; un descarte automático no
+cuenta como «tanda descartada entera» (el fallo por nota de una tanda sin ningún intento de 5 o más sí cuenta). Errores: `project.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/auto-discard
+```
+
+### POST /api/projects/{p}/auto-discard
+
+Enciende o apaga el interruptor. Cuerpo: `{"enabled": true|false}`. Respuesta: la de `GET`. Errores: `brand.not_calibrated` (409,
+encender sin la nota calibrada; apagar vale siempre), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/auto-discard -d '{"enabled":true}'
 ```
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend
@@ -453,7 +499,7 @@ las de modo marca siempre forman una (también de una), las libres solo si son m
 genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`.
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
-Errores: `queue.batch_not_found` (404), `queue.not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
+Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
 `gimg queue move --batch <id> up|down|top`.
 
 ```sh
@@ -463,9 +509,9 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 ### POST /api/queue/batches/{id}/cancel
 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
-Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.not_cancellable`
+Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
-intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; la nota llega en 0.9.0), el trabajador cancela
+intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` en los intentos de marca y la guarda con `orders.set_score`), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.
 
 ```sh

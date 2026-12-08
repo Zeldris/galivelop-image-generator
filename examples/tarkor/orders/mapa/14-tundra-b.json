@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../gimg/schemas/order.schema.json",
+  "key": "mapa/14-tundra-b",
+  "profile": "texturamapa",
+  "prompt": "Hand-painted fantasy map terrain, seen from directly above. Painterly realism halfway between a photograph and an oil painting: realistic terrain, light and texture rendered with soft, visible brushwork. Restrained natural colour, soft warm light from the upper left, even exposure, calm and readable, no haze. Seamless tileable texture of arctic tundra seen from directly above, ground of olive brown lichen and frozen earth #7d6a4c and #9a8a6a covering the whole surface, a net of thin frost cracks in a polygon pattern, a few tiny dark meltwater pools, evenly spread, edge to edge. Brown ground, not white, no snow, no rivers.",
+  "seed": 12014,
+  "draft": false,
+  "count": 1
+}

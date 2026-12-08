@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/07d-icono-compas-b",
+  "profile": "cuadrado",
+  "seed": 11302,
+  "count": 1,
+  "prompt": "Already drawn in the source image, kept exactly in its place, size and shape: A single simple line icon of a drafting compass, the drawing instrument, alone and centred in the square frame, seen straight on and upright, perfectly symmetrical. At the top, one small hollow circle, the hinge, an outlined ring with the background showing inside, and above it one short straight vertical stroke, the handle. From the hinge two long straight legs go down and apart, one to the lower left and one to the lower right, like a tall narrow letter A without its bar, opened to about forty degrees; each leg is one single straight stroke ending in a plain rounded tip. Under the two tips, one single smooth curved line, an arc like a shallow smile, runs from below the left tip to below the right tip: the curve the compass has drawn. Exactly five strokes and nothing else: the ring, the handle, two legs and the arc. Around the compass there is only the empty plain background. Simple line icon style: one uniform stroke width everywhere, medium weight, the same weight as a thin marker pen, crisp sharp clean edges, rounded caps and joins, no shading, no hatching, no fill, no texture, every shape empty with the background showing through, bold and clear enough to read at 24 pixels, generous empty margin around the icon, a single ink colour, ink grey #13212b on a plain flat off-white #fbfcfd background, the very same even off-white from edge to edge of the square. Flat vector pictogram, minimal, geometric. No photographic rendering, no gradients, no glow, no halo, no lighter box behind the icon, no background panel, no blur, no solid shapes, no filled circle, no filled head, no grid, no squares, no table, no paper sheet, no crossbar, no screw, no text, no letters, no numbers, no watermark, no border, no frame.",
+  "initImage": "referencias/07d-icono-compas-b-colocado.png",
+  "strength": 0.35
+}

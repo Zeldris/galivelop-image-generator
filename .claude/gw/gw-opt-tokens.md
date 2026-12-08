@@ -24,8 +24,10 @@ las crea una vez; desde entonces son del proyecto.
 - Subagentes que escriben código mientras la principal sigue: en worktree (`isolation: "worktree"`) y de vuelta con
   `merge-branch.sh`, nunca en el árbol principal (el gancho de parada bloqueó 5 vueltas × ~105k el 2026-11-04; aprobado
   ese día, propuesto al flujo en `docs/records/retro-2026-11-04-f2-motor.md`).
-- La revisión de un bloque de más de `reviewTrivialLines` líneas la hace el `gw-reviewer` con un encargo de un
-  párrafo (intención y alcance), no la principal leyendo el módulo (aprobado el 2026-11-17; ~250k por bloque).
+- La revisión de un bloque de más de `reviewTrivialLines` líneas: `/code-review` lanzado por la principal, sin
+  `gw-reviewer` (corre en fork limpio; aprobado el 2026-12-05, sustituye lo del 2026-11-17).
+- `leer-entero.py` frena también `docs/plan/fm.md` y `docs/records/pending.md`; las filas de ramas fusionadas salen de
+  la tabla de estado (aprobado el 2026-12-05).
 - Cada `docs/records/lectura-*` abre con `**HEAD leído:** <repo> <rama> <sha>`: la siguiente lectura empieza con
   `git log <sha>..` (aprobado el 2026-11-04).
 
@@ -51,10 +53,17 @@ las crea una vez; desde entonces son del proyecto.
   y devuelve una tabla de hunks; la principal no los abre enteros (~160k arrastrados el 2026-11-29; aprobado ese día).
 - La bitácora se lee con `python3 .claude/gw/scripts/recover.py --state`, no con `sed`/`Read` sobre `docs/handoff.md`
   (~50k arrastrados; aprobado el 2026-11-29).
+- `.claude/hooks/lectura-bash.py` (PreToolUse de Bash): avisa, sin bloquear, cuando un comando lee con
+  `cat`/`head`/`sed` la bitácora (pesa menos que `wholeReadWarnBytes`, así que `whole-read.py` no la avisa) o la
+  rúbrica de nota; `leer-entero.py` frena además la rúbrica entera con Read (Q-21, Q-22; aprobado el 2026-12-06).
 
 ## Costes conocidos
 
 <!-- Lo que se ha visto que cuesta mucho en este proyecto (archivos grandes leídos enteros, salidas largas...). -->
+- 2026-12-06, `nota-090` (4 sesiones, 5-6 de diciembre): principales ~46 M (113-120k de media, techos ~165k);
+  subagentes ~33 M (revisión duplicada ~5,1 M en Opus; interfaz con Fable 3,6 M). `ci-status.py --wait` en primer
+  plano 5 veces (~0,5 M): va en segundo plano (Q-24). La ventana de compactación se queda en 200000 (Q-23: se vuelve a
+  medir en la próxima versión).
 - Leer enteros los documentos del flujo (`README.es.md`, `docs/es/apply.md`, `gw-init/SKILL.md`): 7,5k tokens
   arrastrados 362k (6 % de la sesión). Para aplicar o actualizar el flujo: `apply.py --help` o `--check`, o la
   lectura a un subagente.

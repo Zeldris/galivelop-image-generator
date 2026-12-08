@@ -3,6 +3,7 @@
   "minVersion": "0.1.0",
   "name": "tarkor",
   "brand": {
+    "sheet": "marca.json",
     "palette": [
       "#8a9aa8",
       "#221c16",

@@ -10,6 +10,7 @@ import { api, describeError, ApiError } from '../api.js';
 import { newOrderButton } from './slots.js';
 import { copyButton } from './copy-button.js';
 import { brandFacts, swatch } from './brand-facts.js';
+import { withAutoDiscard } from './discards.js';
 
 const ROLES = ['paper', 'ink', 'accent', 'halo', 'grid'];
 const EXTENDS_CODES = ['brandsheet.extends_missing', 'brandsheet.extends_broken', 'brandsheet.extends_cycle'];
@@ -56,7 +57,7 @@ export async function sheetView(host, project, cfg, info) {
     registersCard(view, many),
     vetoesCard(view, many),
     pieceTypesCard(project, cfg, view.pieceTypes || [], view.origin, many),
-    acceptanceCard(view, many));
+    withAutoDiscard(acceptanceCard(view, many), project)); // el interruptor del descarte automático (§5), en la ficha Aceptación
   await facts.load();
 }
 

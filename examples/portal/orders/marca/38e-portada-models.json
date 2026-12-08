@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/38e-portada-models",
+  "profile": "portada",
+  "seed": 7538,
+  "draft": false,
+  "count": 1,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept exactly as it is, full bleed: calm water seen from slightly above, fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. On this sea float the three plain round ball floats already sketched in the source image, kept in exactly their place and size in a short level row, drawn with the same burin: a large ball on the left, a medium one in the middle, a small one on the right, each half out of the water. The two larger balls are off-white with curved ink grey hatching. The small ball is flat orchid magenta #b455c8, a pinkish purple, the only magenta in the picture. Around the row, two or three thin off-white ripple rings, wide flattened ellipses. The water right under each ball keeps the same engraved wave lines as the rest of the sea. The whole row sits in the upper right quarter of the picture, small, one sixth of the image width, its right end near the right edge and its balls in the top third; everything else, the left half and the lower half, is only calm engraved water, unchanged. No reflection, no cast shadow, no fourth ball, no stem, no flag, no boat, no book, no sky, no horizon, no text. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, orchid magenta #b455c8 on the small ball only.",
+  "initImage": "referencias/38e-models-boyas-q1670.png",
+  "strength": 0.6
+}

@@ -9,6 +9,62 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-06
+
+### Añadido
+
+- `gimg grade IMAGEN... [--project P | --palette HEX,...] [--ref IMG]` puntúa de 0 a 10 (paleta con CIEDE2000, luminancia,
+  saturación, marco y grabado) con desglose y «No medido»; `--approved DIR --discarded DIR` calibra y dice si la nota separa.
+  Solo hay nota si se midió la paleta o un rasgo de referencia (con peso mayor que 0): el marco solo no puntúa.
+  Umbrales provisionales, a calibrar.
+- El trabajador pone nota a cada intento de un pedido de marca al terminar (imagen cruda, paleta y aceptación del
+  proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
+  el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
+- Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
+  el motivo y el comentario se conservan). Con la nota calibrada (`brand.gradeCalibrated`; sin calibrar es informativa),
+  una tanda sin ningún intento de 5 o más suma un fallo al pedido (una vez por tanda, motivo `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
+  defecto) funciona sin calibrar: decide la persona.
+- Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
+  `brand.gradeCalibrated` y el interruptor encendido (por defecto, `acceptance.autoDiscard` de la hoja). El trabajador descarta
+  entonces los intentos de marca con nota bajo `brand.discardBelow`, nunca el elegido, sin contar el fallo de «tanda descartada
+  entera».
+- Interfaz de la nota: chip de nota con su desglose en cada intento, orden por nota, descartes que salen de la galería a una
+  sección plegada «Descartes» y se recuperan («Recuperar», tecla U, «Deshacer» en el aviso), descarte propuesto en la
+  cabecera de la tanda y en las tarjetas, e interruptor del descarte automático en Marca › Hoja.
+
+### Corregido
+
+- En Firefox, Intro sobre una tarjeta de intento abría el visor y lo cerraba en el acto.
+
+## [0.8.1] - 2026-12-05
+
+### Añadido
+
+- `gimg brand fit`: reencuadra una imagen para que el motivo caiga en una zona y el resto sea papel con los bordes fundidos (`--anchor`, `--min-x`/`--max-x`, `--margin`, `--paper`, `--tol`, `--feather`, `--max-scale`, `--json`).
+- `gimg brand overlay`: centra un SVG sobre otro (`--fit`, `--box`, `--recolor`, `--skip-rect`).
+- `gimg brand rose`: rosa de los vientos dibujada por código, de un solo grosor (`--points 4|8|16`, `--ink`, `--accent`, `--paper`, `--ticks`).
+- `gimg brand trace --ink-only [--paper #HEX]`: deja solo la tinta y quita el papel del SVG trazado.
+
+### Corregido
+
+- Interfaz: tras «Pasar a imagen libre», la pantalla del pedido se actualiza al momento y no al acabar una imagen de la cola.
+- La lista de pedidos muestra el límite de fallos configurado, y una ampliación sin usar no sobrevive a una subida del límite.
+- «Pasar a imagen libre» sigue disponible, con el prompt guardado, si la comprobación del prompt falla.
+- «Variar» en un pedido de marca espera la comprobación del prompt y solo encola si sale en verde.
+- «Pasar a imagen libre» conserva negativo, parámetros, borrador, plantilla y modelo, y queda apagado mientras se comprueba el prompt.
+- En un pedido nuevo de marca, el perfil sigue a la pieza solo tras la comprobación y ya no borra los valores copiados.
+- Una tanda fallada con «otro» muestra la nota escrita en su cabecera.
+- Los chips de modo de las tarjetas se actualizan al cambiar el modo del pedido, y ↑/↓ en la galería siguen las filas aunque haya cabeceras de tanda.
+- Mantener pulsada la N ya no descarta sin motivo desde el diálogo de motivo.
+- Si el pedido no se recarga tras apuntar una fila de troubleshooting, el formulario se retira y no se puede duplicar la fila.
+- `gimg order submit` (y la API) rechazan un `initImage` que no existe (`order.init_image_missing`) en vez de fallar al generar.
+- Lint de prompt: una abreviatura (`e.g.`) en la frase de paleta ya no hace que un hex que falta se busque en frases anteriores.
+- Pedidos de marca: dos intentos a la vez ya no pierden un cambio de modo; el límite de fallos que se ve y se aplica sigue a `brand.failureLimit`; `gimg order fail` dice cuándo queda permitida una tanda más; `by`/`redesign` en blanco de una fila de troubleshooting cuentan como ausentes.
+- Una tanda que no se puede apuntar en su pedido ya no se encola (el reintento la duplicaba); mover o cancelar una tanda terminada responde `queue.batch_not_movable` / `queue.batch_not_cancellable` en vez de nombrar una entrada.
+- Pestaña Troubleshooting y «Probar un sujeto»: el foco vuelve al botón que abrió el diálogo al cancelar, el aviso de
+  Problema vacío sale sin «Algo falló:», el recuento tiene singular, `aria-live` pasa a una región de estado pequeña y la
+  fila conocida se muestra como «clave @ perfil».
+
 ## [0.8.0] - 2026-11-26
 
 ### Añadido
@@ -75,6 +131,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- `gimg brand trace --ink-only [--paper #hex]`: SVG de una sola tinta; el papel queda transparente y el resto es un
+  trazado con `fill="currentColor"`.
+- `gimg brand overlay BASE MOTIVO`: coloca un SVG de motivo sobre un SVG base sin tocarla (`--fit`, `--box x,y,w,h`,
+  `--recolor #hex|currentColor`, `--skip-rect`); los `id` del motivo llevan prefijo para no chocar.
+- `gimg brand rose`: rosa de los vientos dibujada por código en SVG exacto (`--points 4|8|16`, un solo grosor,
+  `--ink`/`--accent` en hex o `currentColor` para una sola tinta, `--png` con rsvg-convert); con `--paper none`, el centro queda hueco (máscara).
+- `gimg brand fit`: reencuadra una imagen para que el motivo caiga en una zona (`--anchor`, `--min-x`, `--max-x`); el
+  resto es papel y los bordes de la imagen movida se funden con él (`--feather`, `--feather-y`).
 - Prompt negativo opcional: campo `negative` del pedido (vacío o solo espacios equivale a no ponerlo), `gimg attempt new
   --negative`, campo `negative` de la API para intentos nuevos y campos «Prompt negativo» en la interfaz (pedido nuevo
   y retoque). Se pasa a `sd-cli` como `--negative-prompt` y queda en el intento y en el manifiesto de entrega.

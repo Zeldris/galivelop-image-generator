@@ -73,7 +73,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `api.bad_param`, `*.invalid`, `limit.*`, `path.*`, `key.*`); 403 Host or Origin; 404 `project.unknown`,
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
-`order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `compose.busy`, `measure.busy`,
+`order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
 `api.heavy_busy`, `delivery.target_taken`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
@@ -134,7 +134,7 @@ them as drafts. `"template"` (optional, not saved in the order): id of the compo
 also not saved in the order): model for the attempts (`gimg order submit --model`); if it is not in the catalog,
 `model.unknown` and nothing is saved; a value that is not text, `api.bad_param`. Each queue entry carries `position`
 (the worker serves the queue from lowest to highest; `POST /api/queue/{id}/move` changes it). Response 201: `{"order",
-"entries", "estimateMs"}`. Errors: `order.invalid` (with `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
+"entries", "estimateMs"}`. Errors: `order.invalid` (with `errors`), `limit.*`, `key.*`, `order.init_image_missing` (`initImage` is not a file of the project), `order.profile_unknown`,
 `compose.template_unknown` (400).
 
 Brand mode (0.8.0): `"mode": "brand"` (absent or `"free"` is the usual order) with `"piece"` (a piece type of the sheet),
@@ -159,7 +159,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 The order with its attempts, like `order show --json`, plus `deliveredTo`: path of the delivered file relative to the
 project root, or `null` if there is no chosen attempt. On a brand order (`order.json` stores `failures: {count, limit, reasons}` and
 `troubleshooting: {rows, extendPending, extensions}`; an old one without them is fine) the response carries `failures` (always, with `count: 0` and
-`limit: 3` by default) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
+by default; `limit` is the project's current `brand.failureLimit`, 3 without it, not the stored one) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
@@ -207,7 +207,8 @@ curl -s -X POST -H 'Content-Type: application/json' \
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/mark
 
 Marks an attempt. Body: `{"state": "new|candidate|discarded", "reason"?: {"trait", "text"?}}`. `reason` is the "No" with a reason
-(only with `discarded`; a trait of the sheet, or `other` with `text`) and is stored in the attempt. When every attempt of a brand batch is
+(only with `discarded`; a trait of the sheet, or `other` with `text`) and is stored in the attempt. A discarded attempt carries
+`discardedAt`, removed when it leaves `discarded`. When every attempt of a brand batch is
 discarded (the batch has its `size` attempts: a cancelled entry or one the engine failed does not make one) the batch fails: one failure in
 `failures`, with the last one's reason. Response: the attempt. Errors: `order.reason_invalid` (400),
 `order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
@@ -223,16 +224,61 @@ curl -s -X POST -H 'Content-Type: application/json' \
 attempts (not the chosen one: `order.discard_chosen`), marks the batch `failed` with its `reason` and adds one failure to the order. Body:
 `{"reason": {"trait": "<trait of the sheet or other>", "text": "note"}}` (`other` needs `text`; the traits are those of the
 sheet's `acceptance.traits` and `acceptance.unmeasured`). Response: `{"failures": {"count", "limit", "reasons"},
-"troubleshooting": {"state", "row?"}}`. Only brand orders count, and only the failure by hand: a technical failure of the engine or a
-cancellation does not add. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
-order is then in troubleshooting; an attempt scoring 5 or more (once there is a score), a new subject or a troubleshooting row put it back to
+"troubleshooting": {"state", "row?"}}`. Only brand orders count: the failure by hand adds and so does, with a calibrated grade, a batch with no attempt reaching 5; a technical failure of the
+engine or a cancellation does not. The counter is per order and reaches its limit (3; `brand.failureLimit` in the project config changes it) and the
+order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
-Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`).
+Failure by grade: only with `brand.gradeCalibrated: true` (uncalibrated, a low grade is informative), an attempt graded under 5 adds one failure if no attempt of its batch reaches 5 (once per batch, reason `score`); an attempt of 5 or more that comes later in the batch takes it back and puts the counter to zero. Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`) and, when that failure is the one reaching the limit, they are still generated.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/batches/3/fail -d '{"reason":{"trait":"horizon"}}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+The proposed discard ("Discard the N"): `{"enabled", "below", "attempts": [{"id", "score"}]}`. It only applies to brand orders
+(`enabled: false`, `attempts: []` on others) and needs no calibration: the person decides (only the automatic discard waits for
+`brand.gradeCalibrated`, set after seeing `separates: yes` in `gimg grade`). It lists the attempts with a grade under `below` (7, or
+`brand.discardBelow`) that are neither discarded nor the chosen one. It changes nothing. Errors: `project.unknown`, `order.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
+
+Applies the proposed discard: marks the attempts of `GET` as discarded (with reason `{"trait": "score", "text": "<grade>"}`) and
+returns what `GET` gives with what was discarded. With the proposal off it does nothing (`attempts: []`). Body: `{}`. Discarding moves the
+attempt's image (and the raw one) from `attempts/` to the order's `discarded/`; marking it `new` or `candidate` again puts it back.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### GET /api/projects/{p}/auto-discard
+
+The project's automatic discard: `{"enabled", "calibrated", "below"}`. `enabled` is what the worker obeys: it is `true` only with
+the grade calibrated (`brand.gradeCalibrated: true`) **and** the switch on. gimg keeps the switch in its own data
+(`<data>/projects/<p>/settings.json`, never in the configuration or the sheet); while it has never been toggled, the sheet's
+`acceptance.autoDiscard` applies. `below` is the threshold (7, or `brand.discardBelow`). When on, the worker discards every brand
+attempt graded under `below` (reason `{"trait": "score", "text": "<grade>"}`), never the chosen one; an automatic discard does not
+count as a "whole batch discarded" (the failure by grade of a batch with no attempt reaching 5 still counts). Errors: `project.unknown`.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/auto-discard
+```
+
+### POST /api/projects/{p}/auto-discard
+
+Switches it on or off. Body: `{"enabled": true|false}`. Response: that of `GET`. Errors: `brand.not_calibrated` (409, switching it
+on without a calibrated grade; switching it off is always accepted), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/auto-discard -d '{"enabled":true}'
 ```
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/troubleshooting/extend
@@ -462,7 +508,7 @@ batch (even of one entry), free ones only when there is more than one. Each batc
 `batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`. The
 batch's `queued` entries move together as one block: `up`/`down` pass one neighbouring entry or batch; `top` makes
 them first. Body: `{"to": "up|down|top"}`. Response: `{"entries": [...]}` (the ones moved). Errors:
-`queue.batch_not_found` (404), `queue.not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
+`queue.batch_not_found` (404), `queue.batch_not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
 `gimg queue move --batch <id> up|down|top`.
 
 ```sh
@@ -472,9 +518,9 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 ### POST /api/queue/batches/{id}/cancel
 
 Cancels the batch's `queued` entries and requests the cancellation of the running one (like `cancel`). Body: `{}`.
-Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.not_cancellable`
+Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, none is `queued` or `running` any more). CLI: `gimg queue cancel --batch <id>`. Stop on score: when an attempt
-of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the score arrives in 0.9.0), the worker cancels the
+of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades brand attempts like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
 batch's remaining `queued` entries and sets `stoppedBy: <attempt id>` on them.
 
 ```sh

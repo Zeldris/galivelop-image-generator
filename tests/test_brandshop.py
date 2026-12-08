@@ -84,6 +84,13 @@ class ResolveFontTests(unittest.TestCase):
         self.assertIn("%{index}", calls[0][2])
         self.assertEqual(self.resolve("/f/Cinzel.ttc", index="0")[0], "/f/Cinzel.ttc")
 
+    def test_a_named_instance_of_a_variable_font_is_face_0(self):
+        # fc-match gives 131072 (face 0, instance 2 << 16) for Cinzel[wght].ttf with a weight
+        self.assertEqual(self.resolve("/f/Cinzel[wght].ttf", index="131072", weight=800)[0], "/f/Cinzel[wght].ttf")
+        with self.assertRaises(GimgError) as ctx:
+            self.resolve("/f/Cinzel.ttc", index=str((2 << 16) | 3))
+        self.assertIn("number 3", ctx.exception.params["reason"])
+
 
 class DerivedPiecesTests(BrandApiBase):
     def seed(self):

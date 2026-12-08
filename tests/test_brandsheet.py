@@ -505,6 +505,17 @@ class LintTests(unittest.TestCase):
         check = [c for c in B.lint(sheet, bad, "cover")["checks"] if c["id"] == "palette"][0]
         self.assertEqual((check["status"], check["message"]["params"]["missing"]), ("error", "#5d7a6a"))
 
+    def test_an_abbreviation_does_not_widen_the_palette_search(self):
+        sheet = copy.deepcopy(PORTAL)
+        sheet["paletteSentence"] = "Palette: {halo}, {paper}, {ink}, e.g. {accent}"
+        prompt = B.assemble(sheet, "cover", SUBJECT, ZONE)["prompt"]
+        accent = " e.g. a touch of seaweed green #5d7a6a"
+        self.assertIn(accent, prompt)
+        # the hex that is missing from the palette sentence appears in the sentence before it
+        bad = prompt.replace(accent, "").replace(". Palette:", ", #5d7a6a. Palette:")
+        check = [c for c in B.lint(sheet, bad, "cover")["checks"] if c["id"] == "palette"][0]
+        self.assertEqual((check["status"], check["message"]["params"]["missing"]), ("error", "#5d7a6a"))
+
     def test_short_and_alpha_hex_are_seen(self):
         for bad in ("#f00", "#ff0000cc", "#f00c"):
             prompt = self.good(subject=SUBJECT + ", a stripe " + bad)

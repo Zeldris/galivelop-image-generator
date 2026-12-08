@@ -35,3 +35,11 @@ Las lee la skill `orchestrate-dealer` antes de repartir. Son de este proyecto; s
 - **El encargo que escribe código dice «antes de escribir una función auxiliar, busca con `grep` una que ya lo haga
   en el módulo y en los que importa»** (retro 2026-11-18, P3: código repetido o recalculado fue el leve más repetido de
   0.7.0, ≥8 en 5 revisiones).
+- **Las revisiones** (bloque cerrado y fase 1): la sesión principal lanza `/code-review` ella misma, sin `gw-reviewer`
+  alrededor, y espera su aviso; la skill ya corre en un fork limpio (aprobado el 2026-12-05: con el revisor, la
+  revisión del bloque de 0.8.1 corrió dos veces, 2,8 M de más).
+- **El encargo de un subagente en worktree** dice: git en órdenes sueltas (una por llamada, sin variables ni `cd`
+  encadenado) y ediciones con Edit/Write, sin scripts de parche (aprobado el 2026-12-05: 10 negativas de aislamiento y
+  2 del modo automático).
+- **Próxima actualización del flujo:** la rama sale de `main` y se le fusiona la de la anterior si tiene commits de
+  bitácora fuera de `main` (`recover.py --state`; retro 2026-11-22, P3).

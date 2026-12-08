@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/51b-portada-worlds",
+  "profile": "portada",
+  "seed": 5101,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/51b-portada-worlds-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The same steel engraving of the open sea as in the source image, kept as it is, full bleed: fine parallel wave lines and cross-hatching, deep cerulean below, lighter cerulean above, reaching all four edges. Already sketched in the source image, kept in exactly their place, size and shape: a rocky islet of two steep peaks rising straight from the water, the right peak taller, both drawn as off-white engraved rock with fine ink grey hachures like an antique map, flat base at the waterline. On the very top of the taller peak stands one thin ink grey pole with one small triangular pennant, flat fresh leaf green #5aa832, the only green in the picture. Around it, two thin off-white ripple rings, wide flattened ellipses; the water right under it keeps the same engraved wave lines as the rest of the sea, no reflection, no dark streak or shadow. Everything else, the left third and the lower third, is only calm engraved water, unchanged. Never sky, horizon, border, text or numerals. Palette: cerulean blue #0072a8 and its tints, off-white #fbfcfd, ink grey #13212b, fresh leaf green #5aa832 on the pennant only. No extra rocks, no boat, no globe, no sphere."
+}

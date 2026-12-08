@@ -1,20 +1,25 @@
-"""F4a: the web interface run for real in a headless Chrome over the DevTools protocol (tests/browser.py), against a
+"""F4a: the web interface run for real in a headless Firefox (WebDriver BiDi) or Chrome (DevTools protocol), against a
 real `gimg serve` (in a thread) on the fake engine, temporary folders and an example project. Nothing is generated: the
 fake engine writes placeholder images. Every scenario ends by asserting the page reported no exception, no console
-error, no CSP violation and no failed load. Skipped when no Chrome is found (see ``GIMG_TEST_CHROME``)."""
+error, no CSP violation and no failed load. The browser is chosen by tests/browser.py (the system's default; see
+``GIMG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
+import http.server
 import io
 import json
 import os
+import re
 import shutil
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import cli, orders, paths, png, server
+from gimg import cli, orders, paths, png, server, worker
 from tests import browser
 from tests.test_brandsheet import PORTAL, SUBJECT
 
@@ -32,6 +37,8 @@ CLARO_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' 
 PROJECT = "tarkor"
 PROFILE = "og"
 KEY = "fondos/r1"
+# the status is anchored (BiDi «HTTP 404», CDP «status of 404»): a «404» in the port must not forgive a 500
+PREVIEW_GONE = re.compile(r"^log: (?:HTTP 404 |Failed to load resource: .*status of 404 \(Not Found\) )\S*/api/queue/\d+/preview\?")
 
 
 def run_cli(*argv):
@@ -43,21 +50,57 @@ def run_cli(*argv):
     return out.getvalue()
 
 
-@unittest.skipUnless(browser.find_chrome(), "no Chrome/Chromium found (set GIMG_TEST_CHROME)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
 class BrowserLifetime(unittest.TestCase):
     def test_close_shuts_the_browser_down_even_outside_our_process_group(self):
-        # A flatpak or host Chrome is not in our process group: killpg alone left it running. After close(), its
-        # DevTools port must refuse new connections.
+        # A flatpak or host browser is not in our process group: killpg alone left it running. After close(), its
+        # remote debugging port must refuse new connections.
         b = browser.Browser()
         url = b.ws_url
         b.close()
         with self.assertRaises(OSError) as caught:
             browser.WebSocket(url, timeout=3).close()
         self.assertIsInstance(caught.exception, (ConnectionRefusedError, ConnectionResetError, TimeoutError),
-                              "the DevTools port still answers after close(): %r" % caught.exception)
+                              "the debugging port still answers after close(): %r" % caught.exception)
+
+    def test_the_page_reports_exceptions_csp_violations_and_failed_loads(self):
+        # every UI test ends with «no problems»: that only means something if this browser does report them
+        class Strict(http.server.BaseHTTPRequestHandler):  # a page of our own: no gimg data involved
+            def do_GET(self):
+                self.send_response(200 if self.path == "/" else 404)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Security-Policy", "default-src 'self'")
+                self.end_headers()
+                self.wfile.write(b"<!doctype html><link rel=icon href='data:,'><h1>strict</h1>")
+
+            def log_message(self, *args):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Strict)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        b = browser.Browser()
+        self.addCleanup(b.close)
+        page = b.new_page()
+        page.goto("http://127.0.0.1:%d/" % srv.server_port)
+        page.wait("document.querySelector('h1')")
+        b.take_problems()
+        page.evaluate("""(() => { setTimeout(() => { throw new Error('gimg-boom') }, 0);
+            const i = new Image(); i.src = 'http://example.invalid/csp.png';
+            return fetch('/nope-gimg').then(r => r.status) })()""")
+        page.pump(1)
+        problems = b.take_problems()
+        found = "\n".join(problems)
+        for expected in ("gimg-boom", "nope-gimg"):
+            self.assertIn(expected, found)
+        # a DNS or network failure of that URL is not enough: one line must name the policy and the URL
+        self.assertTrue([p for p in problems if "example.invalid" in p
+                         and re.search("securitypolicyviolation|Content Security Policy", p)], found)
+        page.close()
 
 
-@unittest.skipUnless(browser.find_chrome(), "no Chrome/Chromium found (set GIMG_TEST_CHROME)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
 class UiBase(unittest.TestCase):
     """One server and one browser for the whole class; each test opens a fresh tab."""
 
@@ -68,6 +111,8 @@ class UiBase(unittest.TestCase):
             "GIMG_CONFIG_HOME": str(cls.tmp / "cfg"), "GIMG_DATA_HOME": str(cls.tmp / "data"),
             "GIMG_LANG": "es", "GIMG_ENGINE": "fake", "GIMG_AUTOSTART": "0"})
         cls.env.start()
+        cls.nograde = mock.patch.object(worker, "_grade_attempt")  # the fake engine's image grades low: it would count failures
+        cls.nograde.start()
         try:
             cls.root = cls.tmp / "proj"
             shutil.copytree(ROOT / "examples" / PROJECT, cls.root)
@@ -90,6 +135,10 @@ class UiBase(unittest.TestCase):
         (cls.root / "plantillas" / "claro.svg").write_text(CLARO_SVG)
         path = cls.root / "galivelop-images.json"
         cfg = json.loads(path.read_text())
+        # El ejemplo trae su hoja real desde el 2026-11-28; aquí se parte de un proyecto sin hoja y las clases que
+        # la necesitan añaden la de prueba (add_brand_sheet).
+        cfg.get("brand", {}).pop("sheet", None)
+        (cls.root / "marca.json").unlink(missing_ok=True)
         compose = cfg["profiles"][PROFILE]["compose"]
         compose["fields"] = ["title1", "subtitle"]  # los huecos de ELEMENTS_SVG (el ejemplo real solo lleva `lema`)
         compose["templates"] = {"claro": {"template": "plantillas/claro.svg", "fields": ["title1"]}}
@@ -107,6 +156,7 @@ class UiBase(unittest.TestCase):
         if getattr(cls, "srv", None):
             cls.srv.shutdown()
             cls.srv.server_close()
+        cls.nograde.stop()
         cls.env.stop()
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
@@ -131,13 +181,13 @@ class UiBase(unittest.TestCase):
         self.shut(self.page)
 
     def shut(self, page):
-        """Closes the tab itself (Chromium keeps it alive when only its socket closes), then the socket."""
+        """Closes the tab itself and forgets it."""
         page.close()
         if page in self.browser.pages:
             self.browser.pages.remove(page)
 
     def replace_page(self, width, height):
-        """Closes the current tab (not only its socket: Chromium keeps the tab alive) and opens one with that size."""
+        """Closes the current tab and opens one with that size."""
         self.shut(self.page)
         self.page = self.browser.new_page(width=width, height=height)
 
@@ -155,7 +205,9 @@ class UiBase(unittest.TestCase):
 
     def no_problems(self):
         self.page.pump(0.3)
-        self.assertEqual(self.browser.take_problems(), [])
+        # a preview lives only while its entry runs: asking for it just as the entry ends is a 404 by design (a race
+        # Firefox reported in NewOrderScreen on 2026-12-05)
+        self.assertEqual([p for p in self.browser.take_problems() if not PREVIEW_GONE.search(p)], [])
 
     def api(self, method, path, body=None):
         return self.js("fetch(%s, {method: %s, headers: {'Content-Type': 'application/json'}, body: %s}).then(r => r.json())"
@@ -307,14 +359,17 @@ class OrderScreen(OrderPages):
         self.page.wait(self.pressed(1, ".btn-yes"))
         self.assertEqual(self.data(key)["attempts"][0]["state"], "candidate")
         self.press(self.card(1), "No")
-        self.page.wait(self.pressed(1, ".btn-no"))
+        self.page.wait("document.querySelector(\".discards [data-discard='1']\")")  # it leaves the gallery for «Descartes»
         self.assertEqual(self.data(key)["attempts"][0]["state"], "discarded")
-        self.press(self.card(1), "No")  # pressing again clears the verdict
-        self.page.wait("!(%s)" % self.pressed(1, ".btn-no"))
+        self.press(".discards [data-discard='1']", "Recuperar")  # restoring clears the verdict
+        self.page.wait("document.querySelector(\"%s\") && !(%s)" % (self.card(1), self.pressed(1, ".btn-no")))
         self.js("""(() => { const i = document.querySelector("%s input.note"); i.value = 'me gusta la luz';
             i.dispatchEvent(new Event('change')); })()""" % self.card(2))
-        self.page.pump(0.6)
-        self.assertEqual([a["note"] for a in self.data(key)["attempts"] if a["id"] == 2], ["me gusta la luz"])
+        notes = lambda: [a["note"] for a in self.data(key)["attempts"] if a["id"] == 2]
+        deadline = time.monotonic() + 10  # the save is a request: a fixed 0.6 s failed under load (2026-12-06)
+        while notes() != ["me gusta la luz"] and time.monotonic() < deadline:
+            self.page.pump(0.2)
+        self.assertEqual(notes(), ["me gusta la luz"])
         self.no_problems()
 
     def test_choose_and_undo(self):
@@ -1153,9 +1208,10 @@ class BrandGallery(OrderPages):
         self.assertIsNone(self.js("document.querySelector('[data-slot=fail-notice]')"))
         # the first batch is the failed one: its header says so, with the sheet's label
         self.assertIn("FALLO: Horizonte", self.js("document.querySelector('.gallery .batch-head[data-batch] [data-slot=batch-failed]').textContent"))
-        # the cards come after their header, newest section first
+        # the cards come after their header, newest section first; the failed batch was discarded whole, so its header
+        # stays and its cards live in «Descartes»
         order = self.js("[...document.querySelectorAll('.gallery > *')].map(n => n.classList.contains('batch-head') ? 'H' : 'A').join('')")
-        self.assertEqual(order, "HAAHAA")
+        self.assertEqual(order, "HAAH")
         self.assertEqual(self.js("document.querySelector('.gallery .attempt [data-mode]').textContent"), "Marca")
         self.no_problems()
 
@@ -1189,10 +1245,130 @@ class BrandGallery(OrderPages):
         self.no_problems()
 
 
+class BrandPromptHeld(OrderPages):
+    """0.8.1: nada de marca se encola ni se copia con una comprobación sin responder (`/brand/prompt` retenida)."""
+
+    KEYS = ("portada/v1", "portada/f1")
+    HOLD = """(() => { window.__held = []; window.__posts = []; const real = window.fetch.bind(window);
+        window.fetch = (u, o) => { const path = new URL(String(u.url || u), location.href).pathname; // sin `?lang=`
+            if (o && o.method === 'POST' && path.endsWith('/attempts')) {
+                window.__posts.push(JSON.parse(o.body));
+                return real(u, o).then((r) => { window.__status = r.status; return r; }); }
+            if (path.endsWith('/brand/prompt')) return new Promise((ok) => window.__held.push((r) => ok(r || real(u, o))));
+            return real(u, o); };
+        window.__release = (body) => window.__held.splice(0).forEach((f) => f(body
+            ? new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } }) : null)); })()"""
+    VARY = "[...document.querySelectorAll('.gallery .attempt details .btn')].find(b => b.textContent.includes('Variar')).click()"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in cls.KEYS:
+            cls.submit(key, count=2, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("portada/copia", count=1, seed=900, mode="brand", piece="cover", subject=SUBJECT, prompt=None,
+                   params={"steps": 7})
+
+    def set_value(self, element, value, event="input"):
+        self.js("(() => { const s = document.getElementById(%s); s.value = %s; s.dispatchEvent(new Event(%s)); })()"
+                % (json.dumps(element), json.dumps(value), json.dumps(event)))
+
+    def held_brand_order(self, key):
+        self.order(key)
+        self.page.wait("document.querySelector('.order-panel [data-out=prompt] [data-slot=prompt]')")
+        self.js(self.HOLD)
+
+    def release(self, body=None):
+        self.page.wait("window.__held.length > 0")
+        self.js("window.__release(%s)" % json.dumps(body))
+
+    def test_vary_waits_for_the_check_and_queues_only_when_ready(self):
+        self.held_brand_order("portada/v1")
+        self.js(self.VARY)
+        self.page.pump(0.6)
+        self.assertEqual(self.js("window.__posts"), [], "queued before the check answered")
+        self.release({"prompt": "x", "blocked": True, "checks": []})
+        self.page.wait("document.querySelector('.order-panel [data-slot=why] .notice-bad')")
+        self.page.pump(0.3)
+        self.assertEqual(self.js("window.__posts"), [], "queued although the check blocks")
+        self.js(self.VARY)
+        self.release()
+        self.page.wait("window.__posts.length === 1")
+        self.assertIn(self.js("window.__posts[0].seed"), (801, 802))
+        self.no_problems()
+
+    def test_to_free_in_the_retouch_waits_for_the_check_and_keeps_the_parameters(self):
+        self.held_brand_order("portada/f1")
+        button = "document.querySelector('.order-panel [data-slot=to-free]')"
+        self.set_value("retouch-subject", SUBJECT + " at dawn")
+        self.assertTrue(self.js(button + ".disabled"), "enabled while the assembled prompt is the old one")
+        self.release()
+        self.page.wait("!%s.disabled" % button)
+        self.set_value("retouch-negative", "blurry")
+        self.set_value("retouch-steps", "9")
+        self.js(button + ".click()")
+        self.page.wait("document.querySelector('dialog.confirm[open]')")
+        self.js("[...document.querySelectorAll('dialog.confirm button')].find(x => x.textContent !== 'Cancelar').click()")
+        self.page.wait("window.__posts.length === 1")
+        body = self.js("window.__posts[0]")
+        self.assertEqual((body.get("mode"), body.get("negative"), body.get("steps"), body.get("draft"), body.get("count")),
+                         ("free", "blurry", 9, False, 1), body)
+        self.assertIn("at dawn", body["prompt"])
+        self.assertNotIn("subject", body)
+        self.page.wait("window.__status")  # the server's answer
+        self.assertLess(self.js("window.__status"), 300, "the server refused the free body")
+        self.assertEqual(self.data("portada/f1")["mode"], "free")
+        self.page.wait("document.querySelector('.order-status [data-mode]').dataset.mode === 'free'")
+        self.no_problems()
+
+    def new_order(self):
+        self.open("/p/tarkor/pedidos", "document.querySelector('button[data-slot=new-order]')")
+        self.click("button[data-slot=new-order]")
+        self.page.wait("document.querySelector('dialog.new-order[open]') && !document.getElementById('no-copy').closest('.field').hidden")
+
+    def ready(self):
+        self.page.wait("!document.querySelector('dialog.new-order button[type=submit]').disabled")
+
+    def test_a_profile_change_made_by_the_piece_keeps_what_was_copied(self):
+        self.new_order()
+        self.set_value("no-copy", "portada/copia", "change")
+        self.page.wait("document.getElementById('no-copy-note').textContent.includes('steps 7')")
+        self.ready()
+        self.set_value("no-piece", "icon", "change")
+        self.page.wait("document.getElementById('no-profile').value === 'social'")
+        self.page.pump(0.5)  # the lists of the new profile arrive
+        self.assertIn("steps 7", self.js("document.getElementById('no-copy-note').textContent"), "the piece wiped the copy")
+        self.assertFalse(self.js("document.getElementById('no-copy-note').closest('.field').hidden"))
+        self.no_problems()
+
+    def test_new_order_follows_the_piece_and_offers_free_only_after_the_check(self):
+        self.new_order()
+        button = "document.querySelector('dialog.new-order [data-slot=to-free]')"
+        self.set_value("no-piece", "icon", "change")
+        self.set_value("no-subject", SUBJECT)
+        self.page.wait("document.getElementById('no-profile').value === 'social'")
+        self.ready()
+        self.click("#no-mode-free")
+        self.set_value("no-profile", PROFILE, "change")
+        self.js(self.HOLD)
+        self.set_value("no-subject", SUBJECT + " at dawn")
+        self.click("#no-mode-brand")
+        self.assertTrue(self.js(button + ".disabled"), "enabled while the assembled prompt is the old one")
+        self.assertEqual(self.js("document.getElementById('no-profile').value"), PROFILE, "followed the stale defaults")
+        self.release()
+        self.page.wait("!%s.disabled && document.getElementById('no-profile').value === 'social'" % button)
+        self.js(button + ".click()")
+        self.assertIn("at dawn", self.js("document.getElementById('no-prompt').value"))
+        self.no_problems()
+
+
 class BrandMarks(OrderPages):
     """0.8.0 paso 5b: «No» con motivo (o sin él) y «Ninguno vale» en un pedido de marca."""
 
-    KEYS = ("portada/n1", "portada/n2", "portada/n3")
+    KEYS = ("portada/n1", "portada/n2", "portada/n3", "portada/n4", "portada/n5", "portada/n6")
 
     @classmethod
     def customize_project(cls):
@@ -1216,7 +1392,7 @@ class BrandMarks(OrderPages):
         self.page.wait("document.querySelector('dialog.reason[open] [data-trait=horizon]')")
         self.assertTrue(self.js("!!document.querySelector('dialog.reason [data-trait=other]')"))
         self.js("document.querySelector('dialog.reason [data-trait=horizon]').click()")
-        self.page.wait("document.querySelector('.gallery .attempt .btn-no[aria-pressed=true]')")
+        self.page.wait("document.querySelector('.discards [data-discard]')")
         order = self.order_json("portada/n1")
         self.assertEqual([a.get("reason") for a in order["attempts"] if a["state"] == "discarded"], [{"trait": "horizon"}])
         self.assertEqual(order["failures"]["count"], 0)
@@ -1238,7 +1414,7 @@ class BrandMarks(OrderPages):
         self.page.key("n")
         self.page.wait("document.querySelector('dialog.reason[open]')")
         self.page.key("n")
-        self.page.wait("!document.querySelector('dialog.reason') && document.querySelector('.gallery .attempt .btn-no[aria-pressed=true]')")
+        self.page.wait("!document.querySelector('dialog.reason') && document.querySelector('.discards [data-discard]')")
         order = self.order_json("portada/n2")
         self.assertEqual([a.get("reason") for a in order["attempts"] if a["state"] == "discarded"], [None])
         self.no_problems()
@@ -1254,6 +1430,60 @@ class BrandMarks(OrderPages):
         self.assertIn("Fallos 1 de 3", self.js("document.querySelector('.fail-marker').textContent"))
         self.assertIn("FALLO", self.js("document.querySelector('[data-slot=batch-failed]').textContent"))
         self.assertIsNone(self.js("document.querySelector('[data-slot=batch-fail]')"))
+        self.no_problems()
+
+
+    def test_a_batch_failed_with_other_shows_its_note(self):
+        self.open(order_route("portada/n4"), "document.querySelector('.gallery .batch-head [data-slot=batch-fail]')")
+        self.js("document.querySelector('[data-slot=batch-fail]').click()")
+        self.page.wait("document.querySelector('dialog.reason[open] [data-trait=other]')")
+        self.js("document.querySelector('dialog.reason [data-trait=other]').click()")
+        self.js("document.querySelector('dialog.reason [data-slot=reason-text]').value = 'demasiado oscuro'")
+        self.js("document.querySelector('dialog.reason [data-slot=reason-other-ok]').click()")
+        self.page.wait("document.querySelector('[data-slot=batch-failed]')")
+        self.assertIn("demasiado oscuro", self.js("document.querySelector('[data-slot=batch-failed]').textContent"))
+        self.no_problems()
+
+    def test_the_repeat_of_the_n_that_opened_the_dialog_does_not_discard(self):
+        self.open(order_route("portada/n5"), "document.querySelector('.gallery .attempt')")
+        self.js("document.querySelector('.gallery .attempt').focus()")
+        self.page.key("n")
+        self.page.wait("document.querySelector('dialog.reason[open]')")
+        self.js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'n', repeat: true, bubbles: true, cancelable: true})); true")
+        self.page.pump(0.5)
+        self.assertTrue(self.js("!!document.querySelector('dialog.reason[open]')"), "the auto-repeated N discarded without a reason")
+        self.assertEqual([a for a in self.order_json("portada/n5")["attempts"] if a["state"] == "discarded"], [])
+        self.js("document.querySelector('dialog.reason').close(); true")
+        self.no_problems()
+
+    def test_arrows_up_and_down_follow_the_rows_split_by_batch_headers(self):
+        run_cli("attempt", "new", PROJECT, "portada/n6", PROFILE, "--count", "2", "--seed", "800")
+        run_cli("work")
+        self.open(order_route("portada/n6"), "document.querySelectorAll('.gallery .attempt').length === 4")
+        self.js("document.querySelector('.gallery').style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; true")
+        index = "[...document.querySelectorAll('.gallery [data-kind]')].indexOf(document.activeElement)"
+        for start, key, end in ((0, "ArrowDown", 2), (1, "ArrowDown", 3), (3, "ArrowUp", 1), (2, "ArrowUp", 0)):
+            self.js("document.querySelectorAll('.gallery [data-kind]')[%d].focus(); true" % start)
+            self.page.key(key)
+            self.assertEqual(self.js(index), end, "%s from card %d" % (key, start))
+        self.no_problems()
+
+    def test_the_mode_chip_of_the_cards_follows_the_order_mode(self):
+        self.open(order_route("portada/n2"), "document.querySelector('.gallery .attempt')")
+        # an attempt without its own `mode` takes the order's: the card must be rebuilt when only that changes
+        self.js("""(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o);
+            if (!String(u).includes('/orders/og/portada') || (o && o.method && o.method !== 'GET')) return r;
+            const d = await r.json(); d.mode = window.orderMode || d.mode; (d.attempts || []).forEach((a) => delete a.mode);
+            return new Response(JSON.stringify(d), {status: r.status, headers: r.headers}); }; })()""")
+        refresh = "[...document.querySelectorAll('.gallery-bar button')].find(b => b.textContent.includes('\u27f3')).click(); true"
+        chips = "[...document.querySelectorAll('.gallery .attempt .badges [data-mode]')].map(c => c.dataset.mode)"
+        self.js(refresh)
+        self.page.pump(0.5)
+        self.assertEqual(set(self.js(chips)), {"brand"})
+        self.js("window.orderMode = 'free'; true")
+        self.js(refresh)
+        self.page.wait("document.querySelector('.order-status [data-mode=free]')")
+        self.assertEqual(self.js(chips), [], "the cards kept the chip of the old mode")
         self.no_problems()
 
 
@@ -1332,7 +1562,7 @@ class BrandReview(OrderPages):
 class BrandTroubleshoot(OrderPages):
     """0.8.0 paso 5c: el formulario de troubleshooting del pedido bloqueado, el registro en Marca y el «ya falló antes»."""
 
-    BLOCKED = ("portada/t-focus", "portada/t-save", "portada/t-error", "portada/t-extend", "portada/t-extend-error")
+    BLOCKED = ("portada/t-focus", "portada/t-save", "portada/t-error", "portada/t-extend", "portada/t-extend-error", "portada/t-stale")
 
     @classmethod
     def customize_project(cls):
@@ -1404,6 +1634,22 @@ class BrandTroubleshoot(OrderPages):
         self.page.wait("document.activeElement && document.activeElement.id === 'retouch-subject'")
         self.assertEqual(self.js("document.getElementById('retouch-subject').value"), "")
         self.assertEqual(self.js("document.querySelector('.fail-marker')"), None)
+        self.no_problems()
+
+    def test_a_row_saved_with_a_failed_reload_leaves_no_form_to_record_it_twice(self):
+        self.blocked("portada/t-stale")
+        self.js("""(() => { const real = window.fetch; window.failReload = true; window.fetch = (u, o) =>
+            window.failReload && String(u).includes('/orders/og/portada') && (!o || !o.method || o.method === 'GET')
+              ? Promise.reject(new TypeError('offline')) : real(u, o); })()""")
+        self.fill("#ts-redesign", "una sola fila")
+        self.click("[data-slot=ts-save]")
+        self.page.wait("document.querySelector('[data-slot=ts-stale]')")
+        self.assertIn("ya está apuntada", self.js("document.querySelector('[data-slot=ts-stale]').textContent"))
+        self.assertIsNone(self.js("document.querySelector('[data-slot=ts-save]')"), "the form stayed: another click records a duplicate row")
+        rows = [r for r in self.api("GET", "/api/projects/%s/troubleshooting" % PROJECT) if r["key"] == "portada/t-stale"]
+        self.assertEqual(len(rows), 1)
+        self.js("window.failReload = false; document.querySelector('[data-slot=troubleshoot] button').click(); true")
+        self.page.wait("!document.querySelector('[data-slot=ts-stale]') && document.getElementById('retouch-subject')")
         self.no_problems()
 
     def test_a_failed_save_says_why_and_keeps_what_was_written(self):
@@ -1502,6 +1748,303 @@ class BrandTroubleshoot(OrderPages):
         text = self.js("document.querySelector('[data-slot=known]').textContent")
         self.assertIn("Ya falló antes: «Galician»", text)
         self.assertIn("Rediseño apuntado: bajar la linea del horizonte", text)
+        self.no_problems()
+
+
+class BrandScores(OrderPages):
+    """0.9.0 paso 5b: el chip de nota de la tarjeta, su desglose, el orden por nota y el chip D31 sin la paleta."""
+
+    KEY = "portada/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}, {"id": "frame", "value": 1.0, "weight": 1, "score": 10.0}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=4, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        from gimg import failures
+        config = cls.root / "galivelop-images.json"
+        cfg = json.loads(config.read_text(encoding="utf-8"))
+        cfg.setdefault("brand", {})["gradeCalibrated"] = True  # only then does a low grade count
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):  # q4 keeps no grade (the worker's grading is patched out)
+            score = {"value": value, "traits": cls.TRAITS, "unmeasured": ["luminance"]}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"  # graded with a sheet that is no longer the current one
+            orders.set_score(PROJECT, cls.KEY, PROFILE, attempt, score)
+            # what the worker does after grading q1; the good grades are stored without it, to keep a failed batch to show
+            if attempt == 1 and not failures.fail_on_score(PROJECT, cls.KEY, PROFILE, 1, score):
+                raise AssertionError("the grade under 5 did not count as a failure")
+        other = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 0.0, "weight": 1, "score": 0.0}]
+        orders.set_score(PROJECT, cls.KEY, PROFILE, 1, {"value": 4.2, "traits": other, "unmeasured": []})
+
+    def test_a_batch_failed_by_its_grade_says_so_in_its_header_and_counts(self):
+        self.open_graded()
+        self.assertEqual(self.js("document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"), "FALLO: nota 4,2")
+        self.assertIn("Fallos 1 de 3", self.js("document.querySelector('.fail-marker').textContent"))
+        self.no_problems()
+
+    def test_compare_shows_both_grades_and_the_trait_where_they_differ_most(self):
+        self.open_graded()
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.page.wait("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].every(c => c.dataset.level !== 'pending')")
+        chips = self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.textContent)")
+        self.assertEqual(chips, ["8,1 / 10 · propuesta", "4,2 / 10 · bajo el umbral"])
+        # sin zona de texto y con la paleta en la nota no queda nada que medir: ni chip D31 vacío (como en la tarjeta)
+        self.assertEqual(self.js("document.querySelectorAll('section.compare .measure').length"), 0)
+        gap = self.js("document.querySelector('section.compare [data-slot=score-gap]').textContent")
+        self.assertEqual(gap, "Donde más difieren las notas: Sin marco en el borde (100 % en A, 0 % en B)")
+        self.no_problems()
+
+    def chip(self, n):
+        return "document.querySelector(\"%s [data-slot=score-chip]\")" % self.card(n)
+
+    def regrade(self, n, value):
+        """Changes (``None``: removes) the grade of attempt ``n`` behind the page's back, until the test ends."""
+        def put(score):
+            def change(order):
+                item = next(a for a in order["attempts"] if a["id"] == n)
+                item.pop("score", None)
+                if score:
+                    item["score"] = score
+            orders._modify(PROJECT, self.KEY, PROFILE, change)
+        before = next(a for a in orders.get(PROJECT, self.KEY, PROFILE)["attempts"] if a["id"] == n).get("score")
+        self.addCleanup(put, before)
+        put({"value": value, "traits": self.TRAITS, "unmeasured": []} if value is not None else None)
+
+    def refresh(self, wait):
+        self.press(".gallery-bar, #main", "Actualizar")
+        self.page.wait(wait)
+
+    def details(self, n, slot):
+        return "document.querySelector(\"%s details[data-slot=%s]\")" % (self.card(n), slot)
+
+    def test_a_rebuilt_card_keeps_more_and_the_breakdown_open_each_on_its_own(self):
+        self.open_graded()
+        self.js(self.details(2, "more") + ".open = true")
+        self.regrade(2, 8.3)
+        self.refresh("%s.textContent.startsWith('8,3')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [True, False])
+        self.js("%s.open = false; %s.open = true" % (self.details(2, "more"), self.details(2, "score-details")))
+        self.regrade(2, 8.4)
+        self.refresh("%s.textContent.startsWith('8,4')" % self.chip(2))
+        self.assertEqual(self.js("[%s.open, %s.open]" % (self.details(2, "more"), self.details(2, "score-details"))), [False, True])
+        self.no_problems()
+
+    def test_a_card_that_moves_up_with_its_new_grade_keeps_the_focus(self):
+        self.open_graded()
+        self.js("document.querySelector(\"%s\").focus()" % self.card(4))
+        self.regrade(4, 9.9)
+        self.refresh("%s.textContent.startsWith('9,9')" % self.chip(4))
+        self.assertEqual(self.js("document.querySelector('.gallery .attempt').dataset.attempt"), "4")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt || document.activeElement.tagName"), "4")
+        self.no_problems()
+
+    def test_the_batch_header_follows_a_grade_that_changes_alone(self):
+        self.open_graded()
+        header = "document.querySelector('.gallery .batch-head [data-slot=batch-failed]').textContent"
+        self.regrade(1, 3.1)  # same attempts and states, only the lowest grade moves
+        self.refresh("%s.textContent.startsWith('3,1')" % self.chip(1))
+        self.assertEqual(self.js(header), "FALLO: nota 3,1")
+        self.no_problems()
+
+    def open_graded(self):
+        self.open(order_route(self.KEY), "%s && %s.dataset.level === 'ok'" % (self.chip(2), self.chip(2)))
+        self.page.wait("%s.dataset.level === 'bad'" % self.chip(1))
+
+    def test_the_cards_of_a_batch_come_by_grade_and_each_says_its_number_and_word(self):
+        self.open_graded()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1", "4"])  # 8,1 · 6,4 · 4,2 · no grade
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · propuesta")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · bajo el umbral")
+        self.assertEqual(self.js(self.chip(3) + ".textContent"), "6,4 / 10 · nota de la hoja anterior")
+        self.assertEqual(self.js(self.chip(4) + ".textContent"), "sin nota")
+        self.assertIsNone(self.js("document.querySelector(\"%s details.score-details\")" % self.card(4)))
+        self.no_problems()
+
+    def test_d_opens_the_breakdown_on_its_table_and_escape_goes_back_to_the_card(self):
+        self.open_graded()
+        details = "document.querySelector(\"%s details.score-details\")" % self.card(2)
+        self.js("document.querySelector(\"%s\").focus()" % self.card(2))
+        self.page.key("d")
+        self.page.wait(details + ".open")
+        self.assertEqual(self.js("document.activeElement.tagName"), "TABLE")
+        rows = self.js("[...%s.querySelectorAll('tbody tr')].map(r => r.textContent)" % details)
+        self.assertEqual(len(rows), 2)
+        for expected in ("Ajuste a paleta", "91 %", "2,7 / 3"):
+            self.assertIn(expected, rows[0])
+        self.assertIn("Luminancia", self.js(details + ".querySelector('[data-slot=score-partial]').textContent"))
+        unmeasured = self.js(details + ".querySelector('[data-slot=score-unmeasured]').textContent")
+        self.assertIn("No medido", unmeasured)
+        self.assertIn("Horizonte", unmeasured)
+        self.page.key("Escape")
+        self.page.wait("!" + details + ".open")
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "2")
+        self.no_problems()
+
+    @unittest.skipUnless(TOOLS, "ffmpeg is needed to measure")
+    def test_the_measure_chip_leaves_the_palette_to_the_breakdown_when_there_is_a_grade(self):
+        self.open_graded()
+        measure = lambda n: "document.querySelector(\"%s .measure\")" % self.card(n)
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(4))
+        self.page.wait("%s && %s.textContent.includes('%%')" % (measure(4), measure(4)))  # no grade: the palette stays in the chip
+        self.js("document.querySelector(\"%s\").scrollIntoView()" % self.card(2))
+        self.page.pump(0.5)
+        self.page.wait("!%s || (!%s.querySelector('.spin') && %s.textContent !== 'Sin medir')" % (measure(2), measure(2), measure(2)))
+        self.assertNotIn("%", self.js("%s ? %s.textContent : ''" % (measure(2), measure(2))))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class BrandDiscards(OrderPages):
+    """0.9.0 paso 5b: los descartes recuperables, el descarte propuesto y el interruptor del descarte automático."""
+
+    TRAITS = [{"id": "palette", "value": 0.41, "weight": 3, "score": 4.1}, {"id": "frame", "value": 1.0, "weight": 1, "score": 10.0}]
+    SECTION = "document.querySelector('details.discards')"
+    SWITCH = "document.querySelector('[data-card=acceptance] [data-slot=auto-discard]')"
+    WHY = "document.querySelector('[data-card=acceptance] [data-slot=auto-discard-why]')"
+
+    @classmethod
+    def calibrate(cls, on):
+        """``brand.gradeCalibrated`` of the project: what turns the automatic-discard switch on in the server."""
+        path = cls.root / "galivelop-images.json"
+        cfg = json.loads(path.read_text())
+        cfg.setdefault("brand", {})["gradeCalibrated"] = on
+        path.write_text(json.dumps(cfg))
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.calibrate(True)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("portada/d1", count=2, seed=900, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("portada/d2", count=3, seed=910, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        for attempt, value in ((1, 5.2), (2, 8.1), (3, 6.0)):  # the worker's grading is patched out
+            orders.set_score(PROJECT, "portada/d2", PROFILE, attempt, {"value": value, "traits": cls.TRAITS, "unmeasured": []})
+        cls.submit("fondos/foco", count=3, seed=920)
+        cls.submit("fondos/todos", count=1, seed=930)  # a single image: no batch, so no header is left in the gallery
+
+    def mark_discarded(self, key, n):
+        self.api("POST", "/api/projects/%s/orders/%s/%s/attempts/%d/mark" % (PROJECT, PROFILE, quote(key, safe=""), n),
+                 {"state": "discarded"})
+
+    def test_the_focus_in_the_discards_follows_its_card_and_then_the_restored_one(self):
+        key = "fondos/foco"
+        self.open(order_route(key), "document.querySelector('.gallery .attempt')")
+        for n in (1, 2, 3):
+            self.mark_discarded(key, n)
+        self.open(order_route(key) + "?a=0", "document.querySelectorAll('.discards [data-discard]').length === 3")
+        self.js(self.SECTION + ".open = true")
+        # a repaint of the section (here, the error of U) leaves the focus on the same card
+        self.js("""(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes('/mark')
+            ? (window.fetch = real, Promise.reject(new TypeError('offline'))) : real(u, o); })()""")
+        self.js(self.discarded(2) + ".focus(); true")
+        self.page.key("u")
+        self.page.wait(self.discarded(2) + ".querySelector('[data-slot=restore-error]')")
+        self.assertEqual(self.js("document.activeElement.dataset.discard"), "2")
+        # «Recuperar» with the focus on its button: it goes to the restored card, not to the neighbour's button
+        self.js(self.discarded(2) + ".querySelector('[data-action=restore]').focus(); true")
+        self.js("document.activeElement.click(); true")
+        self.page.wait("document.querySelector(\"%s\") && !%s" % (self.card(2), self.discarded(2)))
+        self.page.pump(0.3)
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "2")
+        self.assertEqual([a["state"] for a in self.data(key)["attempts"]], ["discarded", "new", "discarded"])
+        self.browser.take_problems()
+
+    def test_an_order_with_every_attempt_discarded_does_not_say_it_has_none(self):
+        key = "fondos/todos"
+        self.open(order_route(key), "document.querySelector('.gallery .attempt')")
+        self.mark_discarded(key, 1)
+        self.open(order_route(key) + "?a=0", "document.querySelector('.discards [data-discard]')")
+        self.assertEqual(self.js("document.querySelector('.gallery .empty p').textContent"), "Todos los intentos están descartados.")
+        self.no_problems()
+
+    def discarded(self, n):
+        return "document.querySelector(\".discards [data-discard='%d']\")" % n
+
+    def discard(self, n):
+        """«No» with a reason on the card of attempt ``n``, until it is in «Descartes» and out of the gallery."""
+        self.press(self.card(n), "No")
+        self.click("dialog.reason[open] [data-trait=horizon]")
+        self.page.wait("%s && !document.querySelector(\"%s\")" % (self.discarded(n), self.card(n)))
+
+    def back_in_the_gallery(self, n):
+        self.page.wait("document.querySelector(\"%s\") && !%s" % (self.card(n), self.SECTION))
+
+    def test_a_discard_leaves_the_gallery_for_the_folded_section_and_comes_back(self):
+        key = "portada/d1"
+        self.order(key)
+        self.discard(1)
+        self.assertEqual(self.js(self.SECTION + ".querySelector('summary').textContent"), "Descartes (1)")
+        self.assertFalse(self.js(self.SECTION + ".open"))  # folded
+        card = self.discarded(1)
+        self.assertEqual(self.js(card + ".querySelector('.id').textContent"), "q1")
+        self.assertRegex(self.js(card + ".querySelector('[data-slot=discard-reason]').textContent"), r"^a mano: \S")
+        self.assertEqual(self.js(card + ".querySelector('[data-slot=discard-grade]').textContent"), "sin nota")
+        self.assertTrue(self.js(card + ".querySelector('[data-slot=discard-when]').textContent.length > 0"))
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "discarded")
+        self.press("#toasts", "Deshacer")  # the toast undoes it
+        self.back_in_the_gallery(1)
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
+        self.discard(1)  # and so does U on its card
+        self.js(self.SECTION + ".open = true")
+        self.js(card + ".scrollIntoView(); true")
+        self.page.wait("%s.querySelector('img').complete && %s.querySelector('img').naturalWidth > 0" % (card, card))
+        self.js(card + ".focus(); true")
+        self.page.key("u")
+        self.back_in_the_gallery(1)
+        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "1")
+        self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
+        self.no_problems()
+
+    def test_the_proposed_discard_is_offered_in_the_batch_header_and_applied(self):
+        self.open(order_route("portada/d2"), "document.querySelector('.gallery .batch-head [data-slot=proposal-apply]')")
+        self.assertEqual(self.js("document.querySelector('.gallery .batch-head [data-slot=proposal-count]').textContent"), "2 bajo el umbral")
+        self.assertEqual(self.js("document.querySelector('.gallery [data-slot=proposal-apply]').textContent"), "Descartar los 2")
+        badged = self.js("[...document.querySelectorAll('.gallery .attempt')].filter(c => c.querySelector('[data-slot=proposed]')).map(c => c.dataset.attempt).sort()")
+        self.assertEqual(badged, ["1", "3"])
+        self.assertEqual(self.js("document.querySelector(\"%s [data-slot=proposed]\").textContent" % self.card(1)), "Descarte propuesto")
+        self.click(".gallery [data-slot=proposal-apply]")
+        self.page.wait("document.querySelectorAll('.discards [data-discard]').length === 2")
+        self.assertEqual(self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)"), ["2"])
+        self.assertIsNone(self.js("document.querySelector('.gallery [data-slot=proposal-count]')"))
+        reason = self.js(self.discarded(1) + ".querySelector('[data-slot=discard-reason]').textContent")
+        self.assertIn("nota 5,2", reason)
+        self.assertIn("Ajuste a paleta 41 %", reason)
+        self.assertEqual(self.js(self.discarded(1) + ".querySelector('[data-slot=discard-grade]').textContent"), "5,2")
+        self.no_problems()
+
+    def auto(self):
+        return self.api("GET", "/api/projects/%s/auto-discard" % PROJECT)
+
+    def test_the_switch_turns_the_automatic_discard_on_and_off(self):
+        self.open("/p/%s/marca" % PROJECT, "%s && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertFalse(self.js(self.SWITCH + ".checked"))
+        self.assertIn("7,0", self.js(self.WHY + ".textContent"))
+        self.js(self.SWITCH + ".click(); true")
+        self.page.wait("%s.checked && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertTrue(self.auto()["enabled"])
+        self.js(self.SWITCH + ".click(); true")
+        self.page.wait("!%s.checked && !%s.disabled" % (self.SWITCH, self.SWITCH))
+        self.assertFalse(self.auto()["enabled"])
+        self.no_problems()
+
+    def test_the_switch_is_disabled_with_the_reason_while_the_grade_is_not_calibrated(self):
+        self.calibrate(False)
+        self.addCleanup(self.calibrate, True)
+        self.open("/p/%s/marca" % PROJECT, "%s && %s.textContent" % (self.WHY, self.WHY))
+        self.assertTrue(self.js(self.SWITCH + ".disabled"))
+        self.assertFalse(self.js(self.SWITCH + ".checked"))
+        self.assertIn("no está calibrada", self.js(self.WHY + ".textContent"))
         self.no_problems()
 
 
