@@ -276,35 +276,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-31
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-9b9n0p (galivelop-runtime): ¿aceptas integrar gimg con grun (candado de GPU, registro y grun doctor dentro de gimg doctor)?
 - Recommendation: Aceptar. Es código de gimg, no imágenes: vendorizar grun, tomar 'gpu' antes de lanzar sd.cpp (punto 1), registrarse (2) y sumar grun.doctor a gimg doctor (3). El 4 (opcional) no. Cuesta una rama de versión propia, aprox. medio día de agente; la prueba en la Deck la hace la persona. Va después de cerrar el PR #39 (mock-nota).
+- Answer: ok
+- Answered: 2026-12-08
 
 ## Q-32
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-pjh5mp (galivelop-terminal): ¿aceptas hacer las 6 piezas del Instalador de GVTerm desde el monograma GVT aprobado (SVG, PNG, ICO, BMP de NSIS e imagen social)?
 - Recommendation: Aceptar. Sale todo del monograma GVT ya aprobado (pieza 59): brand square, export a PNG/ICO, dos BMP de NSIS y una imagen social 1280×640 (la única que pide generar en gimg). Coste bajo: casi todo es exportar.
+- Answer: ok
+- Answered: 2026-12-08
 
 ## Q-33
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-q8wx2v (world-maker-fantasy): ¿aceptas generar las piezas E1, E2, E4 y E18 de Tarkor y pedir al Portal que E2 sea su portada?
 - Recommendation: Aceptar. Cuatro piezas nuevas de Tarkor (avatar, cabecera 1500×500, cápsula, contactos) en gimg, revisadas con la nota de marca, más la petición al Portal con E2 como portada. Coste medio: generación en la cola de gimg, y van detrás de las piezas del Portal.
+- Answer: ok
+- Answered: 2026-12-08
 
 ## Q-34
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-efthe2 (galivelop-evaluator): ¿aceptas pasar a la hoja de marca del GVE las decisiones del 2026-12-01 (monograma «GVE» e icono el dial)?
 - Recommendation: Aceptar. Es solo documentación: pasar a decididas las dudas 2-6 de docs/marcas/galivelop-evaluator/hoja.md en hojas-repos (monograma GVE, icono el dial 23b-icono-gve-a) y quitar los pendientes de R1 y R3. Coste muy bajo; lo primero que haría.
+- Answer: ok
+- Answered: 2026-12-08
 
 ## Q-35
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-f74xyc (galivelop-shared-dealer): ¿aceptas hacer el icono, los BMP del instalador y el arte de Steam de GVSDealer (R2-R5)?
 - Recommendation: Aceptar, pero empezar cuando el Portal entregue P-2nwger (el monograma con #4391d7; hoy sigue abierta). R2, R4 y R5 son exportar desde el monograma; R3 (arte de Steam) se genera en gimg y va después.
+- Answer: ok
+- Answered: 2026-12-08
