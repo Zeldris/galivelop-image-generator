@@ -1,12 +1,10 @@
 # Nota de marca y autoaprobación (desde 2026-11-29)
 
-Regla de la persona (2026-11-29): **toda imagen que saque 9/10 o más sobre la nota de la marca se aprueba sin
-preguntar**; por debajo, se rehace o se le presenta. El corte empezó en 8 y la persona lo subió a 9 el mismo día; lo
-ya aprobado con 8 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da nota (`gimg measure` solo da números, sin veredicto):
-la pone el agente con esta rúbrica, sacada de §12 «Aceptación» y §14 de cada `docs/marcas/<marca>/hoja.md` y de
-«Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
-
-**Franjas de la nota** (la persona, 2026-12-08): **≥ 9** se aprueba sola; **8,5 a 9** se presenta a la persona para que decida; **< 8,5** se rehace sin presentarla. Un retoque determinista (recolor de una tinta, recorte de marco) se puntúa después del retoque, y como no lo hizo el generador, aunque llegue a 9 se presenta.
+Franjas de la persona (2026-11-29, 2026-12-08): **≥ 9 se aprueba sin preguntar; 8,5 a 9 se le presenta; < 8,5 se
+rehace sin presentarla**. Un retoque determinista (recolor, recorte de marco) se puntúa tras el retoque y se presenta
+siempre. Lo aprobado con 8 antes del corte a 9 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da nota
+(`gimg measure` solo da números): la pone el agente con esta rúbrica, de §12 «Aceptación» y §14 de cada
+`docs/marcas/<marca>/hoja.md` y de «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
 **Un intento por pedido** (la persona, 2026-11-29): con la nota, tres intentos por tanda ya no compensan; se cancelaron
 los intentos segundo y tercero de todo lo que estaba en cola (127) y los pedidos nuevos llevan una sola semilla. Una

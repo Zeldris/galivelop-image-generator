@@ -1447,3 +1447,6 @@
 {"agent":"main","branch":"claude/mock-nota","cacheRead":637737,"cacheWrite":2996,"date":"2026-12-08","input":10,"model":"claude-sonnet-5-5","output":1597,"recorded":"2026-12-08T22:15:50Z","refs":[],"session":"af4eebf2"}
 {"agent":"main","branch":"claude/mock-nota","cacheRead":486174,"cacheWrite":2491,"date":"2026-12-08","input":8,"model":"claude-sonnet-5-5","output":1778,"recorded":"2026-12-08T22:17:36Z","refs":[],"session":"af4eebf2"}
 {"agent":"main","branch":"claude/mock-nota","cacheRead":163823,"cacheWrite":1260,"date":"2026-12-08","input":2,"model":"claude-sonnet-5-5","output":529,"recorded":"2026-12-08T22:17:41Z","refs":[],"session":"af4eebf2"}
+{"agent":"main","branch":"claude/mock-nota","cacheRead":421901,"cacheWrite":50617,"date":"2026-12-08","input":10,"model":"claude-sonnet-5-5","output":2699,"recorded":"2026-12-08T22:24:49Z","refs":[],"session":"af4eebf2"}
+{"agent":"main","branch":"claude/mock-nota","cacheRead":70673,"cacheWrite":433,"date":"2026-12-08","input":2,"model":"claude-sonnet-5-5","output":315,"recorded":"2026-12-08T22:24:53Z","refs":[],"session":"af4eebf2"}
+{"agent":"main","branch":"claude/mock-nota","cacheRead":288875,"cacheWrite":4246,"date":"2026-12-08","input":12,"model":"claude-sonnet-5-5","output":576,"recorded":"2026-12-08T22:30:06Z","refs":[],"session":"af4eebf2"}
