@@ -34,23 +34,15 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
 - **Descartes en la interfaz (`nota-090`, 2026-12-05):** sin `red-without-fix` de `BrandDiscards`;
-  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`; las
-  tarjetas sin CSS propio; `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
-  `document` al cargarse y rompe la sonda de node) y llama a la API sin entradas en `api.js`. El intento no guarda el estado previo al descarte.
-- **Leves de la interfaz de la nota (2026-12-05):** «Ninguno vale» se ofrece en una tanda ya fallada por nota; si el proceso muere
+  sin prueba de navegador de las flechas entre tarjetas, el error al recuperar ni el 409 `brand.not_calibrated`;
+  `discards.js` duplica `scoreOf` y `traitName` (`score-chip.js` registra un listener en
+  `document` al cargarse y rompe la sonda de node). El intento no guarda el estado previo al descarte.
+- **Leves de la interfaz de la nota (2026-12-05):** si el proceso muere
   entre contar el tercer fallo y marcar `done`, la entrada queda retenida hasta desbloquear el pedido.
 - **Leves de la revisión de las pruebas de navegador (2026-12-05):** `tests/browser.py:656`, en flatpak `pkill -f` lleva
   el patrón en su propia orden.
-- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** `cli.py` calibra con `grade.PASS_SCORE` y el descarte usa
-  `brand.discardBelow` (el 7 está además en `orders.DISCARD_BELOW`; con `--project` debería usarse `discardBelow`); la
-  docstring de `orders.set_state` y el CHANGELOG dicen que el motivo se conserva al restaurar y `mark` lo borra;
-  `orders.check_reason` acepta `trait: score` del cliente sin texto o con texto no numérico (la interfaz lo muestra como
-  «nota baja» y el texto desaparece); `worker.py`: `score.sheetVersion` copia la del intento aunque se puntúa con la hoja
-  actual, los borradores también
-  puntúan, paran la tanda y se descartan, y `project_inputs` no recibe `lang`; `server.py` (reintento por archivos
-  movidos) no cubre `measure.image_size` con `base=1` y zona; `discardBelow` admite hasta 10, por encima de la parada a 9;
-  la calibración imprime «separa: no» cuando nada tuvo nota;
-  los textos de `gimg grade` dicen «nota sin nota»; un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
+- **Leves de la revisión del bloque de `nota-090` (2026-12-05):** los textos de `gimg grade` dicen «nota sin nota»;
+  un proyecto con hoja sin `brand.palette` no se puntúa con la paleta
   de la hoja (y sin referencias queda sin nota); parte de `HostilePaths` (`tests/test_discard.py`) no llega a la guardia
   D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
   ni `modify_moving`.

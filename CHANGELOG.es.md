@@ -12,6 +12,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Corregido
 
 - La interfaz de prueba sin servidor (`gimg/ui/mock/api-mock.js`) imita la nota y los descartes: notas coherentes con sus rasgos y con `sheetVersion`, un pedido de marca con tandas y `scoreFailed`, `POST discard-proposal`, `discardedAt` al descartar y `auto-discard`.
+- El trabajador ya no pone nota a los borradores: ni nota, ni parada de la tanda, ni fallo, ni descarte automático.
+- La nota de un intento guarda en `sheetVersion` la versión de la hoja de marca con la que se puntuó de verdad.
+- `gimg grade --approved … --discarded …` calibra con el `brand.discardBelow` del proyecto y, sin notas que comparar,
+  dice «sin datos» en vez de dar un resultado.
+- Un `brand.discardBelow` por encima de la nota que para la tanda vuelve al valor por defecto.
+- Un motivo de descarte por nota (`{trait: score}`) exige una nota numérica y finita.
+- Recuperar un descartado borra la composición temporal que quedó en `discarded/`.
+- El descarte propuesto se puede pedir y aplicar por tanda (`GET …/discard-proposal?batch=` y `POST` con `{batch}`).
+- La medida reintenta también la lectura del tamaño de la imagen (`base=1` con zona) si el archivo se está reescribiendo.
+- Recuperar un descartado cuya imagen ya no está en ninguna carpeta da un error claro (`order.file_missing`, 409) y no
+  cambia el intento.
+- Interfaz: cada tanda con propuestos tiene su «Descartar los N», que descarta solo los de esa tanda; «Ninguno vale» ya no
+  se ofrece en una tanda fallada por nota; la sección de descartes y sus tarjetas tienen su propio estilo.
 
 ## [0.9.0] - 2026-12-06
 
@@ -24,8 +37,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - El trabajador pone nota a cada intento de un pedido de marca al terminar (imagen cruda, paleta y aceptación del
   proyecto) y guarda `score` (`value`, desglose, `unmeasured`, `sheetVersion`) en el intento; una nota de 9 o más para
   el resto de su tanda. En mejor esfuerzo: un fallo al calcularla se imprime y nunca falla la entrada.
-- Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve, y la nota,
-  el motivo y el comentario se conservan). Con la nota calibrada (`brand.gradeCalibrated`; sin calibrar es informativa),
+- Descartar un intento mueve su imagen y su cruda a `discarded/` (recuperable: marcarlo otra vez las devuelve; la nota y
+  el comentario se conservan, el motivo del descarte se quita). Con la nota calibrada (`brand.gradeCalibrated`; sin calibrar es informativa),
   una tanda sin ningún intento de 5 o más suma un fallo al pedido (una vez por tanda, motivo `score`). El descarte propuesto (`GET`/`POST .../discard-proposal`, intentos con nota bajo `brand.discardBelow`, 7 por
   defecto) funciona sin calibrar: decide la persona.
 - Descarte automático por proyecto, apagado por defecto (`GET`/`POST /api/projects/{p}/auto-discard`): solo funciona con
