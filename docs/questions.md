@@ -352,3 +352,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: aprobarla; casa con la cabecera aprobada y el azul ya es el de la marca sin retoque; el único fallo es el mástil alto
 - Answer: a
 - Answered: 2026-12-08
+
+## Q-40
+- Refs: P-bktr0n
+- Status: open
+- Asked: 2026-12-08
+- Question: Petición nueva del Portal P-bktr0n: imágenes de Client Center, Client Catcher y Share Dealer (filas 65-72). a) aceptar y encolar (Tarkor sigue al final); b) rechazar
+- Recommendation: a: aceptarla; son 8 piezas (2 portadas con 2-4 candidatas, 2 OG, 3 iconos SVG, 1 tarjeta), unas 12-16 imágenes, ~2 h de GPU; los 3 iconos salen de monogramas sin GPU
