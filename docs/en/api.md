@@ -211,7 +211,7 @@ Marks an attempt. Body: `{"state": "new|candidate|discarded", "reason"?: {"trait
 `discardedAt`, removed when it leaves `discarded`. When every attempt of a brand batch is
 discarded (the batch has its `size` attempts: a cancelled entry or one the engine failed does not make one) the batch fails: one failure in
 `failures`, with the last one's reason. Response: the attempt. Errors: `order.reason_invalid` (400),
-`order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
+`order.state_invalid`, `order.discard_chosen` (409), `order.file_missing` (409, leaving `discarded` with its image in neither `attempts/` nor `discarded/`), `order.attempt_unknown`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -241,7 +241,7 @@ curl -s -X POST -H 'Content-Type: application/json' \
 The proposed discard ("Discard the N"): `{"enabled", "below", "attempts": [{"id", "score"}]}`. It only applies to brand orders
 (`enabled: false`, `attempts: []` on others) and needs no calibration: the person decides (only the automatic discard waits for
 `brand.gradeCalibrated`, set after seeing `separates: yes` in `gimg grade`). It lists the attempts with a grade under `below` (7, or
-`brand.discardBelow`) that are neither discarded nor the chosen one. It changes nothing. Errors: `project.unknown`, `order.unknown`.
+`brand.discardBelow`) that are neither discarded nor the chosen one. With `?batch=<n>` (the batch, its first entry's id), only that batch's; without it, every batch's, and a batch with no attempts gives `attempts: []`. It changes nothing. Errors: `api.bad_param` (400, `batch` is not a non-negative integer), `project.unknown`, `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
@@ -250,7 +250,7 @@ curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
 ### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
 
 Applies the proposed discard: marks the attempts of `GET` as discarded (with reason `{"trait": "score", "text": "<grade>"}`) and
-returns what `GET` gives with what was discarded. With the proposal off it does nothing (`attempts: []`). Body: `{}`. Discarding moves the
+returns what `GET` gives with what was discarded. With the proposal off it does nothing (`attempts: []`). Body: `{}` (every batch) or `{"batch": <n>}` (only that batch, as `GET`'s `?batch=`; `api.bad_param`, 400, if not an integer). Discarding moves the
 attempt's image (and the raw one) from `attempts/` to the order's `discarded/`; marking it `new` or `candidate` again puts it back.
 
 ```sh

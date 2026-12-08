@@ -251,10 +251,13 @@ class Proposal(FailBase):
         orders.choose(P, K, PR, 1)
         self.assertEqual(orders.discard_proposal(P, K, PR)["attempts"], [])
 
-    def test_a_threshold_over_the_stop_score_falls_back_to_the_default(self):
+    def test_a_threshold_over_the_stop_score_is_rejected_by_the_schema(self):
         self.made()
         self.calibrate(discardBelow=queue.STOP_SCORE + 0.5)
-        self.assertEqual(orders._discard_config(P)[1], orders.DISCARD_BELOW)
+        with self.assertRaises(GimgError) as ctx:
+            orders._discard_config(P)
+        self.assertEqual(ctx.exception.code, "project.config_invalid")
+        self.assertIn("discardBelow", " ".join(str(e) for e in ctx.exception.errors))
         self.calibrate(discardBelow=queue.STOP_SCORE)
         self.assertEqual(orders._discard_config(P)[1], queue.STOP_SCORE)
 

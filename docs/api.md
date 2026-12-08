@@ -204,7 +204,7 @@ Marca un intento. Cuerpo: `{"state": "new|candidate|discarded", "reason"?: {"tra
 `discardedAt`, que se quita al dejar `discarded`. Cuando todos los intentos de una tanda de
 marca están descartados (la tanda tiene los `size` intentos: una entrada cancelada o fallida por el motor no cuenta) la tanda falla: un fallo
 en `failures`, con el motivo del último. Respuesta: el intento. Errores: `order.reason_invalid` (400),
-`order.state_invalid`, `order.discard_chosen` (409), `order.attempt_unknown`.
+`order.state_invalid`, `order.discard_chosen` (409), `order.file_missing` (409, al sacarlo de `discarded` su imagen no está ni en `attempts/` ni en `discarded/`), `order.attempt_unknown`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -234,7 +234,7 @@ curl -s -X POST -H 'Content-Type: application/json' \
 El descarte propuesto («Descartar los N»): `{"enabled", "below", "attempts": [{"id", "score"}]}`. Solo vale para pedidos de marca
 (`enabled: false`, `attempts: []` en los demás) y no necesita la nota calibrada: decide la persona (solo el descarte automático espera
 a `brand.gradeCalibrated`). Lista los intentos con nota menor que `below`
-(7, o `brand.discardBelow`) que no están descartados ni son el elegido. No cambia nada. Errores: `project.unknown`, `order.unknown`.
+(7, o `brand.discardBelow`) que no están descartados ni son el elegido. Con `?batch=<n>` (la tanda, el id de su primera entrada), solo los de esa tanda; sin él, los de todas, y una tanda sin intentos da `attempts: []`. No cambia nada. Errores: `api.bad_param` (400, `batch` no es un entero no negativo), `project.unknown`, `order.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
@@ -243,7 +243,7 @@ curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal
 ### POST /api/projects/{p}/orders/{profile}/{key}/discard-proposal
 
 Aplica el descarte propuesto: marca como descartados los intentos de `GET` (con motivo `{"trait": "score", "text": "<nota>"}`) y
-devuelve lo mismo que `GET` con lo descartado. Con la propuesta apagada no hace nada (`attempts: []`). Cuerpo: `{}`. Descartar mueve la
+devuelve lo mismo que `GET` con lo descartado. Con la propuesta apagada no hace nada (`attempts: []`). Cuerpo: `{}` (todas las tandas) o `{"batch": <n>}` (solo esa tanda, como `?batch=` de `GET`; `api.bad_param`, 400, si no es un entero). Descartar mueve la
 imagen del intento (y la cruda) de `attempts/` a `discarded/` del pedido; volver a marcarlo `new` o `candidate` la devuelve a su sitio.
 
 ```sh
