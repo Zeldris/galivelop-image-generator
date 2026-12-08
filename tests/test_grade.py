@@ -317,5 +317,12 @@ class ProjectInputsTests(Env):
         self.assertIn("palette: No medido", out.getvalue())
 
 
+class RefMissingTests(unittest.TestCase):
+    def test_missing_reference_is_measure_unreadable(self):
+        with self.assertRaises(GimgError) as ctx:
+            grade._ref_measure("/nonexistent/gimg-ref.png", "stats")
+        self.assertEqual(ctx.exception.code, "measure.unreadable")
+
+
 if __name__ == "__main__":
     unittest.main()

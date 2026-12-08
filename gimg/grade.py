@@ -48,6 +48,7 @@ _REF_LOCK = threading.Lock()
 def _ref_measure(path, what) -> object:
     """`what` (``"stats"``: `signalstats`; ``"edges"``: `edge_density`) of reference `path`, cached by path, mtime and
     size (a changed file is measured again), at most `REF_CACHE_MAX` entries, least recently used out first."""
+    measure._check_file(path)  # measure.unreadable, not FileNotFoundError, for a missing reference
     st = os.stat(path)
     key = (os.path.abspath(path), st.st_mtime_ns, st.st_size, what)
     with _REF_LOCK:
