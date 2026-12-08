@@ -1,9 +1,9 @@
-<!-- galivelop-workflow v0.10.1 -->
+<!-- galivelop-workflow v0.10.2 -->
 # galivelop-image-generator — instrucciones para agentes
 
 Este proyecto se trabaja por relevos: una sesión puede acabarse en cualquier momento (tokens, contenedor, cambio de
 cuenta) y la siguiente tiene que seguir **sin perder nada y sin preguntar por dónde iba**. Todo lo de este archivo
-existe para eso. El flujo es Galivelop-workflow v0.10.1; sus scripts están en `.claude/gw/scripts/`, sus skills
+existe para eso. El flujo es Galivelop-workflow v0.10.2; sus scripts están en `.claude/gw/scripts/`, sus skills
 en `.claude/skills/` y su configuración en `.claude/gw.json` (solo la lee `.claude/gw/scripts/config.py`).
 
 ## Al empezar cualquier sesión
@@ -51,7 +51,7 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
 ## Comprobar
 
 - **El check del proyecto:** `for f in .githooks/pre-commit .githooks/pre-push .githooks/commit-msg; do bash -n "$f"; done`, `python3 -m unittest discover -s tests -t .`, `python3 .claude/gw/scripts/ci-local.py --validate`. `.githooks/pre-push` lo corre sobre el commit que se sube a
-  `main` o que cambia el entorno; a otra rama, solo los tests relacionados (`branchCheck`). El CI
+  `main` o que cambia el entorno; a otra rama, `related` (`branchCheck`: `related` = solo los tests relacionados, `full` = el check completo). El CI
   (`.github/workflows/check.yml`) lo corre entero en cada pull request y, salvo con `ciOnPush: false`, en cada
   push fuera de `main`.
 - **Antes de subir a `main`, pásalo con `bash .claude/gw/scripts/check.sh`**: corre el check y, si sale
@@ -147,7 +147,4 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
      Breve; una regla comprobable se convierte en un script. -->
 
 - Instalar: nada (Python 3.10+ solo stdlib, D6).
-- Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`.
-- **Ramas de versión (la persona, 2026-12-06):** rama de trabajo → PR → `v/X.Y.Z` (creada desde `main`) → PR →
-  `main`. La fase 1 de «Antes de ir a `main`» va en cada PR de trabajo a la rama de versión; las fases 2 y 3, la
-  etiqueta y el release, en el PR de la rama de versión a `main` (el gancho de PR solo vigila `main`).
+- Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`. **Ramas de versión** (rama de trabajo → PR → `v/X.Y.Z` → PR → `main`): `docs/ramas-version.md`.
