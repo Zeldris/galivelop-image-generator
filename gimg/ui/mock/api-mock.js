@@ -79,7 +79,8 @@ const autoSwitch = {};
 const discardConfig = (p) => discardCfg[p] || { calibrated: false, below: 7 };
 const autoState = (p) => { const c = discardConfig(p); const on = p in autoSwitch ? autoSwitch[p] : (p === PROJECT && SHEET.acceptance.autoDiscard === true); return { enabled: c.calibrated && on, calibrated: c.calibrated, below: c.below }; };
 const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
-const proposal = (p, order) => { const { below } = discardConfig(p); const enabled = order.mode === 'brand'; return { enabled, below, attempts: enabled ? order.attempts.filter((a) => gradeUnder(order, a, below) !== null).map((a) => ({ id: a.id, score: a.score.value })) : [] }; };
+const inBatch = (a, batch) => batch === null || batch === undefined || a.batch === batch;   // orders._in_batch
+const proposal = (p, order, batch = null) => { const { below } = discardConfig(p); const enabled = order.mode === 'brand'; return { enabled, below, attempts: enabled ? order.attempts.filter((a) => inBatch(a, batch) && gradeUnder(order, a, below) !== null).map((a) => ({ id: a.id, score: a.score.value })) : [] }; };
 function setState(a, state) {   // orders.set_state: discardedAt al entrar en discarded, fuera al salir
   const was = a.state === 'discarded'; a.state = state;
   if (state === 'discarded' && !was) a.discardedAt = now(); else if (state !== 'discarded' && was) delete a.discardedAt;
@@ -294,13 +295,19 @@ export async function transport(method, url, body) {
         order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
         return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
       }
-      if (r5 === 'discard-proposal' && method === 'GET') return ok(proposal(r1, order));
-      if (r5 === 'discard-proposal' && method === 'POST') {   // orders.discard_proposed
-        const prop = proposal(r1, order);
+      if (r5 === 'discard-proposal' && method === 'GET') {   // server.discard_proposal: ?batch= opcional, solo esa tanda
+        const q = u.searchParams.get('batch');
+        if (q !== null && !/^-?\d+$/.test(q)) return err(400, 'api.bad_param', 'Parámetro «batch» no válido', { name: 'batch' });
+        return ok(proposal(r1, order, q === null ? null : Number(q)));
+      }
+      if (r5 === 'discard-proposal' && method === 'POST') {   // orders.discard_proposed: {batch} opcional, como el ?batch= del GET
+        const batch = body && body.batch !== undefined && body.batch !== null ? body.batch : null;
+        if (batch !== null && !Number.isInteger(batch)) return err(400, 'api.bad_param', 'Parámetro «batch» no válido', { name: 'batch' });
+        const prop = proposal(r1, order, batch);
         if (!prop.attempts.length) return ok(prop);
         const done = [];
         for (const a of order.attempts) {
-          const v = gradeUnder(order, a, prop.below);
+          const v = inBatch(a, batch) ? gradeUnder(order, a, prop.below) : null;
           if (v === null) continue;
           setState(a, 'discarded'); a.reason = { trait: 'score', text: v.toFixed(1) }; failWholeBatch(order, a, a.reason);
           done.push({ id: a.id, score: v });

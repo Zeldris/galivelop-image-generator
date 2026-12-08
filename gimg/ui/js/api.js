@@ -112,6 +112,10 @@ export const paths = {
   },
   choose: (p, profile, key) => `${paths.order(p, profile, key)}/choose`,
   undo: (p, profile, key) => `${paths.order(p, profile, key)}/undo`,
+  /** El descarte propuesto; con `batch` (el id de su primera entrada), solo el de esa tanda. */
+  discardProposal: (p, profile, key, batch) =>
+    `${paths.order(p, profile, key)}/discard-proposal${batch !== undefined && batch !== null ? '?batch=' + enc(batch) : ''}`,
+  autoDiscard: (p) => `/api/projects/${enc(p)}/auto-discard`,
   asset: (p, profile, kind, id) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/assets/${enc(kind)}${id ? '?id=' + enc(id) : ''}`,
   templates: (p, profile) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/templates`,
   queue: (state) => `/api/queue${state ? '?state=' + enc(state) : ''}`,
@@ -154,7 +158,12 @@ export const api = {
   mark: (p, profile, key, id, st, reason) => post(paths.mark(p, profile, key, id), reason ? { state: st, reason } : { state: st }),
   failBatch: (p, profile, key, batch, reason) => post(paths.failBatch(p, profile, key, batch), { reason }),
   /** El descarte propuesto: {enabled, below, attempts}; `below` es el umbral de la nota. */
-  discardProposal: (p, profile, key) => get(`${paths.order(p, profile, key)}/discard-proposal`),
+  discardProposal: (p, profile, key, batch) => get(paths.discardProposal(p, profile, key, batch)),
+  /** Descarta lo propuesto; con `batch`, solo lo de esa tanda (cuerpo `{batch}`; sin ella, `{}`: todo el pedido). */
+  applyDiscardProposal: (p, profile, key, batch) =>
+    post(paths.discardProposal(p, profile, key), batch !== undefined && batch !== null ? { batch } : {}),
+  autoDiscard: (p) => get(paths.autoDiscard(p)),
+  setAutoDiscard: (p, enabled) => post(paths.autoDiscard(p), { enabled }),
   troubleshootingRows: (p) => get(paths.troubleshooting(p)),
   addTroubleshooting: (p, body) => post(paths.troubleshooting(p), body),
   extend: (p, profile, key) => post(paths.extend(p, profile, key), {}),

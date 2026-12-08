@@ -1355,5 +1355,40 @@ console.log(JSON.stringify(out));
                                                    "en": ["grade 6.2, grade 3.0", "low grade"]})
 
 
+class DiscardsUi(unittest.TestCase):
+    """Descarte propuesto por tanda y «Ninguno vale» en una tanda fallada por nota (nota-090, interfaz de descartes)."""
+
+    def probe(self, script):
+        """Corre `script` con api.js importado como `api` y un transporte que apunta cada petición en `calls`."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("sin node")
+        src = (UI / "js" / "api.js").as_uri()
+        code = ("const m = await import(%s); const calls = [];"
+                " m.setTransport(async (method, url, body) => { calls.push([method, url, body]); return {status: 200, json: {}}; });"
+                " const api = m.api; %s console.log(JSON.stringify(calls));") % (json.dumps(src), script)
+        out = subprocess.run([node, "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60, check=True)
+        return json.loads(out.stdout)
+
+    def test_the_batch_button_sends_its_batch(self):
+        calls = self.probe("await api.applyDiscardProposal('p', 'pf', 'a/b', 7); await api.applyDiscardProposal('p', 'pf', 'a/b');"
+                           " await api.discardProposal('p', 'pf', 'a/b', 7); await api.discardProposal('p', 'pf', 'a/b');")
+        base = "/api/projects/p/orders/pf/a%2Fb/discard-proposal"
+        self.assertEqual(calls[0], ["POST", base + "?lang=es", {"batch": 7}])
+        self.assertEqual(calls[1], ["POST", base + "?lang=es", {}])
+        self.assertEqual(calls[2][:2], ["GET", base + "?batch=7&lang=es"])
+        self.assertEqual(calls[3][:2], ["GET", base + "?lang=es"])
+        view = read(UI / "js" / "components" / "order-view.js")
+        self.assertIn("proposalActions(mine, () => ctx.actions.applyProposal(sec.id))", view)
+        self.assertIn("api.applyDiscardProposal(project, profile, key, batch)", view)
+        self.assertNotRegex(read(UI / "js" / "components" / "discards.js"), r"\b(get|post)\(")
+
+    def test_none_ok_is_not_offered_in_a_batch_failed_by_score(self):
+        view = read(UI / "js" / "components" / "order-view.js")
+        can_fail = view[view.index("const canFail = "):view.index("head.actions = canFail")]
+        self.assertIn("!sec.rec.failed", can_fail)
+        self.assertIn("!sec.rec.scoreFailed", can_fail)
+
+
 if __name__ == "__main__":
     unittest.main()
