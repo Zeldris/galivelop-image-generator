@@ -322,3 +322,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-08 | GVSDealer fondo R3 oscuro (gvsd-r3-fondo) | q2014 | 6,5 | mástil centrado (pedido el cuarto derecho), franja gris arriba, agua casi foto, banderas azul real; rehecho en `gvsd-r3-fondo-b` (#2018) |
 | 2026-12-08 | GVSDealer cabecera R3 (gvsd-r3-cabecera-b) | q2017 | 7,5 | banderas celeste `#60c0f0` (el color se pasa al otro lado), triangulares, marco blanco; dos sin 9: se presenta q2013 (8) a la persona |
 | 2026-12-08 | GVSDealer cápsula R3 (gvsd-r3-capsula-b) | q2016 | 6,5 | tres banderas triangulares celeste, mástil a media altura, marco blanco; dos sin 9: se presenta q2012 (7) a la persona |
+| 2026-12-08 | GVSDealer fondo R3 (gvsd-r3-fondo-b) | q2018 | 7 | mástil a la derecha, pero una sola bandera cian, franja gris arriba; dos sin 9: se propone sacar el fondo de q2013 recoloreada |

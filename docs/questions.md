@@ -318,3 +318,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Aceptar, pero empezar cuando el Portal entregue P-2nwger (el monograma con #4391d7; hoy sigue abierta). R2, R4 y R5 son exportar desde el monograma; R3 (arte de Steam) se genera en gimg y va después.
 - Answer: ok
 - Answered: 2026-12-08
+
+## Q-36
+- Refs: P-f74xyc
+- Status: open
+- Asked: 2026-12-08
+- Question: Cabecera de Steam de GVSDealer: q2013 con las banderas recoloreadas a #4391d7 y sin marco (piloto/gvsdealer-final/pendiente/r3-cabecera-q2013-recolor.png). a) aprobarla; b) otro intento
+- Recommendation: a: aprobarla; es la mejor de las seis (grabado y composición bien) y con las banderas ya en el acento queda en 8,5
+
+## Q-37
+- Refs: P-f74xyc
+- Status: open
+- Asked: 2026-12-08
+- Question: Fondo de biblioteca 1920×620: recorte de esa misma cabecera (r3-fondo-desde-q2013.png) en vez de q2014 (6,5) o q2018 (7). a) sí; b) otro intento generado
+- Recommendation: a: sí; así fondo y cabecera son la misma escena, sin gastar GPU (la escala 1,45× apenas se nota en un fondo)
+
+## Q-38
+- Refs: P-f74xyc
+- Status: open
+- Asked: 2026-12-08
+- Question: Cápsula vertical 600×900: la mejor es q2012 recoloreada (r3-capsula-q2012-recolor.png, 7,5: agua clara y pintada, una bandera triangular). a) aceptarla así; b) img2img desde la cabecera; c) prompt nuevo desde cero
+- Recommendation: b: un intento img2img (fuerza 0,45) desde la cabecera aprobada recompuesta en vertical, para que la cápsula case con las otras dos; unos 9 min de GPU
