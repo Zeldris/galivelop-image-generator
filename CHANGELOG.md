@@ -16,7 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An attempt's grade stores in `sheetVersion` the version of the brand sheet it was really graded with.
 - `gimg grade --approved … --discarded …` calibrates with the project's `brand.discardBelow` and, with no grades to
   compare, says «no data» instead of giving a result.
-- A `brand.discardBelow` above the grade that stops a batch falls back to the default.
+- `brand.discardBelow` accepts 1 to 9 (the grade that stops a batch): a higher value makes the project configuration
+  invalid (`project.config_invalid`, reported by `gimg doctor`) instead of being accepted; it used to allow up to 10.
+- `gimg grade --ref` with a missing reference says it cannot be read (`measure.unreadable`).
 - A discard reason by grade (`{trait: score}`) requires a finite numeric grade.
 - Restoring a discarded attempt removes the temporary composition left in `discarded/`.
 - The proposed discard can be read and applied per batch (`GET …/discard-proposal?batch=` and `POST` with `{batch}`).

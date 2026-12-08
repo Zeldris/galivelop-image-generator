@@ -16,7 +16,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - La nota de un intento guarda en `sheetVersion` la versión de la hoja de marca con la que se puntuó de verdad.
 - `gimg grade --approved … --discarded …` calibra con el `brand.discardBelow` del proyecto y, sin notas que comparar,
   dice «sin datos» en vez de dar un resultado.
-- Un `brand.discardBelow` por encima de la nota que para la tanda vuelve al valor por defecto.
+- `brand.discardBelow` admite de 1 a 9 (la nota que para la tanda): un valor mayor deja la configuración del proyecto
+  inválida (`project.config_invalid`, `gimg doctor` lo dice) en vez de aceptarse; antes se aceptaba hasta 10.
+- `gimg grade --ref` con una referencia que no existe da «no se puede leer» (`measure.unreadable`).
 - Un motivo de descarte por nota (`{trait: score}`) exige una nota numérica y finita.
 - Recuperar un descartado borra la composición temporal que quedó en `discarded/`.
 - El descarte propuesto se puede pedir y aplicar por tanda (`GET …/discard-proposal?batch=` y `POST` con `{batch}`).
