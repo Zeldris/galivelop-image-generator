@@ -5,8 +5,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - **Peticiones gvsd aceptadas (2026-12-08, Q-31..Q-35); se entregan con `gvsd deliver <id>` y se apuntan en la bitácora:**
-  (1) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
-  (23b-icono-gve-a); entrega = commit en `origin/hojas-repos`. Va primero. (2) `P-pjh5mp` 6 piezas del Instalador de
+  (1) **entregada** (`1c00e7b`) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
+  (23b-icono-gve-a); entrega = commit en `origin/hojas-repos`. Va primero. (2) hecha en `entregas/galivelop-terminal/`, por entregar con el commit: `P-pjh5mp` 6 piezas del Instalador de
   GVTerm desde el monograma GVT (pieza 59): una tinta, `brand square`, PNG 16-512, ICO, BMP NSIS 150×57 y 164×314
   (papel `#fbfcfd`), social 1280×640. (3) `P-q8wx2v` Tarkor E1 avatar 400², E2 cabecera 1500×500, E4 cápsula
   1024×576, E18 contactos 1024², y petición al Portal con E2 como `portada.webp`. (4) `P-f74xyc` GVSDealer R2 icono
