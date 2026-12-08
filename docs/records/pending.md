@@ -116,3 +116,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
   crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.
+- **P-bktr0n** (Portal, 2026-12-08, aceptada Q-40): filas 65-72 (portadas, OG e iconos de Client Center y Client Catcher; icono y tarjeta de Share Dealer). Pendiente.
