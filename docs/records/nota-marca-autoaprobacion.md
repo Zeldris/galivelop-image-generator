@@ -6,6 +6,8 @@ ya aprobado con 8 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da no
 la pone el agente con esta rúbrica, sacada de §12 «Aceptación» y §14 de cada `docs/marcas/<marca>/hoja.md` y de
 «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
+**Franjas de la nota** (la persona, 2026-12-08): **≥ 9** se aprueba sola; **8,5 a 9** se presenta a la persona para que decida; **< 8,5** se rehace sin presentarla. Un retoque determinista (recolor de una tinta, recorte de marco) se puntúa después del retoque, y como no lo hizo el generador, aunque llegue a 9 se presenta.
+
 **Un intento por pedido** (la persona, 2026-11-29): con la nota, tres intentos por tanda ya no compensan; se cancelaron
 los intentos segundo y tercero de todo lo que estaba en cola (127) y los pedidos nuevos llevan una sola semilla. Una
 «ronda» es ahora un intento: tras dos sin 9, lo mejor en 8,5 se presenta a la persona.
