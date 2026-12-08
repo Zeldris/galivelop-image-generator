@@ -8,7 +8,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   (1) **entregada** (`1c00e7b`) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
   (23b-icono-gve-a); entrega = commit en `origin/hojas-repos`. Va primero. (2) hecha en `entregas/galivelop-terminal/`, por entregar con el commit: `P-pjh5mp` 6 piezas del Instalador de
   GVTerm desde el monograma GVT (pieza 59): una tinta, `brand square`, PNG 16-512, ICO, BMP NSIS 150×57 y 164×314
-  (papel `#fbfcfd`), social 1280×640. (3) `P-q8wx2v` Tarkor E1 avatar 400², E2 cabecera 1500×500, E4 cápsula
+  (papel `#fbfcfd`), social 1280×640. (3) **entregada** (`e2680dd`; P-veb0hz al Portal) `P-q8wx2v` Tarkor E1 avatar 400², E2 cabecera 1500×500, E4 cápsula
   1024×576, E18 contactos 1024², y petición al Portal con E2 como `portada.webp`. (4) `P-f74xyc` GVSDealer R2 icono
   (PNG 32-512, ICO 16-256, pequeños redibujados), R4/R5 BMP NSIS, R3 Steam 600×900/460×215/1920×620; espera a
   `P-2nwger` del Portal (monograma `#4391d7`). (5) `P-9b9n0p` gimg con grun (vendorizar, candado `gpu` antes de
