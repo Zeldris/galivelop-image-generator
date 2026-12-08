@@ -7,8 +7,8 @@
 > nada se dibuja a mano.
 
 **Hoja cerrada el 2026-11-16** (escrita el 2026-11-15). El acento `#b4c424` lo **aprobó la persona** el 2026-11-15; el
-hondo pasa a `#6b7509` por el traslado 1 de GVE; la regla de mareas, el monograma «GE» y el icono (nivel de burbuja)
-son **elegidos por el agente (delegado, 2026-11-16)** y la persona puede revertirlos (ver «Decisiones»). Las piezas y
+hondo pasa a `#6b7509` por el traslado 1 de GVE; la regla de mareas, el monograma «GVE» y el icono (el dial) los
+**decidió la persona el 2026-12-01** (traslado 2 de GVE, P-efthe2), con todas las demás dudas según su recomendación (ver «Decisiones»). Las piezas y
 los prompts siguen como **[P]** hasta el «sí» de cada ronda. Estados como en
 [`../README.md`](../README.md): **heredado** remite a la hoja del Portal y no repite sus valores salvo donde hacen falta
 para comprobar; **propio** solo vale para GVE; **calculado** sale de [`tonos.py`](tonos.py); *(suposición)* se comprueba
@@ -32,7 +32,7 @@ Commits de referencia: galivelop-evaluator `origin/ccr-4fe19114-typsl9` `2e2dc15
 | Acento: tres tonos | **Vivo `#b4c424`**, **hondo `#6b7509`** (tema claro), **variante oscura `#b4c424`** (es el vivo: ya da 9,38:1 sobre `#0d171e`, regla 5 del método). Detalle y ratios en «Acento: los tres tonos, calculados» | vivo elegido por el agente (delegado) y **aprobado por la persona el 2026-11-15**; hondo y oscura, **calculados** (hondo corregido el 2026-11-16, traslado 1 de GVE) |
 | Tipografía | **Heredado sin cambio:** Big Shoulders Display (titulares), Literata (texto), JetBrains Mono (datos). **Ninguna imagen lleva texto**, ni generado ni compuesto: lo pone la web o el front con sus fuentes | Portal, fila «Tipografía» (l.53) y decisión 3; GVE ya las usa (`tokens.css` l.54-57) |
 | Modelo y parámetros | **Heredado:** calidad con `zimage-turbo-q6`, 8 pasos, cfg 1.0, euler, `draft {scale 0.5, steps 4}`; FLUX (`flux2-klein-4b-q8`, 6 pasos) para bocetos y para fijar una composición; Qwen-Image no hace falta. Con cfg 1.0 no hay prompt negativo. **Si una pieza con la regla graduada sale con cifras** (lo esperable: una escala invita a números), el camino es el de la 31d: boceto FLUX limpio y Z-Image en img2img sobre él (`initImage`, `strength` 0,5) | Portal, fila «Modelo y parámetros» (l.54); `examples/portal/orders/marca/31d-portada-workflow-img2img.json` |
-| Mar y tecnología | **Heredado:** el mar pone el dónde (carta, isobatas, papel, cerúleo) y la tecnología el qué; ningún motivo náutico protagonista sin decisión de la persona. **Propio, el qué de GVE: la medida que deja rastro.** Tres formas del mismo motivo: 1) **en el mar grabado** (portada, `og`, cabecera): una **regla de mareas**, un listón graduado que sale del agua con marcas sin cifras y un banderín pequeño del acento, como la boya con banderín de voz (15v) y de workflow (31d); 2) **en grabado sobre papel** (tarjeta, estado vacío): **las sondas**, el perfil del fondo medido con varias líneas de sonda que bajan desde la superficie (las sondas de una carta son medidas: cada punto de profundidad tiene detrás una línea echada); 3) **en línea simple** (icono de proyecto): **el nivel de burbuja**, una cápsula horizontal con dos marcas y la burbuja hueca entre ellas (decisión 6); **el dial de medida** (media corona con marcas y aguja de eje hueco) queda para el estado vacío, en grabado, y como reserva del icono | Portal, fila «Mar y tecnología» (l.55); motivo, **[P]** del agente. La regla de mareas es un objeto de mar como protagonista de tres piezas: sigue el patrón aprobado de los hermanos (15v, 31d, 24); **aceptada: elegido por el agente (delegado, 2026-11-16)**, decisión 2 |
+| Mar y tecnología | **Heredado:** el mar pone el dónde (carta, isobatas, papel, cerúleo) y la tecnología el qué; ningún motivo náutico protagonista sin decisión de la persona. **Propio, el qué de GVE: la medida que deja rastro.** Tres formas del mismo motivo: 1) **en el mar grabado** (portada, `og`, cabecera): una **regla de mareas**, un listón graduado que sale del agua con marcas sin cifras y un banderín pequeño del acento, como la boya con banderín de voz (15v) y de workflow (31d); 2) **en grabado sobre papel** (tarjeta, estado vacío): **las sondas**, el perfil del fondo medido con varias líneas de sonda que bajan desde la superficie (las sondas de una carta son medidas: cada punto de profundidad tiene detrás una línea echada); 3) **en línea simple** (icono de proyecto): **el dial de medida**, media corona con marcas y aguja de eje hueco (decisión 6); el mismo dial, en grabado, en el estado vacío | Portal, fila «Mar y tecnología» (l.55); motivo, **[P]** del agente. La regla de mareas es un objeto de mar como protagonista de tres piezas: sigue el patrón aprobado de los hermanos (15v, 31d, 24); **decidida por la persona (2026-12-01)**, decisión 2 |
 | Dos registros de dibujo | **Heredado, con los bloques literales del Portal:** grabado a dos tintas para lo grande; línea simple para iconos y símbolo. No se mezclan en una pieza | Portal, fila «Dos registros de dibujo» (l.56) |
 | Zonas limpias, recuentos, encuadre | **Heredado sin cambio:** zona limpia en positivo y como papel o agua en calma; trama confinada; nunca «exactly N» (marcas y sondas, «a few», «several», «a regular ladder of»); todo a sangre con el cierre del Portal | Portal, filas «Zonas limpias», «Recuentos», «Encuadre» (l.57, l.58, l.61) |
 | Fondo y recorte | **Heredado:** lo que se recorta va sobre croma plano y pasa por `gimg brand matte` y `trace`. **Propio: el croma de GVE es siempre magenta `#ff00ff`**, nunca `#00ff00`: el acento es un amarillo verdoso y su borde suavizado se funde con el verde (es la regla del Portal para las piezas con verde). Las hojas de iconos para revisar, sobre papel `#fbfcfd` | Portal, fila «Fondo y recorte» (l.59) |
@@ -55,39 +55,35 @@ fuera de las tintas, ni como adjetivo; `seed` fijo y `count` 2-4. **Propio de GV
   («a little pennant», «one of the weights») y lo repite la frase de paleta con «only».
 - **El icono se dibuja en el tono hondo**, no en el vivo: el vivo da 1,88:1 sobre el papel y no se lee.
 
-**Decisiones** (las «dudas que decide la persona» del 2026-11-15; **todas cerradas el 2026-11-16**). Las tres marcadas
-«elegido por el agente (delegado, 2026-11-16)» las puede revertir la persona; al lado va qué habría que cambiar.
+**Decisiones** (las «dudas que decide la persona» del 2026-11-15; cerradas por el agente el 2026-11-16 y **decididas por
+la persona el 2026-12-01**, traslado 2 de GVE: la 2, 3, 4 y 7 según la recomendación; en la 5 y la 6 cambia lo que
+había elegido el agente).
 
 1. **El acento. Cerrada: aprobado por la persona (2026-11-15).** `#b4c424`, «verde nivel»: el amarillo verdoso del
    líquido de un nivel de burbuja. Es el tono que queda más lejos de todos los hermanos a la vez (ver la tabla de
    tonos). Alternativa descartada: ámbar «latón» (tono ~80°), que cae sobre el aviso `--warn` del propio front y a 33°
    de Tarkor.
-2. **La regla de mareas como protagonista** de portada, `og` y cabecera. **Cerrada: se acepta; elegido por el agente
-   (delegado, 2026-11-16).** Porqué: es el mismo patrón ya aprobado en los hermanos (objeto pequeño con banderín del
+2. **La regla de mareas como protagonista** de portada, `og` y cabecera. **Decidida por la persona (2026-12-01): se acepta.** Porqué: es el mismo patrón ya aprobado en los hermanos (objeto pequeño con banderín del
    acento sobre el mar grabado: boya de campana de voz 15v, boyas con cuerda de workflow 31d, 24 de Tarkor), así que la
    familia se lee como una serie, y «medir» se entiende sin una sola cifra. Para revertirla: R5, R6 y R9 pasan al
    motivo de las sondas (el de R8), que no añade objeto de mar.
-3. **El acento y el estado «sube» del front. Cerrada: aplicada por GVE con la recomendación (2026-11-15).** `--up` es
+3. **El acento y el estado «sube» del front. Decidida por la persona (2026-12-01): la recomendación, ya aplicada por GVE (2026-11-15).** `--up` es
    `#2f6a4a` (tono 157,5°, croma 0,081) y el hondo de GVE `#6b7509` (115,6°, 0,119): 42° de diferencia, pero los dos
    son verdes y de claridad parecida. Se mantiene la regla que el front ya tiene (`tokens.css` l.29: el color solo dice
    «sube / baja», siempre con signo) y el acento no se usa para nada que signifique resultado; se comprueba en la
    primera pantalla y, si se confunden, se vuelve a la persona.
-4. **Series y escala de puestos del front. Cerrada: aplicada por GVE con la recomendación (2026-11-15).** `--s-work` y
+4. **Series y escala de puestos del front. Decidida por la persona (2026-12-01): la recomendación, ya aplicada por GVE (2026-11-15).** `--s-work` y
    `--r1`…`--r4` siguen en cerúleo (`tokens.css` l.40, l.49-52): es tinta de la familia y dato, no acento; el acento
    queda para foco, enlaces, bloques y marca.
-5. **Monograma. Cerrada: «GE»; elegido por el agente (delegado, 2026-11-16).** Porqué: los monogramas de la familia
-   son todos de dos letras (decisión 6 del Portal: GV, GD, GW, IG) y el trazo de la familia (12/128) deja tres letras
-   sin aire en el cuadrado con chaflán: a 16-32 px, que es donde el símbolo va solo, dos letras se leen y tres se
-   empastan. «GVE» sigue siendo la sigla **en texto** (`GLOSSARY.md` l.33) y «GALIVELOP EVALUATOR» el nombre del
-   lockup. Para revertirla: cambiar `"GE"` por `"GVE"` en la primera orden de R3; nada más depende de ello.
-6. **Icono de proyecto. Cerrada: el nivel de burbuja (R2, `23b-icono-gve-b`); elegido por el agente (delegado,
-   2026-11-16).** Porqué: son tres formas grandes y simétricas (cápsula, dos marcas, burbuja hueca) que aguantan los 16
-   px del favicon y que el modelo dibuja sin contar; el dial depende de una fila de marcas finas que a 16-24 px se
-   funde y que invita al modelo a poner cifras, y además se lee como velocímetro o «puntuación», justo el resultado que
-   GVE no promete. Es también el objeto que da nombre al acento («verde nivel»). El dial (R1, `23b-icono-gve-a`) queda
-   **de reserva**, con su pedido, y sigue en el estado vacío (R12). Para revertirla, o si el nivel no sale en 2-3
-   intentos o se confunde con un interruptor: se aprueba R1 en su lugar.
-7. **Relleno de acento en tema oscuro. Cerrada: aplicada por GVE con la recomendación (2026-11-15).** El front
+5. **Monograma. Decidida por la persona (2026-12-01): «GVE».** Sustituye a «GE», que había elegido el agente
+   (delegado, 2026-11-16) porque tres letras podían empastarse a 16-32 px. Los hermanos ya llevan tres o más (GVT,
+   GVA, GVADE en dos líneas) y se leen; R3 se rehace con «GVE» y se comprueba a 16 y 24 px al hacerlo.
+6. **Icono de proyecto. Decidida por la persona (2026-12-01): el dial (R1, `23b-icono-gve-a`).** El nivel de burbuja
+   (R2, `23b-icono-gve-b`), que había elegido el agente (delegado, 2026-11-16), **queda descartado**. El dial ya está
+   generado y aprobado: q1206 (media corona con marcas, aguja y eje hueco), con su SVG, en
+   `piloto/portal-marca/portal-web-final/galivelop-evaluator/aprobadas/23-icono-gve-dial-q1206.*`; pasa a ser el
+   recurso 23 del Portal (`icono.svg`, también favicon) en lugar de q1346. Sigue también en el estado vacío (R12).
+7. **Relleno de acento en tema oscuro. Decidida por la persona (2026-12-01): la recomendación, ya aplicada por GVE (2026-11-15).** El front
    mantiene el vivo con tinta oscura encima (9,38:1) en vez del hondo con blanco de la familia (ver «Interfaz»).
 
 ---
@@ -192,9 +188,9 @@ Ninguna hecha. Todas **[P]**, sin encolar. Se encolan desde `examples/portal` (`
 
 | # | Id | Recurso | Perfil (genera → entrega) | Modelo | Semilla / `count` | Registro |
 |---|---|---|---|---|---|---|
-| R1 | `23b-icono-gve-a` | Icono de proyecto, dial: **reserva** (decisión 6) | `icono` 1024² → 512² | Z-Image | 2361 / 3 | línea simple, croma `#ff00ff` |
-| R2 | `23b-icono-gve-b` | **Icono de proyecto elegido**, nivel de burbuja (recurso 23 del Portal; también favicon; decisión 6) | `icono` 1024² → 512² | Z-Image | 2371 / 3 | línea simple, croma `#ff00ff` |
-| R3 | — | Símbolo: monograma «GE» en el cuadrado con chaflán (decisión 5) | sin generar | `gimg brand` | — | órdenes abajo |
+| R1 | `23b-icono-gve-a` | **Icono de proyecto elegido**, dial (recurso 23 del Portal; también favicon; decisión 6; aprobado q1206) | `icono` 1024² → 512² | Z-Image | 2361 / 3 | línea simple, croma `#ff00ff` |
+| R2 | `23b-icono-gve-b` | Nivel de burbuja: **descartado** por la persona (decisión 6, 2026-12-01) | `icono` 1024² → 512² | Z-Image | 2371 / 3 | línea simple, croma `#ff00ff` |
+| R3 | — | Símbolo: monograma «GVE» en el cuadrado con chaflán (decisión 5) | sin generar | `gimg brand` | — | órdenes abajo |
 | R4 | — | Lockup horizontal y vertical | sin generar | `gimg brand` | — | órdenes abajo |
 | R5 | `33-portada-gve` | Portada del producto en el Portal | `portada` 1344×768 → 1600×900 | Z-Image (boceto FLUX si salen cifras) | 3341 / 3 | grabado, mar |
 | R6 | `24-og-gve` | `og.jpg` del producto (recurso 24) | `social` 1344×704 → 1200×630 | Z-Image | 2441 / 3 | grabado, mar |
@@ -223,34 +219,34 @@ Ninguna hecha. Todas **[P]**, sin encolar. Se encolan desde `examples/portal` (`
   stroke weight everywhere, thick and bold, the very same line thickness in every part of the icon, rounded line caps
   and rounded joins, outlines only, no fill anywhere, no solid shape, the background colour shows through every shape.»
 
-### R1 · `marca/23b-icono-gve-a` (dial; reserva)
+### R1 · `marca/23b-icono-gve-a` (dial; el elegido)
 
 ```
 A minimal flat line icon, centred, seen straight on: a measuring dial gauge made entirely of outlines. First, a large half ring: one wide semicircular arc, like the upper half of a circle, open at the bottom, its two ends finishing level with each other. Second, along the inside of the arc, a few short straight tick marks pointing towards the centre, evenly spread, all the same length, none of them touching the arc. Third, one straight needle that starts at the middle of the base and points up and to the right, towards the upper right part of the arc, stopping short of the tick marks. Fourth, at the foot of the needle, one small hollow ring, the hub, its inside empty, the background showing through it. Simple line register: one single uniform stroke weight everywhere, thick and bold, the very same line thickness in every part of the icon, rounded line caps and rounded joins, outlines only, no fill anywhere, no solid shape, the background colour shows through every shape. The whole icon is drawn in one single colour, dark olive green #6b7509, and nothing else. The background is a perfectly flat, plain, uniform pure chroma key magenta #ff00ff filling the whole square, with no gradient, no texture, no vignette and no shadow. Generous empty margin all around, the icon takes about two thirds of the square, balanced, geometric, clean vector look, few large simple shapes with wide gaps between the lines, legible at very small size. No shading, no hatching, no drop shadow, no glow, no highlights, no 3D, no perspective, no photographic rendering, no second colour in the icon, no thin lines, no extra details, no ornaments, no text, no letters, no numbers, no digits, no watermark.
 ```
 
-### R2 · `marca/23b-icono-gve-b` (nivel de burbuja; el elegido)
+### R2 · `marca/23b-icono-gve-b` (nivel de burbuja; descartado)
 
 ```
 A minimal flat line icon, centred, seen straight on: the vial of a spirit level made entirely of outlines. First, one wide horizontal capsule outline, a long pill shape with fully rounded ends, about three times as wide as it is tall, perfectly level. Second, inside the capsule, two short straight vertical lines standing side by side near the middle, a little apart, each running from near the top edge to near the bottom edge without touching them. Third, exactly between those two lines, one hollow circle, the bubble, its inside empty, the background showing through it, not touching the lines. The whole figure is symmetrical left to right. Simple line register: one single uniform stroke weight everywhere, thick and bold, the very same line thickness in every part of the icon, rounded line caps and rounded joins, outlines only, no fill anywhere, no solid shape, the background colour shows through every shape. The whole icon is drawn in one single colour, dark olive green #6b7509, and nothing else. The background is a perfectly flat, plain, uniform pure chroma key magenta #ff00ff filling the whole square, with no gradient, no texture, no vignette and no shadow. Generous empty margin all around, the icon takes about two thirds of the width of the square, balanced, geometric, clean vector look, few large simple shapes with wide gaps between the lines, legible at very small size. No liquid, no shading, no hatching, no drop shadow, no glow, no highlights, no reflections, no 3D, no perspective, no photographic rendering, no second colour in the icon, no thin lines, no extra details, no ornaments, no text, no letters, no numbers, no digits, no watermark.
 ```
 
-Elegido R2 (decisión 6; R1 solo si R2 no sale): `gimg brand matte` sobre el magenta (con `--holes` para la burbuja, o
-para el eje si se usa R1) y
+Elegido R1 (decisión 6, la persona, 2026-12-01; ya hecho con q1206): `gimg brand matte` sobre el magenta (con `--holes`
+para el eje) y
 `gimg brand trace --mode color --matte --dp-tol 0.5 --palette '#6b7509'`, en el mismo paso que la aprobación; en la web
 va a `currentColor` (hondo en claro, vivo en oscuro).
 
 ### R3 y R4 · símbolo y lockup (sin generar)
 
 ```
-gimg brand wordmark "GE" --font <Big Shoulders Display variable .ttf> --weight 800 --spacing 0.01
-gimg brand square GE.svg --fill '#6b7509' --ink '#fbfcfd'
+gimg brand wordmark "GVE" --font <Big Shoulders Display variable .ttf> --weight 800 --spacing 0.01
+gimg brand square GVE.svg --fill '#6b7509' --ink '#fbfcfd'
 gimg brand wordmark "GALIVELOP EVALUATOR" --font <Big Shoulders Display variable .ttf> --weight 800 --spacing 0.01
 gimg brand lockup simbolo.svg wordmark.svg --layout h --cap 0.45 --gap 0.25 --margin 0.25
 gimg brand lockup simbolo.svg wordmark.svg --layout v --width 1.6 --gap 0.25 --margin 0.25
 ```
 
-Cuadrado plano del hondo, chaflán de 28/128 arriba a la derecha (lo pone `square`), monograma «GE» en papel (4,90:1). El
+Cuadrado plano del hondo, chaflán de 28/128 arriba a la derecha (lo pone `square`), monograma «GVE» en papel (4,90:1). El
 nombre va en `currentColor` (tinta), nunca en el acento. Mínimos: `S` ≥ 32 px en horizontal, ≥ 48 px en vertical; por
 debajo, el símbolo solo hasta 16 px. Depende de tener el `.ttf` de Big Shoulders Display en el equipo.
 
@@ -398,7 +394,7 @@ con los rangos de los hermanos sobre mar (Portal).
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Símbolo SVG | Obl. | **No hay.** Lo hace `gimg brand` (R3: monograma «GE» sobre el cuadrado con chaflán en `#6b7509`); el icono de proyecto, R2 (nivel) | pendiente de generar; decisiones 5 y 6 |
+| Símbolo SVG | Obl. | **No hay.** Lo hace `gimg brand` (R3: monograma «GVE» sobre el cuadrado con chaflán en `#6b7509`); el icono de proyecto, R1 (dial, q1206, con SVG) | R3 pendiente de hacer con `gimg brand`; R1 aprobado; decisiones 5 y 6 |
 | Lockup | Rec. | **No hay.** Común a la familia, de `gimg brand lockup` (R4) | pendiente |
 | Variante clara y oscura | Rec. | Una: el cuadrado del hondo vale sobre los dos papeles; el nombre, en `currentColor` | heredado |
 | Tamaño mínimo y margen | Rec. | `S` ≥ 32 px (horizontal), ≥ 48 px (vertical); margen 0,25 `S`; símbolo solo hasta 16 px | heredado (decisión 4 del Portal) |
@@ -418,7 +414,7 @@ con los rangos de los hermanos sobre mar (Portal).
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Motivos Sí | Obl. | 1) Regla de mareas con marcas sin cifras y banderín del acento, sobre el mar grabado. 2) Sondas: líneas que bajan de la superficie al perfil del fondo, con una pesa marcada. 3) Nivel de burbuja: cápsula, dos marcas y burbuja hueca (icono de proyecto). 4) Dial de medida de media corona, aguja y eje hueco (estado vacío; reserva del icono). 5) Sondas como puntos y marcas en fondos y patrones | **[P]** |
+| Motivos Sí | Obl. | 1) Regla de mareas con marcas sin cifras y banderín del acento, sobre el mar grabado. 2) Sondas: líneas que bajan de la superficie al perfil del fondo, con una pesa marcada. 3) Dial de medida de media corona, aguja y eje hueco (icono de proyecto y estado vacío). 4) Nivel de burbuja: descartado como icono (decisión 6). 5) Sondas como puntos y marcas en fondos y patrones | **[P]** |
 | Motivos No | Obl. | Gráficas de barras o de crecimiento, podios, medallas, estrellas, notas, lupas, microscopios, probetas, robots, cerebros, balanzas de justicia, personas; cualquier cifra | propio + heredado |
 | Palabras vetadas | Obl. | `graph`, `bar chart`, `growth`, `trophy`, `medal`, `podium`, `stars`, `score`, `percent`, `thumbs up`, `exam`, `teacher`, `judge`, `gavel`, `scales of justice`, `robot`, `brain`, `magnifying glass`, `microscope`, `lab coat`, `test tube`, `person`, `hand`, `face`; y las del Portal (`transparent`, `exactly`, `sky blue`) | propio + heredado |
 | Estilo de imagen | Rec. | Los bloques [MAR], [PAPEL] y [LÍNEA] de «Recursos»; sin «Style: … Mood: …» | heredado |
@@ -448,7 +444,7 @@ con los rangos de los hermanos sobre mar (Portal).
 | Piezas solo de logo | Rec. | `avatar` 512 e `icon` 180/192/512, con `gimg export` del símbolo (R14) | pendiente |
 | Borrador | Opc. | `draft {scale 0.5, steps 4}` | heredado |
 | Velo, logo en la pieza, palancas extra | Rec. / Opc. | No hay; palanca: `initImage` + `strength` 0,5 sobre boceto FLUX cuando salen cifras | heredado; R5 |
-| Prioridad | Rec. | 1) R2 icono (R1 de reserva); 2) R6 `og` (y R7); 3) R5 portada; 4) R3-R4 símbolo y lockup; 5) R13 iconos de panel; después R8-R12 | **[P]** |
+| Prioridad | Rec. | 1) R1 icono (dial, ya aprobado); 2) R6 `og` (y R7); 3) R5 portada; 4) R3-R4 símbolo y lockup; 5) R13 iconos de panel; después R8-R12 | **[P]** |
 
 ## 10. Textos de composición
 
