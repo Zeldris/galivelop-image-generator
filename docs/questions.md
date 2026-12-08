@@ -339,10 +339,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-38
 - Refs: P-f74xyc
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: Cápsula vertical 600×900: la mejor es q2012 recoloreada (r3-capsula-q2012-recolor.png, 7,5: agua clara y pintada, una bandera triangular). a) aceptarla así; b) img2img desde la cabecera; c) prompt nuevo desde cero
 - Recommendation: b: un intento img2img (fuerza 0,45) desde la cabecera aprobada recompuesta en vertical, para que la cápsula case con las otras dos; unos 9 min de GPU
+- Answer: b
+- Answered: 2026-12-09
 
 ## Q-39
 - Refs: P-f74xyc
@@ -364,7 +366,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-41
 - Refs: P-gqhy1q
-- Status: open
+- Status: answered
 - Asked: 2026-12-09
 - Question: P-gqhy1q (Portal, filas 73-74): icono SVG de Tarkor y base del OG 1200×630, pasados del naranja #E0703A al oro #b8862b. a) aceptar: el icono se recolorea sin GPU (el SVG de q1417) y el OG se rehace con img2img desde q1438 con el acento en oro, después de P-bktr0n; b) aceptar solo el icono; c) rechazar
 - Recommendation: a: el icono solo cambia de color y el OG parte de q1438, así que son unos minutos de GPU
+- Answer: a
+- Answered: 2026-12-09
