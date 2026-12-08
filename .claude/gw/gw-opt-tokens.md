@@ -35,6 +35,9 @@ las crea una vez; desde entonces son del proyecto.
   rechazado por sesión, ~100k; aprobado el 2026-11-13).
 - `REVIEW.md` dice que `server.py` mapea todos los códigos y `tests/test_server.py` lo exige (un hallazgo falso y un
   check en rojo en la fase 1 de `ccr-85e9d14e-zt7p8b`; aprobado el 2026-11-13).
+- **Pendiente de la persona (2026-12-08):** desconectar los conectores/MCP que no se usen (`/context`); el arranque fijo
+  es el 72 % del gasto. Propuestas al flujo (leer el `.gw-new` sin reabrir el diff; poner la marca de plantillas sin
+  cambios) en `docs/records/retro-2026-12-08-gw-0.10.2.md`.
 - Aquí `logRows` está apagado: las filas de la bitácora se editan a mano, sin `handoff.py set-row` ni
   `GW_SHARED_LOG` (descubrirlo costó 4 llamadas el 2026-11-05; aprobado ese día).
 
