@@ -341,3 +341,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-08
 - Question: Cápsula vertical 600×900: la mejor es q2012 recoloreada (r3-capsula-q2012-recolor.png, 7,5: agua clara y pintada, una bandera triangular). a) aceptarla así; b) img2img desde la cabecera; c) prompt nuevo desde cero
 - Recommendation: b: un intento img2img (fuerza 0,45) desde la cabecera aprobada recompuesta en vertical, para que la cápsula case con las otras dos; unos 9 min de GPU
+
+## Q-39
+- Refs: P-f74xyc
+- Status: open
+- Asked: 2026-12-08
+- Question: Cápsula vertical 600×900 de GVSDealer: q2019 (piloto/gvsdealer-final/pendiente/r3-capsula-q2019-600x900.png), nota 8,5. a) aprobarla; b) otro intento con el mástil más bajo
+- Recommendation: a: aprobarla; casa con la cabecera aprobada y el azul ya es el de la marca sin retoque; el único fallo es el mástil alto

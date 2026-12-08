@@ -327,3 +327,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-08 | GVSDealer fondo R3 (gvsd-r3-fondo-b) | q2018 | 7 | mástil a la derecha, pero una sola bandera cian, franja gris arriba; dos sin 9: se propone sacar el fondo de q2013 recoloreada |
 | 2026-12-08 | Tarkor E2 cabecera (e02-cabecera-a9) | q2015 | 9 | aprobada: misma noche, empalizada y puerta que E1 q1788 y E4 q1791, tercio izquierdo libre, banda de madera con línea de oro; compuesta con el emblema |
 | 2026-12-08 | GVSDealer cabecera R3, q2013 recoloreada y sin marco | q2013 | 8,5-9 | **aprobada por la persona** (Q-36) |
+| 2026-12-08 | GVSDealer cápsula R3 (gvsd-r3-capsula-c, img2img 0,45 desde q2013 recoloreada) | q2019 | 8,5 | banderas `#3080d0` (casi el acento), grabado y sin marco, casa con la cabecera; pero mástil a dos tercios del alto (pedido un quinto) y sin zona libre arriba: **se presenta a la persona** |
