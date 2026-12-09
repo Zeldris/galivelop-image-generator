@@ -5,7 +5,7 @@
     python3 releases.py bump 0.5.0 [--date 2026-11-05]
                                          # sube __version__ y pasa [Unreleased]/[Sin publicar] de los dos CHANGELOG
                                          # a una sección ## [0.5.0] - fecha (por defecto hoy), y pone la
-                                         # versión en la línea «Versión **X**» de README.md y README.en.md
+                                         # versión en la línea «Versión **X**» de README.es.md y README.md
     python3 releases.py notes 0.4.0      # notas de la release: la sección de los dos CHANGELOG (es y en)
     python3 releases.py verify-tag v0.4.0 [--ref HEAD]
                                          # ¿la etiqueta es igual a __version__ en ese commit? (lo llama release.yml)
@@ -32,8 +32,8 @@ _SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 _UNRELEASED = re.compile(r"^## \[(Unreleased|Sin publicar)\]\s*$")
 _REPO = "https://github.com/Zeldris/galivelop-image-generator"
 _HEADINGS = {"es": ("CHANGELOG.es.md", "Español"), "en": ("CHANGELOG.md", "English")}
-_README = {"README.md": re.compile(r"^(Versión \*\*)([^*]+)(\*\*)", re.M),
-           "README.en.md": re.compile(r"^(Version \*\*)([^*]+)(\*\*)", re.M)}
+_README = {"README.es.md": re.compile(r"^(Versión \*\*)([^*]+)(\*\*)", re.M),
+           "README.md": re.compile(r"^(Version \*\*)([^*]+)(\*\*)", re.M)}
 
 
 def section(text, version):
@@ -52,7 +52,7 @@ def section(text, version):
 
 
 def notes(version, root=R):
-    """Las notas de la release (es, luego en, con enlaces a los CHANGELOG); ValueError si falta alguna sección."""
+    """Las notas de la release (en, luego es, con enlaces a los CHANGELOG); ValueError si falta alguna sección."""
     bodies = {}
     for lang, (name, title) in _HEADINGS.items():
         body = section((root / name).read_text(encoding="utf-8"), version)
@@ -60,7 +60,7 @@ def notes(version, root=R):
             raise ValueError(f"{name} no tiene la sección ## [{version}]")
         bodies[lang] = f"## {title}\n\n" + re.sub(r"^### ", "#### ", body, flags=re.M)
     base = f"{_REPO}/blob/v{version}"
-    return ("**ES** · [English below](#en)\n\n" + bodies["es"] + '\n\n<a id="en"></a>\n\n' + bodies["en"]
+    return ("**EN** · [Español abajo](#es)\n\n" + bodies["en"] + '\n\n<a id="es"></a>\n\n' + bodies["es"]
             + f"\n\nFull entry / Entrada completa: [CHANGELOG.md]({base}/CHANGELOG.md) · "
               f"[CHANGELOG.es.md]({base}/CHANGELOG.es.md)\n")
 
