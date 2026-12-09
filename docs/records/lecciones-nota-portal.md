@@ -63,9 +63,15 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
 16. **El techo de un mar puro con el prompt actual es ~7,8**: lo que falta para 8,5 es luminancia (5,7) y paleta
     (6,5), no grabado (8,2-9,3).
 
+17. **Me equivoqué de dirección con la luminancia: el mar ya era demasiado claro.** Las referencias del Portal tienen
+    luminancia media 131,5 (104,7-147,1; tolerancia 40); b2 148,6 (nota 5,7), a1 155,6 (4,0), b2 completo 153,1.
+    Al pedir «más claro» (#2044-2045: 184,1 y 179,5) la luminancia cayó a 0,0. Antes de cambiar una subnota se mide
+    **en qué lado del objetivo está**; con `grade.signalstats` y las referencias se hace en segundos.
+18. **Nombrar la proporción de color funciona para la paleta** (prop1 y prop2: paleta 7,8; luz: 7,5-7,8; control b2 6,5)
+    y mantiene el grabado (8,1-9,2). Es la variante buena; lo que sobra es claridad (173-179 frente a 131).
+
 ## Siguiente (propuesta)
 
-Subir luminancia y paleta de b2/a1 con una variable cada vez, ya en tamaño borrador (7 min → ~95 s por prueba):
-1. luminancia: pedir el mar «más claro» (la referencia del Portal es más clara que lo que sale; b2 tiene 5,7);
-2. paleta: nombrar la proporción («mostly #e6eef3 and #fbfcfd, #0072a8 only for the wave lines»).
-Cada prueba con 2 semillas frente al control b2 (7,8). Cuando un mar pase de 8,5 se rehacen las cinco piezas encima.
+Prompt «prop» (paleta 7,8, grabado 9,2) con el agua **más oscura**, hacia luminancia 130: un mar de tono medio, el
+cerulean `#0072a8` en las olas de la mitad inferior también, no solo arriba. Borradores 2 semillas, una variable
+frente a prop1/prop2 (6,7/6,5). Subnotas esperadas: paleta ~7,8, grabado ~9, luminancia ~8-10 → nota ≥ 8,5.
