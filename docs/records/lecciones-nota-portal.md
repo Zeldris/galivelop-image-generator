@@ -56,10 +56,16 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
     frase): bordes 0,354 → 0,308 (objetivo 0,18), grabado 0,0 → 1,6, pero paleta 6,2 → 5,5 y luminancia 4,6 → 3,4;
     nota 5,6 (control 5,7). Una frase de prompt no cambia la textura que el modelo pinta a tamaño completo.
 
+15. **Ampliar un borrador conserva la nota exactamente** (ffmpeg lanczos 704×384 → 1600×900): b2 7,8 y a1 7,5, mismos
+    bordes (0,209 y 0,172). Es esperable: `grade._grid` reduce toda imagen al ancho `PALETTE_WIDTH` antes de medir, así
+    que el medidor ve lo mismo. **Cuidado:** esto no demuestra calidad; una imagen ampliada de 704 px sale blanda, y la
+    nota no lo ve. No se usa como atajo para aprobar: se entrega solo si la persona la ve y la acepta.
+16. **El techo de un mar puro con el prompt actual es ~7,8**: lo que falta para 8,5 es luminancia (5,7) y paleta
+    (6,5), no grabado (8,2-9,3).
+
 ## Siguiente (propuesta)
 
-La textura es del modelo a esa resolución, no del texto. Dos caminos, una variable cada uno:
-1. Generar a tamaño de borrador (704×384, donde el borde da 0,17-0,21) y ampliar a 1600×900 con el escalado del
-   propio gimg; el pedido final sale igual de grande.
-2. Menos pasos o más guía (`steps`/`cfg` del perfil) para una textura menos fina.
-Recomiendo el 1: ya se midió que el tamaño pequeño da 7,5-7,8.
+Subir luminancia y paleta de b2/a1 con una variable cada vez, ya en tamaño borrador (7 min → ~95 s por prueba):
+1. luminancia: pedir el mar «más claro» (la referencia del Portal es más clara que lo que sale; b2 tiene 5,7);
+2. paleta: nombrar la proporción («mostly #e6eef3 and #fbfcfd, #0072a8 only for the wave lines»).
+Cada prueba con 2 semillas frente al control b2 (7,8). Cuando un mar pase de 8,5 se rehacen las cinco piezas encima.
