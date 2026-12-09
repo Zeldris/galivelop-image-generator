@@ -1,10 +1,10 @@
-"""README.md (es) and README.en.md (en) must document the same long options and the same bullet fields."""
+"""README.es.md (es) and README.md (en) must document the same long options and the same bullet fields."""
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ES, EN = "README.md", "README.en.md"
+ES, EN = "README.es.md", "README.md"
 
 # (file, element) -> reason. Elements that legitimately appear in only one README. Each needs a reason.
 EXCEPTIONS: dict = {}
