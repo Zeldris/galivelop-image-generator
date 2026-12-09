@@ -70,8 +70,15 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
 18. **Nombrar la proporción de color funciona para la paleta** (prop1 y prop2: paleta 7,8; luz: 7,5-7,8; control b2 6,5)
     y mantiene el grabado (8,1-9,2). Es la variante buena; lo que sobra es claridad (173-179 frente a 131).
 
+19. **«Tono medio» en el prompt no oscurece si la frase de proporción dice que casi todo es papel** (#2048-2049): luminancia
+    182,9 y 180,9 (objetivo 131,5), nota 6,8 y 5,9; paleta 8,0 y 7,4, grabado 9,9 y 5,9. La frase «casi toda la imagen
+    es `#e6eef3` y `#fbfcfd`» (lección 18) es la que aclara: la proporción manda sobre el adjetivo. La paleta y el
+    grabado ya están en 8-10; la luminancia es lo único que separa de 8,5.
+20. **La luminancia media de la paleta del Portal está en sus azules**: `#0072a8` y `#1aa6df` son los tonos medios; el
+    objetivo (131,5) se alcanza con agua mayoritariamente azul y el papel solo en las crestas.
+
 ## Siguiente (propuesta)
 
-Prompt «prop» (paleta 7,8, grabado 9,2) con el agua **más oscura**, hacia luminancia 130: un mar de tono medio, el
-cerulean `#0072a8` en las olas de la mitad inferior también, no solo arriba. Borradores 2 semillas, una variable
-frente a prop1/prop2 (6,7/6,5). Subnotas esperadas: paleta ~7,8, grabado ~9, luminancia ~8-10 → nota ≥ 8,5.
+Cambiar la proporción, no el adjetivo: «agua casi toda en `#1aa6df` y `#0072a8`, `#e6eef3` y `#fbfcfd` solo en las
+crestas y el espacio de arriba». Misma base prop1, 2 semillas, borradores. Objetivo: YAVG ~130, paleta y grabado
+sin bajar de 7,5 y 8.
