@@ -41,7 +41,13 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
 10. **Los borradores mejores (a1 7,5, b2 7,8) eran el prompt original con los cinco colores nombrados**: la
     variante que funciona es la pequeña, no la reescrita.
 
-## Siguiente prueba (propuesta, espera a la persona)
+11. **La nota de un borrador no se conserva a tamaño completo** (#2042, b2 con la misma semilla): borrador 7,8 →
+    completo 5,7. Luminancia (5,7 → 4,6) y paleta (6,5 → 6,2) casi igual; el grabado cae de 8,2 a 0,0. Hipótesis
+    sin probar: el medidor de grabado depende de la resolución (a 704×384 la textura fina cuenta como línea; a
+    1344×768 no). Los borradores sirven para comparar prompts entre sí, no para predecir la nota final.
 
-b2 (seed 7002, cinco colores exactos, resto del prompt original) a tamaño completo, sin otro cambio, para ver si
-la nota del borrador (7,8) se mantiene y qué subnota baja al crecer. Si pasa de 8,5, base de la serie.
+## Siguiente (propuesta)
+
+Mirar cómo mide `grade.py` el grabado (¿depende del tamaño?) antes de lanzar más mares: si es por resolución, la
+lección cambia (no es el prompt, es qué textura reconoce el medidor) y se prueba un mar con línea más marcada
+sin perder paleta.
