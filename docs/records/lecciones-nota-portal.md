@@ -42,12 +42,18 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
     variante que funciona es la pequeña, no la reescrita.
 
 11. **La nota de un borrador no se conserva a tamaño completo** (#2042, b2 con la misma semilla): borrador 7,8 →
-    completo 5,7. Luminancia (5,7 → 4,6) y paleta (6,5 → 6,2) casi igual; el grabado cae de 8,2 a 0,0. Hipótesis
-    sin probar: el medidor de grabado depende de la resolución (a 704×384 la textura fina cuenta como línea; a
-    1344×768 no). Los borradores sirven para comparar prompts entre sí, no para predecir la nota final.
+    completo 5,7. Luminancia (5,7 → 4,6) y paleta (6,5 → 6,2) casi igual; el grabado cae de 8,2 a 0,0.
+12. **El grabado mide la densidad de bordes y el mar completo tiene demasiados, no pocos** (medido con
+    `grade.edge_density`): objetivo = mediana de las 4 referencias del Portal = 0,182 (tolerancia 0,15; las
+    referencias van de 0,049 a 0,478). Mares: b2 borrador 0,209 y a1 borrador 0,172 (dentro, grabado 8-9);
+    b2 completo 0,354, d1 0,348 (fuera, grabado 0,0). La textura fina que el modelo pinta a tamaño completo
+    cuenta como bordes. Para subir el grabado hay que **menos textura fina**: olas más anchas y menos
+    ondulación, no líneas más gruesas.
+13. **El objetivo de grabado depende de solo 4 referencias muy dispares** (0,049-0,478): la mediana es frágil. Es una
+    limitación del medidor (`EDGE_GRAD`, «a calibrar»), no del pedido; se apunta, no se toca la nota.
 
 ## Siguiente (propuesta)
 
-Mirar cómo mide `grade.py` el grabado (¿depende del tamaño?) antes de lanzar más mares: si es por resolución, la
-lección cambia (no es el prompt, es qué textura reconoce el medidor) y se prueba un mar con línea más marcada
-sin perder paleta.
+Mar a tamaño completo con olas amplias y pocas (prompt original + cinco colores, más «few broad swells, no fine
+ripples, no texture») para bajar la densidad de bordes hacia 0,18 sin tocar paleta ni luminancia; una sola
+variable frente al control b2 completo (5,7).
