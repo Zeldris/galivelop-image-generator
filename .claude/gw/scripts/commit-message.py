@@ -227,7 +227,8 @@ def check_next(config, message, found, msgfile):
         return
     if any(key.lower() in words and value for key, value in found):
         return
-    raise Reject(f"the message has no `{word}:` trailer with the next concrete step (commitNext: true in .claude/gw.json)\n"
+    names = " or ".join(f"`{w}:`" for w in dict.fromkeys([word, *sorted(w.capitalize() for w in words)]))
+    raise Reject(f"the message has no {names} trailer with the next concrete step (commitNext: true in .claude/gw.json)\n"
                  f"commit-msg: end the message with a paragraph of trailers with a `{word}: <next step>` line "
                  f"and commit again: git commit -e -F {msgfile}; for a message that legitimately has none: "
                  f"GW_NO_NEXT=1 git commit -e -F {msgfile}")
