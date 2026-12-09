@@ -52,8 +52,14 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
 13. **El objetivo de grabado depende de solo 4 referencias muy dispares** (0,049-0,478): la mediana es frágil. Es una
     limitación del medidor (`EDGE_GRAD`, «a calibrar»), no del pedido; se apunta, no se toca la nota.
 
+14. **«Olas anchas, sin ondulación fina» baja poco los bordes y cuesta paleta y luminancia** (#2043, b2 + esa
+    frase): bordes 0,354 → 0,308 (objetivo 0,18), grabado 0,0 → 1,6, pero paleta 6,2 → 5,5 y luminancia 4,6 → 3,4;
+    nota 5,6 (control 5,7). Una frase de prompt no cambia la textura que el modelo pinta a tamaño completo.
+
 ## Siguiente (propuesta)
 
-Mar a tamaño completo con olas amplias y pocas (prompt original + cinco colores, más «few broad swells, no fine
-ripples, no texture») para bajar la densidad de bordes hacia 0,18 sin tocar paleta ni luminancia; una sola
-variable frente al control b2 completo (5,7).
+La textura es del modelo a esa resolución, no del texto. Dos caminos, una variable cada uno:
+1. Generar a tamaño de borrador (704×384, donde el borde da 0,17-0,21) y ampliar a 1600×900 con el escalado del
+   propio gimg; el pedido final sale igual de grande.
+2. Menos pasos o más guía (`steps`/`cfg` del perfil) para una textura menos fina.
+Recomiendo el 1: ya se midió que el tamaño pequeño da 7,5-7,8.
