@@ -34,7 +34,14 @@ exigencia de 8,5-10 y **sin cambiar la paleta, la nota ni el pedido** para que s
 8. **No se toca la paleta ni la nota para aprobar** (la persona): se cumple el pedido tal cual; una nota baja se
    arregla generando mejor.
 
-## Pendiente de aprender (se completa con la prueba de 4 mares a tamaño completo, #2038-2041)
+9. **Pedir «vista cenital, sin horizonte, agua pálida» a tamaño completo falla** (#2038-2041, 4,1-4,9): el modelo
+   ignora «sin horizonte» (los cuatro salen con horizonte y nubes), pinta ondas finas y densas, y la luminancia
+   queda en 0,0 y el grabado en 0-3,7. La paleta sí sube (5,1-7,2). Cambiar a la vez vista, luminosidad y colores
+   empeora: se cambia **una cosa por prueba** y se compara con su control.
+10. **Los borradores mejores (a1 7,5, b2 7,8) eran el prompt original con los cinco colores nombrados**: la
+    variante que funciona es la pequeña, no la reescrita.
 
-- ¿Un mar a tamaño completo, sin horizonte y con los cinco colores exactos, llega a 8,5?
-- Si lo hace: ¿los objetos colocados encima mantienen la nota?
+## Siguiente prueba (propuesta, espera a la persona)
+
+b2 (seed 7002, cinco colores exactos, resto del prompt original) a tamaño completo, sin otro cambio, para ver si
+la nota del borrador (7,8) se mantiene y qué subnota baja al crecer. Si pasa de 8,5, base de la serie.
