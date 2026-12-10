@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from gimg import compose, delivery, orders, server
@@ -59,6 +60,14 @@ class Folders(DeliveryBase):
         self.assertEqual(got["replaced"], {"attempt": one, "movedTo": self.rel("aprobadas", one)})
         self.assertEqual(self.file(ROOT).read_bytes(), self.image(two))
         self.assertEqual(self.file(self.rel("aprobadas", one)).read_bytes(), self.image(one))
+
+    def test_a_file_delivered_without_hashes_is_still_the_root(self):
+        self.choose(self.ids[0])
+        data = self.manifest()
+        del data["files"]  # as 0.9.x, or a project that had no sheet yet, left it
+        path = self.projects["proj"] / "galivelop-images.manifest.json"
+        path.write_text(json.dumps(data))
+        self.assertEqual(delivery.status("proj", "a", "banner")["root"], ROOT)
 
     def test_undo_to_none_keeps_the_removed_one(self):
         one = self.ids[0]
@@ -322,6 +331,45 @@ class Api(WriteBase):
         self.assertEqual((shown["root"], shown["paths"]["approved"]),
                          ("uploads/images/a-banner.png", "uploads/images/aprobadas"))
         self.assertIn("a-banner.png", self.ok("GET", url + "/delivery/readme")["text"])
+
+    def test_the_list_counts_the_delivery_of_each_order_and_survives_a_broken_manifest(self):
+        for key in ("a", "b"):
+            self.ok("POST", self.orders_url(), {"key": key, "profile": "banner", "prompt": "a cat", "count": 2}, 201)
+        self.cli("work")
+        url = "/api/projects/%s/orders/banner/a" % NAME
+        first, second = [a["id"] for a in self.ok("GET", url)["attempts"]]
+        self.ok("POST", url + "/choose", {"attempt": first})
+        self.ok("POST", url + "/attempts/%d/approve" % second)
+        got = {o["key"]: o["delivery"] for o in self.ok("GET", self.orders_url())}
+        self.assertEqual(got, {"a": {"delivered": True, "approved": 1, "pending": 0},
+                               "b": {"delivered": False, "approved": 0, "pending": 0}})
+        manifest = self.root / json.loads((self.root / "galivelop-images.json").read_text()).get(
+            "manifest", "galivelop-images.manifest.json")
+        self.assertTrue(manifest.is_file(), manifest)
+        good = json.loads(manifest.read_text())
+
+        def listed(content):
+            manifest.write_text(content if isinstance(content, str) else json.dumps(content))
+            return [(o["key"], "delivery" in o) for o in self.ok("GET", self.orders_url())]
+        none = [("a", False), ("b", False)]
+        for content in ("{", {**good, "files": []}, {**good, "files": {"a.png": "x"}}):
+            self.assertEqual(listed(content), none, content)
+        for rel in ("../x.png", "a\x00b", "/etc/passwd"):
+            hostile = {**good["files"], rel: {"key": "b", "profile": "banner", "where": "root"}}
+            self.assertEqual(listed({**good, "files": hostile}), [("a", True), ("b", False)], rel)
+        images = {**good["images"], "b": {"banner": {"file": ["x"]}}}
+        self.assertEqual(listed({**good, "images": images}), [("a", True), ("b", False)])
+        odd = {**good["files"], "odd.png": {"key": [], "profile": "banner"}}
+        self.assertEqual(listed({**good, "files": odd}), [("a", True), ("b", True)])
+        manifest.write_text(json.dumps(good))
+        real = Path.is_file
+
+        def denied(path):  # Python < 3.14 raises instead of answering False
+            if path.parent.name == "aprobadas":
+                raise PermissionError(13, "denied", str(path))
+            return real(path)
+        with mock.patch.object(Path, "is_file", denied):
+            self.assertEqual(listed(good), [("a", False), ("b", True)])
 
 
 if __name__ == "__main__":

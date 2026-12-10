@@ -23,7 +23,8 @@ function widestGap(a, b) {
   return best;
 }
 
-export function compareView(ctx, a, b, { onSwap, onClose }) {
+/** Las dos imágenes con su rótulo (`labels`), estado y nota. `measure`: con el chip de medida. */
+export function comparePair(ctx, a, b, labels = ['ui.compare.a', 'ui.compare.b'], { measure = false } = {}) {
   const fig = (att, side) => {
     const raw = ctx.showRaw && att.raw;
     const src = paths.image(ctx.project, ctx.profile, ctx.key, att.id, { raw, v: imageVersion(att) });
@@ -33,8 +34,12 @@ export function compareView(ctx, a, b, { onSwap, onClose }) {
     return h('figure', {}, h('figcaption', {}, h('b.mono', {}, `${t(side)}: q${att.id}`), h('span.chip', {}, t('ui.state.' + stateOf(ctx.order, att))),
       h('span', {}, `${t('ui.attempt.seed')} ${att.seed}${p.steps ? ` · ${p.steps} ${t('ui.attempt.steps')}` : ''}`),
       scoreChip(ctx, att),
-      measureSlot(ctx, att)), f);
+      measure ? measureSlot(ctx, att) : null), f);
   };
+  return h('div.pair', {}, fig(a, labels[0]), fig(b, labels[1]));
+}
+
+export function compareView(ctx, a, b, { onSwap, onClose }) {
   const gap = widestGap(a, b);
   const pct = (v) => `${Math.round(v * 100)} %`;
   return h('section.card.compare', { aria: { label: t('ui.compare.title') } },
@@ -42,5 +47,5 @@ export function compareView(ctx, a, b, { onSwap, onClose }) {
       h('button.btn', { type: 'button', onclick: onSwap }, '⇄ ', t('ui.compare.swap')),
       h('button.btn', { type: 'button', onclick: onClose }, t('ui.compare.close')))),
     gap ? h('p.hint', { data: { slot: 'score-gap' } }, t('ui.compare.gap', { trait: traitName(gap.id), a: pct(gap.a), b: pct(gap.b) })) : null,
-    h('div.pair', {}, fig(a, 'ui.compare.a'), fig(b, 'ui.compare.b')));
+    comparePair(ctx, a, b, undefined, { measure: true }));
 }

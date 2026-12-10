@@ -114,7 +114,9 @@ curl -s $B/api/projects/mi-proyecto
 ### GET /api/projects/{p}/orders
 
 Pedidos del proyecto, como `order list --json`. Query: `profile=<perfil>`, `chosen=true|false`. Errores:
-`order.profile_unknown`, `api.bad_param`.
+`order.profile_unknown`, `api.bad_param`. Si el proyecto tiene hoja de marca, cada pedido lleva además
+`delivery: {"delivered", "approved", "pending"}` (si su archivo está en la raíz y cuántos suyos hay en `aprobadas/` y
+`pendiente/`); con un manifiesto ilegible la lista llega sin ese campo.
 
 ```sh
 curl -s "$B/api/projects/mi-proyecto/orders?profile=banner&chosen=false"

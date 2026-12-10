@@ -14,7 +14,7 @@ const projects = {
   [PROJECT]: {
     name: PROJECT, root: '/home/deck/Desarrollos/galivelop-image-generator',
     config: {
-      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'] }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
+      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'], sheet: 'marca.json' }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
       profiles: {
         og: { width: 1280, height: 640, steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', targetWidth: 1200, targetHeight: 630, draft: { scale: 0.5, steps: 4 },
           style: 'dark abyssal blue background, violet luminous filaments, calm, no text', compose: { template: 'plantillas/og.svg', fields: ['title1', 'title2', 'subtitle', 'subtitle2'], logo: 'logos/b-lockup.svg', fonts: ['Sora', 'Inter'], fit: 'cover' } },
@@ -115,7 +115,7 @@ const orders = [
     batches: [{ id: 1, size: 2, mode: 'brand', warnings: [], createdAt: ago(3000), scoreFailed: true }, { id: 2, size: 2, mode: 'brand', warnings: [], createdAt: ago(1500) }],
     failures: { count: 1, limit: 3, reasons: [{ batch: 1, attempt: 9, trait: 'score', text: '6.6', at: ago(2900) }] },
     attempts: [brandAtt(9, 42, 1, 0.55, 1, ago(2900)), brandAtt(10, 43, 1, 0.5, 0.9, ago(2800)), brandAtt(11, 44, 2, 0.95, 1, ago(1400)), brandAtt(12, 45, 2, 0.6, 0.8, ago(1300))],
-    chosen: null, chosenHistory: [], createdAt: ago(3000), updatedAt: ago(1300) },
+    chosen: null, chosenHistory: [], foreign: true, createdAt: ago(3000), updatedAt: ago(1300) },
 ];
 nextAttempt = 13;
 const ordersOf = { [PROJECT]: orders, tarkor: [{ key: 'og', profile: 'og', prompt: 'desert fortress at dusk', params: { steps: 6, cfg: 1, sampler: 'euler' }, seed: 1, draft: false, text: {}, attempts: [], chosen: null, chosenHistory: [], createdAt: ago(100), updatedAt: ago(100) }] };
@@ -149,6 +149,36 @@ setInterval(() => {
     if (q) { q.state = 'running'; q.startedAt = now(); q.progress = { step: 0, steps: q.params.steps || 6, etaS: (q.params.steps || 6) * 2 }; }
   }
 }, 1000);
+
+/* Entrega por carpetas (delivery.view), solo PROJECT (tiene hoja): lo aprobado o sustituido, en aprobadas/; lo que pasa el
+   umbral sin juzgar, en pendiente/; descartes/ cuenta lo descartado que había estado entregado. `order.foreign` simula
+   en la raíz un archivo que gimg no puso; `order.unrecorded`,
+   una elegida cuyo archivo la tarjeta no conoce (`root` nulo hasta elegir otra). */
+const deliveryBase = (p) => `docs/marcas/${p}`;
+const deliveredName = (o) => `${o.key.replace('/', '-')}-${o.profile}`;
+function deliveryOf(p, o) {
+  const base = deliveryBase(p);
+  const file = (folder, a) => `${base}/${folder}/${deliveredName(o)}-q${a.id}.png`;
+  const rest = o.attempts.filter((a) => a.id !== o.chosen && a.state !== 'discarded');
+  return {
+    root: o.chosen === null || o.unrecorded ? null : `${base}/${deliveredName(o)}.png`,
+    approved: rest.filter((a) => a.approved).map((a) => file('aprobadas', a)),
+    pending: rest.filter((a) => !a.approved && !a.draft && a.score && a.score.value >= 7).map((a) => file('pendiente', a)),
+    discards: o.attempts.filter((a) => a.state === 'discarded' && a.approved).length, svg: [],
+    paths: { root: base, approved: `${base}/aprobadas`, pending: `${base}/pendiente`, discards: `${base}/descartes`, svg: `${base}/svg` },
+  };
+}
+function deliveryCounts(p, o) {   // delivery_folders.add_counts
+  const d = deliveryOf(p, o);
+  return { delivered: o.chosen !== null, approved: d.approved.length, pending: d.pending.length };
+}
+function foreignFile(p, order, body) {
+  if (p !== PROJECT || !order.foreign) return null;
+  const path = `${deliveryBase(p)}/${deliveredName(order)}.png`;
+  if (!(body && body.force)) return err(409, 'delivery.foreign_file', `«${path}» no lo puso gimg o se cambió a mano`, { path });
+  order.foreign = false;
+  return null;
+}
 
 function findOrder(p, profile, key) { return (ordersOf[p] || []).find((o) => o.profile === profile && o.key === key); }
 const err = (status, code, message, params = {}) => ({ status, json: { error: { code, params, message } } });
@@ -284,11 +314,16 @@ export async function transport(method, url, body) {
       if (!r3) {
         const prof = u.searchParams.get('profile'); const chosen = u.searchParams.get('chosen');
         if (chosen !== null && chosen !== '' && chosen !== 'true' && chosen !== 'false') return err(400, 'api.bad_param', `Parámetro «chosen» no válido: ${chosen}`, { name: 'chosen' });
-        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))));   // como el servicio: los pedidos enteros, con sus intentos
+        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))).map((o) => (r1 === PROJECT ? { ...o, delivery: deliveryCounts(r1, o) } : o)));   // como el servicio: los pedidos enteros, con sus intentos
       }
       const order = findOrder(r1, r3, r4);
       if (!order) return err(404, 'order.not_found', `No hay pedido «${r4}» con el perfil «${r3}»`, { key: r4, profile: r3 });
-      if (!r5) return ok(order);
+      if (!r5) return ok(r1 === PROJECT ? { ...order, delivery: deliveryOf(r1, order) } : order);
+      if (r5 === 'delivery' && r6 === 'readme') {
+        if (r1 !== PROJECT) return err(422, 'brand.no_sheet', `El proyecto «${r1}» no tiene hoja de marca`, { project: r1 });
+        const lines = order.attempts.filter((a) => a.id === order.chosen || a.approved).map((a) => `| ${a.id === order.chosen ? 'raíz' : 'aprobadas/'} | q${a.id} | ${a.seed} |`);
+        return ok({ path: `${deliveryBase(r1)}/LEEME.md`, text: lines.length ? `# Imágenes entregadas\n\n| Carpeta | Intento | Semilla |\n|---|---|---|\n${lines.join('\n')}\n` : '' });
+      }
       if (r5 === 'text' && method === 'PUT') {
         const fields = (projects[r1].config.profiles[r3].compose || {}).fields || [];
         const bad = Object.keys(body.text || {}).filter((k) => !fields.includes(k));
@@ -302,8 +337,13 @@ export async function transport(method, url, body) {
         if (a.state === 'discarded') return err(409, 'order.choose_discarded', `q${a.id} está descartado`, { id: a.id });
         if (a.draft) return err(409, 'order.choose_draft', `q${a.id} es un borrador: no se puede elegir`, { id: a.id });
         if (a.composeError) return err(409, a.composeError.code, a.composeError.message);
-        order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
-        return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
+        const blockedBy = foreignFile(r1, order, body);
+        if (blockedBy) return blockedBy;
+        const old = order.attempts.find((x) => x.id === order.chosen);
+        let replaced = null;
+        if (r1 === PROJECT && old && old.id !== a.id) { old.approved = now(); replaced = { attempt: old.id, movedTo: `${deliveryBase(r1)}/aprobadas/${deliveredName(order)}-q${old.id}.png` }; }
+        order.chosenHistory.push(order.chosen); order.chosen = a.id; delete order.unrecorded; a.state = 'candidate'; order.updatedAt = now();
+        return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png`, ...(r1 === PROJECT ? { replaced } : {}) });
       }
       if (r5 === 'scores' && method === 'GET') return ok({ stale: staleGrades(r1, [order]) });
       if (r5 === 'scores' && method === 'POST') return ok(regradeStale(r1, [order]));
@@ -329,7 +369,11 @@ export async function transport(method, url, body) {
       }
       if (r5 === 'undo') {
         if (!order.chosenHistory.length) return err(409, 'order.nothing_to_undo', 'No hay nada que deshacer');
+        const blockedBy = foreignFile(r1, order, body);
+        if (blockedBy) return blockedBy;
         const old = order.chosen; order.chosen = order.chosenHistory.pop(); order.updatedAt = now();
+        const left = order.attempts.find((x) => x.id === old);
+        if (r1 === PROJECT && left) left.approved = now();
         return ok({ old, new: order.chosen });
       }
       if (r5 === 'attempts' && !r6) {
@@ -351,6 +395,15 @@ export async function transport(method, url, body) {
         if (r7 === 'score') {
           if (a.draft || (a.mode !== 'brand' && r1 !== PROJECT)) return err(409, 'grade.not_gradable', `q${a.id} no lleva nota`, { attempt: a.id });
           return ok(regrade(a));
+        }
+        if (r7 === 'approve') {
+          if (r1 !== PROJECT) return err(422, 'brand.no_sheet', `El proyecto «${r1}» no tiene hoja de marca`, { project: r1 });
+          if (a.state === 'discarded') return err(409, 'order.choose_discarded', `q${a.id} está descartado`, { id: a.id });
+          if (a.draft) return err(409, 'order.choose_draft', `q${a.id} es un borrador: no se puede elegir`, { id: a.id });
+          if (a.composeError) return err(409, 'order.choose_uncomposed', `q${a.id} está sin componer`, { id: a.id });
+          const blockedBy = foreignFile(r1, order, body);
+          if (blockedBy) return blockedBy;
+          a.approved = a.approved || now(); return ok(a);
         }
         if (r7 === 'note') { a.note = body.text; return ok(a); }
         if (r7 === 'compose') {

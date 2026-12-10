@@ -17,10 +17,12 @@ import { textPanel } from './text-panel.js';
 import { invalidateMeasure } from './measure-chip.js';
 import { isTyping, oneKeyEnabled } from './shortcuts.js';
 import { toast, toastError, toastOk } from './toast.js';
+import { regradeNotice } from './score-chip.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
 import { discardsSection, proposedIds, proposalActions, markProposed } from './discards.js';
+import { deliveryCard, confirmReplace, withForce } from './delivery.js';
 import { batchSpecOf, modeBadge, isBrand, isBlocked, blockedReason, failureMarker, failureNotice, modeChangeNotice } from './brand-order.js';
 
 const PENDING = ['queued', 'running'];
@@ -41,8 +43,9 @@ export async function orderView(host, route) {
     return;
   }
   if (!host.isConnected) return; // se navegó a otra pantalla durante la carga: nada que registrar
-  let sheet = null; // la hoja de marca, solo para rotular los motivos de un pedido de marca
-  if (isBrand(order)) { try { sheet = await api.brandSheet(project); } catch { sheet = null; } }
+  const hasSheet = Boolean(((info.config || {}).brand || {}).sheet);
+  let sheet = null; // la hoja de marca: motivos de un pedido de marca y versión con la que comparar las notas
+  if (isBrand(order) || hasSheet) { try { sheet = await api.brandSheet(project); } catch { sheet = null; } }
   if (!host.isConnected) return;
   const cfg = info.config || {};
   const profileCfg = (cfg.profiles || {})[profile] || {};
@@ -64,18 +67,24 @@ export async function orderView(host, route) {
     h('a.btn.btn-ghost', { href: to.project(project) }, '← ', t('ui.order.backToProject')));
   const statusHost = h('div.order-status');
   const discardsHost = h('div', { data: { slot: 'discards-host' } });
-  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
+  const regrade = hasSheet ? regradeNotice({
+    load: () => api.staleScores(project, profile, key), run: () => api.regradeScores(project, profile, key), after: () => reload(),
+  }) : null;
+  host.replaceChildren(title, statusHost, ...(regrade ? [regrade.node] : []), h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
   ctx.discardsUi = { open: false, errors: {}, toast: null }; // lo que la sección de descartes conserva entre repintados
   ctx.proposal = null; // el descarte propuesto (GET …/discard-proposal): lo decide el servidor, aquí solo se pinta
   const loadProposal = async () => { try { ctx.proposal = await api.discardProposal(project, profile, key); } catch { ctx.proposal = null; } };
   loadProposal().then(() => { if (host.isConnected) paint(); });
+  if (regrade) regrade.refresh();
 
   let retouch;
   let texts;
   const reload = async () => {
     try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return false; }
+    if (hasSheet) { try { ctx.sheet = await api.brandSheet(project); } catch { /* se queda la que había */ } }
     await loadProposal();
     paint();
+    if (regrade) await regrade.refresh();
     return true;
   };
   const staleForm = () => {
@@ -87,7 +96,34 @@ export async function orderView(host, route) {
   };
   const guard = (fn) => async (...args) => { try { await fn(...args); } catch (e) { toastError(describeError(e, t)); } };
 
+  /* Entrega (§2.8): pregunta antes de pisar un archivo ajeno y deja escrito en la tarjeta el error de la entrega, con su ruta.
+     Devuelve {value}, o null si la persona no confirma. */
+  const deliver = async (run, opener) => {
+    try {
+      const res = await withForce(run, opener);
+      if (res) ctx.deliveryProblem = null;
+      return res;
+    } catch (e) {
+      if (e instanceof ApiError && e.code.startsWith('delivery.') && ctx.order.delivery) { ctx.deliveryProblem = describeError(e, t); paint(); }
+      throw e;
+    }
+  };
+  /** Marcar o descartar quedan guardados aunque la entrega no se pueda poner al día (`deliveryError` en la respuesta). */
+  const noteSync = (res) => {
+    const d = ctx.order.delivery;
+    ctx.deliveryProblem = res && res.deliveryError && d ? t('ui.delivery.syncFailed', { path: d.paths.root, code: res.deliveryError, command: `gimg delivery sync ${project} ${key} ${profile}` }) : null;
+  };
+  let choosing = false;
+
   Object.assign(ctx.actions, {
+    score: guard(async (a) => {
+      try { await api.scoreAttempt(project, profile, key, a.id); } catch (e) {
+        if (!(e instanceof ApiError && e.code === 'api.heavy_busy')) throw e;
+        toastError(t('ui.score.busy'));
+        return;
+      }
+      await reload();
+    }),
     mark: guard(async (a, st, opener = null) => {
       let reason;
       if (st === 'discarded' && isBrand(ctx.order)) { // «No» en un pedido de marca: motivo rápido; «sin motivo» o una segunda N descartan igual
@@ -97,7 +133,7 @@ export async function orderView(host, route) {
       }
       const prev = a.state || 'new';
       const at = [...gallery.querySelectorAll('[data-kind]')].findIndex((c) => c.dataset.attempt === String(a.id));
-      await api.mark(project, profile, key, a.id, st, reason);
+      noteSync(await api.mark(project, profile, key, a.id, st, reason));
       if (st === 'discarded') { // sale de la galería y entra en «Descartes»: el aviso deja deshacerlo
         if (ctx.discardsUi.toast) ctx.discardsUi.toast.remove();
         ctx.discardsUi.toast = toast(t('ui.discards.discarded', { id: `q${a.id}` }), { action: { label: t('ui.discards.undo'), onclick: () => ctx.actions.restore(a, prev) } });
@@ -112,7 +148,7 @@ export async function orderView(host, route) {
     /** «Recuperar» (o «Deshacer» del aviso): el intento vuelve a `st` y el servidor devuelve su imagen a `attempts/`.
         Un error se queda escrito en su tarjeta de descartes, con la ruta. */
     restore: async (a, st = 'new') => {
-      try { await api.mark(project, profile, key, a.id, st); } catch (e) {
+      try { noteSync(await api.mark(project, profile, key, a.id, st)); } catch (e) {
         ctx.discardsUi.errors[a.id] = describeError(e, t);
         ctx.discardsUi.open = true;
         paint();
@@ -126,6 +162,7 @@ export async function orderView(host, route) {
     /** «Descartar los N» de una tanda: solo los propuestos de esa tanda (`batch`, el id de su primera entrada). */
     applyProposal: guard(async (batch) => {
       const res = await api.applyDiscardProposal(project, profile, key, batch);
+      noteSync(res);
       toastOk(t('ui.proposal.done', { n: res && res.attempts ? res.attempts.length : 0 }));
       await reload();
     }),
@@ -133,6 +170,7 @@ export async function orderView(host, route) {
       const got = await askReason({ sheet: ctx.sheet, title: t('ui.batch.noneOkTitle'), message: t('ui.batch.noneOkMessage'), confirmLabel: t('ui.batch.noneOkConfirm'), opener });
       if (!got || got.none) return;
       const res = await api.failBatch(project, profile, key, id, got);
+      noteSync(res);
       if (res && res.failures) ctx.order.failures = res.failures;
       if (res && res.troubleshooting) ctx.order.troubleshooting = { ...(ctx.order.troubleshooting || {}), ...res.troubleshooting };
       await reload();
@@ -156,17 +194,37 @@ export async function orderView(host, route) {
     },
     note: guard(async (a, text) => { await api.note(project, profile, key, a.id, text); a.note = text; }),
     choose: guard(async (a) => {
+      if (choosing) return;
+      choosing = true;
       try {
-        await api.choose(project, profile, key, a.id);
-        toastOk(t('ui.order.chosenToast', { id: a.id }));
-      } catch (e) {
-        if (e instanceof ApiError && e.code && e.code.startsWith('compose.')) toastError(`${describeError(e, t)} — ${t('ui.order.composeFailedHint')}`);
-        else throw e;
-      }
-      invalidateMeasure(`${project}/${profile}/${key}/${a.id}@`);
+        const opener = document.activeElement;
+        const current = byId(ctx.order.attempts || [], ctx.order.chosen);
+        // basta con que haya elegida: un proyecto con entrega por carpetas pregunta aunque la tarjeta no conozca el archivo
+        if (ctx.order.delivery && current && current.id !== a.id && !(await confirmReplace(ctx, current, a, opener))) return;
+        try {
+          if (!(await deliver((force) => api.choose(project, profile, key, a.id, force), opener))) return;
+          toastOk(t('ui.order.chosenToast', { id: a.id }));
+        } catch (e) {
+          if (e instanceof ApiError && e.code && e.code.startsWith('compose.')) toastError(`${describeError(e, t)} — ${t('ui.order.composeFailedHint')}`);
+          else throw e;
+        }
+        invalidateMeasure(`${project}/${profile}/${key}/${a.id}@`);
+        await reload();
+      } finally { choosing = false; }
+    }),
+    undo: guard(async () => {
+      const res = await deliver((force) => api.undo(project, profile, key, force), document.activeElement);
+      if (!res) return;
+      const r = res.value;
+      toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' }));
       await reload();
     }),
-    undo: guard(async () => { const r = await api.undo(project, profile, key); toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' })); await reload(); }),
+    /** «Aprobar sin elegir»: a aprobadas/ sin tocar la raíz. */
+    approve: guard(async (a) => {
+      if (!(await deliver((force) => api.approve(project, profile, key, a.id, force), document.activeElement))) return;
+      toastOk(t('ui.delivery.approvedToast', { id: a.id }));
+      await reload();
+    }),
     compare: (a) => {
       const i = ctx.compare.indexOf(a.id);
       if (i >= 0) ctx.compare.splice(i, 1); else { ctx.compare.push(a.id); if (ctx.compare.length > 2) ctx.compare.shift(); }
@@ -295,7 +353,7 @@ export async function orderView(host, route) {
 
     // entregada
     const chosen = attempts.find((a) => a.id === order.chosen);
-    section(deliveredHost, JSON.stringify([chosen ? chosen.id : null, order.deliveredTo]), () => chosen ? h('div.card.delivered', {},
+    section(deliveredHost, JSON.stringify([chosen ? chosen.id : null, order.deliveredTo, order.delivery, ctx.deliveryProblem]), () => order.delivery ? deliveryCard(ctx, chosen) : chosen ? h('div.card.delivered', {},
       h('span.chip.chip-fill-ok', {}, '★ ', t('ui.state.chosen')), h('b', {}, `q${chosen.id}`),
       h('span.path', {}, order.deliveredTo || (cfg.delivery && cfg.delivery.root ? `${cfg.delivery.root}/…` : '')),
       h('span.grow'),
@@ -347,7 +405,7 @@ export async function orderView(host, route) {
       const { note, ...rest } = a; // la nota la escribe la propia tarjeta: no cuenta como cambio
       const st = stateOf(order, a);
       const compared = ctx.compare.includes(a.id);
-      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id)]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
+      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id), Boolean(order.delivery), ctx.sheet && ctx.sheet.version]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
     };
     const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, order.mode, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
     // la elegida, fijada arriba del todo; luego una sección por tanda (la más nueva primero) y, al final, lo que no tiene tanda

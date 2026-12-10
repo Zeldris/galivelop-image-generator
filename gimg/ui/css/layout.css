@@ -83,6 +83,12 @@
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--gap); align-items: start; }
 .delivered { --edge: var(--ok); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding-right: calc(14px + var(--chamfer-s)); }
 .delivered .path { font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+.delivery { display: grid; gap: 8px; margin-bottom: 12px; }
+.delivery .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.delivery-folders { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.delivery-folders li { display: grid; grid-template-columns: 7.5em 2.5em minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.delivery-folders .path { font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+@media (max-width: 480px) { .delivery-folders li { grid-template-columns: 1fr auto; } .delivery-folders .path { grid-column: 1 / -1; } }
 
 @media (max-width: 1000px) {
   .order-layout { grid-template-columns: 1fr; }

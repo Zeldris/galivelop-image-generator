@@ -14,7 +14,7 @@ import { progressOf, remainingMs } from './queue-bar.js';
 import { openLightbox } from './lightbox.js';
 import { imageVersion } from './attempt-util.js';
 import { openCropEditor } from './crop-editor.js';
-import { scoreChip, scoreBreakdown, paletteInScore } from './score-chip.js';
+import { scoreChip, scoreBreakdown, scoreButton, paletteInScore } from './score-chip.js';
 
 /** El chip D31 de un intento con imagen. Con nota, su «paleta %» está en el desglose: el chip dice solo el contraste y,
     sin zona de texto que medir, no se pinta. Lo usan la tarjeta y la comparación. */
@@ -41,7 +41,7 @@ function aspect(ctx, a) {
 
 /**
  * ctx: {project, profile, key, order, profileCfg, brand, measure: {zone, textColor, paletteMin}, templates: [plantillas del perfil], showRaw,
- *       compare: [ids], actions: {mark, note, choose, undo, compare, recreate, vary, copyParams, openLog, retry, cancel, copyError, recompose, setTemplate, setLayout, saveTemplate}}
+ *       compare: [ids], actions: {mark, note, choose, approve, undo, compare, recreate, vary, copyParams, openLog, retry, cancel, copyError, recompose, setTemplate, setLayout, saveTemplate}}
  */
 export function attemptCard(ctx, attempt) {
   const st = stateOf(ctx.order, attempt);
@@ -66,6 +66,7 @@ export function attemptCard(ctx, attempt) {
     Number.isFinite(attempt.durationMs) ? h('span', {}, mmss(attempt.durationMs)) : null,
     h('span.grow'),
     scoreChip(ctx, attempt),
+    scoreButton(ctx, attempt),
     measureSlot(ctx, attempt));
   const breakdown = scoreBreakdown(ctx, attempt);
 
@@ -75,7 +76,11 @@ export function attemptCard(ctx, attempt) {
     ? h('button.btn', { type: 'button', onclick: () => ctx.actions.undo() }, '↶ ', t('ui.order.undo'))
     : h('button.btn.btn-primary', { type: 'button', disabled: st === 'discarded' || Boolean(attempt.draft) || Boolean(attempt.composeError && ctx.profileCfg.compose), title: attempt.draft ? t('ui.attempt.draftNoChoose') : null, onclick: () => ctx.actions.choose(attempt) }, '★ ', t('ui.attempt.choose'), h('kbd.kbd', { aria: { hidden: true } }, 'E'));
   const compare = h('button.btn.btn-toggle', { type: 'button', aria: { pressed: compared }, onclick: () => ctx.actions.compare(attempt) }, '⇄ ', t(compared ? 'ui.attempt.compareOn' : 'ui.attempt.compare'), h('kbd.kbd', { aria: { hidden: true } }, 'C'));
-  const actions = h('div.actions', {}, yes, no, choose, compare);
+  // «Aprobar sin elegir»: solo con entrega por carpetas, y no sobre la elegida, un descartado, un borrador o sin componer
+  const approve = ctx.order.delivery && st !== 'chosen' && st !== 'discarded' && !attempt.draft && !attempt.composeError && !attempt.approved
+    ? h('button.btn', { type: 'button', title: t('ui.attempt.approveHint'), data: { action: 'approve' }, onclick: () => ctx.actions.approve(attempt) }, '✓ ', t('ui.attempt.approve'))
+    : null;
+  const actions = h('div.actions', {}, yes, no, choose, approve, compare);
 
   const note = h('input.note', {
     type: 'text', value: attempt.note || '', placeholder: t('ui.attempt.notePlaceholder'), maxlength: 500,
@@ -140,6 +145,7 @@ function badges(st, a, orderMode) {
   const mode = a.mode || (orderMode === 'brand' ? 'brand' : 'free');
   const cls = { chosen: 'chip-fill-ok', candidate: 'chip-fill-accent', failed: 'chip-fill-bad', running: 'chip-fill-ok' }[st] || '';
   return h('div.badges', {}, h('span.chip', { class: cls }, t(`ui.state.${st}`)), a.mode === 'brand' || orderMode === 'brand' ? h('span.chip', { data: { mode } }, t(`ui.mode.${mode}`)) : null, a.draft ? h('span.chip', {}, t('ui.state.draft')) : null, a.compose ? h('span.chip', {}, t('ui.attempt.composed')) : null,
+    a.approved && st !== 'chosen' && st !== 'discarded' ? h('span.chip.chip-ok', { data: { slot: 'approved' } }, t('ui.attempt.approved')) : null,
     a.derivedFrom ? h('span.chip', { title: `${a.derivedFrom.profile}/${a.derivedFrom.key}` }, t('ui.attempt.cropOf', { id: a.derivedFrom.attempt })) : null);
 }
 

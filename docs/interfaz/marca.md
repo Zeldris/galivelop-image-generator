@@ -142,7 +142,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 - **Contenido** (`attempt-card.js` + componente nuevo `components/score-chip.js`):
   - **Chip de nota** en la fila de metadatos, delante del chip D31: «8,1 / 10 · propuesta» (verde, ≥ umbral),
     «6,4 / 10 · bajo el umbral» (rojo), siempre con número y palabra. La nota la calcula el trabajador al terminar el
-    intento y viaja en el intento: no hay espera ni cola de medidas para pintarla.
+    intento y viaja en el intento: no hay espera ni cola de medidas para pintarla. En un intento **libre** de un proyecto
+    con hoja la nota es solo informativa: «8,1 / 10 · informativa», sin color, umbral ni «propuesta».
   - **Desglose** (`details` bajo el chip, o `D`): tabla rasgo · valor medido · referencia · puntos / peso, con una
     barra plana por fila y su número («Ajuste a paleta 91 % · ref. ≥ 80 % · 2,7 / 3»; «Colores fuera de paleta:
     `#d9a441` 6 %»; luminancia; saturación; marco crema en el borde; densidad de grabado). Debajo, **«No medido»**:
@@ -155,13 +156,16 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - Dentro de una tanda, orden por nota descendente (la elegida sigue primero en el pedido).
   - El chip D31 (contraste en la zona de texto) se queda para las piezas compuestas; su «paleta %» pasa al desglose
     cuando hay nota, para no decir lo mismo dos veces.
-- **Estados:** *sin nota* (libre sin hoja, o intento anterior a 0.8): chip «sin nota» + «Calcular»; *calculando*
-  (recalcular a mano): `.spin`, por la cola de `measure-chip.js` (`requestMeasure`); *nota caducada* (la hoja cambió
-  desde que se calculó): chip gris «nota de la hoja anterior» + «Recalcular»; *error* («no se pudo medir: falta
-  ffmpeg»): texto y botón; *sin referencias* (la hoja no tiene aprobadas): nota parcial, dicho en el desglose.
+- **Estados:** *sin nota* (de marca, o libre de un proyecto con hoja): chip «sin nota» + «Calcular»; en lo libre de un
+  proyecto **sin hoja** y en un borrador no hay chip de «Calcular» (el servidor da `grade.not_gradable`); *calculando*
+  (recalcular a mano): `.spin` en el botón; *nota caducada* (la hoja cambió desde que se calculó): chip gris «nota de la
+  hoja anterior» + «Recalcular»; *ocupado* (409 `api.heavy_busy`): se dice y se repite a mano; *otro error*: el mensaje
+  del servidor; *sin referencias* (la hoja no tiene aprobadas): nota parcial, dicho en el desglose.
+- **Notas caducadas:** el pedido y la lista de Pedidos de un proyecto con hoja preguntan por ellas (`GET …/scores`) y,
+  si las hay, muestran «La marca ha cambiado, ¿recalcular las notas?» con su botón (`POST …/scores`). Las que fallan
+  (`failed`) quedan escritas con su motivo y siguen caducadas; con `api.heavy_busy`, lo ya recalculado queda guardado.
 - **Mando:** `D` abre el desglose y lleva el foco a la tabla; Esc lo cierra y devuelve el foco a la tarjeta.
-- **Reutiliza / cambia:** `attempt-card.js` (fila `meta`, `badges()`, botón «No»); `measure-chip.js` como modelo y su
-  cola para recalcular; `compare-view.js` enseña las dos notas y marca el rasgo en el que más difieren.
+- **Reutiliza / cambia:** `attempt-card.js` (fila `meta`, `badges()`, botón «No»); `measure-chip.js` como modelo; `compare-view.js` enseña las dos notas y marca el rasgo en el que más difieren.
 
 ### 2.4 Descartes recuperables
 
@@ -255,9 +259,11 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
     montado, nota, de qué versión de la hoja).
   - **Sustituir:** elegir otro intento cuando ya hay entregada abre una confirmación con las dos imágenes lado a lado
     (`compare-view.js`) y sus notas: «q635 pasa a aprobadas/, q641 pasa a la raíz». Nunca borra.
-  - «Aprobar sin elegir» en la tarjeta (≥ umbral): la manda a aprobadas/ sin cambiar la raíz.
+  - «Aprobar sin elegir» en la tarjeta (ni elegida, ni descartada, ni borrador, ni sin componer; el servidor no pide
+    umbral): la copia a aprobadas/ sin cambiar la raíz.
   - En Pedidos (`project-view.js`): columna de entrega («entregada · 2 aprobadas · 1 pendiente») y filtros nuevos
-    «pendientes de juicio» y «en troubleshooting».
+    «pendientes de juicio» (algo suyo en `pendiente/`) y «en troubleshooting» (contador de fallos en el límite). Solo en
+    proyectos con hoja; sin entregar, la columna dice «sin entregar», y los recuentos a cero no se escriben.
 - **Estados:** *sin entregar*; *entregada*; *destino no escribible o fuera de la raíz* (error de la API con la ruta,
   D25/D40); *la raíz ya tiene un archivo que gimg no puso*: bloqueado hasta confirmar, como `brand.exists` en el taller.
 - **Mando:** la confirmación de sustituir tiene el foco inicial en «Cancelar».
@@ -461,7 +467,7 @@ gana campos.
 | Pedido | `GET …/orders/{profile}/{key}` (amplía) | `mode`, `piece`, `subject`, `batches:[{id, index, subject, warnings, state, best, failed, reason}]`, `failures:{count, limit, reasons}`, `troubleshooting:{state, row?, task?}`, `steps:[{id, state, reason?, href?}]`, `delivery:{root, approved:[..], pending:[..], discards:n, paths}`; cada intento: `batch`, `mode`, `score`, `human:{<rasgo>: ok|bad}`, `derivedFrom:{attempt, box}` |
 | Cola | `GET /api/queue` (amplía) | Cada entrada: `batch:{id, index, size}`, `held?: "troubleshooting"` |
 | Cola por tanda | `POST /api/queue/batches/{id}/move` · `…/cancel` | `{to: up|down|first}` |
-| Nota | (dentro del intento) + `POST …/attempts/{id}/score` | `score:{value, threshold, verdict, sheetVersion, stale, traits:[{id, label, measured, reference, points, weight, status, detail}], unmeasured:[{id, label}]}`. El `POST` recalcula (pesada, puede dar `measure.busy`) |
+| Nota | (dentro del intento) + `POST …/attempts/{id}/score` · `GET`/`POST …/orders/{profile}/{key}/scores` · `GET`/`POST /api/projects/{p}/scores` | `score:{value, traits:[{id, value (0-1), weight, score}], unmeasured:[ids], sheetVersion?}`; el umbral es el `below` de `GET …/discard-proposal`. `POST` de un intento: lo recalcula (pesada: 409 `api.heavy_busy`; 409 `grade.not_gradable` en un borrador o en lo libre sin hoja). `scores`: `{stale}` y `{recalculated, failed}` (`docs/api.md`) |
 | Juicio a ojo | `POST …/attempts/{id}/judge` | `{trait, verdict: ok|bad}` |
 | Descartar con motivo | `POST …/attempts/{id}/mark` (amplía) | `{state: "discarded", reason?: {trait?, text?}}`; mueve el archivo |
 | Tanda sin válidos | `POST …/batches/{id}/fail` | `{reason}` → `failures` actualizado |

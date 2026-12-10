@@ -452,7 +452,9 @@ def orders_list(req):
     profile = (req.query.get("profile") or [None])[0] or None
     if profile is not None:
         _config_profile(projects.get(name)["config"], profile)
-    return orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    found = orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    delivery.add_counts(name, found)
+    return found
 
 
 def _delivered_to(project: str, key: str, profile: str, chosen) -> str | None:

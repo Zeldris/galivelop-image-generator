@@ -11,6 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Web UI, brand grades of a project with a brand sheet: free attempts show theirs as «informative», each attempt has
+  «Calculate»/«Recalculate», and the order and the orders list ask «The brand has changed. Recalculate the grades?»
+  when grades are stale, listing the ones that fail.
+- Web UI, orders list of a project with a brand sheet: each row says its delivery (delivered, approved, pending) and
+  two new filters, «Waiting for judgement» and «In troubleshooting».
+- Web UI, order view of a project with a brand sheet: a «Delivery» card with the four folders (root, `aprobadas/`,
+  `pendiente/`, `descartes/`), a confirmation before replacing the delivered one («Replace the delivered one?»), the
+  «View LEEME» viewer and «Approve without choosing».
 - Projects with a brand sheet deliver by folders: the chosen file at the root, `aprobadas/`, `pendiente/`, `descartes/`
   and a generated `LEEME.md`; a replaced choice is kept, never overwritten. `gimg approve`, `gimg delivery sync|readme`,
   `--force` on `choose` and `undo`, the matching API routes and the `delivery.foreign_file` error (409).

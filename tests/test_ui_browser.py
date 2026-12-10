@@ -20,6 +20,7 @@ from unittest import mock
 from urllib.parse import quote
 
 from gimg import cli, orders, paths, png, server, worker
+from gimg.errors import GimgError
 from tests import browser
 from tests.test_brandsheet import PORTAL, SUBJECT
 
@@ -1902,6 +1903,116 @@ class BrandScores(OrderPages):
 
 
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class FreeScores(OrderPages):
+    """0.10.0 step 4: informative grade of free work in a project with sheet, and grades of a previous sheet."""
+
+    KEY = "libre/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=3, seed=900)
+
+    def setUp(self):
+        super().setUp()
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):
+            score = {"value": value, "traits": self.TRAITS, "unmeasured": []}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"
+            orders.set_score(PROJECT, self.KEY, PROFILE, attempt, score)
+
+    def chip(self, n):
+        return "document.querySelector(\'%s [data-slot=score-chip]\')" % self.card(n).replace("'", '"')
+
+    def open_free(self):
+        self.open(order_route(self.KEY), "%s && document.querySelector('[data-action=regrade]')" % self.chip(1))
+
+    def test_a_free_grade_is_informative_in_the_card_the_order_and_compare(self):
+        self.open_free()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1"])
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".className"), "chip")
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.assertEqual(self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.dataset.level)"),
+                         ["info", "info"])
+        self.no_problems()
+
+    def test_an_attempt_without_mode_stays_informative_in_a_brand_order(self):
+        def mode(value):
+            orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.update(mode=value))
+
+        def old_attempts(order):
+            for attempt in order["attempts"]:
+                attempt.pop("mode", None)
+
+        before = orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.get("mode"))
+        self.addCleanup(mode, before)
+        mode("brand")
+        orders._modify(PROJECT, self.KEY, PROFILE, old_attempts)
+        self.open_free()
+        self.assertEqual(self.js(self.chip(2) + ".dataset.level"), "info")
+        self.no_problems()
+
+    def test_stale_grades_of_the_order_say_busy_then_failures_then_are_recalculated(self):
+        self.open_free()
+        notice = "document.querySelector('[data-slot=regrade]')"
+        self.assertIn("La marca ha cambiado, ¿recalcular las notas?", self.js(notice + ".textContent"))
+        with mock.patch.object(server, "HEAVY_WAIT_S", 0):
+            server._HEAVY.acquire()
+            try:
+                self.click("[data-action=regrade]")
+                self.page.wait("document.querySelector('[data-slot=regrade-problem]')")
+            finally:
+                server._HEAVY.release()
+        self.assertIn("otra tarea pesada", self.js(notice + ".textContent"))
+        with mock.patch.object(orders, "regrade", side_effect=GimgError("grade.no_score", attempt=3)):
+            self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+            self.click("[data-action=regrade]")
+            self.page.wait("document.querySelector('[data-slot=regrade-failed]')")
+        self.assertIn("libre/s1 @ og · q3:", self.js(notice + ".textContent"))
+        self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.assertIsNone(self.js("document.querySelector('[data-slot=regrade-failed]')"))
+        self.page.pump(0.3)
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_stale_grades_are_offered_in_the_orders_of_the_project(self):
+        self.open("/p/%s/pedidos" % PROJECT, "document.querySelector('[data-action=regrade]')")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.assertEqual(self.api("GET", "/api/projects/%s/scores" % PROJECT), {"stale": []})
+        self.no_problems()
+
+    def test_a_card_calculates_its_grade_and_without_sheet_nothing_offers_it(self):
+        self.open_free()
+        self.click("%s [data-action=score]" % self.card(3))
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.page.wait("!document.querySelector('[data-action=score], [data-action=regrade]')")
+        config = self.root / "galivelop-images.json"
+        before = config.read_text(encoding="utf-8")
+        self.addCleanup(config.write_text, before, encoding="utf-8")
+        cfg = json.loads(before)
+        cfg["brand"].pop("sheet")
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+        orders.set_score(PROJECT, self.KEY, PROFILE, 3, {"value": 6.4, "traits": [], "sheetVersion": "another-sheet"})
+        self.page.goto("about:blank")
+        self.open(order_route(self.KEY), self.chip(1))
+        self.assertIsNone(self.js("document.querySelector('[data-action=score], [data-action=regrade]')"))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
 class BrandDiscards(OrderPages):
     """0.9.0 paso 5b: los descartes recuperables, el descarte propuesto y el interruptor del descarte automático."""
 
@@ -2045,6 +2156,195 @@ class BrandDiscards(OrderPages):
         self.assertTrue(self.js(self.SWITCH + ".disabled"))
         self.assertFalse(self.js(self.SWITCH + ".checked"))
         self.assertIn("no está calibrada", self.js(self.WHY + ".textContent"))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryList(OrderPages):
+    """0.10.0 §2.8: the delivery column and the two filters of the orders list of a project with a brand sheet."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/l1", "portada/l2", "portada/l3"):
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        from gimg import delivery, failures
+        config = cls.root / "galivelop-images.json"
+        cfg = json.loads(config.read_text(encoding="utf-8"))
+        cfg["brand"].update(gradeCalibrated=True, failureLimit=1)
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+
+        def ids(key):
+            return [a["id"] for a in orders.get(PROJECT, key, PROFILE)["attempts"]]
+        delivery.choose(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[0])
+        delivery.approve(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[1])
+        orders.set_score(PROJECT, "portada/l2", PROFILE, ids("portada/l2")[0], {"value": 8.5, "traits": [], "unmeasured": []})
+        delivery.sync(PROJECT, "portada/l2", PROFILE)
+        score = {"value": 2.0, "traits": [], "unmeasured": []}
+        orders.set_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score)
+        if not failures.fail_on_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score):
+            raise AssertionError("the grade did not count as a failure")
+
+    def keys(self, state, expected):
+        self.js("(() => { const s = document.getElementById('f-state'); s.value = '%s'; "
+                "s.dispatchEvent(new Event('change')); })()" % state)
+        self.page.wait("[...document.querySelectorAll('.order-row .key')].map(k => k.textContent).join() === '%s'" % expected)
+
+    def test_rows_say_their_delivery_and_filter_by_judgement_and_troubleshooting(self):
+        self.open("/p/tarkor/pedidos", "document.querySelectorAll('.order-row').length === 3")
+        cells = self.js("[...document.querySelectorAll('.order-row')].map(r => r.querySelector('.key').textContent + '=' + "
+                        "r.querySelector('[data-col=delivery]').textContent).sort()")
+        self.assertEqual(cells, ["portada/l1=entregada · 1 aprobada", "portada/l2=sin entregar · 1 pendiente",
+                                 "portada/l3=sin entregar"])
+        self.keys("judge", "portada/l2")
+        self.keys("blocked", "portada/l3")
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryScreen(OrderPages):
+    """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
+
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6")
+    DIALOG = "document.querySelector('dialog.confirm[open]')"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in cls.KEYS:
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+
+    def ids(self, key):
+        return sorted(a["id"] for a in self.data(key)["attempts"])
+
+    def folder_count(self, folder):
+        return self.js("document.querySelector('.delivery [data-folder=%s] .n').textContent" % folder)
+
+    def waits_count(self, folder, n):
+        self.page.wait("document.querySelector('.delivery [data-folder=%s] .n').textContent === '%d'" % (folder, n))
+
+    def choose(self, n):
+        self.press(self.card(n), "Elegir")
+
+    def root_file(self, key):
+        """Where `choose` puts the chosen file of `key`, before anything is delivered."""
+        base = self.data(key)["delivery"]["paths"]["root"]
+        template = json.loads((self.root / "galivelop-images.json").read_text())["delivery"]["template"]
+        return self.root / base / template.replace("{key}", key).replace("{profile}", PROFILE)
+
+    def test_the_card_counts_the_folders_and_shows_the_leeme(self):
+        key = "portada/e1"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.assertEqual([self.folder_count(f) for f in ("root", "approved", "pending", "discards")], ["0"] * 4)
+        self.choose(one)
+        self.waits_count("root", 1)
+        paths_ = self.js("[...document.querySelectorAll('.delivery code.path')].map(c => c.textContent)")
+        self.assertEqual(paths_[0], self.data(key)["delivery"]["root"])
+        self.assertTrue(paths_[1].endswith("aprobadas"), paths_)
+        self.assertEqual(self.js("document.querySelectorAll('.delivery [data-slot=copy]').length"), 4)
+        self.click(".delivery [data-slot=readme]")
+        self.page.wait("document.querySelector('dialog.readme[open] pre')")
+        self.assertIn("q%d" % one, self.js("document.querySelector('dialog.readme pre').textContent"))
+        self.no_problems()
+
+    def test_replacing_the_delivered_one_asks_with_both_images(self):
+        key = "portada/e2"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.assertEqual(self.js(self.DIALOG + ".querySelectorAll('.pair img').length"), 2)
+        self.assertIn("q%d pasa a aprobadas/, q%d pasa a la raíz" % (one, two), self.js(self.DIALOG + ".textContent"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")
+        self.js("document.activeElement.click()")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Sustituir")
+        self.waits_count("approved", 1)
+        self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_replacing_asks_even_if_the_card_has_no_root_file(self):
+        key = "portada/e6"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        (self.root / self.data(key)["delivery"]["root"]).unlink()
+        self.open("/")
+        self.order(key)
+        self.waits_count("root", 0)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.no_problems()
+
+    def test_approving_without_choosing_leaves_the_root_alone(self):
+        key = "portada/e3"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(self.folder_count("root"), "0")
+        self.page.wait("document.querySelector(\"%s [data-slot=approved]\")" % self.card(one))
+        self.assertTrue(self.js("!document.querySelector(\"%s [data-action=approve]\")" % self.card(one)))
+        self.no_problems()
+
+    def test_a_foreign_file_blocks_until_confirmed(self):
+        key = "portada/e4"
+        self.order(key)
+        one = self.ids(key)[0]
+        target = self.root_file(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.assertIn(target.name, self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(target.read_bytes(), b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Guardar copia y seguir")
+        self.waits_count("root", 1)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.assertNotEqual(target.read_bytes(), b"mine")
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_delivery_errors_stay_on_the_card_with_the_path(self):
+        key = "portada/e5"
+        self.order(key)
+        one, two = self.ids(key)
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        readme = self.root / self.data(key)["delivery"]["paths"]["root"] / "LEEME.md"
+        self.addCleanup(readme.unlink, missing_ok=True)  # the folder is shared by every order of the class
+        readme.write_text("edited by hand", encoding="utf-8")
+        self.press(self.card(two), "No")
+        self.page.wait("document.querySelector('dialog.reason[open]')")
+        self.press("dialog.reason[open]", "Sin motivo")
+        self.page.wait("document.querySelector('.delivery [data-slot=delivery-problem]')")
+        text = self.js("document.querySelector('.delivery [data-slot=delivery-problem]').textContent")
+        self.assertIn("delivery.foreign_file", text)
+        self.assertIn(self.data(key)["delivery"]["paths"]["root"], text)
+        self.assertEqual(self.data(key)["attempts"][1]["state"], "discarded")
         self.no_problems()
 
 
