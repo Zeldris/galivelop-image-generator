@@ -45,12 +45,17 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
   const want = asked.length === 3 && profiles.includes(asked[0]) && /^\d+$/.test(asked[2]) ? { profile: asked[0], key: asked[1], attempt: Number(asked[2]) } : null;
   const linked = Boolean(want && query.piece);
   const type = pieceTypes.find((p) => p.id === query.piece);
-  const steps = type && query.piece !== 'logo' ? (type.workshop || []).filter((s) => STEP_FILES[s]) : [];
-  const filtered = steps.length > 0; // `logo`, sin pieza o sin quitar fondo ni SVG: el taller entero
-  const shown = filtered ? steps.flatMap((s) => STEP_FILES[s]) : PIECES;
+  const declared = type && query.piece !== 'logo' ? (type.workshop || []).filter((s) => STEP_FILES[s]) : [];
+  const filtered = declared.length > 0; // `logo`, sin pieza o sin quitar fondo ni SVG: el taller entero
+  // el SVG sale de emblema-alpha.png: quien pasa a SVG enseña también quitar fondo (guardar solo pide lo declarado)
+  const steps = ['matte', 'trace'].filter((s) => declared.includes(s) || (s === 'matte' && declared.includes('trace')));
+  /** Con wordmark o lockup en el borrador, el servidor guarda el sistema entero (`brandshop._linked_files`). */
+  const whole = (files) => !filtered || ['wordmark.svg', 'lockup-h.svg', 'lockup-v.svg'].some((f) => files.includes(f));
+  const needed = (files) => (whole(files) ? PIECES : declared.flatMap((s) => STEP_FILES[s]));
   const pieceName = type ? loc(type.label) || type.id : '';
-  /** El enlace solo vale para el pedido de la URL: con otro origen, el servidor lo rechazaría. */
-  const linkNow = () => linked && Boolean(state.source) && state.source.profile === want.profile && state.source.key === want.key;
+  /** Taller filtrado: el origen solo ofrece pedidos de la pieza y todos se enlazan. En el entero, el enlace solo vale
+      para el pedido de la URL: con otro origen, el servidor lo rechazaría. */
+  const linkNow = () => Boolean(state.source) && (filtered || (linked && state.source.profile === want.profile && state.source.key === want.key));
 
   /* ---- piezas de interfaz ---- */
   const field = (id, label, input, hint) => h('div.field', {}, h('label', { for: id }, label), input, hint ? h('span.hint', { id: `${id}-hint` }, hint) : null);
@@ -144,7 +149,7 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
         if (!(textEdited && editedSlug === s.slug)) { textEdited = false; syncText(); } // keep a text typed by hand for this very name
         nameInput.dispatchEvent(new Event('change'));
       },
-    }, `${s.slug} · ${k('pieces', { n: shown.filter((x) => s.files.includes(x)).length, total: shown.length })}`)) : h('span.hint', {}, k('noShops')));
+    }, `${s.slug} · ${k('pieces', { n: needed(s.files).filter((x) => s.files.includes(x)).length, total: needed(s.files).length })}`)) : h('span.hint', {}, k('noShops')));
   }
 
   /* ---- 1 · origen: perfil → pedido → intento ---- */
@@ -165,7 +170,7 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
     replace(attemptsHost);
     let list = [];
     try { list = await api.orders(project, { profile }); } catch (e) { replace(attemptsHost, h('p.notice.notice-bad', { role: 'alert' }, describeError(e, t))); return; }
-    list = (Array.isArray(list) ? list : (list && list.orders) || []).filter((o) => (o.attempts || []).some((a) => a.image))
+    list = (Array.isArray(list) ? list : (list && list.orders) || []).filter((o) => (!filtered || o.piece === query.piece) && (o.attempts || []).some((a) => a.image))
       .sort((a, b) => (b.chosen !== null) - (a.chosen !== null) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     replace(orderSel, h('option', { value: '' }, list.length ? k('pickOrder') : k('noOrders')),
       list.map((o) => h('option', { value: o.key, selected: o.key === wantKey }, o.chosen !== null ? k('orderChosen', { key: o.key, attempt: `q${o.chosen}` }) : o.key)));
@@ -208,7 +213,7 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
   const holes = h('input', { id: 'shop-holes', type: 'checkbox' });
   const matteView = h('div.stack');
   // el croma de la hoja como color a quitar; vacío, el del borde. Solo con un pedido enlazado.
-  const bg = h('input', { id: 'shop-bg', type: 'text', maxlength: 7, value: (linked && type && type.chroma) || '', autocomplete: 'off', aria: { describedby: 'shop-bg-hint' } });
+  const bg = h('input', { id: 'shop-bg', type: 'text', maxlength: 7, value: ((linked || filtered) && type && type.chroma) || '', autocomplete: 'off', aria: { describedby: 'shop-bg-hint' } });
   const bgField = field('shop-bg', k('bg'), bg, k('bgHint'));
   const step2 = h('div.stack', {},
     h('div.cols-4', {}, field('shop-tol', k('tol'), tol, k('tolHint')), field('shop-soft', k('soft'), soft, k('softHint')),
@@ -327,7 +332,7 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
   const projectDir = Boolean(brand.dir);
   const dest = h('select', { id: 'shop-dest', aria: { describedby: 'shop-dest-hint' } },
     h('option', { value: 'data' }, k('destData')), h('option', { value: 'project', disabled: !projectDir }, projectDir ? k('destProject', { dir: brand.dir }) : k('destProjectOff')));
-  const missing = () => shown.filter((f) => !has(f));
+  const missing = () => needed([...state.files]).filter((f) => !has(f));
   const saveCall = (force) => api.brandSave(project, { name: nameInput.value, dest: dest.value, force });
   const step6 = h('div.stack', {},
     field('shop-dest', k('dest'), dest, projectDir ? k('destHint') : k('noBrandDir')),
@@ -358,17 +363,34 @@ export function brandWorkshop(project, cfg, pieceTypes = []) {
   }
 
   /* ---- montaje ---- */
-  const paintAll = () => { paintMatte(); paintTrace(); paintWord(); paintLock(); };
-  const section = (n, id, title, intro, body) => h('section.shop-step', { aria: { labelledby: `shop-${id}-h` } },
-    h('h3', { id: `shop-${id}-h` }, h('span.shop-n', { aria: { hidden: 'true' } }, n), ' ', title), intro ? h('p.hint', {}, intro) : null, body);
+  const paintAll = () => { paintSections(); paintMatte(); paintTrace(); paintWord(); paintLock(); };
+  const section = (id, title, intro, body) => h('section.shop-step', { aria: { labelledby: `shop-${id}-h` } },
+    h('h3', { id: `shop-${id}-h` }, h('span.shop-n', { aria: { hidden: 'true' } }), ' ', title), intro ? h('p.hint', {}, intro) : null, body);
 
-  const byStep = { matte: ['matte', k('s2'), k('s2Intro'), step2], trace: ['trace', k('s3'), k('s3Intro'), step3] };
-  const sections = [['name', k('s0'), null, step0], ['source', k('s1'), k('s1Intro'), step1],
-    ...(filtered ? steps.map((s) => byStep[s]) : [byStep.matte, byStep.trace, ['word', k('s4'), k('s4Intro'), step4], ['lock', k('s5'), k('s5Intro'), step5]]),
-    ['save', k('s6'), filtered ? k('s6IntroPiece') : k('s6Intro'), step6]];
-  const root = h('section.card.shop', { id: 'brand-shop', aria: { labelledby: 'shop-h' } },
-    h('h2', { id: 'shop-h' }, filtered ? k('titlePiece', { piece: pieceName }) : k('title')), h('p.hint', {}, filtered ? k('introPiece') : k('intro')),
-    sections.map((s, n) => section(n, ...s)));
+  const heading = h('h2', { id: 'shop-h' });
+  const intro = h('p.hint');
+  const root = h('section.card.shop', { id: 'brand-shop', aria: { labelledby: 'shop-h' } }, heading, intro);
+  const saveSection = section('save', k('s6'), k('s6Intro'), step6);
+  const sections = { name: section('name', k('s0'), null, step0), source: section('source', k('s1'), k('s1Intro'), step1),
+    matte: section('matte', k('s2'), k('s2Intro'), step2), trace: section('trace', k('s3'), k('s3Intro'), step3),
+    word: section('word', k('s4'), k('s4Intro'), step4), lock: section('lock', k('s5'), k('s5Intro'), step5), save: saveSection };
+
+  /** Pone y quita secciones sin mover las que se quedan (el foco no se pierde). */
+  function paintSections() {
+    const all = whole([...state.files]);
+    const ids = all ? Object.keys(sections) : ['name', 'source', ...steps, 'save'];
+    heading.textContent = all ? k('title') : k('titlePiece', { piece: pieceName });
+    intro.textContent = all ? k('intro') : k('introPiece');
+    saveSection.querySelector(':scope > p.hint').textContent = all ? k('s6Intro') : k('s6IntroPiece');
+    for (const [id, node] of Object.entries(sections)) if (!ids.includes(id)) node.remove();
+    let next = null;
+    for (let n = ids.length - 1; n >= 0; n -= 1) {
+      const node = sections[ids[n]];
+      node.querySelector('.shop-n').textContent = String(n);
+      if (node.parentNode !== root) root.insertBefore(node, next);
+      next = node;
+    }
+  }
 
   setSource(null);
   paintShops();

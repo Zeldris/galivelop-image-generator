@@ -19,6 +19,7 @@ import { textPanel } from './text-panel.js';
 import { invalidateMeasure } from './measure-chip.js';
 import { isTyping, oneKeyEnabled } from './shortcuts.js';
 import { toast, toastError, toastOk } from './toast.js';
+import { confirmAction } from './confirm.js';
 import { regradeNotice } from './score-chip.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
@@ -276,11 +277,13 @@ export async function orderView(host, route) {
     /** El recorte (crop-editor.js): `body` = {box, lockRatio, to?}; `from` = {profile, key} si el intento es de otro pedido. Devuelve la respuesta; si el derivado cayó en este
         pedido, lo recarga. Un error se relanza para que el diálogo lo muestre. */
     crop: async (a, body, from) => {
+      const cropPending = (ctx.order.steps || []).some((s) => s.id === 'crop' && s.state !== 'done');
       const res = await api.crop(project, from ? from.profile : profile, from ? from.key : key, a.id, body);
       const id = res.attempt.id;
       const here = res.profile === profile && res.key === key;
       toastOk(here ? t('ui.crop.saved', { id }) : t('ui.crop.savedOther', { id, profile: res.profile, key: res.key }));
       if (here) await reload();
+      if (here && cropPending) setTimeout(() => offerDerived(id), 0); // después de que el editor se cierre
       return res;
     },
     /** Plantilla nueva desde un intento (D40); después se piden otra vez las plantillas para que salga en los selectores. */
@@ -300,6 +303,15 @@ export async function orderView(host, route) {
         await reload();
       }
     }),
+  });
+
+  /** El paso «Recortar» solo se cumple con el derivado elegido: se pregunta y se elige como desde su tarjeta. */
+  const offerDerived = guard(async (id) => {
+    const a = byId(ctx.order.attempts || [], id);
+    if (!a || a.draft || !host.isConnected) return;
+    const ok = await confirmAction({ title: t('ui.next.cropped.title', { id }), message: t('ui.next.cropped.message'),
+      confirmLabel: t('ui.next.cropped.yes'), danger: false, opener: () => gallery.querySelector(`[data-attempt="${id}"]`) });
+    if (ok) await ctx.actions.choose(a);
   });
 
   async function submit(spec) {
@@ -343,9 +355,11 @@ export async function orderView(host, route) {
       const a = byId(ctx.order.attempts || [], step.attempt);
       if (step.id === 'generate' && step.state !== 'done') { if (retouch) retouch.focusPrompt(); return; }
       if (step.id === 'crop' && step.state === 'current' && a) { openCropEditor(ctx, a, opener); return; }
+      if (step.id === 'deliver' && step.state === 'current' && a) { ctx.actions.choose(a); return; } // elegir el elegido vuelve a entregarlo
       const box = step.id === 'deliver' ? deliveredHost : gallery;
       const wanted = box === deliveredHost ? 'button, a' : a ? `[data-attempt="${a.id}"]` : '[data-kind=attempt]'; // no la cabecera de tanda
-      const target = box.querySelector(wanted) || box;
+      const rootCopy = box === deliveredHost ? box.querySelector('[data-folder=root] button') : null;
+      const target = rootCopy || box.querySelector(wanted) || box;
       if (target === box) box.tabIndex = -1;
       target.focus();
       target.scrollIntoView({ block: 'nearest' });

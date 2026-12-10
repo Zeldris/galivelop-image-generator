@@ -314,7 +314,7 @@ export async function transport(method, url, body) {
       if (!r3) {
         const prof = u.searchParams.get('profile'); const chosen = u.searchParams.get('chosen');
         if (chosen !== null && chosen !== '' && chosen !== 'true' && chosen !== 'false') return err(400, 'api.bad_param', `Parámetro «chosen» no válido: ${chosen}`, { name: 'chosen' });
-        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))).map((o) => (r1 === PROJECT ? { ...o, delivery: deliveryCounts(r1, o) } : o)));   // como el servicio: los pedidos enteros, con sus intentos
+        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))).map((o) => (o.mode === 'brand' ? { ...o, piece: o.piece || o.profile } : o)).map((o) => (r1 === PROJECT ? { ...o, delivery: deliveryCounts(r1, o) } : o)));   // como el servicio: los pedidos enteros, con sus intentos
       }
       const order = findOrder(r1, r3, r4);
       if (!order) return err(404, 'order.not_found', `No hay pedido «${r4}» con el perfil «${r3}»`, { key: r4, profile: r3 });

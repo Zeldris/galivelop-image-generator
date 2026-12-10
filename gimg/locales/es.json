@@ -1567,5 +1567,8 @@
   "ui.next.go.crop": "Siguiente: recortar",
   "ui.next.go.matte": "Siguiente: quitar fondo",
   "ui.next.go.trace": "Siguiente: pasar a SVG",
-  "ui.next.go.deliver": "Siguiente: entregar"
+  "ui.next.go.deliver": "Siguiente: entregar",
+  "ui.next.cropped.title": "¿Elegir el recorte q{id}?",
+  "ui.next.cropped.message": "El paso de recortar se cumple cuando el intento elegido es el recortado.",
+  "ui.next.cropped.yes": "Elegir el recorte"
 }

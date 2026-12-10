@@ -343,6 +343,10 @@ class NextStepStrip(OrderPages):
         add_brand_sheet(cls.root)
         cls.sheet_steps("cover", ["crop"])
         cls.sheet_steps("icon", ["matte", "trace"], chroma=None)
+        path = cls.root / "marca.json"  # a type that is cropped on a profile without composition: it can save in place
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        sheet["pieceTypes"]["cut"] = dict(sheet["pieceTypes"]["icon"], workshop=["crop"])
+        path.write_text(json.dumps(sheet), encoding="utf-8")
 
     @classmethod
     def sheet_steps(cls, piece, workshop, **fields):
@@ -357,9 +361,10 @@ class NextStepStrip(OrderPages):
 
     @classmethod
     def prepare(cls):
-        for key in ("portada/sin", "portada/crop"):
+        for key in ("portada/sin", "portada/crop", "portada/entrega"):
             cls.submit(key, count=2, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
         cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/derivado", profile="social", count=2, seed=500, mode="brand", piece="cut", subject=SUBJECT, prompt=None)
 
     def states(self):
         return self.js("[...document.querySelectorAll('.next-steps li')].map(l => l.dataset.step + ':' + l.dataset.state).join(' ')")
@@ -405,6 +410,40 @@ class NextStepStrip(OrderPages):
         self.page.wait("document.querySelector('dialog[open] .crop-stage, dialog[open] img')")
         self.no_problems()
 
+    def test_the_deliver_step_delivers_the_chosen_attempt_again(self):
+        self.order("portada/entrega")
+        self.choose_first()
+        self.js("""import('/ui/js/api.js').then(async (m) => { window.__chosen = [];
+            const get = m.api.order, choose = m.api.choose;
+            m.api.order = async (...a) => { const o = await get(...a);
+                for (const s of o.steps) if (s.id === 'deliver') s.state = window.__chosen.length ? 'done' : 'current';
+                return o; };
+            m.api.choose = (...a) => { window.__chosen.push(a[3]); return choose(...a); };
+            return true; })""")
+        self.press(".gallery-bar", "⟳")
+        self.page.wait("document.querySelector('.next-steps li[data-step=deliver][data-state=current]')")
+        self.click(".next-steps [data-go=deliver]")
+        self.page.wait("window.__chosen.length === 1 && document.querySelector('.next-steps li[data-step=deliver][data-state=done]')")
+        self.assertEqual(self.js("window.__chosen"), [self.data("portada/entrega")["chosen"]])
+        self.click(".next-steps [data-go=deliver]")  # done: the focus goes to the delivered root
+        self.assertEqual(self.js("(document.activeElement.closest('[data-folder]') || {dataset: {}}).dataset.folder || ''"), "root")
+        self.no_problems()
+
+    def test_after_the_crop_the_derived_attempt_can_be_chosen(self):
+        self.ORDER_PROFILE = "social"
+        self.order("iconos/derivado")
+        self.choose_first()
+        self.click(".next-steps [data-go=crop]")
+        self.page.wait("document.querySelector('dialog[open] .crop-box:not([hidden])')")
+        self.press("dialog[open]", "Guardar como intento derivado")
+        self.page.wait("[...document.querySelectorAll('dialog[open] h2')].some(h => h.textContent.includes('Elegir el recorte'))")
+        self.press("dialog[open]", "Elegir el recorte")
+        self.page.wait("document.querySelector('dialog[open] .compare')")  # the same replace confirmation as a card
+        self.press("dialog[open]", "Sustituir")
+        self.page.wait("document.querySelector('.next-steps li[data-step=crop][data-state=done]')")
+        self.assertEqual(self.data("iconos/derivado")["chosen"], 3)
+        self.no_problems()
+
     def test_matte_links_to_the_workshop_and_warns_without_chroma(self):
         self.ORDER_PROFILE = "social"
         self.order("iconos/halo")
@@ -435,10 +474,13 @@ class WorkshopLinked(OrderPages):
         path = cls.root / "marca.json"  # a `logo` type with the same steps: it still gets the whole workshop
         sheet = json.loads(path.read_text(encoding="utf-8"))
         sheet["pieceTypes"]["logo"] = sheet["pieceTypes"]["icon"]
+        sheet["pieceTypes"]["cover"] = dict(sheet["pieceTypes"]["cover"])
         path.write_text(json.dumps(sheet), encoding="utf-8")
 
     @classmethod
     def prepare(cls):
+        cls.submit("portada/otra", count=1, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/otro", profile="social", count=1, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
         cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
 
     def workshop(self, query):
@@ -487,6 +529,42 @@ class WorkshopLinked(OrderPages):
         self.assertEqual(body["background"], "#00ff00")
         self.js("document.getElementById('shop-bg').value = ''")
         self.assertEqual(self.run_step("Quitar fondo", 2)["background"], "")
+        self.no_problems()
+
+    def test_the_filtered_source_lists_only_orders_of_the_piece_and_links_each(self):
+        self.linked()
+        self.assertEqual(self.js("[...document.getElementById('shop-order').options].map(o => o.value).filter(Boolean).sort()"),
+                         ["iconos/halo", "iconos/otro"])
+        # the other profile only holds an order of another piece: nothing to pick there
+        self.js("(() => { const s = document.getElementById('shop-profile'); s.value = %s; s.dispatchEvent(new Event('change')); })()" % json.dumps(PROFILE))
+        self.page.wait("document.getElementById('shop-order').disabled && !document.getElementById('shop-order').textContent.includes('Cargando')")
+        self.js("(() => { const s = document.getElementById('shop-profile'); s.value = 'social'; s.dispatchEvent(new Event('change')); })()")
+        self.page.wait("document.getElementById('shop-order').options.length === 3")
+        self.js("(() => { const s = document.getElementById('shop-order'); s.value = 'iconos/otro'; s.dispatchEvent(new Event('change')); })()")
+        self.page.wait("document.querySelectorAll('#brand-shop input[name=shop-attempt]').length === 1")
+        self.click("#brand-shop input[name=shop-attempt]")
+        self.capture("brandMatte", {})
+        self.assertEqual(self.run_step("Quitar fondo", 1)["link"], {"profile": "social", "key": "iconos/otro", "attempt": 1, "piece": "icon"})
+        self.no_problems()
+
+    def test_a_draft_with_a_wordmark_shows_the_whole_workshop(self):
+        shop = paths.project_data_dir(PROJECT) / "brand" / "halo"
+        shop.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, shop, ignore_errors=True)
+        (shop / "halo-wordmark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path d="M0 0h2v2z"/></svg>')
+        self.linked()
+        self.page.wait("document.getElementById('shop-wtext')")
+        self.assertEqual(self.sections(), "name source matte trace word lock save")
+        self.assertEqual(self.js("[...document.querySelectorAll('#brand-shop .shop-n')].map(n => n.textContent).join('')"), "0123456")
+        self.no_problems()
+
+    def test_a_trace_only_piece_also_shows_the_matte(self):
+        path = self.root / "marca.json"
+        before = path.read_text(encoding="utf-8")
+        self.addCleanup(path.write_text, before, encoding="utf-8")
+        NextStepStrip.sheet_steps.__func__(type(self), "icon", ["trace"])
+        self.linked()
+        self.assertEqual(self.sections(), "name source matte trace save")
         self.no_problems()
 
     def test_without_a_piece_nothing_new_is_sent(self):

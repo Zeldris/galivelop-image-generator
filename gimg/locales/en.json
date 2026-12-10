@@ -1567,5 +1567,8 @@
   "ui.next.go.crop": "Next: crop",
   "ui.next.go.matte": "Next: remove background",
   "ui.next.go.trace": "Next: trace to SVG",
-  "ui.next.go.deliver": "Next: deliver"
+  "ui.next.go.deliver": "Next: deliver",
+  "ui.next.cropped.title": "Choose the crop q{id}?",
+  "ui.next.cropped.message": "The crop step is done when the chosen attempt is the cropped one.",
+  "ui.next.cropped.yes": "Choose the crop"
 }
