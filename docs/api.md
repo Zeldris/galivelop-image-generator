@@ -164,8 +164,7 @@ si la hoja no se puede resolver, el campo no está): `[{"id", "state", "reason"?
 enlazado a la elegida tiene `emblema-alpha.png` o `emblema.svg`; la elegida está en la raíz de la entrega), `current`
 (el primero sin hacer) o `blocked` (los posteriores). `deliver` solo depende de `choose`: con la elegida sin entregar es
 `current` aunque falte un paso del taller. `reason` (solo en `blocked`) es `{"key", "params"}`, clave de i18n:
-`steps.after_<paso que falta>` o `steps.tool_missing` (`tool`, `apt`, `pacman`: la orden de `check`; hoy ningún paso
-necesita herramientas externas). `attempt` es el intento sobre el que actúa (la elegida) y `name`, en los pasos del
+`steps.after_<paso que falta>`. `attempt` es el intento sobre el que actúa (la elegida) y `name`, en los pasos del
 taller, el slug propuesto para la marca (último segmento de la clave). No se envía `href`: la interfaz lo construye.
 
 ```sh
@@ -725,7 +724,10 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lint -H 'Content-Type: applica
 Quita el fondo plano de un intento del proyecto. Campos: `name` (nombre de la marca), `source`
 (`{"profile", "key", "attempt"}`, resuelto como `attempt_image`), `tol` (60), `soft` (110), `border` (6), `grow` (3, de 0 a 32), `holes` (false: con `true` también se vacían las regiones de color de fondo no conectadas al borde, como un anillo encerrado; en cualquier caso, un píxel ya transparente de la entrada vacía lo conectado a él, si el borde tiene color opaco).
 `link` (opcional, `{"profile", "key", "attempt", "piece"}`) enlaza el borrador a un intento de un pedido de marca de ese
-tipo de pieza; se guarda en el borrador (`link.json`) y un recorte sin `link` borra el de uno anterior.
+tipo de pieza; su `profile`, `key` y `attempt` son los de `source`. Se guarda en el borrador (`link.json`) y un recorte
+sin `link` borra el de uno anterior. `background` (opcional, hex) es el color de fondo a quitar; sin él, el `chroma` del
+tipo de pieza del `link`, y si no hay `link` o el tipo no tiene, el color del borde; `""` es el color del borde aunque
+haya `link`. Un hex mal formado da `brand.bad_option`.
 Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param` (también un `link` mal
 formado o cuyo pedido no es de marca de esa pieza), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
 `order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.

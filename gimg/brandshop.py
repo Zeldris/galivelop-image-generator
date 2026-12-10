@@ -108,10 +108,13 @@ def _write_link(project: str, slug: str, link: dict | None) -> None:
         raise GimgError("brand.write_failed", path=path, reason=str(exc.strerror or exc)[:300])
 
 
-def matte(project: str, name: str, src, link: dict | None = None, **opts) -> dict:
-    """`link` (already validated against its order) ties the draft to the attempt `src` belongs to."""
+def matte(project: str, name: str, src, link: dict | None = None, background: str | None = None, **opts) -> dict:
+    """`link` (already validated against its order) ties the draft to the attempt `src` belongs to. `background` is the hex
+    colour to remove: None takes the ``chroma`` of the linked piece type, if any; "" (or no chroma) the border's colour."""
     slug = slug_of(name)
-    result = brand.matte(src, piece(project, slug, "emblema-alpha.png"), **opts)
+    if background is None and link is not None:
+        background = brandsheet.resolve(project).get("pieceTypes", {}).get(link["piece"], {}).get("chroma")
+    result = brand.matte(src, piece(project, slug, "emblema-alpha.png"), bg=background or None, **opts)
     _stale(project, slug, "emblema-alpha.png")
     _write_link(project, slug, link)
     return result

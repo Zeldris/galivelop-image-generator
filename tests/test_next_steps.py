@@ -150,13 +150,11 @@ class LinkTests(LinkedBase):
         for link, status, code in (
                 ("x", 400, "api.bad_param"), (missing, 400, "api.bad_param"), (self.link(extra=1), 400, "api.bad_param"),
                 (self.link(piece="icon"), 400, "api.bad_param"), (self.link(piece=3), 400, "api.bad_param"),
-                (self.link(attempt=99), 404, "order.attempt_unknown"), (self.link(attempt="1"), 400, "api.bad_param"),
-                (self.link(key="no/such"), 404, "order.unknown"), (self.link(key="../x"), 400, "order.bad_key")):
+                (self.link(attempt=99), 400, "api.bad_param"), (self.link(attempt="1"), 400, "api.bad_param"),
+                (self.link(attempt=True), 400, "api.bad_param"), (self.link(key="no/such"), 400, "api.bad_param"),
+                (self.link(key="../x"), 400, "api.bad_param")):
             with self.subTest(link=link):
-                resp, payload = self.send("POST", BASE + "/matte", {"name": "Mi Marca", "source": source, "link": link})
-                self.assertEqual(resp.status, status, payload)
-                if code != "order.bad_key":
-                    self.err(resp, payload, status, code)
+                self.bad("POST", BASE + "/matte", {"name": "Mi Marca", "source": source, "link": link}, status, code)
         self.assertEqual(self.ok_json(BASE), [])
 
     def test_a_link_to_another_attempt_than_the_source_is_refused(self):

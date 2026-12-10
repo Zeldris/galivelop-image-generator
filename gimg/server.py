@@ -1085,13 +1085,14 @@ def _source_image(project: str, source) -> Path:
     raise GimgError("order.attempt_unknown", attempt=attempt_id, order=order["key"], profile=order["profile"])
 
 
-def _draft_link(project: str, link):
-    """The optional ``link`` of a matte, checked against its order: an attempt of a brand order of that piece type."""
+def _draft_link(project: str, link, source: dict):
+    """The optional ``link`` of a matte: it names the attempt of `source` (already resolved by `_source_image`), of a brand
+    order of that piece type."""
     if link is None:
         return None
-    if not (isinstance(link, dict) and set(link) == set(brandshop.LINK_KEYS) and isinstance(link["piece"], str)):
+    if not (isinstance(link, dict) and set(link) == set(brandshop.LINK_KEYS) and isinstance(link["piece"], str)
+            and type(link["attempt"]) is int and {k: link[k] for k in source} == source):
         raise GimgError("api.bad_param", name="link")
-    _source_image(project, {k: v for k, v in link.items() if k != "piece"})  # the order and the attempt exist
     order = orders.get(project, link["key"], link["profile"])
     if order.get("mode") != "brand" or order.get("piece") != link["piece"]:
         raise GimgError("api.bad_param", name="link")
@@ -1106,12 +1107,14 @@ def brand_list(req):
 @route("POST", _BRAND + "/matte")
 def brand_matte(req):
     project = _brand_project(req)
-    body = _fields(req.body, ("name", "source", "link", "tol", "soft", "border", "grow", "holes"))
+    body = _fields(req.body, ("name", "source", "link", "background", "tol", "soft", "border", "grow", "holes"))
     name = _str_field(body, "name")
     opts = {"tol": _number(body, "tol", 60), "soft": _number(body, "soft", 110), "border": _int(body, "border", 6),
             "grow": _int(body, "grow", 3), "holes": _flag(body, "holes")}
+    if body.get("background") is not None:
+        opts["background"] = _str_field(body, "background")
     src = _source_image(project, body.get("source"))
-    link = _draft_link(project, body.get("link"))
+    link = _draft_link(project, body.get("link"), body["source"])
     with _heavy():
         return brandshop.matte(project, name, src, link, **opts)
 
