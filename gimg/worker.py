@@ -43,7 +43,8 @@ entry whose `finish` failed stays ``running`` and recovery deals with it), and n
 `finish` error ever stops `run()`.
 
 Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
-project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest. A free attempt
+of a project with a brand sheet is graded too, but only to inform (`orders.informative`): no stop, failure or discard.
 
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of

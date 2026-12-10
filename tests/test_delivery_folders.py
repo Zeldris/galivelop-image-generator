@@ -43,8 +43,13 @@ class Folders(DeliveryBase):
             call(*args, **kw)
         return caught.exception
 
-    def score(self, attempt, value):
+    def score(self, attempt, value, mode="brand"):
+        orders._modify("proj", "a", "banner", lambda order: orders._attempt(order, attempt).update(mode=mode))
         orders.set_score("proj", "a", "banner", attempt, {"value": value, "traits": [], "unmeasured": ["glyphs"]})
+
+    def test_an_informative_grade_does_not_move_a_file_to_pending(self):
+        self.score(self.ids[0], 8, mode="free")
+        self.assertEqual(delivery.sync("proj", "a", "banner")["pending"], [])
 
     # 4: replacing and undo
     def test_replace_keeps_the_previous_in_approved(self):
