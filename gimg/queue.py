@@ -151,8 +151,10 @@ def _clean_pending(entry: dict) -> None:
                 found.unlink()
         # a composition of this entry killed half way (only a dead worker can leave one); the folder of another
         # entry or of a `gimg compose` in progress has another prefix and stays
-        for leftover in folder.glob(".compose-q%d-*" % entry["id"]):
-            shutil.rmtree(leftover, ignore_errors=True)
+        # an attempt discarded while it was being composed takes the folder with it to `discarded/`
+        for where in (folder, folder.parent / orders.DISCARD_DIR):
+            for leftover in where.glob(".compose-q%d-*" % entry["id"]):
+                shutil.rmtree(leftover, ignore_errors=True)
     except Exception:  # a bad entry must not stop the recovery
         pass
 

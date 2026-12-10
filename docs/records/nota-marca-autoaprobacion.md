@@ -1,10 +1,10 @@
 # Nota de marca y autoaprobación (desde 2026-11-29)
 
-Regla de la persona (2026-11-29): **toda imagen que saque 9/10 o más sobre la nota de la marca se aprueba sin
-preguntar**; por debajo, se rehace o se le presenta. El corte empezó en 8 y la persona lo subió a 9 el mismo día; lo
-ya aprobado con 8 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da nota (`gimg measure` solo da números, sin veredicto):
-la pone el agente con esta rúbrica, sacada de §12 «Aceptación» y §14 de cada `docs/marcas/<marca>/hoja.md` y de
-«Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
+Franjas de la persona (2026-11-29, 2026-12-08): **≥ 9 se aprueba sin preguntar; 8,5 a 9 se le presenta; < 8,5 se
+rehace sin presentarla**. Un retoque determinista (recolor, recorte de marco) se puntúa tras el retoque y se presenta
+siempre. Lo aprobado con 8 antes del corte a 9 (og GVIG q1573, icono artifacts q1520) se queda. gimg no da nota
+(`gimg measure` solo da números): la pone el agente con esta rúbrica, de §12 «Aceptación» y §14 de cada
+`docs/marcas/<marca>/hoja.md` y de «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
 **Un intento por pedido** (la persona, 2026-11-29): con la nota, tres intentos por tanda ya no compensan; se cancelaron
 los intentos segundo y tercero de todo lo que estaba en cola (127) y los pedidos nuevos llevan una sola semilla. Una
@@ -317,3 +317,13 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-06 | elección de la persona, 49 y 51 | q2006, q2003 | — | la persona elige q2006 (49c, 8,5) y q2003 (51b, 7,5, con reflejo) entre mis dos de cada una |
 | 2026-12-06 | elección de la persona, 38 y 39 | q1995, q1912 | — | la persona da por buena la q1995 (atlas, 8,5) como portada 38, que sustituye a q1913, y deja las boyas q1912 como OG 39 |
 | 2026-12-06 | decisión de la persona, 39 | q1995 (recorte) | — | el OG pasa a ser el atlas, recorte de la portada q1995; las boyas q1912 a aprobadas/ (ya hay muchas boyas en otras fichas) |
+| 2026-12-08 | GVSDealer cápsula R3 oscura (gvsd-r3-capsula) | q2012 | 7 | mástil a media altura (pedido un quinto), una bandera triangular, azul más oscuro que `#4391d7`, marco oscuro, agua casi foto; rehecho en `gvsd-r3-capsula-b` (#2016, delante de Tarkor) |
+| 2026-12-08 | GVSDealer cabecera R3 oscura (gvsd-r3-cabecera) | q2013 | 8 | grabado y composición bien (mástil a la derecha, mitad izquierda libre); banderas `#073bda` (azul real, no `#4391d7`), una sobre otra y no en la verga, marco fino; rehecho en `gvsd-r3-cabecera-b` (#2017) |
+| 2026-12-08 | GVSDealer fondo R3 oscuro (gvsd-r3-fondo) | q2014 | 6,5 | mástil centrado (pedido el cuarto derecho), franja gris arriba, agua casi foto, banderas azul real; rehecho en `gvsd-r3-fondo-b` (#2018) |
+| 2026-12-08 | GVSDealer cabecera R3 (gvsd-r3-cabecera-b) | q2017 | 7,5 | banderas celeste `#60c0f0` (el color se pasa al otro lado), triangulares, marco blanco; dos sin 9: se presenta q2013 (8) a la persona |
+| 2026-12-08 | GVSDealer cápsula R3 (gvsd-r3-capsula-b) | q2016 | 6,5 | tres banderas triangulares celeste, mástil a media altura, marco blanco; dos sin 9: se presenta q2012 (7) a la persona |
+| 2026-12-08 | GVSDealer fondo R3 (gvsd-r3-fondo-b) | q2018 | 7 | mástil a la derecha, pero una sola bandera cian, franja gris arriba; dos sin 9: se propone sacar el fondo de q2013 recoloreada |
+| 2026-12-08 | Tarkor E2 cabecera (e02-cabecera-a9) | q2015 | 9 | aprobada: misma noche, empalizada y puerta que E1 q1788 y E4 q1791, tercio izquierdo libre, banda de madera con línea de oro; compuesta con el emblema |
+| 2026-12-08 | GVSDealer cabecera R3, q2013 recoloreada y sin marco | q2013 | 8,5-9 | **aprobada por la persona** (Q-36) |
+| 2026-12-08 | GVSDealer cápsula R3 (gvsd-r3-capsula-c, img2img 0,45 desde q2013 recoloreada) | q2019 | 8,5 | banderas `#3080d0` (casi el acento), grabado y sin marco, casa con la cabecera; pero mástil a dos tercios del alto (pedido un quinto) y sin zona libre arriba: **se presenta a la persona** |
+| 2026-12-08 | GVSDealer fondo 1920×620 (recorte de q2013 recoloreada) y cápsula q2019 | q2013 / q2019 | 8,5-9 / 8,5 | **aprobadas por la persona** (Q-37, Q-39) |

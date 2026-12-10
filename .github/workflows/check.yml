@@ -16,7 +16,7 @@ name: Check
 
 on:
   push:
-    branches-ignore: [main]
+    branches-ignore: ['**']
     # A push that only changes the metrics ledger (`metrics.ledger`, D162) does not start CI.
     paths-ignore: ["docs/metrics/ledger.jsonl"]
   pull_request:

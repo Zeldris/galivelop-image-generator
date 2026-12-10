@@ -229,6 +229,20 @@
         "scale": 0.5,
         "steps": 4
       }
+    },
+    "vertical": {
+      "width": 768,
+      "height": 1152,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "model": "zimage-turbo-q6",
+      "targetWidth": 600,
+      "targetHeight": 900,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      }
     }
   }
 }

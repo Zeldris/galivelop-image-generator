@@ -857,7 +857,7 @@ def _grade_inputs(args, lang=None) -> tuple:
     """``(palette, refs, traits)`` of `gimg grade`: flags first, then the project's brand and its sheet."""
     palette = args.palette.split(",") if args.palette else None
     if args.project:
-        return grade.project_inputs(args.project, palette, list(args.ref), need_palette=False, lang=lang)
+        return grade.project_inputs(args.project, palette, list(args.ref), lang=lang)
     return palette, list(args.ref), None
 
 
@@ -895,7 +895,7 @@ def _grade(args, out: _Out) -> None:
     if not (args.images or args.approved or args.discarded):
         raise GimgError("cli.grade_no_input")
     palette, refs, traits = _grade_inputs(args, out.lang)
-    limit = grade.PASS_SCORE
+    limit = orders._discard_config(args.project)[1] if args.project else orders.DISCARD_BELOW
     results = [grade.grade(i, palette, refs, traits) for i in args.images]
     calibrating = bool(args.approved or args.discarded)
     if not calibrating:
@@ -918,7 +918,10 @@ def _grade(args, out: _Out) -> None:
     if args.approved and args.discarded:
         report["separates"] = report["approved"]["ok"] and report["discarded"]["ok"]
         if not out.as_json:
-            out.line("cli.out.grade_separates_yes" if report["separates"] else "cli.out.grade_separates_no")
+            if report["approved"]["min"] is None and report["discarded"]["min"] is None:
+                out.line("cli.out.grade_separates_no_data")
+            else:
+                out.line("cli.out.grade_separates_yes" if report["separates"] else "cli.out.grade_separates_no")
     if out.as_json:
         out.data(report)
 

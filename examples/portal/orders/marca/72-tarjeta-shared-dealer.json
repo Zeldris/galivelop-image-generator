@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/72-tarjeta-shared-dealer",
+  "profile": "portada",
+  "seed": 7201,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/72-tarjeta-shared-dealer-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea, exactly where they are sketched in the source image, same place and size, drawn with the same burin: on the right, a short wooden pier on thin posts, and on it one small pilot lighthouse, a plain tapered off-white tower with a crisp ink grey outline, a small lantern room and a pointed roof. One flat band of blue #4391d7 crosses the tower, and from the roof rises a thin pole with one little triangular pennant, flat blue #4391d7. To the left of the pier float two small round off-white ball buoys, joined by one thin ink grey rope sagging on the water between them. Halfway along the rope floats one small corked glass bottle lying on its side, a rolled blank paper inside, travelling from one buoy to the other. Flat inks with hard edges: no gradient, no blur. No light beam, no glow. The water under them stays light. The left third and the lower third are only calm engraved water. No boat, no person, no second lighthouse, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, blue #4391d7 on the tower band and the pennant only."
+}

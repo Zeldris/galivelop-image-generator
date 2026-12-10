@@ -21,6 +21,7 @@ import signal
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -672,7 +673,15 @@ def Browser(command=None, lang=None):
         if not found:
             raise CdpError("no browser")
         kind, command = found
-    return (BidiBrowser if kind == "firefox" else CdpBrowser)(command, lang)
+    launch = BidiBrowser if kind == "firefox" else CdpBrowser
+    try:
+        return launch(command, lang)
+    except CdpError as e:
+        # now and then the browser exits while starting (seen with the whole suite): one more try, said out loud
+        if not str(e).startswith("the browser exited"):
+            raise
+        print("warning: %s during startup; retrying once" % e, file=sys.stderr)
+        return launch(command, lang)
 
 
 def _browser_call(page, method, params):

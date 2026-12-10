@@ -9,6 +9,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-10
+
+### Changed
+
+- The default README is now English (`README.md`); the Spanish one is `README.es.md` and `README.en.md` no longer
+  exists. GitHub release notes put the English sections first.
+
+### Fixed
+
+- The serverless test UI (`gimg/ui/mock/api-mock.js`) mirrors grading and discards: grades consistent with their traits and carrying `sheetVersion`, a brand order with batches and `scoreFailed`, `POST discard-proposal`, `discardedAt` on discard and `auto-discard`.
+- The worker no longer grades drafts: no grade, no batch stop, no failure and no automatic discard.
+- An attempt's grade stores in `sheetVersion` the version of the brand sheet it was really graded with.
+- `gimg grade --approved … --discarded …` calibrates with the project's `brand.discardBelow` and, with no grades to
+  compare, says «no data» instead of giving a result.
+- `brand.discardBelow` accepts 1 to 9 (the grade that stops a batch): a higher value makes the project configuration
+  invalid (`project.config_invalid`, reported by `gimg doctor`) instead of being accepted; it used to allow up to 10.
+- `gimg grade --ref` with a missing reference says it cannot be read (`measure.unreadable`).
+- A discard reason by grade (`{trait: score}`) requires a finite numeric grade.
+- Restoring a discarded attempt removes the temporary composition left in `discarded/`.
+- The proposed discard can be read and applied per batch (`GET …/discard-proposal?batch=` and `POST` with `{batch}`).
+- Measuring also retries reading the image size (`base=1` with a zone) if the file is being rewritten.
+- Restoring a discarded attempt whose image is in neither folder gives a clear error (`order.file_missing`, 409) and
+  leaves the attempt unchanged.
+- UI: each batch with proposed attempts has its own «Discard the N», which discards only that batch; «None are good» is
+  no longer offered in a batch failed by grade; the discards section and its cards have their own styles.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added
@@ -20,8 +46,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The worker grades every attempt of a brand order when it finishes (raw image, palette and acceptance of the project) and
   stores `score` (`value`, breakdown, `unmeasured`, `sheetVersion`) on the attempt; a grade of 9 or more stops the rest
   of its batch. Best effort: a grading failure is printed and never fails the entry.
-- Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back, and the
-  grade, reason and note stay). With a calibrated grade (`brand.gradeCalibrated`; otherwise it is only informative), a
+- Discarding an attempt moves its image and raw to `discarded/` (recoverable: marking it again moves them back; the
+  grade and note stay, the discard reason is removed). With a calibrated grade (`brand.gradeCalibrated`; otherwise it is only informative), a
   batch with no attempt reaching 5 adds one failure to the order (once per batch, reason `score`). The
   proposed discard (`GET`/`POST .../discard-proposal`, attempts graded under `brand.discardBelow`, 7 by default) works
   without calibration: the person decides.

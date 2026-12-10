@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/66-og-client-center-d",
+  "profile": "social",
+  "seed": 6603,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/66-og-client-center-colocado-q1670.png",
+  "strength": 0.65,
+  "prompt": "A bold woodcut-style engraving of the open sea from the source image, same composition, full bleed: calm water seen from above, drawn with thick clear parallel wave lines in flat cerulean #0072a8 on pale #e6eef3 paper, a few lines in light blue #1aa6df, only these flat inks and no intermediate tints, no fine hatching, no texture, lines reaching all four edges. On this sea floats one small raft, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a short row of round off-white logs lashed side by side under a thin plank deck, crisp ink grey outlines. On the raft lies one closed logbook, flat, a thick hardbound book with a plain off-white cover and a band of blank page edges, tied shut by one flat ribbon in slate blue #56708C. The cover is blank: no title, no label, no writing, no open page, no loose sheet. At the left end of the raft stands a thin mast with one little triangular pennant, flat slate blue #56708C. Around the raft, two or three thin off-white ripple rings. Flat inks with hard edges: no gradient, no blur. The water under the raft is the same bold wave lines, nothing hanging below the logs. The raft sits on the right; the left third is only calm engraved water. No second book, no oars, no sail, no person, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8, light blue #1aa6df, paper #e6eef3, off-white #fbfcfd, ink grey #13212b, slate blue #56708C on the ribbon and the pennant only."
+}

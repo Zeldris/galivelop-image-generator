@@ -21,6 +21,7 @@
   "logRows": false,
   "protectedBranch": "main",
   "pushToProtected": "pr",
+  "ciOnPush": false,
   "install": [],
   "ciInstall": [
     "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg librsvg2-bin"
@@ -118,5 +119,8 @@
   },
   "checkLockWait": 300,
   "pendingFile": "docs/records/pending.md",
-  "legacyNames": false
+  "legacyNames": false,
+  "gvsd": {
+    "enabled": true
+  }
 }

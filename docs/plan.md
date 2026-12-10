@@ -1364,6 +1364,10 @@ de `contain` se recorta a la imagen); la interfaz mide así la zona y los elemen
 
 En `docs/plan/fm.md` (sacado el 2026-11-18 para no releer el plan entero en cada paso).
 
+## FC en detalle (banco de comprobación de reglas de marca)
+
+En `docs/plan/fc.md` (pedido de la persona, 2026-12-10).
+
 ## Pendiente
 
 - Proponer al flujo (`gw-harvest`) una operación de imagen en `opt-ai/references/log-format.md` (D26).

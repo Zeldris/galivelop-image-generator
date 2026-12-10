@@ -99,9 +99,9 @@
         "discardBelow": {
           "type": "number",
           "minimum": 1,
-          "maximum": 10,
+          "maximum": 9,
           "default": 7,
-          "description": "The proposed discard lists the attempts graded under this (7 by default)."
+          "description": "The proposed discard lists the attempts graded under this (7 by default; 1 to 9, the grade that stops a batch)."
         },
         "troubleshootingMarkdown": {
           "$ref": "#/$defs/relativePath",

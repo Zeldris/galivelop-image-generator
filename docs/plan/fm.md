@@ -99,7 +99,7 @@ que 5». La nota se calibra con lo que ya hay (aprobadas y descartes del Portal)
 | **0.9.0 Nota y descarte** | Investigación y nota del punto 10 en el trabajador; desglose; descarte propuesto y mover a `discarded/` recuperable; `autoDiscard` por proyecto tras calibrar; el contador suma el criterio de nota (tanda sin ningún intento de 5 o más, con la nota calibrada) | El «pasa si» del punto 10 |
 | **0.10.0 Taller, recursos y entrega** | Tira de pasos al taller por tipo de pieza; recursos del proyecto y «Usar como referencia»; editar la hoja desde la interfaz; entrega por carpetas con LEEME y sustituir sin perder; «Recalcular notas» con su backend (aplazado de la 0.9.0, Q-17); nota informativa de lo libre de un proyecto con hoja (aplazada de la 0.9.0; persona, 2026-12-05, Q-20) | Una pieza del Portal entregada en su carpeta sin tocar archivos a mano |
 | **0.11.0 Bandeja** | `gimg agent todo/answer`, API y pestaña Bandeja; F6 la atiende con Ollama después | Una tanda con un juicio pedido y contestado desde la bandeja |
-| **0.12.0 Instalador** | Pedido de la persona del 2026-12-05: instalar la app sin clonar el repo ni usar la terminal, en Linux y la Steam Deck, sobre `instalar.sh` (hoy: lanzador, motor y modelos): descarga desde la release, acceso directo en el menú, actualizar y desinstalar sin perder datos ni modelos. Windows y macOS siguen en F7 (`docs/plan.md`). **Con Freya, como galivelop-ade** (decidido por la persona el 2026-12-05; a esa fecha su instalador, T32, está pendiente y sin código, y la referencia de funciones es la de su hoja de ruta: instalar, actualizar y quitar desde las releases, versión instalada y publicada, marca): instalador gráfico en Rust, compilado y publicado como asset de la release; la app sigue siendo Python solo stdlib (D6) | En una Deck sin el repo: instalar desde la release, abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos (manual, persona) |
+| **0.12.0 Instalador** | Pedido de la persona del 2026-12-05: instalar la app sin clonar el repo ni usar la terminal, en Linux y la Steam Deck, sobre `instalar.sh` (hoy: lanzador, motor y modelos): descarga desde la release, acceso directo en el menú, actualizar y desinstalar sin perder datos ni modelos. Windows y macOS siguen en F7 (`docs/plan.md`). **Con Freya, como galivelop-ade** (decidido por la persona el 2026-12-05; a esa fecha su instalador, T32, está pendiente y sin código, y la referencia de funciones es la de su hoja de ruta: instalar, actualizar y quitar desde las releases, versión instalada y publicada, marca): instalador gráfico en Rust, compilado y publicado como asset de la release; la app sigue siendo Python solo stdlib (D6) Referencia, según la persona (2026-12-10): `galivelop-terminal` ya tiene un instalador acabado y funcional; mirarlo al empezar esta versión. | En una Deck sin el repo: instalar desde la release, abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos (manual, persona) |
 
 ### 0.8.0 en pasos (2026-11-26)
 
@@ -131,6 +131,11 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
    `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
    petición y conserva el primero (confirmar si se quiere).
+   Sumado al barrido (retro de v/0.9.1, R3, 2026-12-10): (a) `orders._fail_whole_batch`, `failures.fail_batch` y
+   «Ninguno vale» saltan los borradores (Q-29 a medias); (b) la «Public API» de `orders.py` cuenta `scoreFailed` y
+   `modify_moving`.
+   **Tarea de 0.10.0 (retro de v/0.9.1, R2, aprobada el 2026-12-10):** `gimg queue list --id N` (repetible): solo las
+   entradas pedidas, también con `--json`.
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 
