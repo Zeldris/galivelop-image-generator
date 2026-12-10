@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.10.0-barrido` (trabajo → PR → `v/0.10.0` → PR → `main`, `AGENTS.md`). `v/0.10.0` sale de `main` `6d1a2c45`. |
-| **Fase / tarea** | 0.10.0 «Taller, recursos y entrega», paso 1 (barrido) de 7: `docs/plan/fm.md`, «0.10.0 en pasos». 0.9.1 cerrada y publicada. |
+| **Fase / tarea** | 0.10.0 «Taller, recursos y entrega», paso 1 (barrido) de 7 hecho y fusionado en `claude/0.10.0-barrido`; falta su revisión y el PR a `v/0.10.0`. Plan: `docs/plan/fm.md`, «0.10.0 en pasos». |
 | **Último punto estable** | `main` en `6d1a2c45` (PR #43), release `v0.9.1`. |
-| **Siguiente paso** | 0.10.0 paso 1: `gimg queue list --id N` (R2), R3 (a)(b) y limpiar `piece`/`subject`/`cleanZone`/`sheetVersion` al pasar a libre; PR a `v/0.10.0`; luego paso 2 (entrega). La persona calibra la nota en su máquina. La fila 74 (OG en oro) va en la ronda final. |
+| **Siguiente paso** | `/code-review` del paso 1 contra `v/0.10.0`, arreglos y PR; luego paso 2 (entrega). Preguntas abiertas a la persona: (1) un pedido ya libre conserva su primer prompt, ¿así?; (2) «Ninguno vale» sobre borradores descarta sin contar, ¿vale? (recomendado sí a ambas). La persona calibra la nota en su máquina. La fila 74 (OG en oro) va en la ronda final. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
 | **Buzón gvsd** | Aceptadas abiertas: P-gqhy1q (fila 73 hecha; la 74, OG en oro, usa GPU), P-v6t8a8, P-9b9n0p, Q-38 b. P-wr20vm entregada (`25f494c`, 2026-12-10). La nota de `gimg grade` no mide bien «cumplir la marca» (`docs/records/piloto-medidas-marca.md`): tarea FC (`docs/plan/fc.md`). Orden aprobado por la persona (2026-12-10): 0.9.1, 0.10.0, FC.1-FC.3 (versión propia), 0.11.0, ronda sobre lo generado y generar solo lo que falte; 0.12.0 y F5-F7 después. Cola del motor en pausa, sin encolar. |
 | **Tarea en curso · `portal-marca`** | Fusionada en `hojas-repos`; sus imágenes del Portal están completas en `piloto/portal-marca/portal-web-final/portal/` (LEEME; raíz = aprobado, `svg/`, `aprobadas/`, `pendiente/`, `descartes/`). Historia de rondas, intentos aprobados y reglas en «Hecho». Falta: la sesión del Portal aplica `docs/proposals/portal/entrega-marca-2026-11-12.md`. Siguiente: nada aquí; seguir por la fila de `hojas-repos`. |
