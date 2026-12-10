@@ -258,7 +258,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - «Aprobar sin elegir» en la tarjeta (ni elegida, ni descartada, ni borrador, ni sin componer; el servidor no pide
     umbral): la copia a aprobadas/ sin cambiar la raíz.
   - En Pedidos (`project-view.js`): columna de entrega («entregada · 2 aprobadas · 1 pendiente») y filtros nuevos
-    «pendientes de juicio» y «en troubleshooting».
+    «pendientes de juicio» (algo suyo en `pendiente/`) y «en troubleshooting» (contador de fallos en el límite). Solo en
+    proyectos con hoja; sin entregar, la columna dice «sin entregar», y los recuentos a cero no se escriben.
 - **Estados:** *sin entregar*; *entregada*; *destino no escribible o fuera de la raíz* (error de la API con la ruta,
   D25/D40); *la raíz ya tiene un archivo que gimg no puso*: bloqueado hasta confirmar, como `brand.exists` en el taller.
 - **Mando:** la confirmación de sustituir tiene el foco inicial en «Cancelar».

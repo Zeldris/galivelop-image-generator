@@ -14,7 +14,7 @@ const projects = {
   [PROJECT]: {
     name: PROJECT, root: '/home/deck/Desarrollos/galivelop-image-generator',
     config: {
-      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'] }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
+      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'], sheet: 'marca.json' }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
       profiles: {
         og: { width: 1280, height: 640, steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', targetWidth: 1200, targetHeight: 630, draft: { scale: 0.5, steps: 4 },
           style: 'dark abyssal blue background, violet luminous filaments, calm, no text', compose: { template: 'plantillas/og.svg', fields: ['title1', 'title2', 'subtitle', 'subtitle2'], logo: 'logos/b-lockup.svg', fonts: ['Sora', 'Inter'], fit: 'cover' } },
@@ -168,6 +168,10 @@ function deliveryOf(p, o) {
     paths: { root: base, approved: `${base}/aprobadas`, pending: `${base}/pendiente`, discards: `${base}/descartes`, svg: `${base}/svg` },
   };
 }
+function deliveryCounts(p, o) {   // delivery_folders.add_counts
+  const d = deliveryOf(p, o);
+  return { delivered: o.chosen !== null, approved: d.approved.length, pending: d.pending.length };
+}
 function foreignFile(p, order, body) {
   if (p !== PROJECT || !order.foreign) return null;
   const path = `${deliveryBase(p)}/${deliveredName(order)}.png`;
@@ -310,7 +314,7 @@ export async function transport(method, url, body) {
       if (!r3) {
         const prof = u.searchParams.get('profile'); const chosen = u.searchParams.get('chosen');
         if (chosen !== null && chosen !== '' && chosen !== 'true' && chosen !== 'false') return err(400, 'api.bad_param', `Parámetro «chosen» no válido: ${chosen}`, { name: 'chosen' });
-        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))));   // como el servicio: los pedidos enteros, con sus intentos
+        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))).map((o) => (r1 === PROJECT ? { ...o, delivery: deliveryCounts(r1, o) } : o)));   // como el servicio: los pedidos enteros, con sus intentos
       }
       const order = findOrder(r1, r3, r4);
       if (!order) return err(404, 'order.not_found', `No hay pedido «${r4}» con el perfil «${r3}»`, { key: r4, profile: r3 });

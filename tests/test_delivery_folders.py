@@ -331,6 +331,24 @@ class Api(WriteBase):
                          ("uploads/images/a-banner.png", "uploads/images/aprobadas"))
         self.assertIn("a-banner.png", self.ok("GET", url + "/delivery/readme")["text"])
 
+    def test_the_list_counts_the_delivery_of_each_order_and_survives_a_broken_manifest(self):
+        for key in ("a", "b"):
+            self.ok("POST", self.orders_url(), {"key": key, "profile": "banner", "prompt": "a cat", "count": 2}, 201)
+        self.cli("work")
+        url = "/api/projects/%s/orders/banner/a" % NAME
+        first, second = [a["id"] for a in self.ok("GET", url)["attempts"]]
+        self.ok("POST", url + "/choose", {"attempt": first})
+        self.ok("POST", url + "/attempts/%d/approve" % second)
+        got = {o["key"]: o["delivery"] for o in self.ok("GET", self.orders_url())}
+        self.assertEqual(got, {"a": {"delivered": True, "approved": 1, "pending": 0},
+                               "b": {"delivered": False, "approved": 0, "pending": 0}})
+        manifest = self.root / json.loads((self.root / "galivelop-images.json").read_text()).get(
+            "manifest", "galivelop-images.manifest.json")
+        self.assertTrue(manifest.is_file(), manifest)
+        manifest.write_text("{")
+        got = self.ok("GET", self.orders_url())
+        self.assertEqual([(o["key"], "delivery" in o) for o in got], [("a", False), ("b", False)])
+
 
 if __name__ == "__main__":
     unittest.main()

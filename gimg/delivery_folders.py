@@ -9,7 +9,8 @@ The manifest records in ``files`` every file gimg put in a delivery folder, with
 or no longer has that hash, is foreign (``delivery.foreign_file``) and is never overwritten nor deleted without `force`,
 which keeps a copy of it first.
 
-Callers hold the delivery lock of the project. Public API: `enabled`, `base_dir`, `plan`, `adopt`, `apply`, `view`, `readme`.
+Callers hold the delivery lock of the project. Public API: `enabled`, `base_dir`, `plan`, `adopt`, `apply`, `view`,
+`add_counts`, `readme`.
 """
 from __future__ import annotations
 
@@ -396,6 +397,29 @@ def apply(planned: dict, manifest, data: dict) -> None:
         raise
 
 
+def _unrecorded(root, order: dict, data: dict) -> str | None:
+    """The chosen file delivered by 0.9.x or before the project had a sheet: only ``images`` knows it."""
+    rel = data["images"].get(order["key"], {}).get(order["profile"], {}).get("file")
+    return rel if rel and rel not in data.get("files", {}) and paths.inside(root, rel).is_file() else None
+
+
+def add_counts(project: dict, records: list, data: dict) -> None:
+    """Adds ``delivery: {delivered, approved, pending}`` to each listed order, from one manifest `data` and without reading
+    the sheet. An order whose recorded paths cannot be looked at goes without it."""
+    root = projects.Path(project["root"])
+    mine = {}
+    for rel, r in data.get("files", {}).items():
+        mine.setdefault((r.get("key"), r.get("profile")), []).append((rel, r.get("where")))
+    for order in records:
+        try:
+            there = [where for rel, where in mine.get((order["key"], order["profile"]), [])
+                     if paths.inside(root, rel).is_file()]
+            order["delivery"] = {"delivered": ROOT in there or _unrecorded(root, order, data) is not None,
+                                 "approved": there.count(APPROVED), "pending": there.count(PENDING)}
+        except GimgError:
+            pass
+
+
 def view(project: dict, order: dict, data: dict) -> dict:
     """What is delivered of `order`: paths relative to the project root."""
     base = base_dir(project, order)
@@ -410,12 +434,7 @@ def view(project: dict, order: dict, data: dict) -> dict:
     def folder(name):
         return posixpath.normpath(posixpath.join(base, name))
 
-    chosen = next(iter(where(ROOT)), None)
-    if chosen is None:  # delivered by 0.9.x or before the project had a sheet: only `images` knows the file
-        rel = data["images"].get(order["key"], {}).get(order["profile"], {}).get("file")
-        if rel and rel not in data.get("files", {}) and paths.inside(root, rel).is_file():
-            chosen = rel
-
+    chosen = next(iter(where(ROOT)), None) or _unrecorded(root, order, data)
     return {"root": chosen, "approved": where(APPROVED), "pending": where(PENDING),
             "discards": len(where(DISCARDS)), "svg": [],
             "paths": {"root": base, "approved": folder(APPROVED), "pending": folder(PENDING),

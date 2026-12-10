@@ -2049,6 +2049,51 @@ class BrandDiscards(OrderPages):
 
 
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryList(OrderPages):
+    """0.10.0 §2.8: the delivery column and the two filters of the orders list of a project with a brand sheet."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/l1", "portada/l2", "portada/l3"):
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        from gimg import delivery, failures
+        config = cls.root / "galivelop-images.json"
+        cfg = json.loads(config.read_text(encoding="utf-8"))
+        cfg["brand"].update(gradeCalibrated=True, failureLimit=1)
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+
+        def ids(key):
+            return [a["id"] for a in orders.get(PROJECT, key, PROFILE)["attempts"]]
+        delivery.choose(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[0])
+        delivery.approve(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[1])
+        orders.set_score(PROJECT, "portada/l2", PROFILE, ids("portada/l2")[0], {"value": 8.5, "traits": [], "unmeasured": []})
+        delivery.sync(PROJECT, "portada/l2", PROFILE)
+        score = {"value": 2.0, "traits": [], "unmeasured": []}
+        orders.set_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score)
+        if not failures.fail_on_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score):
+            raise AssertionError("the grade did not count as a failure")
+
+    def keys(self, state, expected):
+        self.js("(() => { const s = document.getElementById('f-state'); s.value = '%s'; "
+                "s.dispatchEvent(new Event('change')); })()" % state)
+        self.page.wait("[...document.querySelectorAll('.order-row .key')].map(k => k.textContent).join() === '%s'" % expected)
+
+    def test_rows_say_their_delivery_and_filter_by_judgement_and_troubleshooting(self):
+        self.open("/p/tarkor/pedidos", "document.querySelectorAll('.order-row').length === 3")
+        cells = self.js("[...document.querySelectorAll('.order-row')].map(r => r.querySelector('.key').textContent + '=' + "
+                        "r.querySelector('[data-col=delivery]').textContent).sort()")
+        self.assertEqual(cells, ["portada/l1=entregada · 1 aprobada", "portada/l2=sin entregar · 1 pendiente",
+                                 "portada/l3=sin entregar"])
+        self.keys("judge", "portada/l2")
+        self.keys("blocked", "portada/l3")
+        self.no_problems()
+
+
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 

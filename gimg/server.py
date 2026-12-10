@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, orders, paths, projects, queue
+from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, delivery_folders, doctor, failures, i18n, measure, models, orders, paths, projects, queue
 from .errors import GimgError
 
 API_VERSION = 1
@@ -452,7 +452,22 @@ def orders_list(req):
     profile = (req.query.get("profile") or [None])[0] or None
     if profile is not None:
         _config_profile(projects.get(name)["config"], profile)
-    return orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    found = orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    _delivery_counts(name, found)
+    return found
+
+
+def _delivery_counts(name: str, found: list) -> None:
+    """The delivery column of a project with a brand sheet: one manifest read for the whole list. A broken manifest must
+    not hide the list."""
+    project = projects.get(name)
+    if not delivery_folders.enabled(project):
+        return
+    try:
+        data = delivery._read_manifest(delivery._manifest_path(projects.Path(project["root"]), project["config"]))
+    except GimgError:
+        return
+    delivery_folders.add_counts(project, found, data)
 
 
 def _delivered_to(project: str, key: str, profile: str, chosen) -> str | None:
