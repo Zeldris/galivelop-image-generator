@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The default README is now English (`README.md`); the Spanish one is `README.es.md` and `README.en.md` no longer
+  exists. GitHub release notes put the English sections first.
+
 ### Fixed
 
 - The serverless test UI (`gimg/ui/mock/api-mock.js`) mirrors grading and discards: grades consistent with their traits and carrying `sheetVersion`, a brand order with batches and `scoreFailed`, `POST discard-proposal`, `discardedAt` on discard and `auto-discard`.

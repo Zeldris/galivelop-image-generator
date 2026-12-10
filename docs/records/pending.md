@@ -118,3 +118,10 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
   crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.
 - **P-bktr0n** (Portal, 2026-12-08, aceptada Q-40): filas 65-72 (portadas, OG e iconos de Client Center y Client Catcher; icono y tarjeta de Share Dealer). Pendiente.
+- **Leves de la fase 1 del PR de cierre 0.9.1 (2026-12-10):** (1) del repo del flujo, por enviar: `merge-branch.sh`,
+  `reviewed.sh` y `merge-main.py` eligen el idioma por `docs.primary` y no aceptan o no escriben `Next:`; el cambio de
+  `commit-message.py` hecho aquí se perdería al actualizar el flujo. (2) `docs.primary` frente a README: `README.en.md`
+  citado en `.claude/gw/gw-opt-tokens.md` y `docs/marcas/galivelop-image-generator/hoja.md`; el docstring de
+  `releases.py` aún dice «(es y en)». (3) El corte 9 / 8,5 de `lecciones-nota-portal.md` no dice de qué nota habla y no
+  está en `nota-marca-autoaprobacion.md` ni en `gvig-portal`. (4) Estados viejos: P-bktr0n, P-pjh5mp y P-f74xyc en este
+  archivo, `cola-portal-2026-12-08.md` y Q-42 abierta con 68/69 ya aprobadas.
