@@ -9,7 +9,7 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.10.0-notas` (de `v/0.10.0` con el PR #45; trabajo → PR → `v/0.10.0` → PR → `main`, `AGENTS.md`). La carpeta principal está en esta rama. |
-| **Fase / tarea** | 0.10.0 «Taller, recursos y entrega»: pasos 1 (PR #44) y 2 (PR #45, CI verde) en `v/0.10.0`. Paso 3 (notas, backend) en curso: nota informativa de lo libre (Q-20) y después recalcular (Q-17). Plan: `docs/plan/fm.md`, «0.10.0 en pasos». |
+| **Fase / tarea** | 0.10.0 «Taller, recursos y entrega»: pasos 1 (PR #44) y 2 (PR #45, CI verde) en `v/0.10.0`. Paso 3 (notas, backend) en curso: nota informativa de lo libre (Q-20) hecha y revisada (`2d070640`); falta recalcular (Q-17). Plan: `docs/plan/fm.md`, «0.10.0 en pasos». |
 | **Último punto estable** | `v/0.10.0` con el PR #45; `main` en `6d1a2c45` (PR #43), release `v0.9.1`. |
 | **Siguiente paso** | Cerrar el paso 3 (notas, backend), su revisión y su PR a `v/0.10.0`; luego paso 4 (interfaz). Leves de la revisión del paso 2 en `docs/records/pending.md`. El umbral de `pendiente/` es `brand.discardBelow` (7): a confirmar con la persona. La persona calibra la nota en su máquina. La fila 74 (OG en oro) va en la ronda final. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
