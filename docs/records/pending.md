@@ -39,7 +39,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
   persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
   separa solo avisa; versión de la medida guardada con cada nota.
-- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** recalcular la nota («Calcular»/«Recalcular»), juicio
+- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** juicio
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
@@ -142,3 +142,9 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 4, leve de la revisión: `gimg/server.py` ~L475 (anterior): `order_show` se traga el error de `delivery.status` (manifiesto corrupto, carpeta fuera de la raíz) y la interfaz no muestra ninguno.
 - 0.10.0 paso 4, leve de la revisión: `locales/es.json`/`en.json` `ui.project.delivery.pending` sin plural («2 pendiente»).
 - 0.10.0 paso 4, leve de la revisión: `project-view.js` ~L64: con el manifiesto roto, el filtro «Pendientes de juicio» sale vacío sin decir por qué.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` pierde el foco de teclado al recalcular (aviso y tarjeta).
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` recrea las regiones `status`/`alert` del aviso de recálculo en cada recarga.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` deja el aviso de fallidas/ocupado cuando ya no es cierto.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` ~L129: con la hoja rota (`brandsheet.*`) no avisa de nada.
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L122: el ocupado de un solo intento usa el texto del recálculo en bloque.
+- 0.10.0 paso 4, leve de la revisión: `api-mock.js`: `regrade` nunca da `failed` ni `api.heavy_busy`, y no hay notas caducadas sembradas.

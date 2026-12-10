@@ -41,9 +41,10 @@ export function paletteInScore(attempt) {
 
 const isStale = (ctx, s) => Boolean(s.sheetVersion && ctx.sheet && ctx.sheet.version && s.sheetVersion !== ctx.sheet.version);
 
-const isBrandAttempt = (ctx, a) => (a.mode || (ctx.order && ctx.order.mode)) === 'brand';
+/** Como `orders.informative`: sin `mode` el intento es libre, sea cual sea el del pedido. */
+const isBrandAttempt = (a) => a.mode === 'brand';
 /** Con nota posible: de marca, o libre de un proyecto con hoja (sin ella, `grade.not_gradable`); nunca un borrador. */
-const gradable = (ctx, a) => !a.draft && (isBrandAttempt(ctx, a) || Boolean(ctx.brand && ctx.brand.sheet));
+const gradable = (ctx, a) => !a.draft && (isBrandAttempt(a) || Boolean(ctx.brand && ctx.brand.sheet));
 
 /** Rótulo de un rasgo medido de la nota (el propio id si no se conoce). */
 export function traitName(id) {
@@ -61,7 +62,7 @@ export function traitName(id) {
 export function scoreChip(ctx, attempt) {
   const s = scoreOf(attempt);
   if (!s) {
-    return isBrandAttempt(ctx, attempt) || gradable(ctx, attempt) ? h('span.chip', { title: t('ui.score.noneHint'), data: { slot: 'score-chip', level: 'none' } }, t('ui.score.none')) : null;
+    return isBrandAttempt(attempt) || gradable(ctx, attempt) ? h('span.chip', { title: t('ui.score.noneHint'), data: { slot: 'score-chip', level: 'none' } }, t('ui.score.none')) : null;
   }
   const value = number(s.value);
   const chip = h('span.chip', { data: { slot: 'score-chip', level: 'pending' } }, t('ui.score.chip', { score: value, word: '…' }));
@@ -75,7 +76,7 @@ export function scoreChip(ctx, attempt) {
     say('stale', t('ui.score.word.stale'), '', t('ui.score.staleHint'));
     return chip;
   }
-  if (!isBrandAttempt(ctx, attempt)) {
+  if (!isBrandAttempt(attempt)) {
     say('info', t('ui.score.word.info'), '', t('ui.score.infoHint'));
     return chip;
   }

@@ -1946,6 +1946,22 @@ class FreeScores(OrderPages):
                          ["info", "info"])
         self.no_problems()
 
+    def test_an_attempt_without_mode_stays_informative_in_a_brand_order(self):
+        def mode(value):
+            orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.update(mode=value))
+
+        def old_attempts(order):
+            for attempt in order["attempts"]:
+                attempt.pop("mode", None)
+
+        before = orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.get("mode"))
+        self.addCleanup(mode, before)
+        mode("brand")
+        orders._modify(PROJECT, self.KEY, PROFILE, old_attempts)
+        self.open_free()
+        self.assertEqual(self.js(self.chip(2) + ".dataset.level"), "info")
+        self.no_problems()
+
     def test_stale_grades_of_the_order_say_busy_then_failures_then_are_recalculated(self):
         self.open_free()
         notice = "document.querySelector('[data-slot=regrade]')"
