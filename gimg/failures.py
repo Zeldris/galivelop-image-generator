@@ -171,7 +171,8 @@ def _blocked_by_its_batch(project: str, order: dict, entry: dict) -> bool:
 
 def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
     """"Ninguno vale": the batch failed. Discards its attempts, marks the batch ``failed`` with the `reason` (``{trait, text?}``,
-    ``order.reason_invalid``) and counts one failure. Returns ``{failures, troubleshooting}``. Errors: ``order.not_brand``,
+    ``order.reason_invalid``) and counts one failure. A batch of drafts is only discarded: drafts are never a failure
+    (Q-29). Returns ``{failures, troubleshooting}``. Errors: ``order.not_brand``,
     ``order.batch_unknown``, ``order.batch_failed`` (already counted), ``order.discard_chosen``."""
     reason = orders.check_reason(project, reason, required=True)
 
@@ -188,8 +189,9 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
             raise GimgError("order.discard_chosen", attempt=order["chosen"])
         for item in mine:
             orders.set_state(project, key, profile, item, "discarded")
-        found[0].update(failed=True, reason=dict(reason))
-        orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
+        if not (mine and all(a.get("draft") is True for a in mine)):
+            found[0].update(failed=True, reason=dict(reason))
+            orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
         return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}
 
     def touched(order):

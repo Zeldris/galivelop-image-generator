@@ -193,6 +193,19 @@ class FullCycleTests(CliBase):
         self.assertIn("boom", failed[0]["errorText"])
 
 
+class QueueListTests(CliBase):
+    def test_id_lists_only_the_requested_entries(self):
+        self.ok("project", "add", str(self.root))
+        self.ok("order", "submit", "example-world", str(self.order_file))  # entries 1 and 2
+        self.assertEqual([e["id"] for e in self.js("queue", "list", "--id", "2")], [2])
+        self.assertEqual([e["id"] for e in self.js("queue", "list", "--id", "2", "--id", "1")], [1, 2])
+        self.assertEqual(self.js("queue", "list", "--id", "99"), [])
+        self.assertEqual(self.js("queue", "list", "--id", "1", "--state", "done"), [])
+        text = self.ok("queue", "list", "--id", "2")
+        self.assertIn("#2 queued", text)
+        self.assertNotIn("#1 queued", text)
+
+
 class FailureTests(CliBase):
     def test_unknown_project(self):
         self.fails("order", "list", "nope", message='no registered project is named "nope"')

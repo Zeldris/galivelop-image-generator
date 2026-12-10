@@ -263,7 +263,8 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--force", "cli.arg.export_force", action="store_true"))
 
     g = group(top, "queue", "cli.cmd.queue")
-    leaf(g, "list", "cli.cmd.queue_list", opt("--state", "cli.arg.queue_state", choices=queue.STATES))
+    leaf(g, "list", "cli.cmd.queue_list", opt("--state", "cli.arg.queue_state", choices=queue.STATES),
+         opt("--id", "cli.arg.queue_id", type=int, action="append", metavar="N"))
     leaf(g, "cancel", "cli.cmd.queue_cancel", arg("entry", "cli.arg.entry", type=int, nargs="?", default=None),
          opt("--batch", "cli.arg.queue_batch", type=int, metavar="ID"))
     leaf(g, "move", "cli.cmd.queue_move", arg("words", "cli.arg.queue_move_words", nargs="+", metavar="[ENTRY] TO"),
@@ -949,7 +950,10 @@ def _order(args, sub, out: _Out) -> None:
             out.data(res)
         else:
             f = res["failures"]
-            out.line("cli.out.batch_failed", id=args.batch, count=f["count"], limit=f["limit"])
+            batches = orders.get(args.project, args.key, args.profile).get("batches", ())
+            failed = any(b["id"] == args.batch and b.get("failed") for b in batches)  # a batch of drafts never is
+            out.line("cli.out.batch_failed" if failed else "cli.out.batch_drafts_discarded", id=args.batch,
+                     count=f["count"], limit=f["limit"])
             state = res["troubleshooting"]["state"]
             if state != "open":
                 out.line("cli.out.troubleshoot_extended" if state == "extended" else "cli.out.order_blocked",
@@ -1089,6 +1093,8 @@ def _queue(args, sub, out: _Out) -> None:
                 _autostart(out)
     elif sub == "list":
         entries = queue.list_entries(None if args.state is None else [args.state])
+        if args.id is not None:
+            entries = [e for e in entries if e["id"] in args.id]
         if queue.is_paused() and not out.as_json:
             out.line("cli.out.queue_paused_note")
         if out.as_json:

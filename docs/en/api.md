@@ -229,6 +229,7 @@ engine or a cancellation does not. The counter is per order and reaches its limi
 order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
+A batch of drafts is only discarded: it is not marked `failed` and adds no failure, nor does discarding its attempts one by one.
 Failure by grade: only with `brand.gradeCalibrated: true` (uncalibrated, a low grade is informative), an attempt graded under 5 adds one failure if no attempt of its batch reaches 5 (once per batch, reason `score`); an attempt of 5 or more that comes later in the batch takes it back and puts the counter to zero. Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`) and, when that failure is the one reaching the limit, they are still generated.
 
 ```sh
@@ -468,7 +469,8 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 The queue: each entry with `progress`, `errorText`, `held: "troubleshooting"` (a `queued` entry of a brand order in troubleshooting: the
 worker does not start it until it is resolved or cancelled; an entry of an `extended` batch is not held) and `estimateMs` where applicable (without the preview path). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. The response carries the header
-`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list.
+`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list. On the CLI, `gimg queue list [--state S] [--id N]`
+(`--id` repeatable: only those entries, also with `--json`; the API has no such filter).
 
 ```sh
 curl -s "$B/api/queue?state=running"
