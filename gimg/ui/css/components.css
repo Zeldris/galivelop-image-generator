@@ -252,6 +252,8 @@ dialog.readme pre { max-height: 60vh; overflow: auto; font-family: var(--font-mo
 /* Pedido de marca: estado en la cabecera y secciones por tanda (0.8.0) */
 .order-status { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
 .order-status .notice { flex: 1 1 100%; }
+.next-steps { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
+.next-steps li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 22em; }
 .gallery .batch-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .gallery .batch-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 
