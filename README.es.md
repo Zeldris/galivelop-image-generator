@@ -135,7 +135,7 @@ python3 -m gimg choose mi-proyecto fauna/red-howler banner 1   # entrega el PNG 
 python3 -m gimg undo mi-proyecto fauna/red-howler banner       # vuelve a la elegida anterior (o a ninguna)
 python3 -m gimg attempt new mi-proyecto fauna/red-howler banner --count 2 --steps 8   # más intentos
 python3 -m gimg order list mi-proyecto --unchosen
-python3 -m gimg queue list                            # estado de la cola, con los errores
+python3 -m gimg queue list                            # estado de la cola, con los errores (--id N: solo esa entrada, repetible)
 python3 -m gimg queue cancel 3                        # --batch ID cancela la tanda entera
 python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: la tanda entera)
 python3 -m gimg queue pause                           # y queue resume; queue clear [--project P] vacía lo que espera

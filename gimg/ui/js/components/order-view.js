@@ -357,9 +357,9 @@ export async function orderView(host, route) {
       if (sec.id !== null) {
         const head = { id: sec.id, rec: sec.rec, n: sec.n, attempts: sec.attempts, pending: sec.loose.filter((e) => PENDING.includes(e.state)).length };
         // «Ninguno vale»: solo en una tanda de un pedido de marca ya terminada (con intentos, sin entradas en la cola), aún no fallada
-        // (ni a mano, `failed`, ni por nota, `scoreFailed`) y sin la elegida (el servidor da `order.discard_chosen`)
+        // (ni a mano, `failed`, ni por nota, `scoreFailed`), que no sea de borradores (Q-29) y sin la elegida (el servidor da `order.discard_chosen`)
         const canFail = isBrand(order) && !isBlocked(order) && sec.rec && !sec.rec.failed && !sec.rec.scoreFailed && !head.pending && sec.attempts.length > 0
-          && !sec.attempts.some((a) => a.id === order.chosen);
+          && !sec.attempts.every((a) => a.draft) && !sec.attempts.some((a) => a.id === order.chosen);
         head.actions = canFail ? [h('button.btn.btn-danger', { type: 'button', data: { slot: 'batch-fail' }, onclick: (ev) => ctx.actions.failBatch(sec.id, ev.currentTarget) }, t('ui.batch.noneOk'))] : [];
         // descarte propuesto (§2.4): cuántos de la tanda están bajo el umbral y «Descartar los N» de esa tanda (el servidor
         // descarta solo los propuestos de la tanda que se le manda)

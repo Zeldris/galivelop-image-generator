@@ -1389,6 +1389,11 @@ class DiscardsUi(unittest.TestCase):
         self.assertIn("!sec.rec.failed", can_fail)
         self.assertIn("!sec.rec.scoreFailed", can_fail)
 
+    def test_none_ok_is_not_offered_in_a_batch_of_drafts(self):
+        view = read(UI / "js" / "components" / "order-view.js")
+        can_fail = view[view.index("const canFail = "):view.index("head.actions = canFail")]
+        self.assertIn("!sec.attempts.every((a) => a.draft)", can_fail)
+
 
 if __name__ == "__main__":
     unittest.main()

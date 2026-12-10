@@ -7,6 +7,7 @@ This module neither enqueues (queue, F1.4) nor delivers (F1.5): `choose` and `un
 new chosen ids so delivery can hook in. Every read-modify-write holds `fsutil.lock` of ``order.json``.
 
 Public API: `submit`, `set_text`, `attempt_specs`, `add_attempt`, `add_derived`, `set_composed`, `attempt_for_entry`, `attempt_image`, `peek`, `check_reason`, `add_failure`, `reset_failures`,
+`count_batch_failure` (a batch already counted by grade, ``scoreFailed``, is not counted again), `set_state`, `modify_moving`,
 `raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
 """
 from __future__ import annotations
@@ -276,7 +277,7 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
         "mode": order.get("mode", "free"),
     }
     brand = fields["mode"] == "brand"
-    for name in ("piece", "subject", "cleanZone", "sheetVersion"):  # only brand orders carry them
+    for name in _BRAND_ONLY:
         if brand and name in order:
             fields[name] = order[name]
     if _neg(order.get("negative")):
@@ -299,7 +300,7 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
         if "subject" in record and record["subject"] != fields.get("subject"):
             reset_failures(record)
         record.update(fields)
-        for name in ("piece", "subject", "cleanZone", "sheetVersion"):
+        for name in _BRAND_ONLY:
             if not brand or name not in fields:  # a resubmission drops what the new order does not carry
                 record.pop(name, None)
         if not _neg(order.get("negative")):  # only orders with a negative carry the key, so stored orders keep their shape
@@ -442,6 +443,7 @@ def build_specs(order: dict, profile_cfg: dict, count: int = 1, *, seed=None, pr
 
 
 _BRAND_KEYS = ("mode", "piece", "subject", "cleanZone")
+_BRAND_ONLY = ("piece", "subject", "cleanZone", "sheetVersion")  # what only a brand order carries
 
 
 def _sheet(project: str) -> dict:
@@ -545,7 +547,8 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     - free order: `subject`, `clean_zone` or ``mode="brand"`` are ``order.not_brand``; nothing changes.
     - brand order: the prompt is assembled again from the stored (or the given) subject and clean zone with the sheet as it
       is now, and linted (``brand.blocked``). A `prompt` is ``order.brand_prompt`` unless ``mode="free"``: then the order
-      becomes free with that prompt and the change goes to ``modeChanges`` (with a subject or clean zone: ``order.mode_conflict``)."""
+      becomes free with that prompt, loses ``piece``, ``subject``, ``cleanZone`` and ``sheetVersion`` (its attempts keep
+      theirs) and the change goes to ``modeChanges`` (with a subject or clean zone: ``order.mode_conflict``)."""
     probe = {"key": "x", "profile": "x", "prompt": "x"}
     for name, value in (("mode", mode), ("subject", subject), ("cleanZone", clean_zone)):
         if value is not None:
@@ -562,8 +565,9 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     if mode == "free":
         if prompt is None or subject is not None or clean_zone is not None:
             raise GimgError("order.mode_conflict", reason="mode free needs a prompt and takes no subject or cleanZone")
-        changes = {"mode": "free", "prompt": prompt}  # `apply_changes` notes the switch in ``modeChanges``
-        return {**order, **changes}, changes, _free_checks(project, prompt)
+        changes = {"mode": "free", "prompt": prompt, **{name: None for name in _BRAND_ONLY}}
+        candidate = {k: v for k, v in {**order, **changes}.items() if v is not None}
+        return candidate, changes, _free_checks(project, prompt)
     if prompt is not None:
         raise GimgError("order.brand_prompt")
     new_subject = order["subject"] if subject is None else subject
@@ -590,7 +594,7 @@ def apply_changes(project: str, key: str, profile: str, changes: dict) -> None:
             raise GimgError("order.not_brand", order=key, profile=profile)
         if changes.get("mode") == "free":
             order.setdefault("modeChanges", []).append({"from": "brand", "to": "free", "at": _now()})
-        if "subject" in changes and changes["subject"] != order.get("subject"):
+        if changes.get("subject") is not None and changes["subject"] != order.get("subject"):
             reset_failures(order)  # a new subject starts the count again
         for name, value in changes.items():
             if value is None:
@@ -1031,8 +1035,8 @@ def _relocate(project: str, key: str, profile: str, item: dict, source: str, tar
 
 def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
     """`item` was discarded by the person: if that leaves its batch with every attempt discarded, the batch is a failure
-    (once, see `count_batch_failure`)."""
-    if order.get("mode") != "brand" or type(item.get("batch")) is not int:
+    (once, see `count_batch_failure`). A batch of drafts never is (Q-29)."""
+    if order.get("mode") != "brand" or type(item.get("batch")) is not int or item.get("draft") is True:
         return
     for record in order.get("batches", ()):
         if record["id"] == item["batch"] and not record.get("failed"):
