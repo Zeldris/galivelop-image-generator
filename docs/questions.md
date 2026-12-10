@@ -375,10 +375,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-42
 - Refs: P-bktr0n
-- Status: open
+- Status: answered
 - Asked: 2026-12-09
 - Question: Catalejo de la 68/69: a) blanco roto grabado con anillas en tinta (como está la base); b) en color latón, con otra base y otro pedido
 - Recommendation: a: el verde queda como único acento y es como está la base
+- Answer: a
+- Answered: 2026-12-10
 
 ## Q-43
 - Refs: P-bktr0n

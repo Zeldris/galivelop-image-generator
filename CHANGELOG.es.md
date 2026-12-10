@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.9.1] - 2026-12-10
+
 ### Cambiado
 
 - El README principal pasa a inglés (`README.md`); el español es `README.es.md` y `README.en.md` deja de existir.

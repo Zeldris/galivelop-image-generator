@@ -9,20 +9,26 @@ dentro del agua; el acento del producto en el sitio del verde alga; **sin texto,
 sin degradados, desenfoques ni esquinas redondeadas. Portadas y tarjeta: perfil `portada` (1344×768 → 1600×900), tercio
 inferior e izquierdo de agua tranquila, más `-mini` 720×405. OG: perfil `social` (1200×630), tercio izquierdo tranquilo.
 Un intento por pedido (semillas 6501, 6601, 6801, 6901, 7201), img2img a 0,55 sobre formas pintadas
-(`bases-cola-portal-2026-12-08.py`, bases en `examples/portal/referencias/`). **Nada está generado.**
+(`bases-cola-portal-2026-12-08.py`, bases en `examples/portal/referencias/`). Al encolar no había nada generado; el pedido está **cerrado** (ver «Cierre»).
+
+## Cierre (2026-12-10)
+
+`P-bktr0n` entregada (`a00ca52`) y cerrada por el Portal; los iconos 67, 70 y 71 se entregaron con `P-v6t8a8`
+(`34aba16`), el 71 redibujado en la rejilla de 67 y 70 (Q-43 b). Archivos e intentos en
+`entregas/portal-productos/LEEME.md`. Lo de abajo es el registro de cómo se encoló.
 
 ## Cola, por orden
 
 | # | Fila | Pieza | Acento | Motivo | Destino en el Portal | Estado |
 |---|---|---|---|---|---|---|
-| 1 | 65 | Client Center, portada + `-mini` | `#56708C` | cuaderno de bitácora cerrado, con su cinta, sobre una balsa de troncos; mástil con banderín; aros en el agua | `src/img/galivelop-client-center/65-portada-client-center.png` | encolada #2020 (`65-portada-client-center`, sin generar) |
-| 2 | 66 | Client Center, OG | `#56708C` | el cuaderno sobre su balsa, a la derecha | `tools/og/fuentes/galivelop-client-center/og-base.png` | encolada #2021 (`66-og-client-center`, sin generar) |
-| 3 | 67 | Client Center, icono SVG | `#56708C` | monograma **GVCE** en dos líneas (GV sobre CE), trazo 12/128, una tinta, sin fondo | `public/productos/galivelop-client-center/icono.svg` | SVG por código, a la persona |
-| 4 | 68 | Client Catcher, portada + `-mini` | `#159A5C` | catalejo apoyado en una boya de bola, apuntando a tres islotes en la parte alta; el del medio, con banderín | `src/img/galivelop-client-catcher/68-portada-client-catcher.png` | encolada #2022 (`68-portada-client-catcher`, sin generar) |
-| 5 | 69 | Client Catcher, OG | `#159A5C` | el catalejo sobre su boya, a la derecha, apuntando al islote del banderín | `tools/og/fuentes/galivelop-client-catcher/og-base.png` | encolada #2023 (`69-og-client-catcher`, sin generar) |
-| 6 | 70 | Client Catcher, icono SVG | `#159A5C` | monograma **GVCC** en dos líneas (GV sobre CC), como el 67 | `public/productos/galivelop-client-catcher/icono.svg` | SVG por código, a la persona |
-| 7 | 71 | Share Dealer, icono SVG | `#4391d7` | monograma **GVSD**: las letras del monograma entregado a GVSDealer (P-f74xyc), sin su cuadrado de fondo y en una tinta | `public/proyectos/galivelop-shared-dealer/icono.svg` | SVG por código, a la persona |
-| 8 | 72 | Share Dealer, tarjeta (1600×900 → 720×405) | `#4391d7` | faro de práctico en un muelle, a la derecha; dos boyas unidas por un cabo y una botella con mensaje entre las dos; banderín y banda del faro en el acento | `src/img/galivelop-shared-dealer/72-tarjeta-shared-dealer.png` | encolada #2024 (`72-tarjeta-shared-dealer`, sin generar) |
+| 1 | 65 | Client Center, portada + `-mini` | `#56708C` | cuaderno de bitácora cerrado, con su cinta, sobre una balsa de troncos; mástil con banderín; aros en el agua | `src/img/galivelop-client-center/65-portada-client-center.png` | entregada: q2030 (65-c) |
+| 2 | 66 | Client Center, OG | `#56708C` | el cuaderno sobre su balsa, a la derecha | `tools/og/fuentes/galivelop-client-center/og-base.png` | entregada: q2021 |
+| 3 | 67 | Client Center, icono SVG | `#56708C` | monograma **GVCE** en dos líneas (GV sobre CE), trazo 12/128, una tinta, sin fondo | `public/productos/galivelop-client-center/icono.svg` | entregada (SVG por código, P-v6t8a8) |
+| 4 | 68 | Client Catcher, portada + `-mini` | `#159A5C` | catalejo apoyado en una boya de bola, apuntando a tres islotes en la parte alta; el del medio, con banderín | `src/img/galivelop-client-catcher/68-portada-client-catcher.png` | entregada: q2050 (68-c) |
+| 5 | 69 | Client Catcher, OG | `#159A5C` | el catalejo sobre su boya, a la derecha, apuntando al islote del banderín | `tools/og/fuentes/galivelop-client-catcher/og-base.png` | entregada: q2052 (69-c) |
+| 6 | 70 | Client Catcher, icono SVG | `#159A5C` | monograma **GVCC** en dos líneas (GV sobre CC), como el 67 | `public/productos/galivelop-client-catcher/icono.svg` | entregada (SVG por código, P-v6t8a8) |
+| 7 | 71 | Share Dealer, icono SVG | `#4391d7` | monograma **GVSD**: las letras del monograma entregado a GVSDealer (P-f74xyc), sin su cuadrado de fondo y en una tinta | `public/proyectos/galivelop-shared-dealer/icono.svg` | entregada (SVG por código, P-v6t8a8) |
+| 8 | 72 | Share Dealer, tarjeta (1600×900 → 720×405) | `#4391d7` | faro de práctico en un muelle, a la derecha; dos boyas unidas por un cabo y una botella con mensaje entre las dos; banderín y banda del faro en el acento | `src/img/galivelop-shared-dealer/72-tarjeta-shared-dealer.png` | entregada: q2024 |
 
 ## Encolado el 2026-12-09 (sin generar)
 
