@@ -2,13 +2,16 @@
 import copy
 import json
 import unittest
+from unittest import mock
 
-from gimg import delivery, orders, server
+from gimg import compose, delivery, orders, server
 from gimg.errors import GimgError
 from tests.test_brand_orders import SHEET
 from tests.test_delivery import DeliveryBase
 
 ROOT = "uploads/images/a-banner.png"
+HOSTILE = (("a\nb", "path.control"), ("a\x00b", "path.nul"), ("/etc/x", "path.absolute"), ("~/x", "path.tilde"),
+           ("../x", "path.dotdot"), ("out/x", "path.outside"))
 
 
 class Folders(DeliveryBase):
@@ -163,6 +166,116 @@ class Folders(DeliveryBase):
         delivery.approve("proj", "a", "banner", one, force=True)
         self.assertEqual(self.file(self.rel("aprobadas", one)).read_bytes(), self.image(one))
         self.assertEqual(self.file("uploads/images/aprobadas/a-banner-ajeno.png").read_bytes(), b"mine")
+
+    # recomposing
+    def compose(self, attempt):
+        """`compose.recompose` with a render that appends to the raw image (no external tools)."""
+        cfg = json.loads(self.config().read_text())
+        cfg["profiles"]["banner"]["compose"] = {"template": "t.svg", "fields": ["title"]}
+        self.config().write_text(json.dumps(cfg))
+        self.renders = getattr(self, "renders", 0) + 1
+
+        def render(root, profile_cfg, raw_path, out_path, *args, **kw):
+            out_path.write_bytes(raw_path.read_bytes() + b"composed %d" % self.renders)
+            return {"fit": "cover"}
+
+        with mock.patch.object(compose, "render", render):
+            return compose.recompose("proj", "a", "banner", attempt)
+
+    def forget_hashes(self):
+        """The manifest and folder as a delivery made before ``files`` left them."""
+        path = self.projects["proj"] / "galivelop-images.manifest.json"
+        data = self.manifest()
+        del data["files"]
+        path.write_text(json.dumps(data))
+        self.file("uploads/images/LEEME.md").unlink()
+
+    def contents(self):
+        return {p.read_bytes() for p in self.file("uploads/images").rglob("*.png")}
+
+    def test_recompose_of_a_delivery_without_hashes(self):
+        one = self.ids[0]
+        self.choose(one)
+        self.forget_hashes()
+        self.assertEqual(self.compose(one)["delivered"], ROOT)
+        self.assertEqual(self.file(ROOT).read_bytes(), self.image(one))
+        self.assertTrue(self.image(one).endswith(b"composed 1"))
+
+    def test_recompose_keeps_a_hand_changed_file_without_hashes(self):
+        one = self.ids[0]
+        self.choose(one)
+        self.forget_hashes()
+        self.file(ROOT).write_bytes(b"mine")
+        error = self.fails(self.compose, one)
+        self.assertEqual((error.code, error.params["path"]), ("delivery.foreign_file", ROOT))
+        self.assertEqual(self.file(ROOT).read_bytes(), b"mine")
+
+    def test_recompose_of_an_approved_not_chosen_updates_its_copy(self):
+        one, two, _ = self.ids
+        self.choose(one)
+        delivery.approve("proj", "a", "banner", two)
+        old = self.image(two)
+        self.assertNotIn("delivered", self.compose(two))
+        self.assertEqual(self.file(self.rel("aprobadas", two)).read_bytes(), self.image(two))
+        previous = self.rel("aprobadas", two).replace(".png", "-2.png")
+        self.assertEqual(self.file(previous).read_bytes(), old)
+        self.assertIn(previous, self.manifest()["files"])
+        self.assertEqual(self.file(ROOT).read_bytes(), self.image(one))
+
+    def discarded_copies(self, composed=1):
+        one = self.ids[0]
+        delivery.approve("proj", "a", "banner", one)
+        every = {self.image(one)}
+        for _ in range(composed):
+            self.compose(one)
+            every.add(self.image(one))
+        orders.mark("proj", "a", "banner", one, "discarded")
+        self.assertEqual(delivery.sync("proj", "a", "banner")["discards"], composed + 1)
+        orders.mark("proj", "a", "banner", one, "candidate")
+        return one, every
+
+    def test_restoring_several_copies_keeps_them_all(self):
+        one, every = self.discarded_copies(composed=2)  # with two, rewriting aprobadas/ cannot save the overwritten one
+        state = delivery.sync("proj", "a", "banner")
+        self.assertEqual((state["discards"], len(state["approved"])), (0, 3))
+        self.assertEqual(self.contents(), every)
+        self.assertEqual(self.file(self.rel("aprobadas", one)).read_bytes(), self.image(one))
+
+    def test_choosing_a_restored_attempt_keeps_the_older_copy(self):
+        one, every = self.discarded_copies()
+        self.choose(one)
+        self.assertEqual(self.contents(), every)
+        self.assertEqual(self.file(ROOT).read_bytes(), self.image(one))
+
+    # hostile paths
+    def test_hostile_piece_delivery_is_refused(self):
+        (self.projects["proj"] / "out").symlink_to(self.projects["proj"].parent)
+        path = self.projects["proj"] / "marca.json"
+        original = json.loads(path.read_text())
+        order = {**orders.get("proj", "a", "banner"), "mode": "brand", "piece": "cover"}
+        project = delivery.projects.get("proj")
+        delivery.folders.base_dir(project, order)  # the sheet is valid: only the value below breaks it
+        for value, code in HOSTILE:
+            with self.subTest(value=value):
+                sheet = copy.deepcopy(original)
+                sheet["pieceTypes"]["cover"]["delivery"] = value
+                path.write_text(json.dumps(sheet))
+                error = self.fails(delivery.folders.base_dir, project, order)
+                # the schema of the sheet refuses all of them but the link, which only the guard of the path can see
+                self.assertEqual(error.code, code if code == "path.outside" else "brandsheet.invalid")
+
+    def test_hostile_files_keys_are_refused(self):
+        self.choose(self.ids[0])
+        (self.projects["proj"] / "out").symlink_to(self.projects["proj"].parent)
+        path = self.projects["proj"] / "galivelop-images.manifest.json"
+        original = self.manifest()
+        for value, code in HOSTILE:
+            data = copy.deepcopy(original)
+            data["files"][value] = dict(original["files"][ROOT])
+            path.write_text(json.dumps(data))
+            for call in (delivery.status, delivery.sync):
+                with self.subTest(value=value, call=call.__name__):
+                    self.assertEqual(self.fails(call, "proj", "a", "banner").code, code)
 
     # 2: the folder of the piece
     def test_piece_folder_is_used_by_brand_orders(self):

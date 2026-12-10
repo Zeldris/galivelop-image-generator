@@ -9,7 +9,7 @@ The manifest records in ``files`` every file gimg put in a delivery folder, with
 or no longer has that hash, is foreign (``delivery.foreign_file``) and is never overwritten nor deleted without `force`,
 which keeps a copy of it first.
 
-Callers hold the delivery lock of the project. Public API: `enabled`, `base_dir`, `plan`, `apply`, `view`, `readme`.
+Callers hold the delivery lock of the project. Public API: `enabled`, `base_dir`, `plan`, `adopt`, `apply`, `view`, `readme`.
 """
 from __future__ import annotations
 
@@ -215,6 +215,38 @@ class _Plan:
         left = list(item["score"].get("unmeasured") or []) + sheet_traits
         return any((t.get("id") if isinstance(t, dict) else t) not in judged for t in left)
 
+    def restore(self, item: dict, suffix: str) -> None:
+        """Take the copies of a restored attempt out of ``descartes/``, each under a free name: none is removed there unless
+        it is written somewhere else (or is the content of the root)."""
+        found = [(rel, r, self.read(rel)) for rel, r in self.of(item["id"], DISCARDS)]
+        source = self.source(item) if found else None
+        for rel, record, current in sorted(found, key=lambda f: f[2] != source):  # the current image takes the plain name
+            if current is None or not self.ours(rel, current):
+                continue
+            folder = record.get("from", APPROVED)
+            if item["id"] == self.order["chosen"]:
+                if current == self.read(self.join(self.base, self.template)):
+                    self.remove(rel)
+                    continue
+                folder = APPROVED  # an older composition of the chosen one
+            goal = self.free_name(self.name(record["base"], folder, suffix), current)
+            self.remove(rel)
+            self.put(goal, current, item, folder, record["base"])
+
+    def refresh(self, item: dict, suffix: str) -> None:
+        """Rewrite the ``aprobadas/`` copy of an attempt composed again, keeping the previous one under another name."""
+        if "composeError" in item:  # its image is the raw one for now
+            return
+        for rel, record in self.of(item["id"], APPROVED):
+            if rel != self.name(record["base"], APPROVED, suffix):
+                continue
+            current, content = self.read(rel), self.source(item)
+            if current is None or content is None or current == content or not self.ours(rel, current):
+                continue
+            self.changes[rel] = content
+            self.record(rel, content, item, APPROVED, record["base"])
+            self.keep(current, item, record["base"], suffix)
+
     def folders(self) -> None:
         sheet = brandsheet.resolve(self.project["name"])
         only_person = [t["id"] for t in (sheet.get("acceptance") or {}).get("unmeasured", [])]
@@ -231,14 +263,7 @@ class _Plan:
                     self.remove(rel)
                     self.put(goal, current, item, DISCARDS, record["base"], came_from=record["where"])
                 continue
-            for rel, record in self.of(number, DISCARDS):  # restored
-                current = self.read(rel)
-                if current is None or not self.ours(rel, current):
-                    continue
-                folder = record.get("from", APPROVED)
-                self.remove(rel)
-                if number != chosen:
-                    self.put(self.name(record["base"], folder, suffix), current, item, folder, record["base"])
+            self.restore(item, suffix)
             if approved:
                 held = [rel for rel, _ in self.of(number, APPROVED) if self.read(rel) is not None]
                 if not held:
@@ -246,6 +271,8 @@ class _Plan:
                     content = next((c for rel, c in pending if c is not None and self.ours(rel, c)), None) or self.source(item)
                     if content is not None:
                         self.put(self.name(self.base, APPROVED, suffix), content, item, APPROVED, self.base)
+            if number != chosen:
+                self.refresh(item, suffix)
             if number == chosen:  # in the root now: drop the copies that say the same
                 root = self.read(self.join(self.base, self.template))
                 for rel, record in self.of(number, APPROVED, PENDING):
@@ -323,6 +350,21 @@ def plan(project: dict, order: dict, data: dict, *, force: bool = False, root: b
     return {"changes": work.changes, "files": work.files, "replaced": replaced, "paths": work.path}
 
 
+def adopt(project: dict, order: dict, data: dict):
+    """``files`` with the hash of a chosen file delivered before hashes were recorded, while it still is the attempt image
+    (so composing it again does not make it foreign); None if there is nothing to record."""
+    entry = data["images"].get(order["key"], {}).get(order["profile"])
+    rel = entry.get("file") if entry else None
+    if rel is None or rel in data.get("files", {}):
+        return None
+    work = _Plan(project, order, data, False)
+    current = work.read(rel)
+    if current is None or not work.ours(rel, current):
+        return None
+    work.record(rel, current, work.attempt(entry.get("attemptId")), ROOT, work.base)
+    return work.files
+
+
 def apply(planned: dict, manifest, data: dict) -> None:
     """Write the changes of `plan` and then the manifest `data`; if anything fails every file is put back."""
     before, done = {}, []
@@ -359,7 +401,8 @@ def view(project: dict, order: dict, data: dict) -> dict:
     base = base_dir(project, order)
     root = projects.Path(project["root"])
     mine = {rel: r for rel, r in data.get("files", {}).items()
-            if (r.get("key"), r.get("profile")) == (order["key"], order["profile"]) and (root / rel).is_file()}
+            if (r.get("key"), r.get("profile")) == (order["key"], order["profile"])
+            and paths.inside(root, rel).is_file()}
 
     def where(name):
         return sorted(rel for rel, r in mine.items() if r.get("where") == name)

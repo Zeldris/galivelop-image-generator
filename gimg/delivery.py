@@ -407,17 +407,37 @@ def choose(project: str, key: str, profile: str, attempt_id, force: bool = False
         return result
 
 
+def adopt(project: str, key: str, profile: str) -> None:
+    """Call before the image of an attempt is overwritten (`compose.recompose`): see `delivery_folders.adopt`."""
+    proj = projects.get(project)
+    if not folders.enabled(proj):
+        return
+    with _lock(project):
+        manifest = _manifest_path(Path(proj["root"]), proj["config"])
+        data = _read_manifest(manifest)
+        files = folders.adopt(proj, orders.get(project, key, profile), data)
+        if files is not None:
+            data["files"] = files
+            try:
+                fsutil.write_json(manifest, data)
+            except OSError as exc:
+                raise GimgError("delivery.write_failed", path=str(manifest), reason=str(exc))
+
+
 def redeliver(project: str, key: str, profile: str, attempt_id) -> bool:
     """Deliver `attempt_id` again (its image changed: `compose.recompose`) if it still is the chosen one, else do nothing.
 
     The check and the delivery run under the project lock, so a ``gimg choose`` of another attempt in between is never
     undone. Returns whether it was delivered. The order is not changed (no `orders.choose`, no history); a failure raises
-    and leaves the delivered file as it was."""
+    and leaves the delivered file as it was. With a sheet, an attempt that is not the chosen one only syncs the folders
+    (its ``aprobadas/`` copy follows the new image)."""
     proj = projects.get(project)
     with _lock(project):
         order = orders.get(project, key, profile)
         attempt = _find(order, attempt_id)
         if attempt is None or order["chosen"] != attempt_id:
+            if attempt is not None and folders.enabled(proj):
+                _foldered(proj, order, force=False, root=False)
             return False
         if folders.enabled(proj):
             _foldered(proj, _hypothetical(proj, order, attempt_id), force=False, root=True)

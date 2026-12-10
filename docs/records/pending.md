@@ -124,3 +124,11 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   `push: branches-ignore: ['**']`, el `paths-ignore` y su comentario sobre el ledger ya no hacen nada. Mirar antes si el
   bloque lo genera el flujo.
 - 0.10.0 paso 1, leves de la revisión: (a) `gimg queue list --id N` o `--state` sin coincidencias dice «La cola está vacía»; (b) `failWholeBatch` de `gimg/ui/mock/api-mock.js` no salta los borradores como el servidor; (c) volver de libre a marca con el mismo sujeto en un pedido bloqueado se acepta y deja las entradas retenidas, sin 409; (d) una tanda sin `draft` guardado (anterior a 0.10.0) y sin intentos sigue contando como fallo.
+- 0.10.0 paso 2, leve de la revisión: `worker.py` ~L557: la nota y el descarte automático no sincronizan las carpetas (`pendiente/` sin llenar ni limpiar hasta la siguiente acción o `gimg delivery sync`).
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L255: la copia de `pendiente/` no se quita cuando su intento deja de cumplir (baja la nota, sube `discardBelow`, rasgos juzgados).
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L71: un `files` mal formado en el manifiesto da un error inesperado en vez de `delivery.manifest_corrupt` (GET del pedido, 500).
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L226: `deliveredTo` puede nombrar un archivo que no existe si cambia la carpeta de la pieza; devolver el `file` de la entrada del manifiesto cuando la haya.
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L297: `LEEME.md` solo en español aunque `languages.ui` es `es` y `en`.
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L278: la forma de la entrada del manifiesto está escrita dos veces (`_entry` y `_apply`).
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L210: el umbral de `pendiente/` vuelve a leer `brand.discardBelow` en vez de usar `orders._discard_config`.
+- 0.10.0 paso 2, leve de la revisión: sin cubrir por el backend: no hay tests de las órdenes nuevas de la CLI; el README no está actualizado (paso 7).
