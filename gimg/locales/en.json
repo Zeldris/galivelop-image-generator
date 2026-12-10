@@ -1541,5 +1541,10 @@
   "cli.arg.brand_fit_max_scale": "largest scale allowed (default 1.0: it never enlarges)",
   "cli.out.brand_fit": "{out}: scale {scale}, shift {dx},{dy}, paper {paper}, motif {box} -> {box_after}",
   "error.brand.no_ink": "no ink found: nothing differs from the paper {paper} by more than {tol} (lower --tol or give --paper)",
-  "error.brand.empty_zone": "empty zone: min-x {min_x} is not below max-x {max_x}"
+  "error.brand.empty_zone": "empty zone: min-x {min_x} is not below max-x {max_x}",
+  "steps.after_generate": "generate an attempt first",
+  "steps.after_choose": "choose an attempt first",
+  "steps.after_crop": "crop the chosen attempt first",
+  "steps.after_matte": "remove the background first",
+  "steps.after_trace": "trace the SVG first"
 }

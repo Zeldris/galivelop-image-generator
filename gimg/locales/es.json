@@ -1541,5 +1541,10 @@
   "cli.arg.brand_fit_max_scale": "escala máxima permitida (por defecto 1.0: nunca agranda)",
   "cli.out.brand_fit": "{out}: escala {scale}, desplazamiento {dx},{dy}, papel {paper}, motivo {box} -> {box_after}",
   "error.brand.no_ink": "no se encontró tinta (no ink found): nada difiere del papel {paper} en más de {tol} (baja --tol o da --paper)",
-  "error.brand.empty_zone": "zona vacía: min-x {min_x} no es menor que max-x {max_x}"
+  "error.brand.empty_zone": "zona vacía: min-x {min_x} no es menor que max-x {max_x}",
+  "steps.after_generate": "antes hay que generar un intento",
+  "steps.after_choose": "antes hay que elegir un intento",
+  "steps.after_crop": "antes hay que recortar el intento elegido",
+  "steps.after_matte": "antes hay que quitar el fondo",
+  "steps.after_trace": "antes hay que pasar a SVG"
 }
