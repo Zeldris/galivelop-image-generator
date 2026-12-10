@@ -297,7 +297,10 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
             if only_new:
                 return copy.deepcopy(record), False
             created = False
-        if "subject" in record and record["subject"] != fields.get("subject"):
+        previous = record.get("subject")
+        if "subject" not in record and brand:  # back from free, which drops it: the last brand batch keeps it
+            previous = next((b["subject"] for b in reversed(record.get("batches", [])) if "subject" in b), None)
+        if previous is not None and previous != fields.get("subject"):
             reset_failures(record)
         record.update(fields)
         for name in _BRAND_ONLY:

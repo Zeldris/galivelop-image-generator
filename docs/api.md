@@ -183,7 +183,8 @@ En un pedido de modo marca, `subject` y `cleanZone` (`""` la quita) rearman el p
 (`brand.blocked`, 422, sin tocar el pedido); sin ellos se rearma con los guardados. Se actualizan `subject`,
 `cleanZone`, `prompt` y `sheetVersion` del pedido. `prompt` en un pedido de marca es `order.brand_prompt`, salvo con
 `"mode": "free"` («Pasar a imagen libre»): el pedido pasa a libre con ese prompt (se le añade el `style` del perfil
-como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` sin `prompt` o con `subject` o
+como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; el pedido pierde `piece`, `subject`, `cleanZone` y
+`sheetVersion` (sus intentos conservan los suyos); `mode: "free"` sin `prompt` o con `subject` o
 `cleanZone` es `order.mode_conflict`. En un pedido libre, `subject`, `cleanZone` o `mode: "brand"` son
 `order.not_brand` (pasar de libre a marca no existe aquí). La respuesta lleva `checks` como la de crear el pedido.
 
@@ -498,7 +499,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Mueve una tanda entera. Una tanda son las entradas de un mismo envío de pedido o de una misma llamada a `attempts`;
 las de modo marca siempre forman una (también de una), las libres solo si son más de una. Cada entrada de tanda lleva
 `batch: {"id", "index", "size"}` (`id` es el de su primera entrada; también sale en `GET /api/queue`), el intento que
-genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`.
+genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`.
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
 Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
