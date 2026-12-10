@@ -410,7 +410,13 @@ def view(project: dict, order: dict, data: dict) -> dict:
     def folder(name):
         return posixpath.normpath(posixpath.join(base, name))
 
-    return {"root": next(iter(where(ROOT)), None), "approved": where(APPROVED), "pending": where(PENDING),
+    chosen = next(iter(where(ROOT)), None)
+    if chosen is None:  # delivered by 0.9.x or before the project had a sheet: only `images` knows the file
+        rel = data["images"].get(order["key"], {}).get(order["profile"], {}).get("file")
+        if rel and rel not in data.get("files", {}) and paths.inside(root, rel).is_file():
+            chosen = rel
+
+    return {"root": chosen, "approved": where(APPROVED), "pending": where(PENDING),
             "discards": len(where(DISCARDS)), "svg": [],
             "paths": {"root": base, "approved": folder(APPROVED), "pending": folder(PENDING),
                       "discards": folder(DISCARDS), "svg": folder(SVG)}}

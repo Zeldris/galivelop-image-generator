@@ -137,3 +137,9 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 3, leve de la revisión: `grade.no_score` (es/en y los dos `api.md`) culpa a la paleta o las referencias aunque la causa sean los rasgos de la hoja.
 - 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1046: con `--json`, el error de cada fallo va sin `params`.
 - 0.10.0 paso 4: alinear `docs/interfaz/marca.md` con el backend: forma de `score` (~L464), no ofrecer «Calcular» en lo libre sin hoja (`grade.not_gradable`) y el ocupado es `api.heavy_busy`.
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L96: el aviso de entrega sigue después de «Actualizar».
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L106: el aviso de fallo al sincronizar no nombra el archivo que lo bloquea y la orden sugerida va sin `--force`.
+- 0.10.0 paso 4, leve de la revisión: `delivery.js` ~L70: el diálogo de archivo ajeno pega la pregunta al mensaje del servidor, escrito para la CLI.
+- 0.10.0 paso 4, leve de la revisión: `css/components.css` ~L181: `base.css` limita a 720px los diálogos de sustituir y de LEEME.
+- 0.10.0 paso 4, leve de la revisión: `compare-view.js` ~L196: la confirmación de sustituir muestra las imágenes sin componer cuando `showRaw` está activo.
+- 0.10.0 paso 4, leve de la revisión: `gimg/server.py` ~L475 (anterior): `order_show` se traga el error de `delivery.status` (manifiesto corrupto, carpeta fuera de la raíz) y la interfaz no muestra ninguno.

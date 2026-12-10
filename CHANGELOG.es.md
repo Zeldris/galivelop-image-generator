@@ -11,6 +11,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- Interfaz web, vista del pedido de un proyecto con hoja de marca: tarjeta «Entrega» con las cuatro carpetas (raíz,
+  `aprobadas/`, `pendiente/`, `descartes/`), confirmación antes de sustituir la entregada («¿Sustituir la
+  entregada?»), visor «Ver LEEME» y «Aprobar sin elegir».
 - Los proyectos con hoja de marca entregan por carpetas: la elegida en la raíz, `aprobadas/`, `pendiente/`,
   `descartes/` y un `LEEME.md` generado; la elegida sustituida se guarda, nunca se pisa. `gimg approve`,
   `gimg delivery sync|readme`, `--force` en `choose` y `undo`, sus rutas de API y el error `delivery.foreign_file` (409).

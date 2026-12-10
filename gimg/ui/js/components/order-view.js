@@ -183,8 +183,8 @@ export async function orderView(host, route) {
       try {
         const opener = document.activeElement;
         const current = byId(ctx.order.attempts || [], ctx.order.chosen);
-        const delivered = ctx.order.delivery && ctx.order.delivery.root;
-        if (delivered && current && current.id !== a.id && !(await confirmReplace(ctx, current, a, opener))) return;
+        // basta con que haya elegida: un proyecto con entrega por carpetas pregunta aunque la tarjeta no conozca el archivo
+        if (ctx.order.delivery && current && current.id !== a.id && !(await confirmReplace(ctx, current, a, opener))) return;
         try {
           if (!(await deliver((force) => api.choose(project, profile, key, a.id, force), opener))) return;
           toastOk(t('ui.order.chosenToast', { id: a.id }));

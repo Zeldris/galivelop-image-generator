@@ -2052,7 +2052,7 @@ class BrandDiscards(OrderPages):
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 
-    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5")
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6")
     DIALOG = "document.querySelector('dialog.confirm[open]')"
 
     @classmethod
@@ -2118,6 +2118,23 @@ class DeliveryScreen(OrderPages):
         self.press("dialog.confirm[open]", "Sustituir")
         self.waits_count("approved", 1)
         self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_replacing_asks_even_if_the_card_has_no_root_file(self):
+        key = "portada/e6"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        (self.root / self.data(key)["delivery"]["root"]).unlink()
+        self.open("/")
+        self.order(key)
+        self.waits_count("root", 0)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
         self.no_problems()
 
     def test_approving_without_choosing_leaves_the_root_alone(self):

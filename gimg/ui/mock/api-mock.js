@@ -152,7 +152,8 @@ setInterval(() => {
 
 /* Entrega por carpetas (delivery.view), solo PROJECT (tiene hoja): lo aprobado o sustituido, en aprobadas/; lo que pasa el
    umbral sin juzgar, en pendiente/; descartes/ cuenta lo descartado que había estado entregado. `order.foreign` simula
-   en la raíz un archivo que gimg no puso. */
+   en la raíz un archivo que gimg no puso; `order.unrecorded`,
+   una elegida cuyo archivo la tarjeta no conoce (`root` nulo hasta elegir otra). */
 const deliveryBase = (p) => `docs/marcas/${p}`;
 const deliveredName = (o) => `${o.key.replace('/', '-')}-${o.profile}`;
 function deliveryOf(p, o) {
@@ -160,7 +161,7 @@ function deliveryOf(p, o) {
   const file = (folder, a) => `${base}/${folder}/${deliveredName(o)}-q${a.id}.png`;
   const rest = o.attempts.filter((a) => a.id !== o.chosen && a.state !== 'discarded');
   return {
-    root: o.chosen === null ? null : `${base}/${deliveredName(o)}.png`,
+    root: o.chosen === null || o.unrecorded ? null : `${base}/${deliveredName(o)}.png`,
     approved: rest.filter((a) => a.approved).map((a) => file('aprobadas', a)),
     pending: rest.filter((a) => !a.approved && !a.draft && a.score && a.score.value >= 7).map((a) => file('pendiente', a)),
     discards: o.attempts.filter((a) => a.state === 'discarded' && a.approved).length, svg: [],
@@ -337,7 +338,7 @@ export async function transport(method, url, body) {
         const old = order.attempts.find((x) => x.id === order.chosen);
         let replaced = null;
         if (r1 === PROJECT && old && old.id !== a.id) { old.approved = now(); replaced = { attempt: old.id, movedTo: `${deliveryBase(r1)}/aprobadas/${deliveredName(order)}-q${old.id}.png` }; }
-        order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
+        order.chosenHistory.push(order.chosen); order.chosen = a.id; delete order.unrecorded; a.state = 'candidate'; order.updatedAt = now();
         return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png`, ...(r1 === PROJECT ? { replaced } : {}) });
       }
       if (r5 === 'scores' && method === 'GET') return ok({ stale: staleGrades(r1, [order]) });

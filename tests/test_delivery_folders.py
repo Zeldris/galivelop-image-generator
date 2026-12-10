@@ -60,6 +60,14 @@ class Folders(DeliveryBase):
         self.assertEqual(self.file(ROOT).read_bytes(), self.image(two))
         self.assertEqual(self.file(self.rel("aprobadas", one)).read_bytes(), self.image(one))
 
+    def test_a_file_delivered_without_hashes_is_still_the_root(self):
+        self.choose(self.ids[0])
+        data = self.manifest()
+        del data["files"]  # as 0.9.x, or a project that had no sheet yet, left it
+        path = self.projects["proj"] / "galivelop-images.manifest.json"
+        path.write_text(json.dumps(data))
+        self.assertEqual(delivery.status("proj", "a", "banner")["root"], ROOT)
+
     def test_undo_to_none_keeps_the_removed_one(self):
         one = self.ids[0]
         self.choose(one)
