@@ -2,9 +2,8 @@
 import copy
 import json
 import unittest
-from unittest import mock
 
-from gimg import i18n, next_steps, orders, paths
+from gimg import orders, paths, png
 from tests.test_brand import square_png
 from tests.test_brand_orders import SHEET, brand_order
 from tests.test_server_brand import BASE, SLUG
@@ -55,11 +54,11 @@ class LinkedBase(WriteBase):
     def link(self, attempt=1, piece="cover", **changes):
         return dict({"profile": PROFILE, "key": KEY, "attempt": attempt, "piece": piece}, **changes)
 
-    def matte(self, attempt=1, link=None):
+    def matte(self, attempt=1, link=None, **extra):
         body = {"name": "Mi Marca", "source": {"profile": PROFILE, "key": KEY, "attempt": attempt}}
         if link is not None:
             body["link"] = link
-        return self.ok("POST", BASE + "/matte", body)
+        return self.ok("POST", BASE + "/matte", dict(body, **extra))
 
     def trace(self, mode="color"):
         return self.ok("POST", BASE + "/trace", {"name": "Mi Marca", "mode": mode})
@@ -124,19 +123,6 @@ class StepStateTests(LinkedBase):
         self.assertEqual(self.states()["matte"], "blocked")
         self.assertIsNone(self.draft()["link"])
 
-    def test_a_missing_tool_blocks_its_step_with_the_command(self):
-        self.submit()
-        self.choose()
-        with mock.patch.dict(next_steps.STEP_TOOLS, {"crop": ("rsvg-convert",)}), \
-                mock.patch.object(next_steps.shutil, "which", lambda name: None):
-            got = {s["id"]: s for s in self.show()["steps"]}
-        self.assertEqual(got["crop"]["state"], "blocked")
-        self.assertEqual(got["crop"]["reason"]["key"], "steps.tool_missing")
-        for lang in ("es", "en"):
-            text = i18n.t("steps.tool_missing", lang, **got["crop"]["reason"]["params"])
-            self.assertIn("sudo apt install librsvg2-bin", text)
-        self.assertEqual(got["matte"]["reason"]["key"], "steps.after_crop")
-
     def test_only_a_brand_order_of_a_piece_of_the_sheet_has_steps(self):
         key, profile = self.make_order(count=1)
         self.assertNotIn("steps", self.ok_json(self.order_url(key, profile)))
@@ -171,6 +157,41 @@ class LinkTests(LinkedBase):
                 self.assertEqual(resp.status, status, payload)
                 if code != "order.bad_key":
                     self.err(resp, payload, status, code)
+        self.assertEqual(self.ok_json(BASE), [])
+
+    def test_a_link_to_another_attempt_than_the_source_is_refused(self):
+        self.submit()
+        self.ok("POST", self.att(KEY, PROFILE, 1, "/crop"), {"box": [0, 0, 40, 40], "lockRatio": False})
+        body = {"name": "Mi Marca", "source": {"profile": PROFILE, "key": KEY, "attempt": 1}, "link": self.link(2)}
+        self.bad("POST", BASE + "/matte", body, 400, "api.bad_param")
+        self.assertEqual(self.ok_json(BASE), [])
+
+
+class BackgroundTests(LinkedBase):
+    """The sheet's chroma of the cover is #00ff00; the attempt image has a border of another colour."""
+
+    def test_a_link_takes_the_chroma_of_its_piece_unless_background_says_otherwise(self):
+        self.submit()
+        border = self.matte()["background"]
+        self.assertNotEqual(border, "#00ff00")
+        self.assertEqual(self.matte(1, self.link())["background"], "#00ff00")
+        self.assertEqual(self.matte(1, self.link(), background="#102030")["background"], "#102030")
+        self.assertEqual(self.matte(1, background="#102030")["background"], "#102030")
+        self.assertEqual(self.matte(1, self.link(), background="")["background"], border)
+
+    def test_the_background_is_what_gets_removed(self):
+        self.submit()
+        image = orders.attempt_image(NAME, KEY, PROFILE, self.order()["attempts"][0])
+        _w, _h, rgba = png.read_rgba(image)
+        centre = (24 * 48 + 24) * 4
+        inside = "#%02x%02x%02x" % tuple(rgba[centre:centre + 3])
+        self.assertNotEqual(self.matte(1, background=inside)["transparent"], self.matte()["transparent"])
+
+    def test_a_bad_background_is_a_bad_option(self):
+        self.submit()
+        body = {"name": "Mi Marca", "source": {"profile": PROFILE, "key": KEY, "attempt": 1}}
+        self.bad("POST", BASE + "/matte", dict(body, background="green"), 400, "brand.bad_option")
+        self.bad("POST", BASE + "/matte", dict(body, background=3), 400, "api.bad_param")
         self.assertEqual(self.ok_json(BASE), [])
 
 

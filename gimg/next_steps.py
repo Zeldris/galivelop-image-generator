@@ -3,13 +3,9 @@
 ``generate``, ``choose``, the piece type's ``workshop`` list (in the sheet's order) and ``deliver``. Nothing is stored: each
 step is ``done`` when what it leaves behind exists, ``current`` when it is the first that is not, and ``blocked`` (with a
 ``reason`` ``{"key", "params"}``) when something earlier is missing. Delivering only waits for ``choose``."""
-import shutil
-
-from . import brand, brandsheet, brandshop, doctor, orders
+from . import brand, brandsheet, brandshop, orders
 from .errors import GimgError
 
-# workshop step -> tools of `doctor.TOOLS` it cannot run without; crop, matte and trace are stdlib, so none today
-STEP_TOOLS = {}
 _LINKED_FILE = {"matte": "emblema-alpha.png", "trace": "emblema.svg"}
 
 
@@ -18,14 +14,6 @@ def _has_image(project: str, order: dict, attempt: dict) -> bool:
         return orders.attempt_image(project, order["key"], order["profile"], attempt).is_file()
     except GimgError:
         return False
-
-
-def _missing_tool(step: str):
-    for tool in STEP_TOOLS.get(step, ()):
-        if shutil.which(tool) is None:
-            _flag, apt, pacman = doctor.TOOLS[tool]
-            return {"key": "steps.tool_missing", "params": {"tool": tool, "apt": apt, "pacman": pacman}}
-    return None
 
 
 def steps(project: str, order: dict, delivery: dict | None):
@@ -65,9 +53,7 @@ def steps(project: str, order: dict, delivery: dict | None):
             if step == "deliver":
                 reason = None if done["choose"] else {"key": "steps.after_choose", "params": {}}
             else:
-                reason = _missing_tool(step)
-                if reason is None and pending is not None:
-                    reason = {"key": "steps.after_%s" % pending, "params": {}}
+                reason = None if pending is None else {"key": "steps.after_%s" % pending, "params": {}}
             item["state"] = "current" if reason is None else "blocked"
             pending = pending or step
         if reason is not None:
