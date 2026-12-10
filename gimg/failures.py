@@ -189,7 +189,8 @@ def fail_batch(project: str, key: str, profile: str, batch_id, reason) -> dict:
             raise GimgError("order.discard_chosen", attempt=order["chosen"])
         for item in mine:
             orders.set_state(project, key, profile, item, "discarded")
-        if not (mine and all(a.get("draft") is True for a in mine)):
+        drafts = found[0].get("draft") is True or (mine and all(a.get("draft") is True for a in mine))
+        if not drafts:
             found[0].update(failed=True, reason=dict(reason))
             orders.count_batch_failure(order, project, batch_id, reason=reason)  # once, also if it counted for its grade
         return {"failures": _failures(project, order), "troubleshooting": _state_view(project, order)}

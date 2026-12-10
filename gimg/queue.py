@@ -307,6 +307,8 @@ def _record(project: str, key: str, profile: str, order: dict, added: list, chec
             record["subject"] = order.get("subject")
             record["cleanZone"] = order.get("cleanZone")
             record = {k: v for k, v in record.items() if v is not None}
+        if added[0].get("draft") is True:  # a batch with no attempts yet is still known to be of drafts (Q-29)
+            record["draft"] = True
         extended = added[0].get("extended") is True
         if extended:
             record["extended"] = True

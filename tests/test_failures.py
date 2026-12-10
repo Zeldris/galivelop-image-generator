@@ -193,6 +193,14 @@ class Drafts(FailBase):
         self.assertNotIn("failed", order["batches"][0])
         self.assertNotIn("failures", order)
 
+    def test_none_are_good_on_drafts_not_generated_yet_counts_nothing(self):
+        entries, _, _ = self.submit(brand_order(draft=True))
+        queue.cancel_batch(entries[0]["batch"]["id"])
+        self.assertEqual(self.fail_it(entries[0]["batch"]["id"])["failures"]["count"], 0)
+        order = orders.get(P, K, PR)
+        self.assertEqual(order["attempts"], [])
+        self.assertNotIn("failed", order["batches"][0])
+
     def test_cli_says_the_drafts_did_not_count(self):
         batch = self.made(draft=True)
         code, out, err = self.run_cli("order", "fail", P, K, PR, str(batch), "--reason", "horizon")
@@ -215,6 +223,13 @@ class FreeSwitch(FailBase):
         self.assertEqual([a.get("sheetVersion") for a in after["attempts"]],
                          [a.get("sheetVersion") for a in before["attempts"]])
         self.assertEqual(after["failures"], before["failures"])  # leaving brand is not a new subject
+
+    def test_back_to_brand_with_a_new_subject_resets_the_count(self):
+        self.block()
+        orders.apply_changes(P, K, PR, orders.plan_attempt(P, K, PR, mode="free", prompt="x")[1])
+        entries, _, _ = self.submit(brand_order(subject=SUBJECT.replace("compass rose", "lighthouse")))
+        self.assertEqual(self.order()["failures"], {"count": 0, "limit": 3, "reasons": []})
+        self.assertIsNone(failures.held_entry(entries[0]))
 
 
 class PublicApi(unittest.TestCase):

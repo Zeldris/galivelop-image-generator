@@ -189,7 +189,8 @@ On a brand-mode order, `subject` and `cleanZone` (`""` removes it) rebuild the p
 (`brand.blocked`, 422, the order stays untouched); without them it is rebuilt from the stored ones. The order's
 `subject`, `cleanZone`, `prompt` and `sheetVersion` are updated. A `prompt` on a brand order is `order.brand_prompt`,
 unless sent with `"mode": "free"` («switch to free image»): the order becomes free with that prompt (the profile `style`
-is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` without
+is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; the order loses `piece`,
+`subject`, `cleanZone` and `sheetVersion` (its attempts keep theirs); `mode: "free"` without
 `prompt`, or with `subject` or `cleanZone`, is `order.mode_conflict`. On a free order, `subject`, `cleanZone` or
 `mode: "brand"` are `order.not_brand` (free to brand does not exist here). The response carries `checks` like order
 creation.
@@ -507,7 +508,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Moves a whole batch. A batch is the entries of one order submit or one `attempts` call; brand-mode ones always make a
 batch (even of one entry), free ones only when there is more than one. Each batch entry carries
 `batch: {"id", "index", "size"}` (`id` is its first entry's; also in `GET /api/queue`), the attempt it generates carries
-`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`. The
+`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`. The
 batch's `queued` entries move together as one block: `up`/`down` pass one neighbouring entry or batch; `top` makes
 them first. Body: `{"to": "up|down|top"}`. Response: `{"entries": [...]}` (the ones moved). Errors:
 `queue.batch_not_found` (404), `queue.batch_not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
