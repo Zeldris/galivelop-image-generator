@@ -3,7 +3,7 @@
 Projects with a brand sheet deliver by folders (`delivery_folders`), also with `approve`, `sync`, `status` and `readme`;
 the notes below on the order of work are those of a project without one.
 
-Public API: `choose(project, key, profile, attempt_id)` and `undo(project, key, profile)`. They wrap
+Public API: `add_counts(project, records)` (the delivery of each listed order), `choose(project, key, profile, attempt_id)` and `undo(project, key, profile)`. They wrap
 `orders.choose` / `orders.undo` (the CLI never calls those directly) and return their ``{"old", "new"}``. `redeliver` delivers
 the chosen attempt again after its image changed (a recomposition) without touching the order.
 
@@ -349,6 +349,19 @@ def try_sync(project: str, key: str, profile: str):
     except GimgError as exc:
         return exc
     return None
+
+
+def add_counts(project: str, records: list) -> None:
+    """The delivery column of the orders list of a project with a sheet (`folders.add_counts`), from one manifest read. A
+    broken manifest must not hide the list: the orders go without it."""
+    proj = projects.get(project)
+    if not folders.enabled(proj):
+        return
+    try:
+        data = _read_manifest(_manifest_path(Path(proj["root"]), proj["config"]))
+    except GimgError:
+        return
+    folders.add_counts(proj, records, data)
 
 
 def status(project: str, key: str, profile: str):

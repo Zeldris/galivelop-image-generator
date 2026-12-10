@@ -143,3 +143,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 4, leve de la revisión: `css/components.css` ~L181: `base.css` limita a 720px los diálogos de sustituir y de LEEME.
 - 0.10.0 paso 4, leve de la revisión: `compare-view.js` ~L196: la confirmación de sustituir muestra las imágenes sin componer cuando `showRaw` está activo.
 - 0.10.0 paso 4, leve de la revisión: `gimg/server.py` ~L475 (anterior): `order_show` se traga el error de `delivery.status` (manifiesto corrupto, carpeta fuera de la raíz) y la interfaz no muestra ninguno.
+- 0.10.0 paso 4, leve de la revisión: `locales/es.json`/`en.json` `ui.project.delivery.pending` sin plural («2 pendiente»).
+- 0.10.0 paso 4, leve de la revisión: `project-view.js` ~L64: con el manifiesto roto, el filtro «Pendientes de juicio» sale vacío sin decir por qué.

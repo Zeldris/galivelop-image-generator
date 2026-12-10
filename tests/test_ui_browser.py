@@ -2094,6 +2094,7 @@ class DeliveryList(OrderPages):
         self.no_problems()
 
 
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 

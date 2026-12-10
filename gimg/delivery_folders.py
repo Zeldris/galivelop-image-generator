@@ -405,18 +405,23 @@ def _unrecorded(root, order: dict, data: dict) -> str | None:
 
 def add_counts(project: dict, records: list, data: dict) -> None:
     """Adds ``delivery: {delivered, approved, pending}`` to each listed order, from one manifest `data` and without reading
-    the sheet. An order whose recorded paths cannot be looked at goes without it."""
+    the sheet. An order whose recorded paths cannot be looked at goes without it, and all of them if ``files`` is not a map
+    of records."""
     root = projects.Path(project["root"])
+    files = data.get("files", {})
+    if not isinstance(files, dict) or not all(isinstance(r, dict) for r in files.values()):
+        return
     mine = {}
-    for rel, r in data.get("files", {}).items():
-        mine.setdefault((r.get("key"), r.get("profile")), []).append((rel, r.get("where")))
+    for rel, r in files.items():
+        if isinstance(r.get("key"), str) and isinstance(r.get("profile"), str):
+            mine.setdefault((r["key"], r["profile"]), []).append((rel, r.get("where")))
     for order in records:
         try:
             there = [where for rel, where in mine.get((order["key"], order["profile"]), [])
                      if paths.inside(root, rel).is_file()]
             order["delivery"] = {"delivered": ROOT in there or _unrecorded(root, order, data) is not None,
                                  "approved": there.count(APPROVED), "pending": there.count(PENDING)}
-        except GimgError:
+        except (GimgError, OSError, TypeError, ValueError):  # a hostile path, or one that cannot be looked at
             pass
 
 

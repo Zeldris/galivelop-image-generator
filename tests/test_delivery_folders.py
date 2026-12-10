@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from gimg import compose, delivery, orders, server
@@ -345,9 +346,30 @@ class Api(WriteBase):
         manifest = self.root / json.loads((self.root / "galivelop-images.json").read_text()).get(
             "manifest", "galivelop-images.manifest.json")
         self.assertTrue(manifest.is_file(), manifest)
-        manifest.write_text("{")
-        got = self.ok("GET", self.orders_url())
-        self.assertEqual([(o["key"], "delivery" in o) for o in got], [("a", False), ("b", False)])
+        good = json.loads(manifest.read_text())
+
+        def listed(content):
+            manifest.write_text(content if isinstance(content, str) else json.dumps(content))
+            return [(o["key"], "delivery" in o) for o in self.ok("GET", self.orders_url())]
+        none = [("a", False), ("b", False)]
+        for content in ("{", {**good, "files": []}, {**good, "files": {"a.png": "x"}}):
+            self.assertEqual(listed(content), none, content)
+        for rel in ("../x.png", "a\x00b", "/etc/passwd"):
+            hostile = {**good["files"], rel: {"key": "b", "profile": "banner", "where": "root"}}
+            self.assertEqual(listed({**good, "files": hostile}), [("a", True), ("b", False)], rel)
+        images = {**good["images"], "b": {"banner": {"file": ["x"]}}}
+        self.assertEqual(listed({**good, "images": images}), [("a", True), ("b", False)])
+        odd = {**good["files"], "odd.png": {"key": [], "profile": "banner"}}
+        self.assertEqual(listed({**good, "files": odd}), [("a", True), ("b", True)])
+        manifest.write_text(json.dumps(good))
+        real = Path.is_file
+
+        def denied(path):  # Python < 3.14 raises instead of answering False
+            if path.parent.name == "aprobadas":
+                raise PermissionError(13, "denied", str(path))
+            return real(path)
+        with mock.patch.object(Path, "is_file", denied):
+            self.assertEqual(listed(good), [("a", False), ("b", True)])
 
 
 if __name__ == "__main__":
