@@ -318,7 +318,23 @@ export async function transport(method, url, body) {
       }
       const order = findOrder(r1, r3, r4);
       if (!order) return err(404, 'order.not_found', `No hay pedido «${r4}» con el perfil «${r3}»`, { key: r4, profile: r3 });
-      if (!r5) return ok(r1 === PROJECT ? { ...order, delivery: deliveryOf(r1, order) } : order);
+      if (!r5) {
+        if (r1 !== PROJECT) return ok(order);
+        // la tira de pasos (§2.7), solo en los pedidos de marca; el mock no tiene borradores del taller
+        const piece = order.mode === 'brand' ? SHEET.pieceTypes.find((x) => x.id === (order.piece || order.profile)) : null;
+        if (!piece) return ok({ ...order, delivery: deliveryOf(r1, order) });
+        const chosen = order.attempts.find((a) => a.id === order.chosen);
+        const done = { generate: order.attempts.some((a) => a.image), choose: Boolean(chosen), crop: Boolean(chosen && chosen.crop), deliver: Boolean(chosen && order.deliveredTo) };
+        let pending = null;
+        const steps = ['generate', 'choose', ...piece.workshop, 'deliver'].map((id) => {
+          const after = id === 'deliver' ? (done.choose ? null : 'choose') : pending;
+          const state = done[id] ? 'done' : after ? 'blocked' : 'current';
+          if (!done[id] && id !== 'deliver') pending = pending || id;
+          return { id, state, ...(state === 'blocked' ? { reason: { key: `steps.after_${after}`, params: {} } } : {}),
+            ...(chosen && id !== 'generate' ? { attempt: chosen.id } : {}), ...(piece.workshop.includes(id) ? { name: order.key.split('/').pop() } : {}) };
+        });
+        return ok({ ...order, piece: piece.id, steps, delivery: deliveryOf(r1, order) });
+      }
       if (r5 === 'delivery' && r6 === 'readme') {
         if (r1 !== PROJECT) return err(422, 'brand.no_sheet', `El proyecto «${r1}» no tiene hoja de marca`, { project: r1 });
         const lines = order.attempts.filter((a) => a.id === order.chosen || a.approved).map((a) => `| ${a.id === order.chosen ? 'raíz' : 'aprobadas/'} | q${a.id} | ${a.seed} |`);

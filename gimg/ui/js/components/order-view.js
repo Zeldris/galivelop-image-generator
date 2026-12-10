@@ -344,12 +344,13 @@ export async function orderView(host, route) {
       if (step.id === 'generate' && step.state !== 'done') { if (retouch) retouch.focusPrompt(); return; }
       if (step.id === 'crop' && step.state === 'current' && a) { openCropEditor(ctx, a, opener); return; }
       const box = step.id === 'deliver' ? deliveredHost : gallery;
-      const target = box.querySelector(a && box === gallery ? `[data-attempt="${a.id}"]` : 'button, a, [data-kind]') || box;
+      const wanted = box === deliveredHost ? 'button, a' : a ? `[data-attempt="${a.id}"]` : '[data-kind=attempt]'; // no la cabecera de tanda
+      const target = box.querySelector(wanted) || box;
       if (target === box) box.tabIndex = -1;
       target.focus();
       target.scrollIntoView({ block: 'nearest' });
     };
-    section(statusHost, JSON.stringify([order.mode, order.failures, order.troubleshooting, order.modeChanges, Boolean(ctx.sheet), order.steps]), () => [
+    section(statusHost, JSON.stringify([order.mode, order.failures, order.troubleshooting, order.modeChanges, ctx.sheet && ctx.sheet.version, order.steps]), () => [
       isBrand(order) ? nextStepStrip(ctx, goStep) : null, modeBadge(order.mode),failureMarker(order), ctx.blocked ? h('span.chip.chip-bad', { data: { slot: 'blocked' } }, t('ui.fail.blockedChip')) : null,
       modeChangeNotice(order), failureNotice(order, ctx.sheet)]);
     ctx.compare = ctx.compare.filter((id) => knownAttempts.has(id));

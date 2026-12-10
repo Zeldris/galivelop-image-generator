@@ -531,6 +531,20 @@ class CropEditor(unittest.TestCase):
         self.assertIn("r7 === 'crop'", read(UI / "mock" / "api-mock.js"))
 
 
+class NextStepStrip(unittest.TestCase):
+    """0.10.0 §2.7: the strip of steps, checked statically (the real walk is in test_ui_browser.py)."""
+
+    def test_the_order_header_mounts_the_strip_and_repaints_it_with_the_steps(self):
+        view = read(UI / "js" / "components" / "order-view.js")
+        self.assertIn("isBrand(order) ? nextStepStrip(ctx, goStep) : null", view)
+        self.assertIn("order.steps]), () => [", view)
+
+    def test_the_mock_serves_the_steps_of_a_brand_order(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("return ok({ ...order, piece: piece.id, steps, delivery: deliveryOf(r1, order) });", mock)
+        self.assertIn("`steps.after_${after}`", mock)
+
+
 class LayoutEditor(unittest.TestCase):
     """F4c.3: el editor de elementos, comprobado en estático (no hay navegador: el recorrido es de la persona)."""
 

@@ -334,6 +334,92 @@ class OrderPages(UiBase):
 
 
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class NextStepStrip(OrderPages):
+    """0.10.0 §2.7: the strip of steps of a brand order. One order per scenario."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.sheet_steps("cover", ["crop"])
+        cls.sheet_steps("icon", ["matte", "trace"], chroma=None)
+
+    @classmethod
+    def sheet_steps(cls, piece, workshop, **fields):
+        """Sets the workshop of a piece type; a field given as None is removed."""
+        path = cls.root / "marca.json"
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        spec = sheet["pieceTypes"][piece]
+        spec.update(fields, workshop=workshop)
+        for name in [k for k, v in fields.items() if v is None]:
+            del spec[name]
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/sin", "portada/crop"):
+            cls.submit(key, count=2, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+
+    def states(self):
+        return self.js("[...document.querySelectorAll('.next-steps li')].map(l => l.dataset.step + ':' + l.dataset.state).join(' ')")
+
+    def primary(self):
+        return self.js("[...document.querySelectorAll('.next-steps .btn-primary')].map(b => b.dataset.go).join(' ')")
+
+    def focused(self):
+        return self.js("document.activeElement.dataset.go || document.activeElement.dataset.attempt || ''")
+
+    def choose_first(self):
+        self.js("document.querySelector(%s).dispatchEvent(new KeyboardEvent('keydown', {key: 'e', bubbles: true}))" % json.dumps(self.card(1)))
+        self.page.wait("document.querySelector('.next-steps li[data-step=choose][data-state=done]')")
+
+    def test_without_a_chosen_attempt_the_later_steps_are_disabled_with_their_reason(self):
+        self.order("portada/sin")
+        self.assertEqual(self.states(), "generate:done choose:current crop:blocked deliver:blocked")
+        self.assertEqual(self.primary(), "choose")
+        self.assertEqual(self.js("[...document.querySelectorAll('.next-steps [data-go]:disabled')].map(b => b.dataset.go).join(' ')"), "crop deliver")
+        self.assertIn("antes hay que elegir un intento", self.js("document.querySelector('.next-steps li[data-step=crop]').textContent"))
+        self.assertIn("✓", self.js("document.querySelector('.next-steps [data-go=generate]').textContent"))
+        # ←/→ move between the enabled steps, not between the cards of the gallery
+        self.js("document.querySelector('.next-steps [data-go=generate]').focus()")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.focused(), "choose")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.focused(), "choose")
+        self.page.key("ArrowLeft")
+        self.assertEqual(self.focused(), "generate")
+        self.click(".next-steps [data-go=choose]")
+        self.assertRegex(self.focused(), r"^\d+$")
+        self.no_problems()
+
+    def test_the_workshop_step_is_the_only_primary_and_crop_opens_the_editor(self):
+        self.order("portada/crop")
+        self.choose_first()
+        self.assertEqual(self.states(), "generate:done choose:done crop:current deliver:done")  # choosing delivers
+        self.assertEqual(self.primary(), "crop")
+        # with «deliver» also current, the workshop step wins wherever it stands in the list
+        self.assertEqual(self.js("import('/ui/js/components/next-step.js').then(m => m.mainStep("
+                                 "[{id: 'deliver', state: 'current'}, {id: 'crop', state: 'current'}]).id)"), "crop")
+        self.click(".next-steps [data-go=crop]")
+        self.page.wait("document.querySelector('dialog[open] .crop-stage, dialog[open] img')")
+        self.no_problems()
+
+    def test_matte_links_to_the_workshop_and_warns_without_chroma(self):
+        self.ORDER_PROFILE = "social"
+        self.order("iconos/halo")
+        self.choose_first()
+        self.assertEqual(self.primary(), "matte")
+        self.assertEqual(self.js("document.querySelector('.next-steps a[data-go=matte]').getAttribute('href')"),
+                         "#/p/%s/marca?src=social%%7Ciconos%%2Fhalo%%7C1&piece=icon&name=halo" % PROJECT)
+        self.assertIn("puede dejar halo", self.js("document.querySelector('.next-steps li[data-step=matte]').textContent"))
+        self.sheet_steps("icon", ["matte", "trace"], chroma="#00ff00")
+        self.press(".gallery-bar", "⟳")  # reloads the order and the sheet
+        self.page.wait("!document.querySelector('.next-steps [data-slot=halo]')")
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
 class OrderScreen(OrderPages):
     """The order: attempts, verdicts, choosing, retouching, compare, lightbox, texts, editor. One order per scenario."""
 
