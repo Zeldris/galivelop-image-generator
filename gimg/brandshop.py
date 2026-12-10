@@ -240,14 +240,17 @@ def save_dir(project: dict, slug: str, dest: str):
 
 
 def _linked_files(project: str, slug: str) -> list | None:
-    """The files `save` copies of a draft linked to a piece type other than ``logo``; None: the whole system."""
+    """The files `save` copies of a draft linked to a piece type other than ``logo``; None: the whole system (also when the
+    draft already has a wordmark or lockup, or the type's workshop leaves no file)."""
     link = read_link(shop_dir(project, slug))
     if link is None or link["piece"] == "logo":
+        return None
+    if any(os.path.isfile(piece(project, slug, k)) for k, step in STEP_OF.items() if step in ("wordmark", "lockup")):
         return None
     spec = brandsheet.resolve(project).get("pieceTypes", {}).get(link["piece"])
     if spec is None:
         raise GimgError("brandsheet.unknown_piece", piece=link["piece"])
-    return [key for step in spec.get("workshop", []) for key in STEP_FILES.get(step, ())]
+    return [key for step in spec.get("workshop", []) for key in STEP_FILES.get(step, ())] or None
 
 
 def save(project: str, name: str, dest: str = "data", force: bool = False) -> dict:

@@ -161,11 +161,14 @@ Un pedido de marca cuya `piece` es un tipo de pieza de la hoja resuelta lleva ad
 si la hoja no se puede resolver, el campo no está): `[{"id", "state", "reason"?, "attempt"?, "name"?}]`, en este orden:
 `generate`, `choose`, los pasos de `workshop` del tipo (`crop`, `matte`, `trace`, en el orden de la hoja) y `deliver`.
 `state` es `done` (hay evidencia: un intento con imagen; hay elegida; la elegida es un recorte; un borrador del taller
-enlazado a la elegida tiene `emblema-alpha.png` o `emblema.svg`; la elegida está en la raíz de la entrega), `current`
+enlazado a la elegida tiene `emblema-alpha.png`, para `matte`, o `emblema.svg` y `emblema-mono.svg`, para `trace`; la
+elegida está en la raíz de la entrega), `current`
 (el primero sin hacer) o `blocked` (los posteriores). `deliver` solo depende de `choose`: con la elegida sin entregar es
 `current` aunque falte un paso del taller. `reason` (solo en `blocked`) es `{"key", "params"}`, clave de i18n:
 `steps.after_<paso que falta>`. `attempt` es el intento sobre el que actúa (la elegida) y `name`, en los pasos del
-taller, el slug propuesto para la marca (último segmento de la clave). No se envía `href`: la interfaz lo construye.
+taller, el slug propuesto para la marca: el del borrador ya enlazado a este perfil y clave (antes el de la elegida) y,
+sin él, el del último segmento de la clave; si ese slug lo tiene un borrador ajeno al pedido, `<segmento>-<perfil>`,
+`<segmento>-<perfil>-2`... (máximo 60 caracteres). No se envía `href`: la interfaz lo construye.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
@@ -778,7 +781,8 @@ Hoja de contactos y sistema completo (7 archivos con el prefijo del slug). Campo
 como `compose.templatesDir`), `force` (false). Devuelve `{name, slug, dest, out_dir, files, contact_size, overwritten}`.
 Un borrador enlazado a un tipo de pieza distinto de `logo` exige y copia solo los archivos de los pasos `workshop` de ese
 tipo (`matte`: `emblema-alpha.png`; `trace`: `emblema.svg` y `emblema-mono.svg`), sin hoja de contactos
-(`contact_size`: `null`; `brandsheet.unknown_piece` si el tipo ya no está en la hoja).
+(`contact_size`: `null`; `brandsheet.unknown_piece` si el tipo ya no está en la hoja). Se guarda el sistema completo, como
+sin enlace, si el borrador ya tiene `wordmark.svg` o algún lockup, o si el `workshop` del tipo no tiene `matte` ni `trace`.
 Errores: `brand.missing_piece` (409), `brand.exists` (409, sin `force`), `brand.dir_missing` (400, `dest: project` sin
 `brand.dir`), `path.outside` (400, `brand.dir` que sale de la raíz por un enlace), `brand.bad_option`.
 

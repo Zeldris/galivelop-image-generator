@@ -110,7 +110,39 @@ class StepStateTests(LinkedBase):
         self.matte(derived, self.link(derived))
         self.assertEqual((self.states()["matte"], self.states()["trace"]), ("done", "current"))
         self.trace()
+        self.trace("mono")
         self.assertEqual(set(self.states().values()), {"done"})
+
+    def test_trace_is_done_only_with_both_vectors(self):
+        self.submit()
+        self.choose()
+        self.matte(1, self.link())
+        self.trace("color")
+        self.assertNotEqual(self.states()["trace"], "done")
+        self.trace("mono")
+        self.assertEqual(self.states()["trace"], "done")
+
+    def names(self):
+        return {s["id"]: s["name"] for s in self.show()["steps"] if "name" in s}
+
+    def test_the_name_never_takes_over_an_unrelated_draft(self):
+        self.submit()
+        self.choose()
+        self.matte(name="uno", link=None)
+        self.assertEqual(self.names()["matte"], "uno-banner")
+        self.matte(name="uno-banner")
+        self.assertEqual(self.names()["matte"], "uno-banner-2")
+
+    def test_after_a_matte_under_another_name_trace_works_on_that_draft(self):
+        self.submit()
+        self.choose()
+        self.matte(1, self.link())
+        self.assertEqual(self.names()["trace"], SLUG)
+        self.ok("POST", self.att(KEY, PROFILE, 1, "/crop"), {"box": [0, 0, 40, 40], "lockRatio": False})
+        derived = max(a["id"] for a in self.order()["attempts"])
+        square_png(orders.attempt_image(NAME, KEY, PROFILE, self.order()["attempts"][-1]), size=48)
+        self.choose(derived)  # no draft of this attempt: the one of the order still
+        self.assertEqual(self.names()["trace"], SLUG)
 
     def test_a_draft_of_another_attempt_or_without_link_is_no_evidence(self):
         self.submit()
@@ -209,6 +241,14 @@ class PartialSaveTests(LinkedBase):
         self.assertEqual(sorted(got["files"]), [n[len(SLUG) + 1:] for n in names])
         self.assertIsNone(got["contact_size"])
 
+    def test_a_linked_draft_with_wordmark_or_lockup_saves_as_the_whole_system(self):
+        self.submit()
+        self.matte(1, self.link())
+        self.trace("color")
+        self.trace("mono")
+        (paths.project_data_dir(NAME) / "brand" / SLUG / (SLUG + "-wordmark.svg")).write_text("<svg/>")
+        self.bad("POST", BASE + "/save", {"name": "Mi Marca", "dest": "data"}, 409, "brand.missing_piece")
+
     def test_a_logo_or_unlinked_draft_still_needs_the_whole_system(self):
         self.submit()
         self.matte(1)
@@ -218,6 +258,15 @@ class PartialSaveTests(LinkedBase):
         folder = paths.project_data_dir(NAME) / "brand" / SLUG
         (folder / "link.json").write_text(json.dumps(self.link(piece="logo")))
         self.assertEqual(self.draft()["link"]["piece"], "logo")
+        self.bad("POST", BASE + "/save", {"name": "Mi Marca", "dest": "data"}, 409, "brand.missing_piece")
+
+
+class CropOnlySaveTests(LinkedBase):
+    workshop = ["crop"]
+
+    def test_a_piece_without_matte_or_trace_saves_the_whole_system(self):
+        self.submit()
+        self.matte(1, self.link())
         self.bad("POST", BASE + "/save", {"name": "Mi Marca", "dest": "data"}, 409, "brand.missing_piece")
 
 
