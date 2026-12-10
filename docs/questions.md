@@ -382,7 +382,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-43
 - Refs: P-bktr0n
-- Status: open
+- Status: answered
 - Asked: 2026-12-09
 - Question: Icono 71 (GVSD): a) dejarlo como está, con las letras del monograma de GVSDealer (la línea SD sale más pequeña y la S algo cerrada); b) redibujarlo en la rejilla de 67/70 (GVADE 62c), sin GPU
 - Recommendation: b: así los tres monogramas comparten la misma construcción
+- Answer: b
+- Answered: 2026-12-10
