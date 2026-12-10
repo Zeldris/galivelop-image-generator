@@ -34,8 +34,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH` (limitación documentada).
 - **Leves de la fase 1 de `mock-nota` (2026-12-08):** (a) en una tanda `scoreFailed` la interfaz quita «Ninguno vale»
   pero `fail_batch` la sigue aceptando y `reset_on_score` puede borrar luego el fallo: decidir si el servidor la
-  rechaza o vuelve el botón; (b) Q-29 a medias: `orders._fail_whole_batch` (en `mark`), `failures.fail_batch` y
-  «Ninguno vale» no saltan los borradores, y tres tandas de borradores descartadas bloquean el pedido;
+  rechaza o vuelve el botón;
   (c) `worker._grade_attempt` resuelve la hoja dos veces (rasgos de v1 con `sheetVersion` v2 si se guarda en medio);
   (d) la calibración de `gimg grade` con `--json` da `separates: false` en vez de `null` cuando no hay datos; (e) el mock acepta
   `?batch=-1` y el servidor no (`/^\d{1,9}$/`).
@@ -102,7 +101,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   modelos de WMF-imagenes, `--models-from` evita bajarlos otra vez.
 - **Cuando la persona avise:** revisar las actualizaciones de Tarkor (otro repo) sobre su generador de imágenes: lo lee
   un subagente `Explore` que devuelve un resumen con rutas (`gw-orchestrate-dealer`); desde aquí no se modifica.
-- 0.8.0 paso 1 (`860a79f`), leve: «Pasar a imagen libre» (`orders.plan_attempt`) deja `piece`, `subject`, `cleanZone` y `sheetVersion` en un pedido ya libre; sirven para «Convertir en pieza de marca», pero la interfaz no debe leerlos como vigentes.
 - 0.8.1 (revisión del bloque), observaciones no bloqueantes: `failures.held_entry` lee registro y configuración por cada entrada de marca en cola en cada sondeo; `orders.apply_changes` sobre un pedido ya pasado a libre encola con el prompt de la petición y el pedido conserva el primero (fijado por un test: confirmar que se quiere); `queue._record` deja la nota de ampliación apuntando a un id reutilizable si `note_extension` falla; `retouch-panel.js:189-192` «Variar» sin encolar no avisa y deja la semilla avanzada.
 - 0.8.1 (revisión del bloque), leve probable: `troubleshoot.js:91` cada repintado recrea el `span[role=status]` del contador y el lector de pantalla puede no anunciar el cambio de filtro; un único elemento de estado fuera de `body`. Observaciones: `queue.py:316`, si falla la escritura de la cola no se deshace lo que `apply_changes` guardó en el pedido (anterior); `docs/records/bases-cola-portal-2026-12-04.py:4` deja la carpeta `mkdtemp` y escribe el pedido aunque no valide.
 - De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
@@ -125,3 +123,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Leve de la fase 1 del PR de 0.9.1 a `v/0.9.1` (2026-12-10):** en `.github/workflows/check.yml`, con
   `push: branches-ignore: ['**']`, el `paths-ignore` y su comentario sobre el ledger ya no hacen nada. Mirar antes si el
   bloque lo genera el flujo.
+- 0.10.0 paso 1, leves de la revisión: (a) `gimg queue list --id N` o `--state` sin coincidencias dice «La cola está vacía»; (b) `failWholeBatch` de `gimg/ui/mock/api-mock.js` no salta los borradores como el servidor; (c) volver de libre a marca con el mismo sujeto en un pedido bloqueado se acepta y deja las entradas retenidas, sin 409; (d) una tanda sin `draft` guardado (anterior a 0.10.0) y sin intentos sigue contando como fallo.
