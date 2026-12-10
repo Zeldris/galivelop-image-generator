@@ -122,3 +122,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   citado en `.claude/gw/gw-opt-tokens.md` y `docs/marcas/galivelop-image-generator/hoja.md`; el docstring de
   `releases.py` aún dice «(es y en)». (3) El corte 9 / 8,5 de `lecciones-nota-portal.md` no dice de qué nota habla y no
   está en `nota-marca-autoaprobacion.md` ni en `gvig-portal`.
+- **Leve de la fase 1 del PR de 0.9.1 a `v/0.9.1` (2026-12-10):** en `.github/workflows/check.yml`, con
+  `push: branches-ignore: ['**']`, el `paths-ignore` y su comentario sobre el ledger ya no hacen nada. Mirar antes si el
+  bloque lo genera el flujo.
