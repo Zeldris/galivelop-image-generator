@@ -1074,9 +1074,18 @@ def _discard_config(project: str) -> tuple:
     return brand.get("gradeCalibrated") is True, below
 
 
+def informative(item: dict) -> bool:
+    """Whether the grade of attempt `item` only informs (it is not a brand attempt): it never fails, stops, discards or moves
+    a delivery file. ``mode`` is the attempt's own, absent = free."""
+    return item.get("mode") != "brand"
+
+
 def _grade_under(order: dict, item: dict, below):
-    """The grade of `item` if it is to be discarded for it (under `below`, not discarded nor chosen), else ``None``."""
+    """The grade of `item` if it is to be discarded for it (under `below`, a brand attempt, not discarded nor chosen), else
+    ``None``."""
     value = (item.get("score") or {}).get("value")
+    if informative(item):
+        return None
     if item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below:
         return value
     return None
