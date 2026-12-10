@@ -11,6 +11,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- Interfaz web, taller enlazado: el pedido de una pieza de marca muestra una tira con sus pasos (Generar, Elegir, los
+  pasos de taller de la pieza, Entregar) y un botón «Siguiente: …»; el taller se abre enlazado a esa pieza, muestra
+  solo sus pasos y guarda solo sus archivos.
+- Taller enlazado en la API: el `GET` del pedido devuelve `steps`, `POST …/brand/matte` admite `link` y `background`
+  (por omisión, el croma de la pieza) y `…/brand/save` guarda solo los archivos del tipo de pieza enlazado.
 - Interfaz web, notas de marca de un proyecto con hoja: las de los intentos libres salen como «informativa», cada
   intento tiene «Calcular»/«Recalcular», y el pedido y la lista de Pedidos preguntan «La marca ha cambiado,
   ¿recalcular las notas?» si hay caducadas, diciendo las que fallan.
