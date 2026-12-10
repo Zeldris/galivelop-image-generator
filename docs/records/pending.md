@@ -132,3 +132,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L278: la forma de la entrada del manifiesto está escrita dos veces (`_entry` y `_apply`).
 - 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L210: el umbral de `pendiente/` vuelve a leer `brand.discardBelow` en vez de usar `orders._discard_config`.
 - 0.10.0 paso 2, leve de la revisión: sin cubrir por el backend: no hay tests de las órdenes nuevas de la CLI; el README no está actualizado (paso 7).
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1048: `order regrade` sale con 0 aunque haya notas en `failed`.
+- 0.10.0 paso 3, leve de la revisión: `server.py` ~L900: recalcular no sincroniza `pendiente/` ni `LEEME.md` (como el trabajador).
+- 0.10.0 paso 3, leve de la revisión: `grade.no_score` (es/en y los dos `api.md`) culpa a la paleta o las referencias aunque la causa sean los rasgos de la hoja.
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1046: con `--json`, el error de cada fallo va sin `params`.
+- 0.10.0 paso 4: alinear `docs/interfaz/marca.md` con el backend: forma de `score` (~L464), no ofrecer «Calcular» en lo libre sin hoja (`grade.not_gradable`) y el ocupado es `api.heavy_busy`.
