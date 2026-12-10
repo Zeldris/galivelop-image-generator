@@ -10,8 +10,8 @@
       "others": []
     },
     "public": {
-      "primary": "es",
-      "others": []
+      "primary": "en",
+      "others": ["es"]
     },
     "ui": [
       "es",

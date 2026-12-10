@@ -218,14 +218,17 @@ def check_agent(found, msgfile, rules=None):
 def check_next(config, message, found, msgfile):
     wip = wip_of(config)
     word = NEXT_TRAILERS.get(gwconfig.languages(config)["docs"]["primary"], NEXT_TRAILERS["en"])
+    # Commits are public (GitHub) and go in languages.public.primary: its trailer word counts too.
+    words = {word.lower(), NEXT_TRAILERS.get(gwconfig.languages(config)["public"]["primary"], NEXT_TRAILERS["en"]).lower()}
     subject = next((line for line in message.splitlines() if line.strip()), "")
     rest = without_wip(subject, wip)
     # "Merge " is not exempt here: a real merge is skipped by its MERGE_HEAD, and a plain commit titled "Merge ..." is not one.
     if not subject or rest.startswith(tuple(l for l in GIT_LINES if l != "Merge ")):
         return
-    if any(key.lower() == word.lower() and value for key, value in found):
+    if any(key.lower() in words and value for key, value in found):
         return
-    raise Reject(f"the message has no `{word}:` trailer with the next concrete step (commitNext: true in .claude/gw.json)\n"
+    names = " or ".join(f"`{w}:`" for w in dict.fromkeys([word, *sorted(w.capitalize() for w in words)]))
+    raise Reject(f"the message has no {names} trailer with the next concrete step (commitNext: true in .claude/gw.json)\n"
                  f"commit-msg: end the message with a paragraph of trailers with a `{word}: <next step>` line "
                  f"and commit again: git commit -e -F {msgfile}; for a message that legitimately has none: "
                  f"GW_NO_NEXT=1 git commit -e -F {msgfile}")

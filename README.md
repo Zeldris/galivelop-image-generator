@@ -1,51 +1,50 @@
 # Galivelop IG
 
-[English](README.en.md)
+[Español](README.es.md)
 
-**Galivelop IG** (siglas **GVIG**) es el nombre del producto; el repositorio, el paquete y la orden siguen siendo `galivelop-image-generator` y `gimg` (D38).
+**Galivelop IG** (short name **GVIG**) is the product name; the repository, the package and the command are still `galivelop-image-generator` and `gimg` (D38).
 
-Generador de imágenes con IA local: un servicio por máquina que comparten varios proyectos (D1, D2). Usa
-stable-diffusion.cpp como motor y la Steam Deck como máquina de referencia (D4). Sin dependencias: Python 3 solo con
-la biblioteca estándar (D6).
+A local AI image generator: one service per machine, shared by several projects (D1, D2). It uses stable-diffusion.cpp
+as the engine and the Steam Deck as the reference machine (D4). No dependencies: Python 3 standard library only (D6).
 
-## Estado
+## Status
 
-Versión **0.9.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
-persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
-el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
-(0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
-el piloto con proyectos reales (F5) y lo que sigue (ver «Próximos pasos»). El motor de pruebas (`fake`, imágenes de
-color liso) sigue siendo el de por defecto hasta que `instalar.sh` elige el real.
+Version **0.9.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
+and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
+piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
+the browser), the pilot with real projects (F5) and what follows (see "Next steps"). The test engine (`fake`,
+flat-colour images) stays the default until `instalar.sh` selects the real one.
 
-| Fase | Qué trae |
+| Phase | What it brings |
 |---|---|
-| F0 Esqueleto | Esquemas de configuración, pedido y perfil de máquina; textos es/en; README; tests |
-| F1 Núcleo | Proyectos, pedidos, intentos, elegida, entrega, cola persistente y CLI `gimg` básica |
-| F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina, `instalar.sh`, catálogo de modelos, composición, medida de marca y `gimg doctor` (0.3.0) |
-| F3 API y arranque | API HTTP local (`gimg serve`), arranque bajo demanda y `gimg ui` (0.3.0) |
-| F4 Interfaz | Tres pantallas en el navegador, es/en, con plantillas elegibles y editor de elementos (0.4.0) |
-| FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0) y pieza de marca (0.8.0) hechas; nota y descarte, taller y entrega y bandeja del agente, en 0.9.0-0.11.0 |
-| F5 Piloto WMF | Configuración de ejemplo, guía de integración y medidas |
-| F6 Director local | Opcional: un LLM local (Ollama) redacta prompts y ayuda a elegir |
-| F7 Compatibilidad | Última fase: cualquier equipo, no solo Vulkan (CPU, CUDA, ROCm, Metal), otros Linux, Windows y quizá macOS |
+| F0 Skeleton | Schemas for project config, order and machine profile; es/en texts; README; tests |
+| F1 Core | Projects, orders, attempts, chosen candidate, delivery, persistent queue and a basic `gimg` CLI |
+| F2 Real engine | `sd-cli` wrapper driven by the machine profile, `instalar.sh`, model catalog, composition, brand measurement and `gimg doctor` (0.3.0) |
+| F3 API and startup | Local HTTP API (`gimg serve`), on-demand startup and `gimg ui` (0.3.0) |
+| F4 UI | Three browser screens, es/en, with selectable templates and an element editor (0.4.0) |
+| FM Brand process | Cropping (0.6.0), brand sheet as data (0.7.0) and brand piece (0.8.0) done; grade and discard, workshop and delivery and the agent tray, in 0.9.0-0.11.0 |
+| F5 WMF pilot | Example config, integration guide and measurements |
+| F6 Local director | Optional: a local LLM (Ollama) drafts prompts and helps choose |
+| F7 Compatibility | Last phase: any machine, not only Vulkan (CPU, CUDA, ROCm, Metal), other Linux distros, Windows and maybe macOS |
 
-Detalle, decisiones D1-D41 y criterios de cierre en [`docs/plan.md`](docs/plan.md).
+Details, decisions D1-D41 and exit criteria in [`docs/plan.md`](docs/plan.md) (in Spanish).
 
-### Próximos pasos
+### Next steps
 
-Hoja de ruta por versiones (detalle en [`docs/plan/fm.md`](docs/plan/fm.md), «Versiones»);
-los arreglos de lo publicado salen antes, como parche:
+Roadmap by version (details in [`docs/plan/fm.md`](docs/plan/fm.md), "Versiones"); fixes to
+what is published ship first, as a patch:
 
-| Versión | Qué |
+| Version | What |
 |---|---|
-| 0.9.0 | **Nota y descarte**: nota del trabajador, descarte propuesto y recuperable |
-| 0.10.0 | **Taller, recursos y entrega**: pasos al taller por tipo de pieza, recursos del proyecto, editar la hoja y entrega por carpetas |
-| 0.11.0 | **Bandeja**: la bandeja del agente (`todo`/`answer`), API y pestaña Bandeja |
-| después | F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
+| 0.9.0 | **Grade and discard**: worker grade, proposed and recoverable discard |
+| 0.10.0 | **Workshop, resources and delivery**: workshop steps per piece type, project resources, edit the sheet and delivery by folders |
+| 0.11.0 | **Tray**: the agent tray (`todo`/`answer`), API and Tray tab |
+| later | F5 WMF pilot, F6, F7 and, last, gamepad and touch, up to 1.0.0 |
 
-## Cómo se conecta un proyecto
+## How a project connects
 
-Cada proyecto lleva en su repo un archivo `galivelop-images.json` (D12):
+Each project keeps a `galivelop-images.json` file in its repo (D12):
 
 ```json
 {
@@ -59,150 +58,149 @@ Cada proyecto lleva en su repo un archivo `galivelop-images.json` (D12):
 }
 ```
 
-- `$schema`: esquema contra el que se valida el archivo.
-- `minVersion`: versión mínima del generador que entiende esta configuración (D24).
-- `name`: nombre del proyecto.
-- `delivery.dir`: carpeta de entrega, relativa al repo del proyecto.
-- `delivery.template`: nombre del archivo entregado; `{key}` es la clave del pedido y `{profile}` el perfil.
-- `profiles`: perfiles de generación con nombre (tamaño, pasos, `cfg`, muestreador y modelo; `tileable`: `"xy"`, `"x"` o `"y"` pide textura sin costura, `--circular`/`--circularx`/`--circulary` de sd-cli).
+- `$schema`: schema the file is validated against.
+- `minVersion`: minimum generator version that understands this config (D24).
+- `name`: project name.
+- `delivery.dir`: delivery dir, relative to the project repo.
+- `delivery.template`: name of the delivered file; `{key}` is the order key and `{profile}` the profile.
+- `profiles`: named generation profiles (size, steps, `cfg`, sampler and model; `tileable`: `"xy"`, `"x"` or `"y"` asks for a seamless texture, `--circular`/`--circularx`/`--circulary` of sd-cli).
 
-Un pedido pide una imagen con una clave y un perfil:
+An order asks for one image by key and profile:
 
 ```json
 {"key": "fauna/red-howler", "profile": "banner", "prompt": "...", "references": ["refs/wolf.png"], "seed": 42}
 ```
 
-- `key`: identifica la imagen dentro del proyecto; puede llevar subcarpetas.
-- `profile`: perfil de la configuración del proyecto que se aplica.
-- `prompt`: descripción de la imagen.
-- `negative`: prompt negativo, opcional (qué no debe salir); vacío es lo mismo que ausente. Se pasa a `sd-cli` como `--negative-prompt` y queda en los metadatos del intento. Sirve el bloque negativo de la hoja de estilo de cada marca.
-- `references`: imágenes de referencia (el perfil de máquina limita cuántas).
-- `seed`: semilla, para repetir un resultado.
+- `key`: identifies the image inside the project; it may include subfolders.
+- `profile`: profile from the project config to apply.
+- `prompt`: description of the image.
+- `negative`: negative prompt, optional (what must not appear); empty is the same as absent. It is passed to `sd-cli` as `--negative-prompt` and kept in the attempt's metadata. Use it for the negative block of each brand's style sheet.
+- `references`: reference images (the machine profile limits how many).
+- `seed`: seed, to reproduce a result.
 
-La elegida se entrega en `uploads/images/fauna/red-howler-banner.png` (D21).
+The chosen candidate is delivered to `uploads/images/fauna/red-howler-banner.png` (D21).
 
-Esquemas:
-[configuración del proyecto](gimg/schemas/project-config.schema.json),
-[pedido](gimg/schemas/order.schema.json),
-[hoja de marca](gimg/schemas/brand-sheet.schema.json),
-[perfil de máquina](gimg/schemas/machine-profile.schema.json) y
-[tarea de bandeja](gimg/schemas/agent-task.schema.json) (solo el contrato; la bandeja llega en 0.11.0).
-El preajuste de la Steam Deck está en [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json)
-(D15).
+Schemas:
+[project config](gimg/schemas/project-config.schema.json),
+[order](gimg/schemas/order.schema.json),
+[brand sheet](gimg/schemas/brand-sheet.schema.json),
+[machine profile](gimg/schemas/machine-profile.schema.json) and
+[tray task](gimg/schemas/agent-task.schema.json) (the contract only; the tray arrives in 0.11.0).
+The Steam Deck preset is [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json) (D15).
 
-## Pieza de marca
+## Brand piece
 
-Un proyecto puede declarar su **hoja de marca** como datos: `brand.sheet` en `galivelop-images.json` apunta a un
-`marca.json` dentro de su raíz (paleta por papeles, registros, vetos, tipos de pieza y aceptación), que puede heredar de
-otro proyecto registrado con `extends`. Ejemplo: [`examples/portal/marca.json`](examples/portal/marca.json).
-`gimg brand init` la crea, `brand prompt` monta el prompt de un tipo de pieza desde su sujeto, `brand lint` comprueba un
-prompt contra ella y `brand md` genera el bloque de `hoja.md` (`brand.sheetMarkdown`; `gimg doctor` lo comprueba).
+A project can declare its **brand sheet** as data: `brand.sheet` in `galivelop-images.json` points to a `marca.json`
+inside its root (palette by role, registers, vetoes, piece types and acceptance), which can inherit from another
+registered project with `extends`. Example: [`examples/portal/marca.json`](examples/portal/marca.json).
+`gimg brand init` creates it, `brand prompt` assembles the prompt of a piece type from its subject, `brand lint` checks a
+prompt against it and `brand md` generates the `hoja.md` block (`brand.sheetMarkdown`; `gimg doctor` checks it).
 
-Un pedido de **modo marca** lleva el sujeto en vez del prompt:
+A **brand mode** order carries the subject instead of the prompt:
 
 ```
-{"key": "portadas/faro", "profile": "portada", "mode": "brand", "piece": "cover", "subject": "...", "cleanZone": "..."}
+{"key": "covers/lighthouse", "profile": "portada", "mode": "brand", "piece": "cover", "subject": "...", "cleanZone": "..."}
 ```
 
-El servidor monta y comprueba el prompt (si falla, `brand.blocked`); el perfil es el del tipo de pieza (otro distinto
-se rechaza) y la semilla, `count` y el modelo salen de él si el pedido no los da (`cover` y `portada` son de ejemplo:
-los definen la hoja y el proyecto). Sin `mode`, o con `"free"`, es un pedido libre como el de
-arriba. Con `attempt new --mode free --prompt …` («Pasar a imagen libre») un pedido de marca pasa a libre y queda
-apuntado. Los intentos salen en **tandas**, que la cola y la galería agrupan y que se mueven o cancelan enteras. Los
-fallos se cuentan, los de mano (el «No» con motivo en toda una tanda, o «Ninguno vale») y los de nota (con la nota
-calibrada, una tanda sin ningún intento de 5 o más): al tercero seguido
-(`brand.failureLimit`) el pedido se bloquea hasta apuntar una fila de troubleshooting
-(`brand.troubleshootingMarkdown`), con «una tanda más» una sola vez por ciclo de fallos.
+The server assembles and checks the prompt (`brand.blocked` if it fails); the profile is the piece type's (a different
+one is rejected) and the seed, `count` and model come from it when the order does not give them (`cover` and `portada` are
+examples: the sheet and the project define them). Without `mode`, or with `"free"`, it is a free order
+like the one above. With `attempt new --mode free --prompt …` ("Switch to free image") a brand order becomes free, and
+that is recorded. Attempts come in **batches**, grouped by the queue and the gallery, which move or cancel as a whole.
+Failures are counted, by hand ("No" with a reason on a whole batch, or "None are good") and by grade (with a
+calibrated grade, a batch with no attempt reaching 5): on the third in a row
+(`brand.failureLimit`) the order is blocked until a troubleshooting row is written (`brand.troubleshootingMarkdown`),
+with "one more batch" only once per failure cycle.
 
-En la interfaz: conmutador Marca/Libre en el pedido nuevo y en el retoque, lista de comprobaciones, marcador de fallos,
-aviso «ya falló antes» y la pestaña Marca (Hoja, Probar un sujeto, Comprobación,
-Troubleshooting y Taller).
+In the interface: a Brand/Free switch in the new order and the retouch, the check list, the failure marker, the "failed before"
+warning and the Brand tab (Sheet, Try a subject, Check,
+Troubleshooting and Workshop).
 
-## Uso (CLI)
+## Usage (CLI)
 
-Se lanza con `python3 -m gimg …` desde la carpeta del repo (Python 3.10+, sin instalar nada), o con `gimg` tras
-`./instalar.sh`. Con `GIMG_ENGINE=fake` las imágenes son de prueba (`sdcpp` es el motor real). `--lang es|en` elige el
-idioma y `--json` da la salida en JSON para integrarlo desde otro programa (la forma está en `docs/plan.md`).
+Run it as `python3 -m gimg …` from the repo folder (Python 3.10+, nothing to install), or as `gimg` after
+`./instalar.sh`. With `GIMG_ENGINE=fake` the images are test images (`sdcpp` is the real engine). `--lang es|en` picks the
+language and `--json` gives JSON output for integrating from another program (its shape is in `docs/plan.md`).
 
 ```sh
-python3 -m gimg project add ~/mi-proyecto            # registra la carpeta con galivelop-images.json
-python3 -m gimg order submit mi-proyecto pedido.json  # crea el pedido y encola `count` intentos ("-" lee de stdin)
-python3 -m gimg work                                  # procesa la cola (--once: una sola entrada)
-python3 -m gimg order show mi-proyecto fauna/red-howler banner
-python3 -m gimg attempt mark mi-proyecto fauna/red-howler banner 1 candidate   # new | candidate | discarded
-python3 -m gimg attempt note mi-proyecto fauna/red-howler banner 1 "buenas alas"
-python3 -m gimg choose mi-proyecto fauna/red-howler banner 1   # entrega el PNG y el manifiesto al proyecto
-python3 -m gimg undo mi-proyecto fauna/red-howler banner       # vuelve a la elegida anterior (o a ninguna)
-python3 -m gimg attempt new mi-proyecto fauna/red-howler banner --count 2 --steps 8   # más intentos
-python3 -m gimg order list mi-proyecto --unchosen
-python3 -m gimg queue list                            # estado de la cola, con los errores
-python3 -m gimg queue cancel 3                        # --batch ID cancela la tanda entera
-python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: la tanda entera)
-python3 -m gimg queue pause                           # y queue resume; queue clear [--project P] vacía lo que espera
-python3 -m gimg compose mi-proyecto fauna/red-howler banner 1 --template cartel   # recompone sin generar
-python3 -m gimg templates mi-proyecto banner          # plantillas de composición del perfil
-python3 -m gimg measure imagen.png --project mi-proyecto   # paleta, contraste y distancia a la marca
-python3 -m gimg measure imagen.png --family "madera=#1b130c,#332415" --family "oro=#b8862b,#f2c45a"   # % de píxeles por familia de color (+ otros)
-python3 -m gimg grade imagen.png --project mi-proyecto   # nota de 0 a 10 con desglose por rasgo (paleta, luminancia, saturación, marco, grabado)
-python3 -m gimg sheet --out hoja.png a.png b.png      # hoja de contactos para revisar una ronda
-python3 -m gimg crop mi-proyecto fauna/red-howler portada 3 --box 0,64,1536,928   # recorta el intento 3 a un intento derivado (el original no se toca; --free suelta la proporción, --to y --to-profile lo llevan a otro pedido; en la interfaz, «Recortar» en Más acciones)
-python3 -m gimg export a.png a.webp --size 960x540  # copia a WebP, ICO o BMP (la entrega sigue en PNG)
-python3 -m gimg export a.png b.png --crop 64,0,768,1152 --size 600x900   # recorte declarado (X,Y,W,H del original) y luego reducción
-python3 -m gimg export a.png b.png --size 1536x384 --anchor top   # recorte de la proporción arriba|abajo|izquierda|derecha (o top-left…), por defecto al centro
-python3 -m gimg tile textura.png --preview vista.png   # textura sin costura (hasta 4,2 Mpx en total, p. ej. 2048×2048): textura-tile.png y la vista 4×4 (--blend, --preview-side, -o, --force)
-python3 -m gimg brand init --project mi-proyecto      # crea la hoja de marca (--extends OTRO, --force)
-python3 -m gimg brand prompt --project mi-proyecto --piece cover --subject "..."   # monta el prompt (--clean-zone)
-python3 -m gimg brand lint --project mi-proyecto --prompt "..."   # o --file RUTA (--piece, --mode brand|free)
-python3 -m gimg attempt mark mi-proyecto portadas/faro portada 1 discarded --reason horizon   # el «No» con motivo
-python3 -m gimg order fail mi-proyecto portadas/faro portada 3 --reason horizon   # «Ninguno vale» de la tanda 3 (--note)
-python3 -m gimg troubleshoot add mi-proyecto portadas/faro portada --problem "..."   # pone el contador a cero; list | extend
-python3 -m gimg attempt new mi-proyecto portadas/faro portada --subject "..."   # rearma el prompt (--clean-zone)
-python3 -m gimg brand matte logo.png                  # quita el fondo plano: logo-alpha.png (el original no se toca)
-python3 -m gimg brand fit banda.png -o banda-fit.png --anchor right --min-x 1000   # reencuadra: el motivo cae en la zona, el resto es papel con los bordes fundidos (--max-x, --margin, --paper, --tol, --feather, --feather-y, --max-scale, --json)
-python3 -m gimg brand trace logo-alpha.png --mode color|mono|silhouette   # PNG a SVG (--palette, --colors, --matte, --ink-only [--paper #HEX]; en mono, sin transparencia, el papel es todo color que ocupe >= 20 % del borde y lo demás es tinta; con un marco oscuro que llena el borde, quita antes el fondo con --matte o usa el modo color: la CLI no elige la tinta, solo la API `ink=`)
-python3 -m gimg brand wordmark TARKOR --font Cinzel.ttf -o wordmark.svg   # el nombre a trazos, sin <text> (--weight, --spacing)
-python3 -m gimg brand lockup emblema.svg wordmark.svg --layout h|v   # emblema y nombre en un SVG (--cap, --gap, --width, --margin, --color, -o)
-python3 -m gimg brand overlay base.svg motivo.svg -o salida.svg   # el motivo centrado sobre la base (--fit 0.5, --box x,y,w,h, --recolor #HEX|currentColor, --skip-rect)
-python3 -m gimg brand md mi-proyecto --write hoja.md   # bloque de hoja.md generado desde la hoja de marca; --check ARCHIVO lo comprueba
-python3 -m gimg brand square ig.svg --fill '#7C5CD6' --ink '#fbfcfd' --png 512,128,32   # el símbolo: cuadrado con chaflán 28/128 y el dibujo en una tinta (--chamfer, --pad, -o, --force)
-python3 -m gimg brand rose -o rosa.svg --png rosa.png   # rosa de los vientos dibujada por código, un solo grosor (--points 4|8|16, --size, --stroke, --ink, --accent, --paper, --no-ring, --ticks, --margin; currentColor en --ink y --accent da una sola tinta)
-python3 -m gimg brand system emblema.png --name Tarkor --font Cinzel.ttf --out-dir marca/   # los siete archivos del logo (--weight, --spacing, --palette, --colors, --text, --cap, --gap, --width, --margin, --mono para el lockup en una tinta, --force pisa)
-python3 -m gimg doctor                                # comprueba el motor, los modelos y las herramientas (--verify)
-python3 -m gimg serve                                 # servicio local en 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
-python3 -m gimg ui                                    # abre la interfaz en el navegador (arranca el servicio si hace falta; --no-browser)
-./arrancar.sh                                         # lo mismo, con doble clic o desde el sandbox de VS Code (fija GIMG_CONFIG_HOME y GIMG_DATA_HOME)
-python3 -m gimg project list | project remove mi-proyecto | version
+python3 -m gimg project add ~/my-project             # registers the folder holding galivelop-images.json
+python3 -m gimg order submit my-project order.json    # creates the order and queues `count` attempts ("-" reads stdin)
+python3 -m gimg work                                  # processes the queue (--once: a single entry)
+python3 -m gimg order show my-project fauna/red-howler banner
+python3 -m gimg attempt mark my-project fauna/red-howler banner 1 candidate   # new | candidate | discarded
+python3 -m gimg attempt note my-project fauna/red-howler banner 1 "nice wings"
+python3 -m gimg choose my-project fauna/red-howler banner 1   # delivers the PNG and the manifest to the project
+python3 -m gimg undo my-project fauna/red-howler banner       # back to the previous chosen (or none)
+python3 -m gimg attempt new my-project fauna/red-howler banner --count 2 --steps 8   # more attempts
+python3 -m gimg order list my-project --unchosen
+python3 -m gimg queue list                            # queue state, with errors
+python3 -m gimg queue cancel 3                        # --batch ID cancels the whole batch
+python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: the whole batch)
+python3 -m gimg queue pause                           # and queue resume; queue clear [--project P] empties what waits
+python3 -m gimg compose my-project fauna/red-howler banner 1 --template poster   # recompose without generating
+python3 -m gimg templates my-project banner           # the profile's composition templates
+python3 -m gimg measure image.png --project my-project   # palette, contrast and distance to the brand
+python3 -m gimg measure image.png --family "wood=#1b130c,#332415" --family "gold=#b8862b,#f2c45a"   # % of pixels per colour family (+ other)
+python3 -m gimg grade image.png --project my-project   # grade 0-10 with a breakdown per trait (palette, luminance, saturation, frame, engraving)
+python3 -m gimg sheet --out sheet.png a.png b.png     # contact sheet to review a round
+python3 -m gimg crop my-project fauna/red-howler portada 3 --box 0,64,1536,928   # crops attempt 3 into a derived attempt (the original is not touched; --free releases the proportion, --to and --to-profile take it to another order; in the interface, "Crop" in More actions)
+python3 -m gimg export a.png a.webp --size 960x540   # copy to WebP, ICO or BMP (the delivery stays PNG)
+python3 -m gimg export a.png b.png --crop 64,0,768,1152 --size 600x900   # declared crop (X,Y,W,H of the original), then scale down
+python3 -m gimg export a.png b.png --size 1536x384 --anchor top   # where the proportion crop sits: top|bottom|left|right (or top-left…), centre by default
+python3 -m gimg tile texture.png --preview view.png   # seamless texture (up to 4.2 Mpx in total, e.g. 2048x2048): texture-tile.png and the 4x4 view (--blend, --preview-side, -o, --force)
+python3 -m gimg brand init --project my-project       # creates the brand sheet (--extends OTHER, --force)
+python3 -m gimg brand prompt --project my-project --piece cover --subject "..."   # assembles the prompt (--clean-zone)
+python3 -m gimg brand lint --project my-project --prompt "..."   # or --file PATH (--piece, --mode brand|free)
+python3 -m gimg attempt mark my-project covers/lighthouse portada 1 discarded --reason horizon   # "No" with a reason
+python3 -m gimg order fail my-project covers/lighthouse portada 3 --reason horizon   # "None are good" for batch 3 (--note)
+python3 -m gimg troubleshoot add my-project covers/lighthouse portada --problem "..."   # resets the counter; list | extend
+python3 -m gimg attempt new my-project covers/lighthouse portada --subject "..."   # rebuilds the prompt (--clean-zone)
+python3 -m gimg brand matte logo.png                  # removes the flat background: logo-alpha.png (the original is untouched)
+python3 -m gimg brand fit banda.png -o banda-fit.png --anchor right --min-x 1000   # reframes: the motif falls in the zone, the rest is paper with feathered edges (--max-x, --margin, --paper, --tol, --feather, --feather-y, --max-scale, --json)
+python3 -m gimg brand trace logo-alpha.png --mode color|mono|silhouette   # PNG to SVG (--palette, --colors, --matte, --ink-only [--paper #HEX]; in mono, without transparency, paper is every color covering >= 20 % of the border and the rest is ink; with a dark frame filling the border, remove the background first with --matte or use color mode: the CLI does not pick the ink, only the API `ink=` does)
+python3 -m gimg brand wordmark TARKOR --font Cinzel.ttf -o wordmark.svg   # the name as paths, no <text> (--weight, --spacing)
+python3 -m gimg brand lockup emblema.svg wordmark.svg --layout h|v   # emblem and wordmark in one SVG (--cap, --gap, --width, --margin, --color, -o)
+python3 -m gimg brand overlay base.svg motivo.svg -o salida.svg   # the motif centered over the base (--fit 0.5, --box x,y,w,h, --recolor #HEX|currentColor, --skip-rect)
+python3 -m gimg brand md my-project --write hoja.md   # hoja.md block generated from the brand sheet; --check FILE checks it
+python3 -m gimg brand square ig.svg --fill '#7C5CD6' --ink '#fbfcfd' --png 512,128,32   # the symbol: square with a 28/128 chamfer and the drawing in one ink (--chamfer, --pad, -o, --force)
+python3 -m gimg brand rose -o rosa.svg --png rosa.png   # compass rose drawn by code, a single stroke width (--points 4|8|16, --size, --stroke, --ink, --accent, --paper, --no-ring, --ticks, --margin; currentColor in --ink and --accent gives a single ink)
+python3 -m gimg brand system emblema.png --name Tarkor --font Cinzel.ttf --out-dir marca/   # the seven files of the logo system (--weight, --spacing, --palette, --colors, --text, --cap, --gap, --width, --margin, --mono for a one-ink lockup, --force overwrites)
+python3 -m gimg doctor                                # checks the engine, models and tools (--verify)
+python3 -m gimg serve                                 # local service on 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
+python3 -m gimg ui                                    # open the interface in the browser (starts the service if needed; --no-browser)
+./arrancar.sh                                         # the same, by double click or from the VS Code sandbox (sets GIMG_CONFIG_HOME and GIMG_DATA_HOME)
+python3 -m gimg project list | project remove my-project | version
 ```
 
-Los datos van a `$GIMG_DATA_HOME` (por defecto `~/.local/share/gimg`) y el registro de proyectos a
-`$GIMG_CONFIG_HOME` (`~/.config/gimg`). Los errores salen por stderr con código 1 (`GIMG_DEBUG=1` añade el traceback).
+Data goes to `$GIMG_DATA_HOME` (default `~/.local/share/gimg`) and the project registry to `$GIMG_CONFIG_HOME`
+(`~/.config/gimg`). Errors go to stderr with exit code 1 (`GIMG_DEBUG=1` adds the traceback).
 
-## Servicio
+## Service
 
-`gimg serve` levanta una API HTTP local en `127.0.0.1:8737` (la misma capa que la CLI) y la interfaz de `gimg/ui`;
-`gimg ui` la arranca si hace falta y abre el navegador. Solo escucha en local y exige `Content-Type: application/json`
-al escribir. `GIMG_PORT` cambia el puerto y `GIMG_AUTOSTART=0` apaga el arranque bajo demanda. Rutas, cuerpos, errores y
-ejemplos `curl` en [`docs/api.md`](docs/api.md).
+`gimg serve` starts a local HTTP API on `127.0.0.1:8737` (the same layer as the CLI) and the UI in `gimg/ui`; `gimg ui`
+starts it if needed and opens the browser. It listens on localhost only and requires `Content-Type: application/json`
+for writes. `GIMG_PORT` changes the port and `GIMG_AUTOSTART=0` turns off on-demand start. Routes, bodies, errors and
+`curl` examples are in [`docs/en/api.md`](docs/en/api.md).
 
-## Instalación
+## Installation
 
-`git clone` de este repo y `./instalar.sh` (D24):
+`git clone` this repo and run `./instalar.sh` (D24):
 
-1. `gimg` queda en `~/.local/bin`.
-2. El motor (release fija de stable-diffusion.cpp con Vulkan) y los modelos por defecto del catálogo (~7 GB) se
-   descargan fuera del repo, en una carpeta del usuario compartida (D5), con comprobación de sha256.
-3. `gimg doctor` dice si falta algo y cómo arreglarlo. Opciones de `instalar.sh`: `--with <id>`, `--only-cli`,
-   `--models-from <carpeta>` y `--dry-run`.
+1. `gimg` lands in `~/.local/bin`.
+2. The engine (a pinned stable-diffusion.cpp release with Vulkan) and the catalog's default models (~7 GB) are
+   downloaded outside the repo, into a shared per-user folder (D5), with a sha256 check.
+3. `gimg doctor` tells you what is missing and how to fix it. `instalar.sh` options: `--with <id>`, `--only-cli`,
+   `--models-from <folder>` and `--dry-run`.
 
-Solo Linux con Vulkan (la Steam Deck es la máquina de referencia); otros equipos llegan en F7. Las comprobaciones
-manuales en la Deck que faltan están en [`docs/plan.md`](docs/plan.md).
+Linux with Vulkan only (the Steam Deck is the reference machine); other machines arrive in F7. The manual checks on the
+Deck still pending are in [`docs/plan.md`](docs/plan.md).
 
-## Desarrollo
+## Development
 
 ```sh
 python3 -m unittest discover -s tests -t .
 ```
 
-El flujo de trabajo del repo (relevos, ramas, revisión) está en [`AGENTS.md`](AGENTS.md); el vocabulario, en
-[`GLOSSARY.md`](GLOSSARY.md). El código es [MIT](LICENSE); los modelos de
-[`gimg/models.json`](gimg/models.json) tienen cada uno su propia licencia.
+The repo workflow (handoffs, branches, review) is in [`AGENTS.md`](AGENTS.md) (in Spanish); the vocabulary is in
+[`GLOSSARY.md`](GLOSSARY.md). The code is [MIT](LICENSE); each model in
+[`gimg/models.json`](gimg/models.json) has its own license.

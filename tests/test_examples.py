@@ -159,7 +159,7 @@ class ExampleTests(unittest.TestCase):
                 self.assertEqual(definition, copies[0][1], "%s: %s vs %s" % (key, name, copies[0][0]))
 
     def test_readme_examples_validate(self):
-        for readme in ("README.md", "README.en.md"):
+        for readme in ("README.md", "README.es.md"):
             with open(ROOT / readme, encoding="utf-8") as fh:
                 blocks = re.findall(r"```json\n(.*?)```", fh.read(), re.S)
             projects = orders = 0
