@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gimg import brand, matte, server
+from gimg import brand, brandshop, matte, server
 from tests.test_server import ServerBase
 
 UI = Path(server.UI_DIR)
@@ -1298,6 +1298,11 @@ class BrandWorkshopLimits(unittest.TestCase):
     def test_pieces_are_the_system_files_but_the_contact_sheet(self):
         m = re.search(r"const PIECES = \[([^\]]*)\]", self.JS)
         self.assertEqual(re.findall(r"'([^']+)'", m.group(1)), [k for k in brand.SYSTEM_FILES if k != "contactos.png"])
+
+    def test_the_files_of_each_piece_step_are_the_ones_of_the_server(self):
+        m = re.search(r"const STEP_FILES = \{(.*?)\};", self.JS)
+        found = {step: tuple(re.findall(r"'([^']+)'", files)) for step, files in re.findall(r"(\w+): \[([^\]]*)\]", m.group(1))}
+        self.assertEqual(found, brandshop.STEP_FILES)
 
     def test_the_name_texts_are_as_long_as_the_server_allows(self):
         self.assertEqual(re.findall(r"id: 'shop-(?:name|wtext)', type: 'text', maxlength: (\d+)", self.JS),

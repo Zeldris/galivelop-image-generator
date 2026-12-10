@@ -419,6 +419,107 @@ class NextStepStrip(OrderPages):
         self.no_problems()
 
 
+class WorkshopLinked(OrderPages):
+    """0.10.0 §2.7: the workshop opened from the strip of an order (`?src=&piece=&name=`). No real step is run: the
+    calls are captured in the page and the pieces are seeded on disk."""
+
+    SRC = "social%7Ciconos%2Fhalo%7C1"
+    GO = "[...document.querySelectorAll('#brand-shop .shop-action button')].find(b => b.textContent === %s)"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        NextStepStrip.sheet_steps.__func__(cls, "cover", ["crop"])
+        NextStepStrip.sheet_steps.__func__(cls, "icon", ["matte", "trace"], chroma="#00ff00")
+        path = cls.root / "marca.json"  # a `logo` type with the same steps: it still gets the whole workshop
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        sheet["pieceTypes"]["logo"] = sheet["pieceTypes"]["icon"]
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+
+    def workshop(self, query):
+        self.open("/p/%s/marca?s=taller&%s" % (PROJECT, query), "document.querySelector('#brand-shop .shop-step')")
+
+    def linked(self, piece="icon"):
+        self.workshop("src=%s&piece=%s&name=halo" % (self.SRC, piece))
+        self.page.wait("document.querySelector('#brand-shop input[name=shop-attempt]:checked')")
+
+    def sections(self):
+        return self.js("[...document.querySelectorAll('#brand-shop .shop-step')].map(s => s.getAttribute('aria-labelledby').split('-')[1]).join(' ')")
+
+    def capture(self, method, answer):
+        self.js("""import('/ui/js/api.js').then(m => { window.__bodies = [];
+            m.api.%s = (project, body) => { window.__bodies.push(body); return Promise.resolve(%s); }; return true; })"""
+                % (method, json.dumps(answer)))
+
+    def run_step(self, label, n):
+        go = self.GO % json.dumps(label)
+        self.page.wait("!(%s).disabled" % go)
+        self.js("(%s).click(); true" % go)
+        self.page.wait("window.__bodies.length === %d" % n)
+        return self.js("window.__bodies[%d]" % (n - 1))
+
+    def test_a_piece_shows_only_its_steps_with_its_name_and_chroma(self):
+        self.linked()
+        self.assertEqual(self.sections(), "name source matte trace save")
+        self.assertEqual(self.js("[...document.querySelectorAll('#brand-shop .shop-n')].map(n => n.textContent).join('')"), "01234")
+        self.assertEqual(self.js("document.getElementById('shop-name').value"), "halo")
+        self.assertEqual(self.js("document.getElementById('shop-bg').value"), "#00ff00")
+        self.assertIsNone(self.js("document.getElementById('shop-wtext')"))
+        self.no_problems()
+
+    def test_logo_and_a_piece_without_workshop_steps_show_everything(self):
+        for piece in ("logo", "cover"):
+            self.linked(piece)
+            self.assertEqual(self.sections(), "name source matte trace word lock save", piece)
+        self.no_problems()
+
+    def test_the_matte_sends_the_link_and_the_background_that_can_be_cleared(self):
+        self.linked()
+        self.capture("brandMatte", {})
+        body = self.run_step("Quitar fondo", 1)
+        self.assertEqual(body["link"], {"profile": "social", "key": "iconos/halo", "attempt": 1, "piece": "icon"})
+        self.assertEqual(body["source"], {"profile": "social", "key": "iconos/halo", "attempt": 1})
+        self.assertEqual(body["background"], "#00ff00")
+        self.js("document.getElementById('shop-bg').value = ''")
+        self.assertEqual(self.run_step("Quitar fondo", 2)["background"], "")
+        self.no_problems()
+
+    def test_without_a_piece_nothing_new_is_sent(self):
+        self.workshop("src=" + self.SRC)
+        self.page.wait("document.querySelector('#brand-shop input[name=shop-attempt]:checked')")
+        self.assertTrue(self.js("document.getElementById('shop-bg').closest('.field').hidden"))
+        self.capture("brandMatte", {})
+        body = self.run_step("Quitar fondo", 1)
+        self.assertNotIn("link", body)
+        self.assertNotIn("background", body)
+        self.no_problems()
+
+    def test_a_partial_save_needs_only_its_pieces_and_links_back_to_the_order(self):
+        shop = paths.project_data_dir(PROJECT) / "brand" / "halo"
+        shop.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, shop, ignore_errors=True)
+        (shop / "halo-emblema-alpha.png").write_bytes(png.rgba_bytes(2, 2, bytes([20, 90, 40, 255]) * 4))
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path d="M0 0h2v2z"/></svg>'
+        for name in ("emblema.svg", "emblema-mono.svg"):
+            (shop / ("halo-" + name)).write_text(svg)
+        self.linked()
+        self.assertIn("3 de 3", self.js("document.querySelector('#brand-shop .btn-toggle').textContent"))
+        files = {k: "/x/halo-" + k for k in ("emblema-alpha.png", "emblema.svg", "emblema-mono.svg")}
+        self.capture("brandSave", {"out_dir": "/x", "files": files, "contact_size": None, "overwritten": []})
+        self.run_step("Guardar sistema", 1)
+        self.page.wait("document.querySelector('#brand-shop [data-slot=back]')")
+        self.assertEqual(self.js("document.querySelector('#brand-shop [data-slot=back]').getAttribute('href')"),
+                         "#/p/%s/o/social/iconos%%2Fhalo?a=1" % PROJECT)
+        self.assertIn("emblema-mono.svg", self.js("document.querySelector('#brand-shop [data-slot=saved]').textContent"))
+        self.assertEqual(self.js("document.querySelectorAll('#brand-shop img[src*=contactos]').length"), 0)
+        self.no_problems()
+
+
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
 class OrderScreen(OrderPages):
     """The order: attempts, verdicts, choosing, retouching, compare, lightbox, texts, editor. One order per scenario."""
