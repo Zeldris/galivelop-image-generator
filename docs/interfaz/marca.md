@@ -255,7 +255,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
     montado, nota, de qué versión de la hoja).
   - **Sustituir:** elegir otro intento cuando ya hay entregada abre una confirmación con las dos imágenes lado a lado
     (`compare-view.js`) y sus notas: «q635 pasa a aprobadas/, q641 pasa a la raíz». Nunca borra.
-  - «Aprobar sin elegir» en la tarjeta (≥ umbral): la manda a aprobadas/ sin cambiar la raíz.
+  - «Aprobar sin elegir» en la tarjeta (ni elegida, ni descartada, ni borrador, ni sin componer; el servidor no pide
+    umbral): la copia a aprobadas/ sin cambiar la raíz.
   - En Pedidos (`project-view.js`): columna de entrega («entregada · 2 aprobadas · 1 pendiente») y filtros nuevos
     «pendientes de juicio» y «en troubleshooting».
 - **Estados:** *sin entregar*; *entregada*; *destino no escribible o fuera de la raíz* (error de la API con la ruta,

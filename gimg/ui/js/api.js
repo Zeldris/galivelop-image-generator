@@ -112,6 +112,8 @@ export const paths = {
   },
   choose: (p, profile, key) => `${paths.order(p, profile, key)}/choose`,
   undo: (p, profile, key) => `${paths.order(p, profile, key)}/undo`,
+  approve: (p, profile, key, id) => `${paths.attempt(p, profile, key, id)}/approve`,
+  deliveryReadme: (p, profile, key) => `${paths.order(p, profile, key)}/delivery/readme`,
   /** El descarte propuesto; con `batch` (el id de su primera entrada), solo el de esa tanda. */
   discardProposal: (p, profile, key, batch) =>
     `${paths.order(p, profile, key)}/discard-proposal${batch !== undefined && batch !== null ? '?batch=' + enc(batch) : ''}`,
@@ -173,8 +175,11 @@ export const api = {
   compose: (p, profile, key, id, body = {}) => post(paths.compose(p, profile, key, id), body),
   crop: (p, profile, key, id, body) => post(paths.crop(p, profile, key, id), body),
   measure: (p, profile, key, id, opts) => get(paths.measure(p, profile, key, id, opts)),
-  choose: (p, profile, key, attempt) => post(paths.choose(p, profile, key), { attempt }),
-  undo: (p, profile, key) => post(paths.undo(p, profile, key), {}),
+  /** `force` sobrescribe un archivo ajeno de la entrega (`delivery.foreign_file`), guardando antes una copia. */
+  choose: (p, profile, key, attempt, force) => post(paths.choose(p, profile, key), force ? { attempt, force } : { attempt }),
+  undo: (p, profile, key, force) => post(paths.undo(p, profile, key), force ? { force } : {}),
+  approve: (p, profile, key, id, force) => post(paths.approve(p, profile, key, id), force ? { force } : {}),
+  deliveryReadme: (p, profile, key) => get(paths.deliveryReadme(p, profile, key)),
   /** La cola y la pausa, de la cabecera `X-Queue-Paused` de la misma respuesta: {entries, paused} (`paused` es null si falta). */
   queueState: async (state) => {
     const { json, header } = await getWithHeaders(paths.queue(state));

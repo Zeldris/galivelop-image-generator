@@ -178,6 +178,9 @@ dialog.new-order { width: min(94vw, 680px); max-height: 94vh; overflow: hidden; 
 .no-form { display: grid; gap: 12px; }
 .no-form h3 { margin: 0; }
 dialog.confirm { width: min(92vw, 420px); }
+dialog.confirm.confirm-wide { width: min(94vw, 900px); }
+dialog.readme { width: min(94vw, 900px); }
+dialog.readme pre { max-height: 60vh; overflow: auto; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
 .piece-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap); align-items: start; }
 .piece-card { display: grid; gap: 8px; align-content: start; }
 .piece-card h2, .piece-card h3 { margin: 0; }

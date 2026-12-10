@@ -2048,5 +2048,131 @@ class BrandDiscards(OrderPages):
         self.no_problems()
 
 
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryScreen(OrderPages):
+    """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
+
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5")
+    DIALOG = "document.querySelector('dialog.confirm[open]')"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in cls.KEYS:
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+
+    def ids(self, key):
+        return sorted(a["id"] for a in self.data(key)["attempts"])
+
+    def folder_count(self, folder):
+        return self.js("document.querySelector('.delivery [data-folder=%s] .n').textContent" % folder)
+
+    def waits_count(self, folder, n):
+        self.page.wait("document.querySelector('.delivery [data-folder=%s] .n').textContent === '%d'" % (folder, n))
+
+    def choose(self, n):
+        self.press(self.card(n), "Elegir")
+
+    def root_file(self, key):
+        """Where `choose` puts the chosen file of `key`, before anything is delivered."""
+        base = self.data(key)["delivery"]["paths"]["root"]
+        template = json.loads((self.root / "galivelop-images.json").read_text())["delivery"]["template"]
+        return self.root / base / template.replace("{key}", key).replace("{profile}", PROFILE)
+
+    def test_the_card_counts_the_folders_and_shows_the_leeme(self):
+        key = "portada/e1"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.assertEqual([self.folder_count(f) for f in ("root", "approved", "pending", "discards")], ["0"] * 4)
+        self.choose(one)
+        self.waits_count("root", 1)
+        paths_ = self.js("[...document.querySelectorAll('.delivery code.path')].map(c => c.textContent)")
+        self.assertEqual(paths_[0], self.data(key)["delivery"]["root"])
+        self.assertTrue(paths_[1].endswith("aprobadas"), paths_)
+        self.assertEqual(self.js("document.querySelectorAll('.delivery [data-slot=copy]').length"), 4)
+        self.click(".delivery [data-slot=readme]")
+        self.page.wait("document.querySelector('dialog.readme[open] pre')")
+        self.assertIn("q%d" % one, self.js("document.querySelector('dialog.readme pre').textContent"))
+        self.no_problems()
+
+    def test_replacing_the_delivered_one_asks_with_both_images(self):
+        key = "portada/e2"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.assertEqual(self.js(self.DIALOG + ".querySelectorAll('.pair img').length"), 2)
+        self.assertIn("q%d pasa a aprobadas/, q%d pasa a la raíz" % (one, two), self.js(self.DIALOG + ".textContent"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")
+        self.js("document.activeElement.click()")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Sustituir")
+        self.waits_count("approved", 1)
+        self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_approving_without_choosing_leaves_the_root_alone(self):
+        key = "portada/e3"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(self.folder_count("root"), "0")
+        self.page.wait("document.querySelector(\"%s [data-slot=approved]\")" % self.card(one))
+        self.assertTrue(self.js("!document.querySelector(\"%s [data-action=approve]\")" % self.card(one)))
+        self.no_problems()
+
+    def test_a_foreign_file_blocks_until_confirmed(self):
+        key = "portada/e4"
+        self.order(key)
+        one = self.ids(key)[0]
+        target = self.root_file(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.assertIn(target.name, self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(target.read_bytes(), b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Guardar copia y seguir")
+        self.waits_count("root", 1)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.assertNotEqual(target.read_bytes(), b"mine")
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_delivery_errors_stay_on_the_card_with_the_path(self):
+        key = "portada/e5"
+        self.order(key)
+        one, two = self.ids(key)
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        readme = self.root / self.data(key)["delivery"]["paths"]["root"] / "LEEME.md"
+        self.addCleanup(readme.unlink, missing_ok=True)  # the folder is shared by every order of the class
+        readme.write_text("edited by hand", encoding="utf-8")
+        self.press(self.card(two), "No")
+        self.page.wait("document.querySelector('dialog.reason[open]')")
+        self.press("dialog.reason[open]", "Sin motivo")
+        self.page.wait("document.querySelector('.delivery [data-slot=delivery-problem]')")
+        text = self.js("document.querySelector('.delivery [data-slot=delivery-problem]').textContent")
+        self.assertIn("delivery.foreign_file", text)
+        self.assertIn(self.data(key)["delivery"]["paths"]["root"], text)
+        self.assertEqual(self.data(key)["attempts"][1]["state"], "discarded")
+        self.no_problems()
+
+
 if __name__ == "__main__":
     unittest.main()
