@@ -110,8 +110,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--by", "cli.arg.ts_by", metavar="NAME"))
     leaf(g, "extend", "cli.cmd.troubleshoot_extend", project, okey, oprofile)
 
-    leaf(top, "choose", "cli.cmd.choose", project, okey, oprofile, attempt)
-    leaf(top, "undo", "cli.cmd.undo", project, okey, oprofile)
+    force = opt("--force", "cli.arg.delivery_force", action="store_true")
+    leaf(top, "choose", "cli.cmd.choose", project, okey, oprofile, attempt, force)
+    leaf(top, "undo", "cli.cmd.undo", project, okey, oprofile, force)
+    leaf(top, "approve", "cli.cmd.approve", project, okey, oprofile, attempt, force)
+    g = group(top, "delivery", "cli.cmd.delivery")
+    leaf(g, "sync", "cli.cmd.delivery_sync", project, okey, oprofile, force)
+    leaf(g, "readme", "cli.cmd.delivery_readme", project, okey, oprofile)
     leaf(top, "crop", "cli.cmd.crop", project, okey, oprofile, attempt,
          opt("--box", "cli.arg.crop_box", metavar="x0,y0,x1,y1", required=True),
          opt("--free", "cli.arg.crop_free", action="store_true"),
@@ -284,6 +289,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
     leaf(top, "doctor", "cli.cmd.doctor", opt("--verify", "cli.arg.verify", action="store_true"))
     leaf(top, "version", "cli.cmd.version")
     return parser
+
+
+def _synced(args, out) -> None:
+    """After a mark or a discard: bring the delivery folders up to date; a problem there is told, not fatal."""
+    problem = delivery.try_sync(args.project, args.key, args.profile)
+    if problem is not None:
+        print(problem.message(out.lang), file=sys.stderr)
 
 
 class _Out:
@@ -611,14 +623,32 @@ def _run(args, out: _Out) -> int:
         _troubleshoot(args, sub, out)
     elif cmd in ("choose", "undo"):
         if cmd == "choose":
-            result = delivery.choose(args.project, args.key, args.profile, args.attempt)
+            result = delivery.choose(args.project, args.key, args.profile, args.attempt, force=args.force)
         else:
-            result = delivery.undo(args.project, args.key, args.profile)
+            result = delivery.undo(args.project, args.key, args.profile, force=args.force)
         if out.as_json:
             out.data(result)
         else:
             out.line("cli.out.chosen" if cmd == "choose" else "cli.out.undone",
                      new=out.none(result["new"]), old=out.none(result["old"]))
+            if result.get("replaced"):
+                out.line("cli.out.replaced", id=result["replaced"]["attempt"], path=result["replaced"]["movedTo"])
+    elif cmd == "approve":
+        item = delivery.approve(args.project, args.key, args.profile, args.attempt, force=args.force)
+        out.data(item) if out.as_json else out.line("cli.out.approved", id=item["id"])
+    elif cmd == "delivery":
+        if sub == "readme":
+            found = delivery.readme(args.project, args.key, args.profile)
+            out.data(found) if out.as_json else print(found["text"], end="")
+        else:
+            state = delivery.sync(args.project, args.key, args.profile, force=args.force)
+            if state is None:
+                raise GimgError("brand.no_sheet", project=args.project)
+            if out.as_json:
+                out.data(state)
+            else:
+                out.line("cli.out.synced", approved=len(state["approved"]), pending=len(state["pending"]),
+                         discards=state["discards"], path=state["paths"]["root"])
     elif cmd == "crop":
         to = None
         if args.to is not None or args.to_profile is not None:
@@ -946,6 +976,7 @@ def _order(args, sub, out: _Out) -> None:
                          chosen=out.none(o["chosen"]), attempts=len(o["attempts"]))
     elif sub == "fail":
         res = failures.fail_batch(args.project, args.key, args.profile, args.batch, _reason(args))
+        _synced(args, out)
         if out.as_json:
             out.data(res)
         else:
@@ -1046,6 +1077,7 @@ def _attempt(args, sub, out: _Out) -> None:
     elif sub == "mark":
         item = orders.mark(args.project, args.key, args.profile, args.attempt, args.state, reason=_reason(args))
         out.data(item) if out.as_json else out.line("cli.out.marked", id=item["id"], state=item["state"])
+        _synced(args, out)
     else:
         item = orders.note(args.project, args.key, args.profile, args.attempt, args.text)
         out.data(item) if out.as_json else out.line("cli.out.noted", id=item["id"])

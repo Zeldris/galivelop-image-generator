@@ -8,7 +8,7 @@ new chosen ids so delivery can hook in. Every read-modify-write holds `fsutil.lo
 
 Public API: `submit`, `set_text`, `attempt_specs`, `add_attempt`, `add_derived`, `set_composed`, `attempt_for_entry`, `attempt_image`, `peek`, `check_reason`, `add_failure`, `reset_failures`,
 `count_batch_failure` (a batch already counted by grade, ``scoreFailed``, is not counted again), `set_state`, `modify_moving`,
-`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
+`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `set_approved`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
 """
 from __future__ import annotations
 
@@ -1213,6 +1213,20 @@ def note(project: str, key: str, profile: str, attempt_id: int, text: str) -> di
     def change(order):
         item = _attempt(order, attempt_id)
         item["note"] = text
+        return copy.deepcopy(item)
+
+    return _modify(project, key, profile, change)
+
+
+def set_approved(project: str, key: str, profile: str, attempt_id: int, when) -> dict:
+    """Set (`when`, an ISO time) or drop (None) the ``approved`` mark of an attempt: it passed and is kept in
+    ``aprobadas/`` unless it is the chosen one. Returns the attempt (a copy)."""
+    def change(order):
+        item = _attempt(order, attempt_id)
+        if when is None:
+            item.pop("approved", None)
+        else:
+            item["approved"] = when
         return copy.deepcopy(item)
 
     return _modify(project, key, profile, change)

@@ -69,7 +69,7 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
 (`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
 ## Rutas
@@ -330,6 +330,17 @@ Elige un intento y entrega su PNG y el manifiesto al proyecto. Cuerpo: `{"attemp
 `{"old", "new", "deliveredTo"}`; `deliveredTo` es relativa a la raíz del proyecto. Errores: `order.choose_*` (409),
 `delivery.*`, `order.attempt_unknown`.
 
+**Proyecto con hoja de marca** (entrega por carpetas, también para sus pedidos libres): la carpeta base es
+`pieceTypes.<pieza>.delivery` (pedido de marca cuya pieza la declara) o `delivery.dir`; la elegida va en su raíz con
+`delivery.template`, y `aprobadas/`, `pendiente/`, `descartes/` (archivos `<nombre>-q<intento>.png`) y `LEEME.md` son
+comunes a todas las piezas. `svg/` queda sin usar: gimg no tiene un SVG por intento. La respuesta añade `replaced`:
+`{"attempt", "movedTo"}` o `null`. El cuerpo admite `"force": true`: sin él, un archivo de la entrega que gimg no puso o
+que se cambió a mano es `delivery.foreign_file` (409) y no se toca nada; con él se guarda una copia en `aprobadas/`
+(`LEEME.md`, a su lado como `.bak`) y se sigue. El manifiesto apunta en `files` la huella de cada archivo entregado. El
+`GET` del pedido añade `delivery: {root, approved, pending, discards, svg, paths}` (rutas desde la raíz del proyecto).
+Marcar, descartar y «Ninguno vale» ponen al día las carpetas; si eso falla, el cambio queda y la respuesta lleva
+`deliveryError`.
+
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/choose -d '{"attempt":1}'
@@ -337,13 +348,37 @@ curl -s -X POST -H 'Content-Type: application/json' \
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/undo
 
-Vuelve a la elegida anterior (o a ninguna, y entonces retira lo entregado). Cuerpo: `{}`. Respuesta: `{"old", "new",
+Vuelve a la elegida anterior (o a ninguna, y entonces retira lo entregado; con hoja, lo retirado queda en
+`aprobadas/`). Cuerpo: `{}` (con hoja, opcional `{"force": true}` y la respuesta lleva `replaced`). Respuesta: `{"old", "new",
 "deliveredTo"}` (`null` si ya no hay elegida). Errores: `order.history_empty`, `order.undo_*` (409).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/undo -d '{}'
 ```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/approve
+
+«Aprobar sin elegir»: copia el intento (ni descartado ni borrador) a `aprobadas/` sin tocar la raíz y lo apunta en el
+intento (`approved`). Solo proyectos con hoja (`brand.no_sheet`, 422). Cuerpo: `{}` u `{"force": true}`. Respuesta: el
+intento.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/attempts/1/approve -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/delivery/readme
+
+`{"path", "text"}` del `LEEME.md` de la carpeta de entrega del pedido (`text` vacío si aún no se entregó nada). Solo
+proyectos con hoja.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/delivery/readme
+```
+
+En la CLI: `gimg choose|undo … [--force]`, `gimg approve <proyecto> <clave> <perfil> <intento> [--force]`,
+`gimg delivery sync|readme <proyecto> <clave> <perfil>` (`sync` pone al día las carpetas y admite `--force`).
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/compose
 

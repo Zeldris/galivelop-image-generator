@@ -808,6 +808,7 @@ def _recompose_locked(proj, project, key, profile, profile_cfg, attempt_id, text
     raw_path, out_path = orders.compose_paths(project, key, profile, attempt)
     check_distinct(raw_path, out_path)
     _clean_leftovers(raw_path, out_path.parent, attempt_id)
+    delivery.adopt(project, key, profile)  # before the image changes
     # an attempt without ``raw`` is made before F2.8; if its copy is already there, the image may be a composed one
     keep = not isinstance(attempt.get("raw"), str) and not raw_path.is_file()
     source = orders.attempt_image(project, key, profile, attempt) if keep else raw_path

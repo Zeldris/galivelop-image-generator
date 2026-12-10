@@ -74,7 +74,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
 `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
 ## Routes
@@ -351,6 +351,39 @@ Goes back to the previous chosen attempt (or to none, and then withdraws what wa
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/undo -d '{}'
 ```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/approve
+
+"Approve without choosing": copies the attempt (neither discarded nor a draft) to `aprobadas/` without touching the root
+and records it on the attempt (`approved`). Projects with a brand sheet only (`brand.no_sheet`, 422). Body: `{}` or
+`{"force": true}`. Reply: the attempt.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/attempts/1/approve -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/delivery/readme
+
+`{"path", "text"}` of the `LEEME.md` of the order's delivery folder (`text` is empty if nothing was delivered yet).
+Projects with a brand sheet only.
+
+```sh
+curl -s $B/api/projects/my-project/orders/banner/fauna%2Flobo/delivery/readme
+```
+
+**Delivery by folders** (projects with a brand sheet, their free orders too): the base folder is
+`pieceTypes.<piece>.delivery` (brand order whose piece declares it) or `delivery.dir`; the chosen file goes at its root,
+and `aprobadas/`, `pendiente/`, `descartes/` (files `<name>-q<attempt>.png`) and `LEEME.md` are shared by all pieces.
+`svg/` stays unused: gimg has no SVG of an attempt. `choose` and `undo` add `replaced` (`{"attempt", "movedTo"}` or
+`null`) and take `"force": true`: without it, a delivery file gimg did not put there or that was changed by hand is
+`delivery.foreign_file` (409) and nothing is touched; with it a copy is kept in `aprobadas/` (`LEEME.md`, next to it as
+`.bak`). The manifest records the hash of every delivered file in `files`. The order `GET` adds `delivery: {root,
+approved, pending, discards, svg, paths}` (relative to the project root). Marking, discarding and failing a batch update
+the folders; if that fails the change stands and the reply carries `deliveryError`.
+
+On the CLI: `gimg choose|undo … [--force]`, `gimg approve <project> <key> <profile> <attempt> [--force]`,
+`gimg delivery sync|readme <project> <key> <profile>`.
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/compose
 
