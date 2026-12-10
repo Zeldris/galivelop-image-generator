@@ -139,6 +139,24 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 
+### 0.10.0 en pasos (2026-12-10)
+
+Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0` (fase 1 por PR).
+
+1. **Barrido:** `gimg queue list --id N` (R2); R3 (a) y (b); al pasar a libre, quitar `piece`, `subject`, `cleanZone`
+   y `sheetVersion`.
+2. **Entrega (backend):** raíz / `aprobadas/` / `pendiente/` / `descartes/` / `svg/` por tipo de pieza (y para lo libre
+   de un proyecto con hoja), LEEME, sustituir sin perder, «Aprobar sin elegir», `delivery.foreign_file`. CLI y API.
+3. **Notas (backend):** recalcular (Q-17) y nota informativa de lo libre de un proyecto con hoja (Q-20).
+4. **Entrega y notas (interfaz):** `components/delivery.js`, sustituir con comparación, LEEME, columna y filtros en
+   Pedidos (`docs/interfaz/marca.md` §2.8), «La marca ha cambiado, ¿recalcular las notas?».
+5. **Taller enlazado:** pasos por tipo de pieza, `next-step.js`, `?piece=` en el taller (§2.7). Backend e interfaz.
+6. **Recursos y hoja editable:** diseño primero (no está en `marca.md`: `marca.md` §2.10 la deja de solo lectura y la
+   decisión del 2026-11-16 la hace editable, menos la herencia, avisando de los hijos); «Usar como referencia»;
+   backend que escribe `marca.json` y regenera `hoja.md`; interfaz.
+7. **Cierre:** CHANGELOG es/en, README, `releases.py bump 0.10.0`; «Pasa si»: una pieza del Portal entregada en su
+   carpeta sin tocar archivos a mano (manual, persona).
+
 ### Barrido B de `gimg/brandsheet.py` en 0.8.0 (retro 2026-11-18, P2, aprobada)
 
 **Hecho (2026-11-25/26):** (a) en `bdc482a`, (b) en `5fdaefd` y `594c9fe` (paso 1 #12 y paso 3 #8: no aplican), arreglos de la revisión del bloque en `730f488`.
