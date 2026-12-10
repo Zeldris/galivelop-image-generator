@@ -80,7 +80,7 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import brandsheet, failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
+from . import failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
@@ -501,26 +501,14 @@ def _process(entry: dict, eng, lang=None) -> None:
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
     """Grade the attempt of a brand entry, or of any entry of a project with a brand sheet (informative: `orders.informative`),
-    and store it (`orders.set_score`), best effort: a failure is printed and never fails the entry. The raw image is measured
-    when there is one (composing adds text); no grade (``None``): nothing stored."""
+    with `orders.grade_attempt`, best effort: a failure is printed and never fails the entry."""
     try:
         project_name, key, profile = entry["project"], entry["key"], entry["profile"]
-        if entry.get("mode") != "brand" and not (projects.get(project_name)["config"].get("brand") or {}).get("sheet"):
+        if not orders.graded(project_name, entry.get("mode")):
             return
         attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
-        if attempt is None:
-            return
-        palette, refs, traits = grade_mod.project_inputs(project_name, lang=lang)
-        res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
-        if res.get("score") is None:
-            return
-        score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
-        sheet_version = None  # graded against the current sheet: its version, not the attempt's
-        with contextlib.suppress(Exception):
-            sheet_version = brandsheet.resolve(project_name).get("version")
-        if sheet_version:
-            score["sheetVersion"] = sheet_version
-        orders.set_score(project_name, key, profile, attempt["id"], score)
+        if attempt is not None:
+            orders.grade_attempt(project_name, key, profile, attempt, lang)
     except Exception as exc:
         with contextlib.suppress(Exception):
             print(i18n.t("worker.grade_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)

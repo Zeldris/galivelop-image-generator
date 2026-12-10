@@ -69,7 +69,7 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
 (`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
 ## Rutas
@@ -251,6 +251,54 @@ imagen del intento (y la cruda) de `attempts/` a `discarded/` del pedido; volver
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/score
+
+Recalcula la nota de marca de un intento con la hoja actual y devuelve el intento. Cuerpo: `{}`. Solo cambia `score`: no cambia el
+estado, no descarta, no cuenta fallos ni para tandas. Una tarea pesada a la vez (409 `api.heavy_busy`). Errores:
+`grade.not_gradable` (409: un borrador, o una imagen libre de un proyecto sin hoja), `grade.no_score` (409: sin paleta ni
+referencias con las que comparar), `measure.*`, `order.*`, `brandsheet.*`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/attempts/1/score -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/scores
+
+Las notas caducadas del pedido (calculadas con otra versión de la hoja): `{"stale": [{"key", "profile", "id"}]}`. Sin hoja de
+marca, vacía.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/scores
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/scores
+
+Recalcula las notas caducadas del pedido, una a una. Cuerpo: `{}`. Respuesta: `{"recalculated": [{"key", "profile", "id"}],
+"failed": [{"key", "profile", "id", "error": {"code", "message", "params"}}]}`; las fallidas siguen caducadas. Con la ranura de
+tareas pesadas ocupada, 409 `api.heavy_busy`: lo ya recalculado queda guardado y repetir sigue con el resto.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/scores -d '{}'
+```
+
+### GET /api/projects/{p}/scores
+
+Como el del pedido, para todos los pedidos del proyecto.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/scores
+```
+
+### POST /api/projects/{p}/scores
+
+Como el del pedido, para todos los pedidos del proyecto.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/scores -d '{}'
 ```
 
 ### GET /api/projects/{p}/auto-discard
