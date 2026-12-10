@@ -4,6 +4,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Leves de la revisión del backend del taller enlazado (0.10.0 paso 5, 2026-12-10):** (a) un perfil con `compose` no puede recortar y deja croma/SVG bloqueados tras «recortar» (`next_steps.py`); (b) si `matte` falla a medias queda el `link.json` del intento anterior sobre el emblema nuevo; (c) un guardado parcial forzado deja en el destino lockups y contactos viejos del mismo slug; (d) faltan casos de ruta hostil de `link.profile`/`link.key` (D25); (e) un `background` mal formado da un error que habla de «palette» (`brand.py`).
 - **Renombrar `gimg` a `gvig` antes de la 1.0.0 (la persona, 2026-12-09; tarea de versión, sin fecha).** El nombre del producto es GVIG; la orden, el paquete (`gimg/`), `python3 -m gimg`, las variables `GIMG_*` y las carpetas `~/.config/gimg` y `~/.local/share/gimg` siguen con el nombre viejo. Por decidir con la persona: alcance (completo o solo el nombre visible), alias `gimg` temporal y migración de las carpetas de datos (cola, intentos, registro de proyectos). Hacerlo en una rama aparte, sin cola generando, con el check completo y aviso gvsd a los repos que llaman a la orden (Portal, `grun` P-9b9n0p, GVTerm).
 - **Peticiones gvsd aceptadas (2026-12-08, Q-31..Q-35); se entregan con `gvsd deliver <id>` y se apuntan en la bitácora:**
   (1) **entregada** (`1c00e7b`) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
