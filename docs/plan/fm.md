@@ -147,6 +147,11 @@ Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0
    y `sheetVersion`.
 2. **Entrega (backend):** raíz / `aprobadas/` / `pendiente/` / `descartes/` / `svg/` por tipo de pieza (y para lo libre
    de un proyecto con hoja), LEEME, sustituir sin perder, «Aprobar sin elegir», `delivery.foreign_file`. CLI y API.
+   **Contrato (disposición elegida por la persona, 2026-12-10): carpetas comunes en la base**, para todas las piezas
+   (no `<carpeta>/<slug>/` como decía el punto 10). Solo proyectos con hoja; base = `pieceTypes.<pieza>.delivery` o
+   `delivery.dir`; la elegida en la raíz, `aprobadas/`, `pendiente/` (nota ≥ `brand.discardBelow`, 7 por defecto, con
+   rasgos sin juzgar), `descartes/` (solo lo que había estado en la entrega) y `LEEME.md`; sin `svg/` (no hay SVG por
+   intento). Nada entregado se pierde; lo ajeno es `delivery.foreign_file` salvo con `force`. Detalle: `docs/api.md`.
 3. **Notas (backend):** recalcular (Q-17) y nota informativa de lo libre de un proyecto con hoja (Q-20).
 4. **Entrega y notas (interfaz):** `components/delivery.js`, sustituir con comparación, LEEME, columna y filtros en
    Pedidos (`docs/interfaz/marca.md` §2.8), «La marca ha cambiado, ¿recalcular las notas?».

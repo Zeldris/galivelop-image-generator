@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Projects with a brand sheet deliver by folders: the chosen file at the root, `aprobadas/`, `pendiente/`, `descartes/`
+  and a generated `LEEME.md`; a replaced choice is kept, never overwritten. `gimg approve`, `gimg delivery sync|readme`,
+  `--force` on `choose` and `undo`, the matching API routes and the `delivery.foreign_file` error (409).
 - `gimg queue list --id N` (repeatable) lists only those queue entries, also with `--json`.
 
 ### Fixed

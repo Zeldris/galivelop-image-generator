@@ -55,7 +55,7 @@ _EXACT = {
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
     409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
-          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
+          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
           "brand.not_calibrated"),
     400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
@@ -470,6 +470,12 @@ def order_show(req):
     q = req.params
     order = failures.view(q["p"], orders.get(q["p"], q["key"], q["profile"]))
     order["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], order["chosen"])
+    try:
+        status = delivery.status(q["p"], q["key"], q["profile"])
+    except GimgError:  # a broken sheet or manifest must not hide the order
+        status = None
+    if status is not None:
+        order["delivery"] = status
     return order
 
 
@@ -738,7 +744,8 @@ def attempt_mark(req):
     q = req.params
     body = _fields(req.body, ("state", "reason"))
     state = _str_field(body, "state")
-    return orders.mark(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), state, reason=body.get("reason"))
+    return _synced(req, orders.mark(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), state,
+                                    reason=body.get("reason")))
 
 
 @route("POST", _ORD + "/batches/{id}/fail")
@@ -747,7 +754,8 @@ def batch_fail(req):
     body = _fields(req.body, ("reason",))
     if "reason" not in body:
         raise GimgError("api.bad_param", name="reason")
-    return failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), body["reason"])
+    return _synced(req, failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]),
+                                            body["reason"]))
 
 
 @route("GET", _ORD + "/discard-proposal")
@@ -763,7 +771,7 @@ def discard_proposal_apply(req):
     q = req.params
     body = _fields(req.body, ("batch",))
     batch = None if body.get("batch") is None else _int(body, "batch", None)  # optional, as the GET's ?batch=
-    return orders.discard_proposed(q["p"], q["key"], q["profile"], batch=batch)
+    return _synced(req, orders.discard_proposed(q["p"], q["key"], q["profile"], batch=batch))
 
 
 @route("GET", "/api/projects/{p}/auto-discard")
@@ -807,11 +815,41 @@ def attempt_note(req):
     return orders.note(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), text)
 
 
+def _force(body) -> bool:
+    force = body.get("force", False)
+    if not isinstance(force, bool):
+        raise GimgError("api.bad_param", name="force")
+    return force
+
+
+def _synced(req, result):
+    """After a mark or a discard: bring the delivery folders up to date (a problem there does not undo the mark)."""
+    q = req.params
+    problem = delivery.try_sync(q["p"], q["key"], q["profile"])
+    if problem is not None and isinstance(result, dict):
+        result["deliveryError"] = problem.code
+    return result
+
+
+@route("POST", _ATT + "/approve")
+def attempt_approve(req):
+    q = req.params
+    body = _fields(req.body, ("force",))
+    return delivery.approve(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), force=_force(body))
+
+
+@route("GET", _ORD + "/delivery/readme")
+def delivery_readme(req):
+    q = req.params
+    return delivery.readme(q["p"], q["key"], q["profile"])
+
+
 @route("POST", _ORD + "/choose")
 def order_choose(req):
     q = req.params
-    attempt = _attempt_id(_fields(req.body, ("attempt",)).get("attempt"))
-    result = delivery.choose(q["p"], q["key"], q["profile"], attempt)
+    body = _fields(req.body, ("attempt", "force"))
+    attempt = _attempt_id(body.get("attempt"))
+    result = delivery.choose(q["p"], q["key"], q["profile"], attempt, force=_force(body))
     result["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], result["new"])
     return result
 
@@ -819,8 +857,8 @@ def order_choose(req):
 @route("POST", _ORD + "/undo")
 def order_undo(req):
     q = req.params
-    _fields(req.body, ())
-    result = delivery.undo(q["p"], q["key"], q["profile"])
+    body = _fields(req.body, ("force",))
+    result = delivery.undo(q["p"], q["key"], q["profile"], force=_force(body))
     result["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], result["new"])
     return result
 
