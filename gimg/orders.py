@@ -844,6 +844,71 @@ def set_score(project: str, key: str, profile: str, attempt_id: int, score: dict
     return _modify(project, key, profile, change)
 
 
+def graded(project: str, mode) -> bool:
+    """Whether an attempt of this ``mode`` gets a grade: a brand one, or any of a project with a brand sheet (that one only
+    informs: `informative`)."""
+    return mode == "brand" or bool((projects.get(project)["config"].get("brand") or {}).get("sheet"))
+
+
+def grade_attempt(project: str, key: str, profile: str, attempt: dict, lang=None):
+    """Measure `attempt` against the project's brand and store its grade (`set_score`); returns the attempt (a copy), or
+    ``None`` when there is no grade (nothing stored). The raw image is measured when there is one (composing adds text)."""
+    palette, refs, traits = grade.project_inputs(project, lang=lang)
+    res = grade.grade(raw_image(project, key, profile, attempt), palette, refs, traits)
+    if res.get("score") is None:
+        return None
+    score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
+    version = None  # graded against the current sheet: its version, not the attempt's
+    with contextlib.suppress(Exception):
+        version = brandsheet.resolve(project).get("version")
+    if version:
+        score["sheetVersion"] = version
+    return set_score(project, key, profile, attempt["id"], score)
+
+
+def regrade(project: str, key: str, profile: str, attempt_id: int, lang=None) -> dict:
+    """Recalculate the grade of one attempt, by hand; returns the attempt. Only the score changes: no state, failure, stop or
+    discard. A draft or a free attempt of a project without a sheet is ``grade.not_gradable``; nothing to grade against is
+    ``grade.no_score`` (the stored grade stays)."""
+    attempt = _attempt(get(project, key, profile), attempt_id)
+    if attempt.get("draft") is True or not graded(project, attempt.get("mode")):
+        raise GimgError("grade.not_gradable", attempt=attempt_id)
+    done = grade_attempt(project, key, profile, attempt, lang)
+    if done is None:
+        raise GimgError("grade.no_score", attempt=attempt_id)
+    return done
+
+
+def stale_grades(project: str, key: str | None = None, profile: str | None = None) -> list:
+    """``[{key, profile, id}]`` of the attempts (of one order, or of the whole project) whose grade was calculated with another
+    version of the sheet. Without a sheet nothing is stale; a configured sheet that does not resolve is its own error."""
+    found = list_orders(project) if key is None else [get(project, key, profile)]
+    if not (projects.get(project)["config"].get("brand") or {}).get("sheet"):
+        return []
+    version = brandsheet.resolve(project).get("version")
+    return [{"key": o["key"], "profile": o["profile"], "id": a["id"]} for o in found for a in o["attempts"]
+            if version and (a.get("score") or {}).get("sheetVersion") not in (None, version)]
+
+
+def regrade_stale(project: str, key: str | None = None, profile: str | None = None, lang=None,
+                  guard=contextlib.nullcontext) -> tuple:
+    """`regrade` each of `stale_grades`, each inside ``guard()`` (the service's heavy slot). Returns ``(done, failed)``: the
+    items recalculated and ``(item, GimgError)`` of those that could not be (they stay stale). ``api.heavy_busy`` stops the
+    run; asking again goes on with what is still stale."""
+    done, failed = [], []
+    for item in stale_grades(project, key, profile):
+        try:
+            with guard():
+                regrade(project, item["key"], item["profile"], item["id"], lang)
+        except GimgError as exc:
+            if exc.code == "api.heavy_busy":
+                raise
+            failed.append((item, exc))
+        else:
+            done.append(item)
+    return done, failed
+
+
 def clear_compose_error(project: str, key: str, profile: str, attempt_id: int) -> dict:
     """Drop ``composeError`` (and ``compose``) of attempt `attempt_id`, for a profile that no longer composes: its ``image``
     is then the raw one, which already is what `set_compose_error` left. Returns the attempt (a copy). Nothing on disk."""
@@ -1074,9 +1139,18 @@ def _discard_config(project: str) -> tuple:
     return brand.get("gradeCalibrated") is True, below
 
 
+def informative(item: dict) -> bool:
+    """Whether the grade of attempt `item` only informs (it is not a brand attempt): it never fails, stops, discards or moves
+    a delivery file. ``mode`` is the attempt's own, absent = free."""
+    return item.get("mode") != "brand"
+
+
 def _grade_under(order: dict, item: dict, below):
-    """The grade of `item` if it is to be discarded for it (under `below`, not discarded nor chosen), else ``None``."""
+    """The grade of `item` if it is to be discarded for it (under `below`, a brand attempt, not discarded nor chosen), else
+    ``None``."""
     value = (item.get("score") or {}).get("value")
+    if informative(item):
+        return None
     if item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below:
         return value
     return None

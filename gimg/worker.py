@@ -43,7 +43,8 @@ entry whose `finish` failed stays ``running`` and recovery deals with it), and n
 `finish` error ever stops `run()`.
 
 Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
-project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest. A free attempt
+of a project with a brand sheet is graded too, but only to inform (`orders.informative`): no stop, failure or discard.
 
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
@@ -79,7 +80,7 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import brandsheet, failures, fsutil, grade as grade_mod, i18n, limits, log, orders, paths, png, projects, queue
+from . import failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
@@ -499,35 +500,25 @@ def _process(entry: dict, eng, lang=None) -> None:
 
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
-    """Grade the attempt of a brand entry and store it (`orders.set_score`), best effort: a failure is printed and never
-    fails the entry. The raw image is measured when there is one (composing adds text); no grade (``None``): nothing stored."""
-    if entry.get("mode") != "brand":
-        return
+    """Grade the attempt of a brand entry, or of any entry of a project with a brand sheet (informative: `orders.informative`),
+    with `orders.grade_attempt`, best effort: a failure is printed and never fails the entry."""
     try:
         project_name, key, profile = entry["project"], entry["key"], entry["profile"]
+        if not orders.graded(project_name, entry.get("mode")):
+            return
         attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
-        if attempt is None:
-            return
-        palette, refs, traits = grade_mod.project_inputs(project_name, lang=lang)
-        res = grade_mod.grade(orders.raw_image(project_name, key, profile, attempt), palette, refs, traits)
-        if res.get("score") is None:
-            return
-        score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
-        sheet_version = None  # graded against the current sheet: its version, not the attempt's
-        with contextlib.suppress(Exception):
-            sheet_version = brandsheet.resolve(project_name).get("version")
-        if sheet_version:
-            score["sheetVersion"] = sheet_version
-        orders.set_score(project_name, key, profile, attempt["id"], score)
+        if attempt is not None:
+            orders.grade_attempt(project_name, key, profile, attempt, lang)
     except Exception as exc:
         with contextlib.suppress(Exception):
             print(i18n.t("worker.grade_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
 
 
 def _stop_on_score(entry: dict, attempt_id) -> None:
-    """An attempt of a batch whose ``score.value`` reaches `queue.STOP_SCORE` stops the batch's queued entries (best effort)."""
+    """A brand attempt of a batch whose ``score.value`` reaches `queue.STOP_SCORE` stops the batch's queued entries (best
+    effort)."""
     batch = (entry.get("batch") or {}).get("id")
-    if batch is None:
+    if batch is None or entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])

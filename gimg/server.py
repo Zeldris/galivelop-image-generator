@@ -56,7 +56,7 @@ _EXACT = {
     415: ("api.content_type",),
     409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
-          "brand.not_calibrated"),
+          "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
     400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
@@ -889,6 +889,44 @@ def attempt_crop(req):
     attempt_id = _int_param("id", q["id"])
     with _heavy():
         return crop.crop(q["p"], q["key"], q["profile"], attempt_id, body.get("box"), lock, body.get("to"))
+
+
+@route("POST", _ATT + "/score")
+def attempt_score(req):
+    q = req.params
+    _fields(req.body, ())
+    attempt_id = _int_param("id", q["id"])
+    with _heavy():
+        return orders.regrade(q["p"], q["key"], q["profile"], attempt_id, req.lang)
+
+
+def _regrade(req, key=None, profile=None) -> dict:
+    """The stale grades of an order or of the whole project, recalculated one heavy slot at a time."""
+    _fields(req.body, ())
+    done, failed = orders.regrade_stale(req.params["p"], key, profile, req.lang, guard=_heavy)
+    return {"recalculated": done,
+            "failed": [{**item, "error": safe_error_body(exc, req.lang)["error"]} for item, exc in failed]}
+
+
+@route("GET", "/api/projects/{p}/scores")
+def project_scores(req):
+    return {"stale": orders.stale_grades(req.params["p"])}
+
+
+@route("POST", "/api/projects/{p}/scores")
+def project_scores_apply(req):
+    return _regrade(req)
+
+
+@route("GET", "/api/projects/{p}/orders/{profile}/{key}/scores")
+def order_scores(req):
+    q = req.params
+    return {"stale": orders.stale_grades(q["p"], q["key"], q["profile"])}
+
+
+@route("POST", "/api/projects/{p}/orders/{profile}/{key}/scores")
+def order_scores_apply(req):
+    return _regrade(req, req.params["key"], req.params["profile"])
 
 
 @route("GET", _ATT + "/measure")

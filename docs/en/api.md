@@ -74,7 +74,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
 `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
 ## Routes
@@ -258,6 +258,54 @@ attempt's image (and the raw one) from `attempts/` to the order's `discarded/`; 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/score
+
+Recalculates the brand grade of one attempt against the current sheet and returns the attempt. Body: `{}`. Only `score` changes: no
+state change, discard, failure or batch stop. One heavy task at a time (409 `api.heavy_busy`). Errors: `grade.not_gradable` (409:
+a draft, or a free image of a project without a sheet), `grade.no_score` (409: no palette or references to compare with),
+`measure.*`, `order.*`, `brandsheet.*`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/attempts/1/score -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/scores
+
+The stale grades of the order (calculated with another version of the sheet): `{"stale": [{"key", "profile", "id"}]}`. Empty
+without a brand sheet.
+
+```sh
+curl -s $B/api/projects/my-project/orders/banner/fauna%2Flobo/scores
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/scores
+
+Recalculates the stale grades of the order, one by one. Body: `{}`. Answer: `{"recalculated": [{"key", "profile", "id"}],
+"failed": [{"key", "profile", "id", "error": {"code", "message", "params"}}]}`; the failed ones stay stale. With the heavy slot
+taken, 409 `api.heavy_busy`: what was recalculated is stored and asking again goes on with the rest.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/scores -d '{}'
+```
+
+### GET /api/projects/{p}/scores
+
+As for the order, for every order of the project.
+
+```sh
+curl -s $B/api/projects/my-project/scores
+```
+
+### POST /api/projects/{p}/scores
+
+As for the order, for every order of the project.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/scores -d '{}'
 ```
 
 ### GET /api/projects/{p}/auto-discard
@@ -556,8 +604,10 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancels the batch's `queued` entries and requests the cancellation of the running one (like `cancel`). Body: `{}`.
 Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, none is `queued` or `running` any more). CLI: `gimg queue cancel --batch <id>`. Stop on score: when an attempt
-of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades brand attempts like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
+of a brand batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades it like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
 batch's remaining `queued` entries and sets `stoppedBy: <attempt id>` on them.
+
+Informative grade: in a project with a brand sheet, free attempts (`mode` other than `brand`) also get a `score`, of the same shape. It only informs: it does not stop the batch, add failures, take part in the discard (proposed or automatic) or move files to `pendiente/`. Without a sheet it is not computed.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cancel -d '{}'

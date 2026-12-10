@@ -28,8 +28,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   Ya hechos en su destino, quitados de aquí: gw-worker en barridos (E68), retro 11-16 P1/P4, stash de
   `red-without-fix.sh` (D98), retros del 2026-10-25 (hechas o rechazadas por el flujo el 2026-11-03), autor del agente
   (E41/E55); retro 11-16 P2 (ledger fuera del árbol) recogida en el flujo como E79/E127.
-- **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
-  (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
+- **Interfaz de la nota informativa (paso 4 de 0.10.0, 2026-12-10):** la interfaz debe mostrar la nota de un intento
+  libre como informativa (`score-chip.js`, orden por nota y comparar), no como Bien/Mal.
 - **Leves de la fase 1 de `nota-090` que siguen (2026-12-05):** el trabajador no tiene prueba de humo con `grade` y
   ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH` (limitación documentada).
 - **Leves de la fase 1 de `mock-nota` (2026-12-08):** (a) en una tanda `scoreFailed` la interfaz quita «Ninguno vale»
@@ -132,3 +132,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L278: la forma de la entrada del manifiesto está escrita dos veces (`_entry` y `_apply`).
 - 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L210: el umbral de `pendiente/` vuelve a leer `brand.discardBelow` en vez de usar `orders._discard_config`.
 - 0.10.0 paso 2, leve de la revisión: sin cubrir por el backend: no hay tests de las órdenes nuevas de la CLI; el README no está actualizado (paso 7).
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1048: `order regrade` sale con 0 aunque haya notas en `failed`.
+- 0.10.0 paso 3, leve de la revisión: `server.py` ~L900: recalcular no sincroniza `pendiente/` ni `LEEME.md` (como el trabajador).
+- 0.10.0 paso 3, leve de la revisión: `grade.no_score` (es/en y los dos `api.md`) culpa a la paleta o las referencias aunque la causa sean los rasgos de la hoja.
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1046: con `--json`, el error de cada fallo va sin `params`.
+- 0.10.0 paso 4: alinear `docs/interfaz/marca.md` con el backend: forma de `score` (~L464), no ofrecer «Calcular» en lo libre sin hoja (`grade.not_gradable`) y el ocupado es `api.heavy_busy`.

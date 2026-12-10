@@ -82,7 +82,12 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--reason", "cli.arg.fail_reason", required=True, metavar="TRAIT"),
          opt("--note", "cli.arg.fail_note", metavar="TEXT"))
 
+    leaf(g, "regrade", "cli.cmd.order_regrade", project,
+         opt("--order", "cli.arg.regrade_order", nargs=2, metavar=("KEY", "PROFILE")),
+         opt("--check", "cli.arg.regrade_check", action="store_true"))
+
     g = group(top, "attempt", "cli.cmd.attempt")
+    leaf(g, "score", "cli.cmd.attempt_score", project, okey, oprofile, attempt)
     leaf(g, "new", "cli.cmd.attempt_new", project, okey, oprofile,
          opt("--seed", "cli.arg.seed", type=int), opt("--count", "cli.arg.count", type=int, default=1),
          opt("--prompt", "cli.arg.prompt"), opt("--negative", "cli.arg.negative"),
@@ -974,6 +979,8 @@ def _order(args, sub, out: _Out) -> None:
             for o in found:
                 out.line("cli.out.order_line", order=o["key"], profile=o["profile"],
                          chosen=out.none(o["chosen"]), attempts=len(o["attempts"]))
+    elif sub == "regrade":
+        _regrade(args, out)
     elif sub == "fail":
         res = failures.fail_batch(args.project, args.key, args.profile, args.batch, _reason(args))
         _synced(args, out)
@@ -1019,6 +1026,28 @@ def _order(args, sub, out: _Out) -> None:
                 out.line("cli.out.compose_error_mark", error=queue.error_text(a["composeError"], out.lang))
             if a.get("note"):
                 out.line("cli.out.attempt_note", note=a["note"])
+
+
+def _regrade(args, out: _Out) -> None:
+    """``order regrade``: the stale grades of the project (or of ``--order``), recalculated or only listed (``--check``)."""
+    key, profile = args.order or (None, None)
+    if args.check:
+        stale = orders.stale_grades(args.project, key, profile)
+        if out.as_json:
+            out.data({"stale": stale})
+            return
+        out.line("cli.out.regrade_stale", count=len(stale))
+        for i in stale:
+            out.line("cli.out.regrade_item", order=i["key"], profile=i["profile"], id=i["id"])
+        return
+    done, failed = orders.regrade_stale(args.project, key, profile, out.lang)
+    if out.as_json:
+        out.data({"recalculated": done,
+                  "failed": [{**i, "error": {"code": e.code, "message": e.message(out.lang)}} for i, e in failed]})
+        return
+    out.line("cli.out.regrade_done", done=len(done), failed=len(failed))
+    for i, e in failed:
+        out.line("cli.out.regrade_failed", order=i["key"], profile=i["profile"], id=i["id"], reason=e.message(out.lang))
 
 
 def _reason(args):
@@ -1074,6 +1103,10 @@ def _attempt(args, sub, out: _Out) -> None:
             draft=args.draft, template=args.template, model=args.model, negative=args.negative,
             subject=args.subject, clean_zone=args.clean_zone, mode=args.mode)
         _queued(out, entries, provider, checks)
+    elif sub == "score":
+        item = orders.regrade(args.project, args.key, args.profile, args.attempt, out.lang)
+        out.data(item) if out.as_json else out.line("cli.out.attempt_score", id=item["id"],
+                                                     score=item["score"]["value"])
     elif sub == "mark":
         item = orders.mark(args.project, args.key, args.profile, args.attempt, args.state, reason=_reason(args))
         out.data(item) if out.as_json else out.line("cli.out.marked", id=item["id"], state=item["state"])

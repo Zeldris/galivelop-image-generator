@@ -118,9 +118,8 @@ class WorkerGrade(CoreBase):
         self.assertNotIn("score", att)
         self.assertIn("could not grade entry 1: boom", err)
 
-    def test_a_free_order_is_not_graded(self):
-        orders_free = free(key="libre")
-        self.submit(orders_free)
+    def test_a_free_order_of_a_project_with_a_sheet_is_graded(self):
+        self.submit(free(key="libre"))
         seen, _ = self.run_worker(9.5)
-        self.assertEqual(seen, [])
-        self.assertNotIn("score", self.attempts("libre")[0])
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(self.attempts("libre")[0]["score"]["value"], 9.5)

@@ -285,7 +285,7 @@ class _Plan:
                     self.remove(rel)
             score = item.get("score")
             if (number != chosen and not item.get("approved") and item.get("draft") is not True
-                    and isinstance(score, dict) and type(score.get("value")) in (int, float)
+                    and not orders.informative(item) and isinstance(score, dict) and type(score.get("value")) in (int, float)
                     and score["value"] >= self.threshold() and self.unjudged(item, only_person)):
                 content = self.source(item)
                 if content is not None:
