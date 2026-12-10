@@ -131,6 +131,11 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
    **Barrido para 0.10.0 (aprobado el 2026-12-05):** `orders.py`: `plan_attempt` al pasar a libre deja `piece`,
    `subject`, `cleanZone` y `sheetVersion`; `apply_changes` sobre un pedido ya libre encola con el prompt de la
    petición y conserva el primero (confirmar si se quiere).
+   Sumado al barrido (retro de v/0.9.1, R3, 2026-12-10): (a) `orders._fail_whole_batch`, `failures.fail_batch` y
+   «Ninguno vale» saltan los borradores (Q-29 a medias); (b) la «Public API» de `orders.py` cuenta `scoreFailed` y
+   `modify_moving`.
+   **Tarea de 0.10.0 (retro de v/0.9.1, R2, aprobada el 2026-12-10):** `gimg queue list --id N` (repetible): solo las
+   entradas pedidas, también con `--json`.
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 

@@ -7,12 +7,11 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Renombrar `gimg` a `gvig` antes de la 1.0.0 (la persona, 2026-12-09; tarea de versión, sin fecha).** El nombre del producto es GVIG; la orden, el paquete (`gimg/`), `python3 -m gimg`, las variables `GIMG_*` y las carpetas `~/.config/gimg` y `~/.local/share/gimg` siguen con el nombre viejo. Por decidir con la persona: alcance (completo o solo el nombre visible), alias `gimg` temporal y migración de las carpetas de datos (cola, intentos, registro de proyectos). Hacerlo en una rama aparte, sin cola generando, con el check completo y aviso gvsd a los repos que llaman a la orden (Portal, `grun` P-9b9n0p, GVTerm).
 - **Peticiones gvsd aceptadas (2026-12-08, Q-31..Q-35); se entregan con `gvsd deliver <id>` y se apuntan en la bitácora:**
   (1) **entregada** (`1c00e7b`) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
-  (23b-icono-gve-a); entrega = commit en `origin/hojas-repos`. Va primero. (2) hecha en `entregas/galivelop-terminal/`, por entregar con el commit: `P-pjh5mp` 6 piezas del Instalador de
+  (23b-icono-gve-a); entrega = commit en `origin/hojas-repos`. Va primero. (2) **entregada y cerrada** (`09f8801`, `entregas/galivelop-terminal/`) `P-pjh5mp` 6 piezas del Instalador de
   GVTerm desde el monograma GVT (pieza 59): una tinta, `brand square`, PNG 16-512, ICO, BMP NSIS 150×57 y 164×314
   (papel `#fbfcfd`), social 1280×640. (3) **entregada** (`e2680dd`; P-veb0hz al Portal) `P-q8wx2v` Tarkor E1 avatar 400², E2 cabecera 1500×500, E4 cápsula
-  1024×576, E18 contactos 1024², y petición al Portal con E2 como `portada.webp`. (4) `P-f74xyc` GVSDealer R2 icono
-  (PNG 32-512, ICO 16-256, pequeños redibujados), R4/R5 BMP NSIS, R3 Steam 600×900/460×215/1920×620; espera a
-  `P-2nwger` del Portal (monograma `#4391d7`). (5) `P-9b9n0p` gimg con grun (vendorizar, candado `gpu` antes de
+  1024×576, E18 contactos 1024², y petición al Portal con E2 como `portada.webp`. (4) **entregada y cerrada** (`79f673f`, `entregas/gvsdealer/`) `P-f74xyc` GVSDealer R2 icono
+  (PNG 32-512, ICO 16-256, pequeños redibujados), R4/R5 BMP NSIS, R3 Steam 600×900/460×215/1920×620. (5) `P-9b9n0p` gimg con grun (vendorizar, candado `gpu` antes de
   sd.cpp, registro, `grun.doctor` en `gimg doctor`; tests con `GRUN_OLLAMA_URL`): rama de versión propia tras el PR #39.
 - **Mensajes gvsd (enviados 2026-12-08, revisión de `docs/proposals/` y `pending.md`):** respuestas en `gvsd inbox`;
   comprobar cada Entrega y `gvsd close <id>`. Al flujo (`gw`): `P-7t0fym` `tests-for.py --run` sin `tests/__init__.py`
@@ -117,11 +116,9 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
   crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.
-- **P-bktr0n** (Portal, 2026-12-08, aceptada Q-40): filas 65-72 (portadas, OG e iconos de Client Center y Client Catcher; icono y tarjeta de Share Dealer). Pendiente.
 - **Leves de la fase 1 del PR de cierre 0.9.1 (2026-12-10):** (1) del repo del flujo, por enviar: `merge-branch.sh`,
   `reviewed.sh` y `merge-main.py` eligen el idioma por `docs.primary` y no aceptan o no escriben `Next:`; el cambio de
   `commit-message.py` hecho aquí se perdería al actualizar el flujo. (2) `docs.primary` frente a README: `README.en.md`
   citado en `.claude/gw/gw-opt-tokens.md` y `docs/marcas/galivelop-image-generator/hoja.md`; el docstring de
   `releases.py` aún dice «(es y en)». (3) El corte 9 / 8,5 de `lecciones-nota-portal.md` no dice de qué nota habla y no
-  está en `nota-marca-autoaprobacion.md` ni en `gvig-portal`. (4) Estados viejos: P-bktr0n, P-pjh5mp y P-f74xyc en este
-  archivo, `cola-portal-2026-12-08.md` y Q-42 abierta con 68/69 ya aprobadas.
+  está en `nota-marca-autoaprobacion.md` ni en `gvig-portal`.
