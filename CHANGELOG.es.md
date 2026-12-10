@@ -9,6 +9,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El README principal pasa a inglés (`README.md`); el español es `README.es.md` y `README.en.md` deja de existir.
+  Las notas de release de GitHub ponen primero las secciones en inglés.
+
 ### Corregido
 
 - La interfaz de prueba sin servidor (`gimg/ui/mock/api-mock.js`) imita la nota y los descartes: notas coherentes con sus rasgos y con `sheetVersion`, un pedido de marca con tandas y `scoreFailed`, `POST discard-proposal`, `discardedAt` al descartar y `auto-discard`.

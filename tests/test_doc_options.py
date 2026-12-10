@@ -7,7 +7,7 @@ from pathlib import Path
 from gimg import cli
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC_FILES = ["CHANGELOG.md", "CHANGELOG.es.md", "README.md", "README.en.md"]
+DOC_FILES = ["CHANGELOG.md", "CHANGELOG.es.md", "README.md", "README.es.md"]
 
 # (file, fragment) pairs that are legitimate but do not match the parser. Each needs a reason.
 EXCEPTIONS: dict = {}

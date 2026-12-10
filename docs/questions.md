@@ -273,3 +273,118 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Sí: con --project, discardBelow del proyecto; quitar orders.DISCARD_BELOW duplicado
 - Answer: ok (recomendación)
 - Answered: 2026-12-07
+
+## Q-31
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-08
+- Question: P-9b9n0p (galivelop-runtime): ¿aceptas integrar gimg con grun (candado de GPU, registro y grun doctor dentro de gimg doctor)?
+- Recommendation: Aceptar. Es código de gimg, no imágenes: vendorizar grun, tomar 'gpu' antes de lanzar sd.cpp (punto 1), registrarse (2) y sumar grun.doctor a gimg doctor (3). El 4 (opcional) no. Cuesta una rama de versión propia, aprox. medio día de agente; la prueba en la Deck la hace la persona. Va después de cerrar el PR #39 (mock-nota).
+- Answer: ok
+- Answered: 2026-12-08
+
+## Q-32
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-08
+- Question: P-pjh5mp (galivelop-terminal): ¿aceptas hacer las 6 piezas del Instalador de GVTerm desde el monograma GVT aprobado (SVG, PNG, ICO, BMP de NSIS e imagen social)?
+- Recommendation: Aceptar. Sale todo del monograma GVT ya aprobado (pieza 59): brand square, export a PNG/ICO, dos BMP de NSIS y una imagen social 1280×640 (la única que pide generar en gimg). Coste bajo: casi todo es exportar.
+- Answer: ok
+- Answered: 2026-12-08
+
+## Q-33
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-08
+- Question: P-q8wx2v (world-maker-fantasy): ¿aceptas generar las piezas E1, E2, E4 y E18 de Tarkor y pedir al Portal que E2 sea su portada?
+- Recommendation: Aceptar. Cuatro piezas nuevas de Tarkor (avatar, cabecera 1500×500, cápsula, contactos) en gimg, revisadas con la nota de marca, más la petición al Portal con E2 como portada. Coste medio: generación en la cola de gimg, y van detrás de las piezas del Portal.
+- Answer: ok
+- Answered: 2026-12-08
+
+## Q-34
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-08
+- Question: P-efthe2 (galivelop-evaluator): ¿aceptas pasar a la hoja de marca del GVE las decisiones del 2026-12-01 (monograma «GVE» e icono el dial)?
+- Recommendation: Aceptar. Es solo documentación: pasar a decididas las dudas 2-6 de docs/marcas/galivelop-evaluator/hoja.md en hojas-repos (monograma GVE, icono el dial 23b-icono-gve-a) y quitar los pendientes de R1 y R3. Coste muy bajo; lo primero que haría.
+- Answer: ok
+- Answered: 2026-12-08
+
+## Q-35
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-08
+- Question: P-f74xyc (galivelop-shared-dealer): ¿aceptas hacer el icono, los BMP del instalador y el arte de Steam de GVSDealer (R2-R5)?
+- Recommendation: Aceptar, pero empezar cuando el Portal entregue P-2nwger (el monograma con #4391d7; hoy sigue abierta). R2, R4 y R5 son exportar desde el monograma; R3 (arte de Steam) se genera en gimg y va después.
+- Answer: ok
+- Answered: 2026-12-08
+
+## Q-36
+- Refs: P-f74xyc
+- Status: answered
+- Asked: 2026-12-08
+- Question: Cabecera de Steam de GVSDealer: q2013 con las banderas recoloreadas a #4391d7 y sin marco (piloto/gvsdealer-final/pendiente/r3-cabecera-q2013-recolor.png). a) aprobarla; b) otro intento
+- Recommendation: a: aprobarla; es la mejor de las seis (grabado y composición bien) y con las banderas ya en el acento queda en 8,5
+- Answer: a
+- Answered: 2026-12-08
+
+## Q-37
+- Refs: P-f74xyc
+- Status: answered
+- Asked: 2026-12-08
+- Question: Fondo de biblioteca 1920×620: recorte de esa misma cabecera (r3-fondo-desde-q2013.png) en vez de q2014 (6,5) o q2018 (7). a) sí; b) otro intento generado
+- Recommendation: a: sí; así fondo y cabecera son la misma escena, sin gastar GPU (la escala 1,45× apenas se nota en un fondo)
+- Answer: a
+- Answered: 2026-12-08
+
+## Q-38
+- Refs: P-f74xyc
+- Status: answered
+- Asked: 2026-12-08
+- Question: Cápsula vertical 600×900: la mejor es q2012 recoloreada (r3-capsula-q2012-recolor.png, 7,5: agua clara y pintada, una bandera triangular). a) aceptarla así; b) img2img desde la cabecera; c) prompt nuevo desde cero
+- Recommendation: b: un intento img2img (fuerza 0,45) desde la cabecera aprobada recompuesta en vertical, para que la cápsula case con las otras dos; unos 9 min de GPU
+- Answer: b
+- Answered: 2026-12-09
+
+## Q-39
+- Refs: P-f74xyc
+- Status: answered
+- Asked: 2026-12-08
+- Question: Cápsula vertical 600×900 de GVSDealer: q2019 (piloto/gvsdealer-final/pendiente/r3-capsula-q2019-600x900.png), nota 8,5. a) aprobarla; b) otro intento con el mástil más bajo
+- Recommendation: a: aprobarla; casa con la cabecera aprobada y el azul ya es el de la marca sin retoque; el único fallo es el mástil alto
+- Answer: a
+- Answered: 2026-12-08
+
+## Q-40
+- Refs: P-bktr0n
+- Status: answered
+- Asked: 2026-12-08
+- Question: Petición nueva del Portal P-bktr0n: imágenes de Client Center, Client Catcher y Share Dealer (filas 65-72). a) aceptar y encolar (Tarkor sigue al final); b) rechazar
+- Recommendation: a: aceptarla; son 8 piezas (2 portadas con 2-4 candidatas, 2 OG, 3 iconos SVG, 1 tarjeta), unas 12-16 imágenes, ~2 h de GPU; los 3 iconos salen de monogramas sin GPU
+- Answer: a
+- Answered: 2026-12-08
+
+## Q-41
+- Refs: P-gqhy1q
+- Status: answered
+- Asked: 2026-12-09
+- Question: P-gqhy1q (Portal, filas 73-74): icono SVG de Tarkor y base del OG 1200×630, pasados del naranja #E0703A al oro #b8862b. a) aceptar: el icono se recolorea sin GPU (el SVG de q1417) y el OG se rehace con img2img desde q1438 con el acento en oro, después de P-bktr0n; b) aceptar solo el icono; c) rechazar
+- Recommendation: a: el icono solo cambia de color y el OG parte de q1438, así que son unos minutos de GPU
+- Answer: a
+- Answered: 2026-12-09
+
+## Q-42
+- Refs: P-bktr0n
+- Status: open
+- Asked: 2026-12-09
+- Question: Catalejo de la 68/69: a) blanco roto grabado con anillas en tinta (como está la base); b) en color latón, con otra base y otro pedido
+- Recommendation: a: el verde queda como único acento y es como está la base
+
+## Q-43
+- Refs: P-bktr0n
+- Status: answered
+- Asked: 2026-12-09
+- Question: Icono 71 (GVSD): a) dejarlo como está, con las letras del monograma de GVSDealer (la línea SD sale más pequeña y la S algo cerrada); b) redibujarlo en la rejilla de 67/70 (GVADE 62c), sin GPU
+- Recommendation: b: así los tres monogramas comparten la misma construcción
+- Answer: b
+- Answered: 2026-12-10

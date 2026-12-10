@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/65-portada-client-center",
+  "profile": "portada",
+  "seed": 6501,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/65-portada-client-center-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea floats one small raft, exactly where it is sketched in the source image, same place and size, drawn with the same burin: a short row of round off-white logs lashed side by side under a thin plank deck, crisp ink grey outlines. On the raft lies one closed logbook, flat, a thick hardbound book with a plain off-white cover and a band of blank page edges, tied shut by one flat ribbon in slate blue #56708C. The cover is blank: no title, no label, no writing, no open page, no loose sheet. At the left end of the raft stands a thin mast with one little triangular pennant, flat slate blue #56708C. Around the raft, two or three thin off-white ripple rings. Flat inks with hard edges: no gradient, no blur. The water under the raft stays light. The left third and the lower third are only calm engraved water. No second book, no oars, no sail, no person, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, slate blue #56708C on the ribbon and the pennant only."
+}

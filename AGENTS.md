@@ -68,11 +68,14 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
 
 ## Mensajes de commit
 
-- Primera línea: qué cambia, en el idioma del proyecto, con los identificadores de las tareas tocadas. Con
+- **Todo lo visible en GitHub va en inglés** (`languages.public`): README, CHANGELOG, notas de release, mensajes de
+  commit y títulos, descripciones y comentarios de PR; el español queda en `*.es.md` y en la documentación interna.
+  El trailer del próximo paso puede ser `Next:` (inglés, el de los commits) o `Siguiente:`.
+- Primera línea: qué cambia, en inglés, con los identificadores de las tareas tocadas. Con
   `commitFormat: "conventional"` en `.claude/gw.json`, en la forma `tipo(id): …` (`feat`, `fix`, `docs`…), y con
   `commitRefs: true`, un trailer `Refs: <id>` en el último párrafo, antes de `Siguiente:`; lo comprueba `commit-msg`.
 - Cuerpo: qué se hizo, qué queda de esa tarea si no está cerrada, y estado del check.
-- **Última línea: `Siguiente: <próximo paso concreto>`**, en el mismo bloque final que las líneas de atribución, si las hay.
+- **Última línea: `Next: <próximo paso concreto>`** (o `Siguiente:`), en el mismo bloque final que las líneas de atribución, si las hay.
 - El commit con los arreglos de una revisión lleva `Findings: <n aceptados>`, y el de un trabajo que subió de peldaño,
   `Retries: <n>` (`metrics.py quality`), en el último párrafo con los demás trailers (`commit-msg` rechaza uno suelto).
 - Con `agentSignatures: false` en `.claude/gw.json`, el commit **no lleva firmas del agente** (ni `Co-Authored-By` de
