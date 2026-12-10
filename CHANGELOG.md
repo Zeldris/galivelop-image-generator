@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `gimg queue list --id N` (repeatable) lists only those queue entries, also with `--json`.
+
+### Fixed
+
+- Discarding a batch of drafts, or «None is any good» on it, no longer counts as a brand failure.
+- Switching an order to a free image removes `piece`, `subject`, `cleanZone` and `sheetVersion` from the order.
+
 ## [0.9.1] - 2026-12-10
 
 ### Changed
