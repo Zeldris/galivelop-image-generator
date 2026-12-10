@@ -11,6 +11,8 @@ import * as store from '../store.js';
 import * as poll from '../queue-poll.js';
 import { attemptCard, queueCard, stateOf } from './attempt-card.js';
 import { compareView } from './compare-view.js';
+import { openCropEditor } from './crop-editor.js';
+import { nextStepStrip } from './next-step.js';
 import { stripStyle } from './attempt-util.js';
 import { retouchPanel } from './retouch-panel.js';
 import { textPanel } from './text-panel.js';
@@ -336,8 +338,19 @@ export async function orderView(host, route) {
       .sort((a, b) => b.id - a.id);
     const attempts = [...(order.attempts || [])].sort((a, b) => (order.chosen === a.id ? -1 : order.chosen === b.id ? 1 : b.id - a.id));
     ctx.blocked = blockedReason(order);
-    section(statusHost, JSON.stringify([order.mode, order.failures, order.troubleshooting, order.modeChanges, Boolean(ctx.sheet)]), () => [
-      modeBadge(order.mode), failureMarker(order), ctx.blocked ? h('span.chip.chip-bad', { data: { slot: 'blocked' } }, t('ui.fail.blockedChip')) : null,
+    // la tira de pasos (§2.7): cada destino es un sitio de esta pantalla (el taller va por enlace)
+    const goStep = (step, opener) => {
+      const a = byId(ctx.order.attempts || [], step.attempt);
+      if (step.id === 'generate' && step.state !== 'done') { if (retouch) retouch.focusPrompt(); return; }
+      if (step.id === 'crop' && step.state === 'current' && a) { openCropEditor(ctx, a, opener); return; }
+      const box = step.id === 'deliver' ? deliveredHost : gallery;
+      const target = box.querySelector(a && box === gallery ? `[data-attempt="${a.id}"]` : 'button, a, [data-kind]') || box;
+      if (target === box) box.tabIndex = -1;
+      target.focus();
+      target.scrollIntoView({ block: 'nearest' });
+    };
+    section(statusHost, JSON.stringify([order.mode, order.failures, order.troubleshooting, order.modeChanges, Boolean(ctx.sheet), order.steps]), () => [
+      isBrand(order) ? nextStepStrip(ctx, goStep) : null, modeBadge(order.mode),failureMarker(order), ctx.blocked ? h('span.chip.chip-bad', { data: { slot: 'blocked' } }, t('ui.fail.blockedChip')) : null,
       modeChangeNotice(order), failureNotice(order, ctx.sheet)]);
     ctx.compare = ctx.compare.filter((id) => knownAttempts.has(id));
     ctx.attemptsSorted = attempts;

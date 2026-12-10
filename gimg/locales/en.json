@@ -1546,5 +1546,19 @@
   "steps.after_choose": "choose an attempt first",
   "steps.after_crop": "crop the chosen attempt first",
   "steps.after_matte": "remove the background first",
-  "steps.after_trace": "trace the SVG first"
+  "steps.after_trace": "trace the SVG first",
+  "ui.next.label": "Steps for this piece",
+  "ui.next.halo": "this attempt is not on a chroma background: the cutout may leave a halo",
+  "ui.next.step.generate": "Generate",
+  "ui.next.step.choose": "Choose",
+  "ui.next.step.crop": "Crop",
+  "ui.next.step.matte": "Remove background",
+  "ui.next.step.trace": "SVG",
+  "ui.next.step.deliver": "Deliver",
+  "ui.next.go.generate": "Next: generate",
+  "ui.next.go.choose": "Next: choose",
+  "ui.next.go.crop": "Next: crop",
+  "ui.next.go.matte": "Next: remove background",
+  "ui.next.go.trace": "Next: trace to SVG",
+  "ui.next.go.deliver": "Next: deliver"
 }

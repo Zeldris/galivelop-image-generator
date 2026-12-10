@@ -1546,5 +1546,19 @@
   "steps.after_choose": "antes hay que elegir un intento",
   "steps.after_crop": "antes hay que recortar el intento elegido",
   "steps.after_matte": "antes hay que quitar el fondo",
-  "steps.after_trace": "antes hay que pasar a SVG"
+  "steps.after_trace": "antes hay que pasar a SVG",
+  "ui.next.label": "Pasos de la pieza",
+  "ui.next.halo": "este intento no va sobre croma: el recorte puede dejar halo",
+  "ui.next.step.generate": "Generar",
+  "ui.next.step.choose": "Elegir",
+  "ui.next.step.crop": "Recortar",
+  "ui.next.step.matte": "Quitar fondo",
+  "ui.next.step.trace": "SVG",
+  "ui.next.step.deliver": "Entregar",
+  "ui.next.go.generate": "Siguiente: generar",
+  "ui.next.go.choose": "Siguiente: elegir",
+  "ui.next.go.crop": "Siguiente: recortar",
+  "ui.next.go.matte": "Siguiente: quitar fondo",
+  "ui.next.go.trace": "Siguiente: pasar a SVG",
+  "ui.next.go.deliver": "Siguiente: entregar"
 }
