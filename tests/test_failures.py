@@ -175,6 +175,71 @@ class Counter(FailBase):
         self.assertEqual(got["troubleshooting"]["state"], "blocked")
 
 
+class Drafts(FailBase):
+    """Q-29: a draft is never graded nor a failure of its batch."""
+
+    def test_discarding_every_draft_of_a_batch_is_no_failure(self):
+        self.made(draft=True)
+        orders.mark(P, K, PR, 1, "discarded", reason=REASON)
+        orders.mark(P, K, PR, 2, "discarded", reason=REASON)
+        self.assertEqual(self.order()["failures"]["count"], 0)
+        self.assertNotIn("failed", orders.get(P, K, PR)["batches"][0])
+
+    def test_none_are_good_on_drafts_discards_them_and_counts_nothing(self):
+        batch = self.made(draft=True)
+        self.assertEqual(self.fail_it(batch)["failures"]["count"], 0)
+        order = orders.get(P, K, PR)
+        self.assertEqual([a["state"] for a in order["attempts"]], ["discarded", "discarded"])
+        self.assertNotIn("failed", order["batches"][0])
+        self.assertNotIn("failures", order)
+
+    def test_none_are_good_on_drafts_not_generated_yet_counts_nothing(self):
+        entries, _, _ = self.submit(brand_order(draft=True))
+        queue.cancel_batch(entries[0]["batch"]["id"])
+        self.assertEqual(self.fail_it(entries[0]["batch"]["id"])["failures"]["count"], 0)
+        order = orders.get(P, K, PR)
+        self.assertEqual(order["attempts"], [])
+        self.assertNotIn("failed", order["batches"][0])
+
+    def test_cli_says_the_drafts_did_not_count(self):
+        batch = self.made(draft=True)
+        code, out, err = self.run_cli("order", "fail", P, K, PR, str(batch), "--reason", "horizon")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("do not count as a failure (0 of 3)", out)
+
+
+class FreeSwitch(FailBase):
+    BRAND_ONLY = ("piece", "subject", "cleanZone", "sheetVersion")
+
+    def test_switching_to_free_drops_the_brand_keys_but_not_the_attempts_ones(self):
+        self.fail_it(self.made())
+        before = orders.get(P, K, PR)
+        self.assertTrue(all(name in before for name in self.BRAND_ONLY))
+        candidate, changes, _ = orders.plan_attempt(P, K, PR, mode="free", prompt="x")
+        self.assertEqual([n for n in self.BRAND_ONLY if n in candidate], [])
+        orders.apply_changes(P, K, PR, changes)
+        after = orders.get(P, K, PR)
+        self.assertEqual([n for n in self.BRAND_ONLY if n in after], [])
+        self.assertEqual([a.get("sheetVersion") for a in after["attempts"]],
+                         [a.get("sheetVersion") for a in before["attempts"]])
+        self.assertEqual(after["failures"], before["failures"])  # leaving brand is not a new subject
+
+    def test_back_to_brand_with_a_new_subject_resets_the_count(self):
+        self.block()
+        orders.apply_changes(P, K, PR, orders.plan_attempt(P, K, PR, mode="free", prompt="x")[1])
+        entries, _, _ = self.submit(brand_order(subject=SUBJECT.replace("compass rose", "lighthouse")))
+        self.assertEqual(self.order()["failures"], {"count": 0, "limit": 3, "reasons": []})
+        self.assertIsNone(failures.held_entry(entries[0]))
+
+
+class PublicApi(unittest.TestCase):
+    def test_orders_docstring_names_what_failures_uses(self):
+        api = orders.__doc__[orders.__doc__.index("Public API"):]
+        for name in ("scoreFailed", "count_batch_failure", "set_state", "modify_moving"):
+            with self.subTest(name=name):
+                self.assertIn(name, api)
+
+
 class Blocking(FailBase):
     def test_third_failure_blocks_attempts_and_submit(self):
         self.made()

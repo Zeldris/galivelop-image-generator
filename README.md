@@ -133,7 +133,7 @@ python3 -m gimg choose my-project fauna/red-howler banner 1   # delivers the PNG
 python3 -m gimg undo my-project fauna/red-howler banner       # back to the previous chosen (or none)
 python3 -m gimg attempt new my-project fauna/red-howler banner --count 2 --steps 8   # more attempts
 python3 -m gimg order list my-project --unchosen
-python3 -m gimg queue list                            # queue state, with errors
+python3 -m gimg queue list                            # queue state, with errors (--id N: only that entry, repeatable)
 python3 -m gimg queue cancel 3                        # --batch ID cancels the whole batch
 python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: the whole batch)
 python3 -m gimg queue pause                           # and queue resume; queue clear [--project P] empties what waits

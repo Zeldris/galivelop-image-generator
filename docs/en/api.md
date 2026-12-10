@@ -189,7 +189,8 @@ On a brand-mode order, `subject` and `cleanZone` (`""` removes it) rebuild the p
 (`brand.blocked`, 422, the order stays untouched); without them it is rebuilt from the stored ones. The order's
 `subject`, `cleanZone`, `prompt` and `sheetVersion` are updated. A `prompt` on a brand order is `order.brand_prompt`,
 unless sent with `"mode": "free"` («switch to free image»): the order becomes free with that prompt (the profile `style`
-is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` without
+is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; the order loses `piece`,
+`subject`, `cleanZone` and `sheetVersion` (its attempts keep theirs); `mode: "free"` without
 `prompt`, or with `subject` or `cleanZone`, is `order.mode_conflict`. On a free order, `subject`, `cleanZone` or
 `mode: "brand"` are `order.not_brand` (free to brand does not exist here). The response carries `checks` like order
 creation.
@@ -229,6 +230,7 @@ engine or a cancellation does not. The counter is per order and reaches its limi
 order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
+A batch of drafts is only discarded: it is not marked `failed` and adds no failure, nor does discarding its attempts one by one.
 Failure by grade: only with `brand.gradeCalibrated: true` (uncalibrated, a low grade is informative), an attempt graded under 5 adds one failure if no attempt of its batch reaches 5 (once per batch, reason `score`); an attempt of 5 or more that comes later in the batch takes it back and puts the counter to zero. Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`) and, when that failure is the one reaching the limit, they are still generated.
 
 ```sh
@@ -468,7 +470,8 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 The queue: each entry with `progress`, `errorText`, `held: "troubleshooting"` (a `queued` entry of a brand order in troubleshooting: the
 worker does not start it until it is resolved or cancelled; an entry of an `extended` batch is not held) and `estimateMs` where applicable (without the preview path). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. The response carries the header
-`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list.
+`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list. On the CLI, `gimg queue list [--state S] [--id N]`
+(`--id` repeatable: only those entries, also with `--json`; the API has no such filter).
 
 ```sh
 curl -s "$B/api/queue?state=running"
@@ -505,7 +508,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Moves a whole batch. A batch is the entries of one order submit or one `attempts` call; brand-mode ones always make a
 batch (even of one entry), free ones only when there is more than one. Each batch entry carries
 `batch: {"id", "index", "size"}` (`id` is its first entry's; also in `GET /api/queue`), the attempt it generates carries
-`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`. The
+`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`. The
 batch's `queued` entries move together as one block: `up`/`down` pass one neighbouring entry or batch; `top` makes
 them first. Body: `{"to": "up|down|top"}`. Response: `{"entries": [...]}` (the ones moved). Errors:
 `queue.batch_not_found` (404), `queue.batch_not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:

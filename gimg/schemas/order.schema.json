@@ -138,6 +138,7 @@
           "mode": {"enum": ["brand", "free"]},
           "subject": {"type": "string"},
           "cleanZone": {"type": "string"},
+          "draft": {"type": "boolean", "description": "A batch of drafts: failing it is no failure (absent in older records)."},
           "warnings": {"type": "array", "description": "The lint checks with status warn.", "items": {"type": "object"}},
           "createdAt": {"type": "string"},
           "failed": {"type": "boolean", "description": "The batch was counted as a failure (\"Ninguno vale\", or every attempt discarded)."},

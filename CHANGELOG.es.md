@@ -9,6 +9,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- `gimg queue list --id N` (repetible) lista solo esas entradas de la cola, también con `--json`.
+
+### Corregido
+
+- Descartar una tanda de borradores, o «Ninguno vale» sobre ella, ya no cuenta como fallo de marca.
+- Al pasar un pedido a imagen libre se quitan del pedido `piece`, `subject`, `cleanZone` y `sheetVersion`.
+
 ## [0.9.1] - 2026-12-10
 
 ### Cambiado

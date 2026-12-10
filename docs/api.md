@@ -183,7 +183,8 @@ En un pedido de modo marca, `subject` y `cleanZone` (`""` la quita) rearman el p
 (`brand.blocked`, 422, sin tocar el pedido); sin ellos se rearma con los guardados. Se actualizan `subject`,
 `cleanZone`, `prompt` y `sheetVersion` del pedido. `prompt` en un pedido de marca es `order.brand_prompt`, salvo con
 `"mode": "free"` («Pasar a imagen libre»): el pedido pasa a libre con ese prompt (se le añade el `style` del perfil
-como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` sin `prompt` o con `subject` o
+como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; el pedido pierde `piece`, `subject`, `cleanZone` y
+`sheetVersion` (sus intentos conservan los suyos); `mode: "free"` sin `prompt` o con `subject` o
 `cleanZone` es `order.mode_conflict`. En un pedido libre, `subject`, `cleanZone` o `mode: "brand"` son
 `order.not_brand` (pasar de libre a marca no existe aquí). La respuesta lleva `checks` como la de crear el pedido.
 
@@ -222,6 +223,7 @@ técnico del motor o una cancelación no suman. El contador por pedido llega al 
 proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
+Una tanda de borradores solo se descarta: no queda `failed` ni suma un fallo, tampoco al descartar sus intentos uno a uno.
 Fallo por nota: solo con `brand.gradeCalibrated: true` (sin calibrar, la nota baja es informativa), un intento con nota menor de 5 suma un fallo si ningún intento de su tanda llega a 5 (una vez por tanda, motivo `score`); un intento de 5 o más que salga después en la tanda lo retira y pone el contador a cero. Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`) y, si es ese fallo el que llega al límite, se siguen generando.
 
 ```sh
@@ -459,7 +461,8 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 La cola: cada entrada con `progress`, `errorText`, `held: "troubleshooting"` (una entrada `queued` de un pedido de marca en troubleshooting: el
 trabajador no la arranca hasta resolverlo o cancelarla; la de una tanda `extended` no) y `estimateMs` si procede (sin la ruta de la vista previa). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. La respuesta lleva la cabecera
-`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista.
+`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista. En la CLI, `gimg queue list [--state E] [--id N]`
+(`--id` repetible: solo esas entradas, también con `--json`; la API no tiene ese filtro).
 
 ```sh
 curl -s "$B/api/queue?state=running"
@@ -496,7 +499,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Mueve una tanda entera. Una tanda son las entradas de un mismo envío de pedido o de una misma llamada a `attempts`;
 las de modo marca siempre forman una (también de una), las libres solo si son más de una. Cada entrada de tanda lleva
 `batch: {"id", "index", "size"}` (`id` es el de su primera entrada; también sale en `GET /api/queue`), el intento que
-genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`.
+genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`.
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
 Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
