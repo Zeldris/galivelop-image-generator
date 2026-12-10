@@ -10,6 +10,7 @@ import { to } from '../router.js';
 import * as store from '../store.js';
 import { newOrderButton } from './slots.js';
 import { piecesTab } from './pieces-tab.js';
+import { regradeNotice } from './score-chip.js';
 import { brandTab } from './brand-tab.js';
 import { modeBadge, failureMarker, failuresOf, isBrand } from './brand-order.js';
 
@@ -73,6 +74,10 @@ async function ordersTab(panel, project, profiles, cfg) {
   };
   profileSel.addEventListener('change', load);
   stateSel.addEventListener('change', load);
+  const regrade = cfg.brand && cfg.brand.sheet ? regradeNotice({
+    load: () => api.projectStaleScores(project), run: () => api.regradeProjectScores(project), after: () => load(),
+  }) : null;
+  if (regrade) panel.append(regrade.node);
   panel.append(
     h('div.filters', {},
       h('div.field', {}, h('label', { for: 'f-profile' }, t('ui.project.filter.profile')), profileSel),
@@ -80,6 +85,7 @@ async function ordersTab(panel, project, profiles, cfg) {
       count, h('span.grow'), newOrderButton(project)),
     list);
   await load();
+  if (regrade) await regrade.refresh();
 }
 
 function deliveryText(d) {

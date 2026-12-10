@@ -17,6 +17,7 @@ import { textPanel } from './text-panel.js';
 import { invalidateMeasure } from './measure-chip.js';
 import { isTyping, oneKeyEnabled } from './shortcuts.js';
 import { toast, toastError, toastOk } from './toast.js';
+import { regradeNotice } from './score-chip.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
@@ -42,8 +43,9 @@ export async function orderView(host, route) {
     return;
   }
   if (!host.isConnected) return; // se navegó a otra pantalla durante la carga: nada que registrar
-  let sheet = null; // la hoja de marca, solo para rotular los motivos de un pedido de marca
-  if (isBrand(order)) { try { sheet = await api.brandSheet(project); } catch { sheet = null; } }
+  const hasSheet = Boolean(((info.config || {}).brand || {}).sheet);
+  let sheet = null; // la hoja de marca: motivos de un pedido de marca y versión con la que comparar las notas
+  if (isBrand(order) || hasSheet) { try { sheet = await api.brandSheet(project); } catch { sheet = null; } }
   if (!host.isConnected) return;
   const cfg = info.config || {};
   const profileCfg = (cfg.profiles || {})[profile] || {};
@@ -65,18 +67,24 @@ export async function orderView(host, route) {
     h('a.btn.btn-ghost', { href: to.project(project) }, '← ', t('ui.order.backToProject')));
   const statusHost = h('div.order-status');
   const discardsHost = h('div', { data: { slot: 'discards-host' } });
-  host.replaceChildren(title, statusHost, h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
+  const regrade = hasSheet ? regradeNotice({
+    load: () => api.staleScores(project, profile, key), run: () => api.regradeScores(project, profile, key), after: () => reload(),
+  }) : null;
+  host.replaceChildren(title, statusHost, ...(regrade ? [regrade.node] : []), h('div.order-layout', {}, h('div', {}, deliveredHost, compareHost, galleryBar, gallery, discardsHost), panel));
   ctx.discardsUi = { open: false, errors: {}, toast: null }; // lo que la sección de descartes conserva entre repintados
   ctx.proposal = null; // el descarte propuesto (GET …/discard-proposal): lo decide el servidor, aquí solo se pinta
   const loadProposal = async () => { try { ctx.proposal = await api.discardProposal(project, profile, key); } catch { ctx.proposal = null; } };
   loadProposal().then(() => { if (host.isConnected) paint(); });
+  if (regrade) regrade.refresh();
 
   let retouch;
   let texts;
   const reload = async () => {
     try { ctx.order = await api.order(project, profile, key); } catch (e) { toastError(describeError(e, t)); return false; }
+    if (hasSheet) { try { ctx.sheet = await api.brandSheet(project); } catch { /* se queda la que había */ } }
     await loadProposal();
     paint();
+    if (regrade) await regrade.refresh();
     return true;
   };
   const staleForm = () => {
@@ -108,6 +116,14 @@ export async function orderView(host, route) {
   let choosing = false;
 
   Object.assign(ctx.actions, {
+    score: guard(async (a) => {
+      try { await api.scoreAttempt(project, profile, key, a.id); } catch (e) {
+        if (!(e instanceof ApiError && e.code === 'api.heavy_busy')) throw e;
+        toastError(t('ui.score.busy'));
+        return;
+      }
+      await reload();
+    }),
     mark: guard(async (a, st, opener = null) => {
       let reason;
       if (st === 'discarded' && isBrand(ctx.order)) { // «No» en un pedido de marca: motivo rápido; «sin motivo» o una segunda N descartan igual
@@ -389,7 +405,7 @@ export async function orderView(host, route) {
       const { note, ...rest } = a; // la nota la escribe la propia tarjeta: no cuenta como cambio
       const st = stateOf(order, a);
       const compared = ctx.compare.includes(a.id);
-      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id), Boolean(order.delivery)]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
+      return { k: `attempt:${a.id}`, sig: JSON.stringify([rest, st, compared, order.mode, ctx.showRaw, ctx.templates.map((x) => x.id), ctx.blocked, proposed.has(a.id), Boolean(order.delivery), ctx.sheet && ctx.sheet.version]), make: () => markProposed(attemptCard(ctx, a), proposed.has(a.id)) };
     };
     const entryOf = (e) => ({ k: `entry:${e.id}`, sig: JSON.stringify([e, order.mode, ctx.queuedIds.indexOf(e.id)]), make: () => queueCard(ctx, e) });
     // la elegida, fijada arriba del todo; luego una sección por tanda (la más nueva primero) y, al final, lo que no tiene tanda

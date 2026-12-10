@@ -117,6 +117,9 @@ export const paths = {
   /** El descarte propuesto; con `batch` (el id de su primera entrada), solo el de esa tanda. */
   discardProposal: (p, profile, key, batch) =>
     `${paths.order(p, profile, key)}/discard-proposal${batch !== undefined && batch !== null ? '?batch=' + enc(batch) : ''}`,
+  score: (p, profile, key, id) => `${paths.attempt(p, profile, key, id)}/score`,
+  scores: (p, profile, key) => `${paths.order(p, profile, key)}/scores`,
+  projectScores: (p) => `/api/projects/${enc(p)}/scores`,
   autoDiscard: (p) => `/api/projects/${enc(p)}/auto-discard`,
   asset: (p, profile, kind, id) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/assets/${enc(kind)}${id ? '?id=' + enc(id) : ''}`,
   templates: (p, profile) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/templates`,
@@ -164,6 +167,12 @@ export const api = {
   /** Descarta lo propuesto; con `batch`, solo lo de esa tanda (cuerpo `{batch}`; sin ella, `{}`: todo el pedido). */
   applyDiscardProposal: (p, profile, key, batch) =>
     post(paths.discardProposal(p, profile, key), batch !== undefined && batch !== null ? { batch } : {}),
+  /** Notas de marca: recalcular la de un intento, y las caducadas ({stale}) de un pedido o de un proyecto ({recalculated, failed}). */
+  scoreAttempt: (p, profile, key, id) => post(paths.score(p, profile, key, id), {}),
+  staleScores: (p, profile, key) => get(paths.scores(p, profile, key)),
+  regradeScores: (p, profile, key) => post(paths.scores(p, profile, key), {}),
+  projectStaleScores: (p) => get(paths.projectScores(p)),
+  regradeProjectScores: (p) => post(paths.projectScores(p), {}),
   autoDiscard: (p) => get(paths.autoDiscard(p)),
   setAutoDiscard: (p, enabled) => post(paths.autoDiscard(p), { enabled }),
   troubleshootingRows: (p) => get(paths.troubleshooting(p)),

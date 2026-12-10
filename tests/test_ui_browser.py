@@ -20,6 +20,7 @@ from unittest import mock
 from urllib.parse import quote
 
 from gimg import cli, orders, paths, png, server, worker
+from gimg.errors import GimgError
 from tests import browser
 from tests.test_brandsheet import PORTAL, SUBJECT
 
@@ -1898,6 +1899,100 @@ class BrandScores(OrderPages):
         self.page.pump(0.5)
         self.page.wait("!%s || (!%s.querySelector('.spin') && %s.textContent !== 'Sin medir')" % (measure(2), measure(2), measure(2)))
         self.assertNotIn("%", self.js("%s ? %s.textContent : ''" % (measure(2), measure(2))))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class FreeScores(OrderPages):
+    """0.10.0 step 4: informative grade of free work in a project with sheet, and grades of a previous sheet."""
+
+    KEY = "libre/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=3, seed=900)
+
+    def setUp(self):
+        super().setUp()
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):
+            score = {"value": value, "traits": self.TRAITS, "unmeasured": []}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"
+            orders.set_score(PROJECT, self.KEY, PROFILE, attempt, score)
+
+    def chip(self, n):
+        return "document.querySelector(\'%s [data-slot=score-chip]\')" % self.card(n).replace("'", '"')
+
+    def open_free(self):
+        self.open(order_route(self.KEY), "%s && document.querySelector('[data-action=regrade]')" % self.chip(1))
+
+    def test_a_free_grade_is_informative_in_the_card_the_order_and_compare(self):
+        self.open_free()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1"])
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".className"), "chip")
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.assertEqual(self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.dataset.level)"),
+                         ["info", "info"])
+        self.no_problems()
+
+    def test_stale_grades_of_the_order_say_busy_then_failures_then_are_recalculated(self):
+        self.open_free()
+        notice = "document.querySelector('[data-slot=regrade]')"
+        self.assertIn("La marca ha cambiado, ¿recalcular las notas?", self.js(notice + ".textContent"))
+        with mock.patch.object(server, "HEAVY_WAIT_S", 0):
+            server._HEAVY.acquire()
+            try:
+                self.click("[data-action=regrade]")
+                self.page.wait("document.querySelector('[data-slot=regrade-problem]')")
+            finally:
+                server._HEAVY.release()
+        self.assertIn("otra tarea pesada", self.js(notice + ".textContent"))
+        with mock.patch.object(orders, "regrade", side_effect=GimgError("grade.no_score", attempt=3)):
+            self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+            self.click("[data-action=regrade]")
+            self.page.wait("document.querySelector('[data-slot=regrade-failed]')")
+        self.assertIn("libre/s1 @ og · q3:", self.js(notice + ".textContent"))
+        self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.assertIsNone(self.js("document.querySelector('[data-slot=regrade-failed]')"))
+        self.page.pump(0.3)
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_stale_grades_are_offered_in_the_orders_of_the_project(self):
+        self.open("/p/%s/pedidos" % PROJECT, "document.querySelector('[data-action=regrade]')")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.assertEqual(self.api("GET", "/api/projects/%s/scores" % PROJECT), {"stale": []})
+        self.no_problems()
+
+    def test_a_card_calculates_its_grade_and_without_sheet_nothing_offers_it(self):
+        self.open_free()
+        self.click("%s [data-action=score]" % self.card(3))
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.page.wait("!document.querySelector('[data-action=score], [data-action=regrade]')")
+        config = self.root / "galivelop-images.json"
+        before = config.read_text(encoding="utf-8")
+        self.addCleanup(config.write_text, before, encoding="utf-8")
+        cfg = json.loads(before)
+        cfg["brand"].pop("sheet")
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+        orders.set_score(PROJECT, self.KEY, PROFILE, 3, {"value": 6.4, "traits": [], "sheetVersion": "another-sheet"})
+        self.page.goto("about:blank")
+        self.open(order_route(self.KEY), self.chip(1))
+        self.assertIsNone(self.js("document.querySelector('[data-action=score], [data-action=regrade]')"))
         self.no_problems()
 
 

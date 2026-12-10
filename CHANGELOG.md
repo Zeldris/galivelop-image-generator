@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Web UI, brand grades of a project with a brand sheet: free attempts show theirs as «informative», each attempt has
+  «Calculate»/«Recalculate», and the order and the orders list ask «The brand has changed. Recalculate the grades?»
+  when grades are stale, listing the ones that fail.
 - Web UI, orders list of a project with a brand sheet: each row says its delivery (delivered, approved, pending) and
   two new filters, «Waiting for judgement» and «In troubleshooting».
 - Web UI, order view of a project with a brand sheet: a «Delivery» card with the four folders (root, `aprobadas/`,

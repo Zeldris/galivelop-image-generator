@@ -14,7 +14,7 @@ import { progressOf, remainingMs } from './queue-bar.js';
 import { openLightbox } from './lightbox.js';
 import { imageVersion } from './attempt-util.js';
 import { openCropEditor } from './crop-editor.js';
-import { scoreChip, scoreBreakdown, paletteInScore } from './score-chip.js';
+import { scoreChip, scoreBreakdown, scoreButton, paletteInScore } from './score-chip.js';
 
 /** El chip D31 de un intento con imagen. Con nota, su «paleta %» está en el desglose: el chip dice solo el contraste y,
     sin zona de texto que medir, no se pinta. Lo usan la tarjeta y la comparación. */
@@ -66,6 +66,7 @@ export function attemptCard(ctx, attempt) {
     Number.isFinite(attempt.durationMs) ? h('span', {}, mmss(attempt.durationMs)) : null,
     h('span.grow'),
     scoreChip(ctx, attempt),
+    scoreButton(ctx, attempt),
     measureSlot(ctx, attempt));
   const breakdown = scoreBreakdown(ctx, attempt);
 

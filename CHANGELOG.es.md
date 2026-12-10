@@ -11,6 +11,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- Interfaz web, notas de marca de un proyecto con hoja: las de los intentos libres salen como «informativa», cada
+  intento tiene «Calcular»/«Recalcular», y el pedido y la lista de Pedidos preguntan «La marca ha cambiado,
+  ¿recalcular las notas?» si hay caducadas, diciendo las que fallan.
 - Interfaz web, Pedidos de un proyecto con hoja de marca: cada fila dice su entrega (entregada, aprobadas, pendiente) y
   hay dos filtros nuevos, «Pendientes de juicio» y «En troubleshooting».
 - Interfaz web, vista del pedido de un proyecto con hoja de marca: tarjeta «Entrega» con las cuatro carpetas (raíz,
