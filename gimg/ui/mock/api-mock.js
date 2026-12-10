@@ -71,16 +71,24 @@ const att = (id, seed, state, extra = {}) => ({ id, state, seed, prompt: null, p
 function brandAtt(id, seed, batch, palette, frame, createdAt) {
   const traits = [{ id: 'palette', value: palette, weight: 3, score: Math.round(100 * palette) / 10 }, { id: 'frame', value: frame, weight: 1, score: Math.round(100 * frame) / 10 }];
   const value = Math.round(100 * (3 * palette + frame) / 4) / 10;
-  return { ...att(id, seed, 'new'), compose: undefined, batch, sheetVersion: SHEET.version, createdAt, score: { value, traits, unmeasured: ['horizon'], sheetVersion: SHEET.version } };
+  return { ...att(id, seed, 'new'), compose: undefined, mode: 'brand', batch, sheetVersion: SHEET.version, createdAt, score: { value, traits, unmeasured: ['horizon'], sheetVersion: SHEET.version } };
 }
 /* ajustes del descarte (orders._discard_config, auto_discard_state): calibrada solo la nota de PROJECT; el interruptor, el de la hoja */
 const discardCfg = { [PROJECT]: { calibrated: true, below: 7 } };
 const autoSwitch = {};
 const discardConfig = (p) => discardCfg[p] || { calibrated: false, below: 7 };
 const autoState = (p) => { const c = discardConfig(p); const on = p in autoSwitch ? autoSwitch[p] : (p === PROJECT && SHEET.acceptance.autoDiscard === true); return { enabled: c.calibrated && on, calibrated: c.calibrated, below: c.below }; };
-const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
+const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.mode === 'brand' && a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
 const inBatch = (a, batch) => batch === null || batch === undefined || a.batch === batch;   // orders._in_batch
 const proposal = (p, order, batch = null) => { const { below } = discardConfig(p); const enabled = order.mode === 'brand'; return { enabled, below, attempts: enabled ? order.attempts.filter((a) => inBatch(a, batch) && gradeUnder(order, a, below) !== null).map((a) => ({ id: a.id, score: a.score.value })) : [] }; };
+/* orders.stale_grades / regrade: solo PROJECT tiene hoja; recalcular solo cambia la nota (el mock le pone la versión actual) */
+const staleGrades = (p, list) => (p === PROJECT ? list.flatMap((o) => o.attempts.filter((a) => a.score && a.score.sheetVersion && a.score.sheetVersion !== SHEET.version).map((a) => ({ key: o.key, profile: o.profile, id: a.id }))) : []);
+function regrade(a) { a.score = { value: 7.5, traits: [], unmeasured: [], ...a.score, sheetVersion: SHEET.version }; return a; }
+function regradeStale(p, list) {
+  const done = staleGrades(p, list);
+  for (const i of done) regrade(list.find((o) => o.key === i.key && o.profile === i.profile).attempts.find((a) => a.id === i.id));
+  return { recalculated: done, failed: [] };
+}
 function setState(a, state) {   // orders.set_state: discardedAt al entrar en discarded, fuera al salir
   const was = a.state === 'discarded'; a.state = state;
   if (state === 'discarded' && !was) a.discardedAt = now(); else if (state !== 'discarded' && was) delete a.discardedAt;
@@ -132,7 +140,7 @@ setInterval(() => {
       const order = findOrder(running.project, running.profile, running.key);
       const id = nextAttempt++;
       const prof = projects[running.project].config.profiles[running.profile];
-      order.attempts.push({ ...att(id, running.seed, 'new'), params: { ...prof, ...running.params, width: running.params.width || prof.width, height: running.params.height || prof.height }, prompt: running.prompt || null, draft: running.draft, compose: prof.compose && !running.draft ? { templateId: 'default' } : undefined, createdAt: now(), durationMs: Math.round(elapsed * 1000) });
+      order.attempts.push({ ...att(id, running.seed, 'new'), ...(order.mode === 'brand' ? { mode: 'brand' } : {}), params: { ...prof, ...running.params, width: running.params.width || prof.width, height: running.params.height || prof.height }, prompt: running.prompt || null, draft: running.draft, compose: prof.compose && !running.draft ? { templateId: 'default' } : undefined, createdAt: now(), durationMs: Math.round(elapsed * 1000) });
       order.updatedAt = now();
       running.attemptId = id;
     }
@@ -228,6 +236,8 @@ export async function transport(method, url, body) {
       if (!body || typeof body.prompt !== 'string') return err(400, 'api.bad_param', 'Falta «prompt»', { field: 'prompt' });
       return ok({ checks: lintChecks(body.prompt) });
     }
+    if (r2 === 'scores' && method === 'GET') return ok({ stale: staleGrades(p.name, ordersOf[p.name] || []) });
+    if (r2 === 'scores' && method === 'POST') return ok(regradeStale(p.name, ordersOf[p.name] || []));
     if (r2 === 'auto-discard' && method === 'GET') return ok(autoState(p.name));
     if (r2 === 'auto-discard' && method === 'POST') {   // server.auto_discard_set + orders.set_auto_discard
       if (!body || typeof body.enabled !== 'boolean') return err(400, 'api.bad_param', 'Parámetro «enabled» no válido', { name: 'enabled' });
@@ -295,6 +305,8 @@ export async function transport(method, url, body) {
         order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
         return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
       }
+      if (r5 === 'scores' && method === 'GET') return ok({ stale: staleGrades(r1, [order]) });
+      if (r5 === 'scores' && method === 'POST') return ok(regradeStale(r1, [order]));
       if (r5 === 'discard-proposal' && method === 'GET') {   // server.discard_proposal: ?batch= opcional, solo esa tanda
         const q = u.searchParams.get('batch');
         if (q !== null && !/^-?\d+$/.test(q)) return err(400, 'api.bad_param', 'Parámetro «batch» no válido', { name: 'batch' });
@@ -336,6 +348,10 @@ export async function transport(method, url, body) {
         const a = order.attempts.find((x) => x.id === Number(r6));
         if (!a) return err(404, 'attempt.not_found', `No hay intento q${r6}`, { id: r6 });
         if (r7 === 'mark') { if (body.state === 'discarded' && order.chosen === a.id) return err(409, 'order.discard_chosen', 'No se descarta la elegida: deshaz primero'); setState(a, body.state); delete a.reason; if (body.state === 'discarded') { if (body.reason) a.reason = { ...body.reason }; failWholeBatch(order, a, body.reason); } return ok(a); }
+        if (r7 === 'score') {
+          if (a.draft || (a.mode !== 'brand' && r1 !== PROJECT)) return err(409, 'grade.not_gradable', `q${a.id} no lleva nota`, { attempt: a.id });
+          return ok(regrade(a));
+        }
         if (r7 === 'note') { a.note = body.text; return ok(a); }
         if (r7 === 'compose') {
           if (a.composeError && a.id === 6) return err(422, 'compose.font_missing', 'Falta la fuente Sora (gimg doctor)', { font: 'Sora' });
