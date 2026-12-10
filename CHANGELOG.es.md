@@ -15,6 +15,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   `descartes/` y un `LEEME.md` generado; la elegida sustituida se guarda, nunca se pisa. `gimg approve`,
   `gimg delivery sync|readme`, `--force` en `choose` y `undo`, sus rutas de API y el error `delivery.foreign_file` (409).
 - `gimg queue list --id N` (repetible) lista solo esas entradas de la cola, también con `--json`.
+- Los intentos libres de un proyecto con hoja de marca llevan una nota informativa: nunca para la tanda, suma fallos,
+  descarta ni mueve archivos de la entrega.
 
 ### Corregido
 

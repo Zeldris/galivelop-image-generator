@@ -549,8 +549,10 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
 Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
-intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` en los intentos de marca y la guarda con `orders.set_score`), el trabajador cancela
+intento de marca de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` y la guarda con `orders.set_score`), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.
+
+Nota informativa: en un proyecto con hoja de marca, los intentos libres (`mode` distinto de `brand`) también llevan `score`, con la misma forma. Solo informa: no para la tanda, no suma fallos, no entra en el descarte (propuesto ni automático) y no mueve archivos a `pendiente/`. Sin hoja no se calcula.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cancel -d '{}'

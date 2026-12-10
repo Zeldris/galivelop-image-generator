@@ -556,8 +556,10 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancels the batch's `queued` entries and requests the cancellation of the running one (like `cancel`). Body: `{}`.
 Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, none is `queued` or `running` any more). CLI: `gimg queue cancel --batch <id>`. Stop on score: when an attempt
-of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades brand attempts like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
+of a brand batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades it like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
 batch's remaining `queued` entries and sets `stoppedBy: <attempt id>` on them.
+
+Informative grade: in a project with a brand sheet, free attempts (`mode` other than `brand`) also get a `score`, of the same shape. It only informs: it does not stop the batch, add failures, take part in the discard (proposed or automatic) or move files to `pendiente/`. Without a sheet it is not computed.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cancel -d '{}'

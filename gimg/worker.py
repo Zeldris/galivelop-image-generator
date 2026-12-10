@@ -43,7 +43,8 @@ entry whose `finish` failed stays ``running`` and recovery deals with it), and n
 `finish` error ever stops `run()`.
 
 Automatic discard (0.9.0): last, after the grade, the stop at 9 and the failure counter, a brand attempt graded under the
-project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest.
+project's threshold is discarded if the project has it on (`orders.auto_discard`); best effort like the rest. A free attempt
+of a project with a brand sheet is graded too, but only to inform (`orders.informative`): no stop, failure or discard.
 
 Pause (`queue.is_paused`, ``<data>/queue.paused``): checked before every claim, so the image in progress is finished
 and the worker exits (the service launches none while the mark is there; `queue resume` removes it and the next beat of
@@ -499,12 +500,13 @@ def _process(entry: dict, eng, lang=None) -> None:
 
 
 def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
-    """Grade the attempt of a brand entry and store it (`orders.set_score`), best effort: a failure is printed and never
-    fails the entry. The raw image is measured when there is one (composing adds text); no grade (``None``): nothing stored."""
-    if entry.get("mode") != "brand":
-        return
+    """Grade the attempt of a brand entry, or of any entry of a project with a brand sheet (informative: `orders.informative`),
+    and store it (`orders.set_score`), best effort: a failure is printed and never fails the entry. The raw image is measured
+    when there is one (composing adds text); no grade (``None``): nothing stored."""
     try:
         project_name, key, profile = entry["project"], entry["key"], entry["profile"]
+        if entry.get("mode") != "brand" and not (projects.get(project_name)["config"].get("brand") or {}).get("sheet"):
+            return
         attempt = orders.attempt_for_entry(project_name, key, profile, entry["id"])
         if attempt is None:
             return
@@ -525,9 +527,10 @@ def _grade_attempt(entry: dict, attempt_id, lang=None) -> None:
 
 
 def _stop_on_score(entry: dict, attempt_id) -> None:
-    """An attempt of a batch whose ``score.value`` reaches `queue.STOP_SCORE` stops the batch's queued entries (best effort)."""
+    """A brand attempt of a batch whose ``score.value`` reaches `queue.STOP_SCORE` stops the batch's queued entries (best
+    effort)."""
     batch = (entry.get("batch") or {}).get("id")
-    if batch is None:
+    if batch is None or entry.get("mode") != "brand":
         return
     with contextlib.suppress(Exception):
         attempt = orders.attempt_for_entry(entry["project"], entry["key"], entry["profile"], entry["id"])
