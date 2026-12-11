@@ -1,5 +1,6 @@
 {
-  "schema.required": "{path}: missing required property \"{name}\"",
+  "schema.duplicate_id": "{path}: duplicate id \"{id}\"",
+  "schema.required":"{path}: missing required property \"{name}\"",
   "schema.type": "{path}: must be of type {expected}",
   "schema.enum": "{path}: must be one of {allowed}",
   "schema.const": "{path}: must be exactly {expected}",

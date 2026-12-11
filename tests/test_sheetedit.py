@@ -190,6 +190,63 @@ class EditTests(EditEnv):
         self.assertEqual(B.extract_block(md_d.read_text()), B.markdown("dev", "es"))
         self.assertNotEqual(B.markdown("portal", "en"), B.markdown("portal", "es"))
 
+    def test_stale_english_block_stays_english(self):
+        md_p = self.markdown(self.portal, text="# Portal\n\n" + B.markdown("portal", "en"))
+        sheet = self.read(self.portal)
+        sheet["closing"] = "Changed by hand."
+        (self.portal / "marca.json").write_text(json.dumps(sheet))
+        E.edit("portal", None, set={"paletteSentence": "Only {ink} and {paper}"})
+        self.assertEqual(B.extract_block(md_p.read_text()), B.markdown("portal", "en"))
+
+    def test_a_sheet_that_does_not_resolve_can_be_fixed_with_a_markdown_declared(self):
+        md_d = self.markdown(self.dev, text="# Dev\n\n" + B.markdown("dev", "en"))
+        sheet = self.read(self.dev)
+        unit = copy.deepcopy(PORTAL["pieceTypes"]["icon"])
+        unit["register"] = "nope"
+        sheet["pieceTypes"] = {"icon": unit}
+        (self.dev / "marca.json").write_text(json.dumps(sheet))
+        with self.assertRaises(Exception):
+            B.resolve("dev")
+        E.edit("dev", None, set={"pieceTypes.icon.register": "line"})
+        self.assertEqual(self.read(self.dev)["pieceTypes"]["icon"]["register"], "line")
+        self.assertEqual(B.extract_block(md_d.read_text()), B.markdown("dev", "en"))
+
+    def test_non_dict_groups_are_invalid_not_a_crash(self):
+        before = (self.dev / "marca.json").read_bytes()
+        for edit in ({"vetoes.groups.x": 5}, {"vetoes.groups": [5]}):
+            err = self.code(E.edit, "dev", None, set=edit)
+            self.assertEqual(err.code, "brandsheet.invalid", edit)
+            self.assertEqual((self.dev / "marca.json").read_bytes(), before)
+        self.assertEqual(self.history("dev"), [])
+
+    def test_unset_required_field_of_own_unit_is_not_refilled(self):
+        E.edit("dev", None, set={"pieceTypes.icon.seed": 99})
+        before = (self.dev / "marca.json").read_bytes()
+        err = self.code(E.edit, "dev", None, unset=["pieceTypes.icon.label"])
+        self.assertEqual(err.code, "brandsheet.invalid")
+        self.assertEqual((self.dev / "marca.json").read_bytes(), before)
+        E.edit("dev", None, unset=["pieceTypes.icon"])
+        self.assertNotIn("pieceTypes", self.read(self.dev))
+        self.assertEqual(B.resolve("dev")["origin"]["pieceTypes.icon.seed"]["origin"], "inherited")
+
+    def test_fill_row_takes_before_from_the_own_sheet(self):
+        E.edit("dev", None, set={"pieceTypes.icon.seed": 99})
+        res = E.edit("dev", None, set={"pieceTypes.icon.count": 3}, dry_run=True)
+        self.assertEqual([c["path"] for c in res["changes"]], ["pieceTypes.icon.count"])
+
+    def test_group_ids_stay_unique(self):
+        err = self.code(E.edit, "portal", None, set={"vetoes.groups.new": {"id": "other", "terms": ["x"]}})
+        self.assertEqual(err.code, "brandsheet.bad_path")
+        E.edit("portal", None, set={"vetoes.groups.new": {"terms": ["x"]}})
+        self.assertEqual(self.read(self.portal)["vetoes"]["groups"][-1], {"id": "new", "terms": ["x"]})
+        before = (self.portal / "marca.json").read_bytes()
+        groups = [{"id": "a", "terms": ["x"]}, {"id": "a", "terms": ["y"]}]
+        err = self.code(E.edit, "portal", None, set={"vetoes.groups": groups})
+        self.assertEqual(err.code, "brandsheet.invalid")
+        self.assertEqual([(e.path, e.code, e.params) for e in err.errors],
+                         [("/vetoes/groups", "duplicate_id", {"id": "a"})])
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+
     def test_broken_markers_in_a_child_abort_everything(self):
         md_p = self.markdown(self.portal)
         self.markdown(self.dev, text=B.MD_START + "\nno end\n")
