@@ -56,6 +56,8 @@ _EXACT = {
     415: ("api.content_type",),
     409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty",
+          # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
+          "brandsheet.markdown_markers",
           "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
     400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
@@ -67,8 +69,9 @@ _EXACT = {
 _SERVER_FAULTS = ("compose.svg_too_big", "engine.unknown", "engine.bad_delay", "machine.invalid", "machine.bad_path", "machine.bad_name",
                   "model.catalog_invalid", "png.invalid", "png.bad_key", "order.spec_invalid", "queue.bad_progress",
                   "compose.bad_fit", "compose.bad_size", "project.config_invalid",
-                  # CLI only (`brand md --write|--check`): hoja.md, not the sheet's data
-                  "brandsheet.markdown_markers", "brandsheet.markdown_stale")
+                  # CLI only (`brand md --check`): no endpoint checks hoja.md (`markdown_markers` is a 409: the sheet
+                  # edit and undo endpoints raise it)
+                  "brandsheet.markdown_stale")
 _PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400),
            # any other brandsheet.* code is about the sheet's content: 422 (retro 2026-11-18, P1)
            ("brandsheet.", 422))

@@ -40,13 +40,24 @@ def _read(path: Path):
         return None
 
 
-def file_version(project: str) -> str:
-    """sha256 (hex) of the bytes of the project's own `marca.json`; not the resolved version."""
+def _own_bytes(project: str) -> tuple:
+    """`(path, bytes)` of the project's own `marca.json`, read once."""
     _, path = _sheet_path(projects.get(project))
     data = _read(path)
     if data is None:
         raise GimgError("brandsheet.missing", path=str(path))
-    return hashlib.sha256(data).hexdigest()
+    return path, data
+
+
+def file_version(project: str) -> str:
+    """sha256 (hex) of the bytes of the project's own `marca.json`; not the resolved version."""
+    return hashlib.sha256(_own_bytes(project)[1]).hexdigest()
+
+
+def own_sheet(project: str) -> tuple:
+    """`(fileVersion, sheet)` of the own `marca.json` from one read: the content always matches its version."""
+    path, data = _own_bytes(project)
+    return hashlib.sha256(data).hexdigest(), brandsheet.load_bytes(data, path)
 
 
 def children(project: str) -> list:
@@ -71,6 +82,11 @@ def children(project: str) -> list:
 
 def _history_dir(project: str) -> Path:
     return paths.project_data_dir(project) / "brand-history"
+
+
+def _last_written(project: str) -> Path:
+    """sha256 (hex, plain text) of the bytes gimg last wrote to the own `marca.json` (not `*.json`: not a copy)."""
+    return _history_dir(project) / "last-written"
 
 
 def _history(project: str) -> list:
@@ -290,8 +306,10 @@ def _write_all(writes: list) -> None:
         raise
 
 
-def _lock(project: str):
-    return fsutil.lock(paths.project_data_dir(project) / "brandsheet")
+def _lock():
+    """One lock for every sheet edit and undo: an edit writes the `hoja.md` of other projects (its children), so a
+    per-project lock would let a parent and a child edit leave a child's block stale. Lives in gimg's data."""
+    return fsutil.lock(paths.data_dir() / "brandsheet")
 
 
 def _sheet_bytes(sheet: dict) -> bytes:
@@ -305,7 +323,7 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
         raise GimgError("brandsheet.nothing_to_edit", project=project)
     proj = projects.get(project)
     rel, sheet_path = _sheet_path(proj)
-    with _lock(project):
+    with _lock():
         current = _check_base(project, base)
         own = brandsheet.load(sheet_path)
         new, changes = copy.deepcopy(own), []
@@ -341,18 +359,23 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
             stamp += timedelta(microseconds=1)
             copy_path = _history_dir(project) / (stamp.strftime(_STAMP) + ".json")
         old = _read(sheet_path)
-        _write_all([(copy_path, old), (sheet_path, data)] + mds)
+        _write_all([(copy_path, old), (sheet_path, data), (_last_written(project), out["fileVersion"].encode())]
+                   + mds)
         for stale in _history(project)[:-KEEP]:
             stale.unlink(missing_ok=True)
         return out
 
 
 def undo(project: str, base=None) -> dict:
-    """Restore the newest history copy as `marca.json` and regenerate the `hoja.md` files."""
+    """Restore the newest history copy as `marca.json` and regenerate the `hoja.md` files. Refuses
+    (`brandsheet.changed`) when the file is not what gimg last wrote: a hand edit would be lost for good."""
     proj = projects.get(project)
     rel, sheet_path = _sheet_path(proj)
-    with _lock(project):
-        _check_base(project, base)
+    with _lock():
+        current = _check_base(project, base)
+        record = _read(_last_written(project))
+        if record is not None and record.decode("ascii", "replace").strip() != current:
+            raise GimgError("brandsheet.changed", project=project, current=current)
         copies = _history(project)
         if not copies:
             raise GimgError("brandsheet.history_empty", project=project)
@@ -360,8 +383,9 @@ def undo(project: str, base=None) -> dict:
         data = newest.read_bytes()
         mds, md_files, _, _ = _plan_markdown(project, {project: json.loads(data.decode("utf-8"))})
         resolved = brandsheet.resolve(project, overrides={project: json.loads(data.decode("utf-8"))})
-        _write_all([(sheet_path, data)] + mds)
+        version = hashlib.sha256(data).hexdigest()
+        _write_all([(sheet_path, data), (_last_written(project), version.encode())] + mds)
         newest.unlink(missing_ok=True)
-        return {"project": project, "fileVersion": hashlib.sha256(data).hexdigest(), "version": resolved["version"],
+        return {"project": project, "fileVersion": version, "version": resolved["version"],
                 "restored": _stamp_iso(newest), "remaining": len(copies) - 1,
                 "files": [{"project": project, "path": rel, "kind": "sheet"}] + md_files}

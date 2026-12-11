@@ -40,10 +40,20 @@ def load(path) -> dict:
     """Read and validate one sheet file (not resolved: `extends` is left as is)."""
     path = Path(path)
     try:
-        data = fsutil.read_json(path)
+        raw = path.read_bytes()
     except FileNotFoundError:
         raise GimgError("brandsheet.missing", path=str(path))
-    except (OSError, ValueError) as exc:
+    except OSError as exc:
+        raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
+    return load_bytes(raw, path)
+
+
+def load_bytes(raw: bytes, path) -> dict:
+    """Parse and validate the bytes of one sheet file already read (`path` only names it in the errors); lets a
+    caller hash and parse the very same bytes (`sheet_view`)."""
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:  # UnicodeDecodeError and JSONDecodeError are both ValueError
         raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
     errors = schema.validate(data, schema.load_schema("brand-sheet"))
     if errors:
@@ -679,7 +689,9 @@ def status(project_name: str, lang=None) -> dict:
 def sheet_view(project_name: str) -> dict:
     """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children` and `undo`."""
     from . import sheetedit  # lazy: sheetedit imports this module
-    return {**_view(project_name), "fileVersion": sheetedit.file_version(project_name),
+    # one read: the content shown and its `fileVersion` come from the same bytes of the own file
+    version, own = sheetedit.own_sheet(project_name)
+    return {**_view(project_name, overrides={project_name: own}), "fileVersion": version,
             "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name)}
 
 

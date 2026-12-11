@@ -42,8 +42,9 @@ INTENDED_500 = {
     "tile.out_is_input", "tile.same_outputs", "tile.write_failed", "tile.exists", "tile.too_big",
     # CLI only (0.7.0 step 2A): no endpoint returns them (`brand init` overwrite guard, `brand lint` source)
     "cli.lint_source", "cli.prompt_unreadable",
-    # CLI only (0.7.0 step 4): `brand md --write|--check`; no endpoint writes or checks hoja.md yet
-    "brandsheet.markdown_markers", "brandsheet.markdown_stale", "cli.md_target",
+    # CLI only (0.7.0 step 4): `brand md --check`; no endpoint checks hoja.md (`markdown_markers` is 409 since the
+    # sheet edit and undo endpoints of 0.10.0 regenerate hoja.md)
+    "brandsheet.markdown_stale", "cli.md_target",
 }
 
 
