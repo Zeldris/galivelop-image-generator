@@ -17,6 +17,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   referencias propias o heredadas y los intentos elegidos sin entregar; en un hijo, añadir o quitar una referencia deja
   la lista propia solo con las suyas.
 
+- Recursos del proyecto en la interfaz web: la pestaña de marca tiene la subpestaña «Recursos», una rejilla con lo
+  entregado, lo aprobado, lo guardado en el taller y lo que es referencia, con filtro por origen. Un archivo pasa a
+  ser referencia de la nota o deja de serlo desde su tarjeta o escribiendo su ruta, con una confirmación que lista lo
+  que se escribe y, en un proyecto hijo, avisa de que deja de usar las referencias heredadas; «Volver a heredadas»
+  borra la lista propia. Un intento elegido sin entregar se entrega desde ahí, y un intento se guarda como plantilla
+  («Usar como capa»).
+
 - Edición de la hoja de marca: `gimg brand edit <proyecto> --set RUTA=JSON --unset RUTA [--base] [--dry-run]`,
   `gimg brand undo`, y `POST …/brand/sheet` y `…/brand/sheet/undo`. Ediciones por ruta con puntos de la `marca.json`
   propia con comprobación de la versión del archivo, unidades heredadas rellenadas en un hijo, historial de 10 copias,

@@ -1,4 +1,5 @@
-/* Pestaña Marca (F4d, D22; 0.7.0 §2.10), de solo lectura, en subpestañas `?s=hoja|probar|check|troubleshooting|taller`:
+/* Pestaña Marca (F4d, D22; 0.7.0 §2.10), de solo lectura, en subpestañas `?s=hoja|probar|check|troubleshooting|taller|recursos`
+   (Recursos, 0.10.0 §2.11: resources.js, lo entregado y aprobado para usarlo como referencia o como capa):
    - Hoja: la hoja de marca resuelta (sheet-view.js); sin hoja, el aviso con cómo crearla y la marca de la configuración.
    - Probar un sujeto: monta el prompt de un tipo de pieza y comprueba un prompt libre (brand-prompt.js), sin encolar.
    - Comprobación: GET /api/projects/{p}/check -> [{id, status: ok|warn|fail, message, fix?}], las de `gimg doctor` que le
@@ -18,9 +19,10 @@ import { brandFacts } from './brand-facts.js';
 import { sheetView } from './sheet-view.js';
 import { brandPrompt } from './brand-prompt.js';
 import { troubleshootTable } from './troubleshoot.js';
+import { resourcesPanel } from './resources.js';
 
 const STATUS_CHIP = { ok: 'chip-ok', warn: 'chip-warn', fail: 'chip-bad' };
-export const SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller'];
+export const SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller', 'recursos'];
 
 /** Cambia `?s=` del hash sin disparar `hashchange` (la pantalla no se repinta). */
 function shellQuote(s) { return /^[\w@%+=:,./-]+$/.test(s) ? s : "'" + s.split("'").join("'\\''") + "'"; }
@@ -55,6 +57,8 @@ export async function brandTab(panel, project, cfg, info = {}, query = {}) {
     check: (host) => checkPanel(host, project),
     troubleshooting: async (host) => { const tbl = troubleshootTable(project); host.append(tbl.node); await tbl.load(); },
     taller: (host) => host.append(brandWorkshop(project, cfg, info.pieceTypes || [])),
+    // Recursos (0.10.0 §2.11, resources.js): cambiar las referencias es editar la hoja, así que «Hoja» se rehace
+    recursos: (host) => resourcesPanel(host, project, cfg, info, () => { built.delete('hoja'); replace(bodies.hoja); changed(); }),
   };
   const built = new Set();
   const tabs = SUBTABS.map((s) => h('button', {

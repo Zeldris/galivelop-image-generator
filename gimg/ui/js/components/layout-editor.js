@@ -208,7 +208,7 @@ export function openLayoutEditor(ctx, attempt, tpl, opener) {
 function sortKeys(obj) { return Object.fromEntries(Object.keys(obj).sort().map((k) => [k, obj[k]])); }
 
 /** Diálogo «Guardar como plantilla»: nombre (validado antes de enviar) y destino. Devuelve `{name, dest}` o null. */
-function askTemplate(ctx, opener) {
+export function askTemplate(ctx, opener) {
   const dir = (ctx.profileCfg.compose || {}).templatesDir;
   return new Promise((resolve) => {
     let answer = null;

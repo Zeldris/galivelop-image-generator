@@ -1311,13 +1311,13 @@ class BrandSheetScreen(UiBase):
         self.assertEqual(self.js("document.querySelectorAll('[data-card=pieces] tbody tr').length"), 2)
         self.assertEqual(self.js("document.querySelectorAll('[data-card=pieces] [data-slot=new-order]').length"), 2)
         self.js("document.getElementById('sub-hoja').focus(); true")
-        for expected in ("probar", "check", "troubleshooting", "taller", "hoja"):
+        for expected in ("probar", "check", "troubleshooting", "taller", "recursos", "hoja"):
             self.page.key("ArrowRight")
             self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === %s" % json.dumps(expected))
             self.assertIn("s=" + expected, self.js("location.hash"))
             self.assertEqual(self.js("document.activeElement.dataset.sub"), expected)
         self.page.key("ArrowLeft")
-        self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === 'taller'")
+        self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === 'recursos'")
         self.assertTrue(self.js("document.querySelector('#subpanel-hoja').hidden"))
         self.assertTrue(self.js("document.querySelector('#brand-shop') !== null"))
         self.no_problems()
@@ -2618,6 +2618,142 @@ CHILD_SHEET = {"schemaVersion": 1, "name": "tarkor", "extends": "base", "closing
 
 def q(selector):
     return "document.querySelector(%s)" % json.dumps(selector)
+
+
+def tiny_png():
+    """A valid 1×1 white PNG."""
+    import struct
+    import zlib
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"\x00\xff\xff\xff")) + chunk(b"IEND", b""))
+
+
+class BrandResources(UiBase):
+    """0.10.0 step 6c (§2.11): the «Recursos» subtab. `tarkor` inherits from `base` (the portal sheet), whose only
+    reference is `refs/q311.png` in the root of `base`."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.base = cls.tmp / "base"
+        shutil.copytree(cls.root, cls.base)
+        cfg_path = cls.base / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["name"] = "base"
+        cfg_path.write_text(json.dumps(cfg))
+        cls.sheet = cls.root / "marca.json"
+        for path in (cls.base / "refs" / "q311.png", cls.root / "marca" / "ref.png"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(tiny_png())
+
+    @classmethod
+    def prepare(cls):
+        run_cli("project", "add", str(cls.base))
+
+    INHERITED = '[data-resource="base:refs/q311.png"]'
+    MINE = '[data-resource="marca/ref.png"]'
+    GONE = '[data-resource="marca/gone.png"]'
+
+    def setUp(self):
+        from gimg import sheetedit
+        self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
+        shutil.rmtree(sheetedit._history_dir(PROJECT), ignore_errors=True)
+        super().setUp()
+
+    def own(self):
+        return json.loads(self.sheet.read_text(encoding="utf-8"))
+
+    def text(self, selector):
+        return self.js(q(selector) + ".textContent")
+
+    def open_resources(self, wait):
+        self.open("/p/%s/marca?s=recursos" % PROJECT, q(wait))
+
+    def add(self, path):
+        self.js("(() => { const el = document.getElementById('resources-path'); el.focus(); el.value = %s; return true; })()"
+                % json.dumps(path))
+        self.click("[data-resources=add] button[type=submit]")
+
+    def confirm_open(self):
+        self.page.wait(q("dialog.confirm[open]"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")  # the safe answer has the focus
+
+    def test_adding_by_path_leaves_the_inherited_list_and_it_can_go_back(self):
+        self.open_resources(self.INHERITED)
+        self.assertEqual(self.text(self.INHERITED + " [data-chip=reference]"), "referencia de base")
+        self.assertIn("from=base", self.js(q(self.INHERITED + " img") + ".src"))
+        self.page.wait(q(self.INHERITED + " img") + ".naturalWidth === 1")  # served from the root of the parent
+        self.assertIn("«base» (1)", self.text("[data-resources=inherited]"))
+        self.assertFalse(self.js("!!" + q(self.INHERITED + " [data-act=use]")))  # it is not a file of this project
+        self.assertFalse(self.js("!!" + q("[data-act=inherit]")))
+        self.add("marca/ref.png")
+        self.confirm_open()
+        self.assertIn("«base» que deja de usar: 1", self.text("dialog [data-resources=leaves]"))  # Q-47
+        self.assertIn("marca/ref.png", self.text('dialog [data-change="acceptance.references"]'))
+        self.assertEqual(self.own(), CHILD_SHEET)  # the dry run wrote nothing
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q(self.MINE + " [data-act=remove]"))
+        self.assertEqual(self.own()["acceptance"]["references"], ["marca/ref.png"])
+        self.assertFalse(self.js("!!" + q(self.INHERITED)))  # the own list replaces the inherited one
+        self.assertEqual(self.text(self.MINE + " [data-chip=reference]"), "es referencia")
+        self.assertEqual(self.js("document.activeElement.closest('[data-resource]').dataset.resource"), "marca/ref.png")
+        self.assertEqual(self.js("document.getElementById('resources-path').value"), "")
+        self.js(q("[data-act=inherit]") + ".focus(); true")
+        self.click("[data-act=inherit]")
+        self.confirm_open()
+        self.assertFalse(self.js("!!" + q("dialog [data-resources=leaves]")))
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q(self.INHERITED))
+        self.assertNotIn("references", self.own().get("acceptance", {}))
+        self.assertTrue(self.js("document.activeElement.id === 'resources-path'"))  # its button is gone: the field
+        self.no_problems()
+
+    def test_a_path_that_is_not_there_or_leaves_the_root_says_why_next_to_the_field(self):
+        self.open_resources(self.INHERITED)
+        self.add("")
+        self.page.wait("!" + q("#resources-path-error") + ".hidden")
+        self.assertEqual(self.text("#resources-path-error"), "Escribe la ruta del archivo.")
+        self.add("marca/nope.png")
+        self.page.wait(q("#resources-path-error") + ".textContent.includes('marca/nope.png')")  # the API names the path
+        self.assertEqual(self.js("document.activeElement.id"), "resources-path")
+        self.add("../fuera.png")
+        self.page.wait("(() => { const p = %s; return !p.hidden && p.textContent && !p.textContent.includes('nope'); })()"
+                       % q("#resources-path-error"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), CHILD_SHEET)
+
+    def test_a_reference_that_no_longer_exists_is_marked_and_removed_and_esc_gives_the_focus_back(self):
+        self.sheet.write_text(json.dumps(dict(CHILD_SHEET, acceptance={"references": ["marca/ref.png", "marca/gone.png"]})),
+                              encoding="utf-8")
+        self.open_resources(self.GONE)
+        self.assertTrue(self.js(q(self.GONE) + ".classList.contains('is-missing')"))
+        self.assertFalse(self.js("!!" + q(self.GONE + " img")))
+        self.assertIn("ya no existe", self.text(self.GONE))
+        self.assertEqual(self.js("document.querySelectorAll('[data-resource]').length"), 2)
+        self.click("[data-filter=delivered]")
+        self.page.wait(q("[data-resources=empty-filter]"))
+        self.assertEqual(self.js("document.activeElement.dataset.filter"), "delivered")
+        self.assertEqual(self.js("document.activeElement.getAttribute('aria-pressed')"), "true")
+        self.click("[data-filter=reference]")
+        self.page.wait("document.querySelectorAll('[data-resource]').length === 2")
+        self.click(self.GONE + " [data-act=remove]")
+        self.confirm_open()
+        self.assertFalse(self.js("!!" + q("dialog [data-resources=leaves]")))  # the list is already its own
+        self.page.key("Escape")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "remove")
+        self.assertEqual(self.js("document.activeElement.closest('[data-resource]').dataset.resource"), "marca/gone.png")
+        self.assertEqual(len(self.own()["acceptance"]["references"]), 2)
+        self.click(self.GONE + " [data-act=remove]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q(self.MINE) + " && !" + q(self.GONE))
+        self.assertEqual(self.own()["acceptance"]["references"], ["marca/ref.png"])
+        self.assertEqual(self.js("document.activeElement.id"), "resources-path")
 
 
 class BrandSheetEdit(UiBase):

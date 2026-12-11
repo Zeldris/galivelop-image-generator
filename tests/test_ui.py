@@ -715,7 +715,7 @@ class F4dUi(unittest.TestCase):
 
     def test_the_brand_tab_has_subtabs_and_the_sheet_calls(self):
         tab = self.comp("brand-tab.js")
-        for needle in ("role: 'tablist'", "role: 'tab'", "'ArrowRight'", "'ArrowLeft'", "SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller']",
+        for needle in ("role: 'tablist'", "role: 'tab'", "'ArrowRight'", "'ArrowLeft'", "SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller', 'recursos']",
                        "sheetView(host, project, cfg, info, changed)", "brandPrompt(host, project, now.pieceTypes"):
             self.assertIn(needle, tab)
         api = read(UI / "js" / "api.js")
@@ -745,6 +745,44 @@ class F4dUi(unittest.TestCase):
             keys = json.loads(read(Path(server.__file__).parent / "locales" / (lang + ".json")))
             for key in ("ui.pieces.profileParent", "ui.pieces.orderAriaParent", "ui.pieces.seeParent"):
                 self.assertIn(key, keys)
+
+
+class ResourcesUi(unittest.TestCase):
+    """0.10.0 step 6c (docs/interfaz/marca.md §2.11): the «Recursos» subtab of the brand tab."""
+
+    def comp(self, name):
+        return read(UI / "js" / "components" / name)
+
+    def test_the_subtab_uses_the_resources_api_and_the_shared_dialogs(self):
+        res, api = self.comp("resources.js"), read(UI / "js" / "api.js")
+        for needle in ("api.brandResources(project)", "api.changeReference(project, { ...body_, dryRun: true })",
+                       "api.changeReference(project, body_)", "paths.brandResourceImage(project, r.path, foreign(r))",
+                       "planBody(plan, project", "askTemplate(", "api.saveTemplate(project, profile, { from: { key, attempt }",
+                       "e.code === 'brandsheet.changed'", "opener: () => refocus(focusKey)", "confirmAction("):
+            self.assertIn(needle, res)
+        for needle in ("/brand/resources`", "/brand/resources/image?path=${enc(path)}", "'&from=' + enc(from)",
+                       "/brand/resources/references`", "post(paths.brandReferences(p), body)"):
+            self.assertIn(needle, api)
+        self.assertIn("recursos: (host) => resourcesPanel(host, project, cfg, info", self.comp("brand-tab.js"))
+        self.assertIn("export function askTemplate(ctx, opener)", self.comp("layout-editor.js"))  # one dialog, two callers
+        self.assertNotIn("type: 'file'", res)  # nothing is uploaded from the UI
+
+    def test_each_action_shows_only_where_it_can_work(self):
+        res = self.comp("resources.js")
+        self.assertIn("sheet && r.referable && !r.reference ?", res)  # «Usar como referencia»: a sheet and a file inside
+        self.assertIn("sheet && r.reference ?", res)                  # «Quitar de referencias», also for a missing file
+        self.assertIn("r.source === 'chosen' && hasAttempt ?", res)   # «Entrégalo primero», with its button
+        self.assertIn("hasAttempt && composes ?", res)                # «Usar como capa»: only attempts
+        self.assertIn("data.sheet ? form :", res)                     # no sheet: the notice, no «Añadir por ruta»
+        self.assertIn("action !== 'inherit' && !data.references.own && lost > 0", res)  # Q-47: the warning
+
+    def test_the_mock_serves_the_resources_with_the_shapes_of_the_api(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        for needle in ("r3 === 'resources'", "r4 === 'references'", "references: { own, project:", "'resources.not_found'",
+                       "'resources.not_image'", "'resources.already_reference'", "'resources.not_reference'",
+                       "source: path ? 'delivered' : 'chosen'", "referenceProject: own ? p : 'portal'",
+                       "value = REFS.own !== null ? [...REFS.own, path] : [path]"):
+            self.assertIn(needle, mock)
 
 
 class Step5bUi(unittest.TestCase):
@@ -835,7 +873,7 @@ class Step5bUi(unittest.TestCase):
             self.assertIn(needle, form)
         self.assertIn("order.troubleshooting && order.troubleshooting.state]", view)  # the panel is rebuilt when the state changes
         tab = self.comp("brand-tab.js")
-        self.assertIn("['hoja', 'probar', 'check', 'troubleshooting', 'taller']", tab)
+        self.assertIn("['hoja', 'probar', 'check', 'troubleshooting', 'taller', 'recursos']", tab)
         self.assertIn("troubleshootTable(project)", tab)
         prompt = self.comp("brand-prompt.js")
         self.assertIn("k.row.redesign ? 'ui.prompt.knownRedesign' : 'ui.prompt.known'", prompt)
