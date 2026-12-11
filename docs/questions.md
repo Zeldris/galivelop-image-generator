@@ -393,70 +393,90 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-44
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: Recursos del proyecto: ¿son una lista que gimg calcula (lo entregado: raíz y aprobadas/ de cada carpeta de entrega; lo guardado en el taller: logos, SVG, lockups; las referencias que ya tiene la hoja; y cualquier archivo dentro de la raíz del proyecto que la persona añada por ruta), sin un registro nuevo?
 - Recommendation: Sí: vista derivada, sin registro nuevo ni subir archivos desde la interfaz
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-45
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: Un intento elegido pero sin entregar vive en la carpeta de datos de gimg, fuera de la raíz del proyecto, y las referencias tienen que estar dentro. ¿«Usar como referencia» lo entrega antes solo, o pide entregarlo?
 - Recommendation: Solo lo de dentro de la raíz; un intento elegido sin entregar muestra «Entrégalo primero» con el botón de entregar al lado
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-46
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: ¿Dónde se ven los recursos y qué se puede hacer con cada uno?
 - Recommendation: Subpestaña Recursos (?s=recursos) en Marca: miniatura, origen, nota, si ya es referencia; acciones «Usar como referencia», «Quitar de referencias» y «Usar como capa» (solo intentos, lo que ya hace guardar plantilla)
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-47
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: En un proyecto hijo, acceptance.references se hereda entera (las listas sustituyen, no suman) y sus rutas son de la raíz del padre. Si el hijo añade una referencia, ¿qué pasa con las del padre?
 - Recommendation: La lista pasa a ser propia del hijo, solo con las suyas, avisando de que deja de usar las N del padre; «Volver a heredadas» borra la propia
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-48
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: ¿Cómo se edita la hoja en la interfaz?
 - Recommendation: Edición por ficha (botón «Editar» en paleta, registros, cierre y frase, vetos, tipos de pieza, aceptación, palabras), con campos y validación en el servidor; sin editor de JSON crudo
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-49
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: En un hijo, ¿editar un campo heredado lo sobrescribe en el marca.json del hijo, con «Volver a heredado» para deshacerlo?
 - Recommendation: Sí: editar crea la clave en el archivo del hijo (pasa a «propio»); «Volver a heredado» la borra. Las excepciones de vetos del padre siguen sin poder quitarse desde el hijo
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-50
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: Al guardar, gimg escribe marca.json y regenera el bloque de hoja.md, pero hoy ninguna clave dice dónde está hoja.md (solo se pasa a mano con gimg brand md --write). ¿Clave nueva en la configuración, o siempre hoja.md junto a marca.json?
 - Recommendation: Clave nueva brand.markdown (ruta de hoja.md dentro de la raíz); sin ella no se regenera y la interfaz lo dice
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-51
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: ¿Guardar comprueba que nadie cambió marca.json a mano mientras tanto, y guarda copia de la versión anterior para deshacer?
 - Recommendation: Sí: guardar manda la versión de partida y se rechaza si el archivo cambió en disco; antes de escribir se guarda la anterior en los datos de gimg (últimas 10) con «Deshacer el último guardado»
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-52
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: Al guardar la hoja de un padre (el Portal), ¿se avisa de los hijos afectados antes de guardar, sin recalcular sus notas automáticamente?
 - Recommendation: Sí: el diálogo de guardar lista los proyectos registrados que heredan (directos e indirectos); cada uno ve después el aviso «La marca ha cambiado, ¿recalcular las notas?» del paso 4, sin recalcular nada solo
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
 
 ## Q-53
 - Refs: 0.10.0-p6
-- Status: open
+- Status: answered
 - Asked: 2026-12-11
 - Question: ¿Qué queda fuera de la edición: nombre, versión del esquema y herencia; y «Pedir hoja inicial a la bandeja», que marca.md §2.10 ponía en la 0.10 pero la bandeja es de la 0.11.0?
 - Recommendation: Fuera: name, schemaVersion y extends no se editan desde la interfaz; «Pedir hoja inicial a la bandeja» va con la bandeja en la 0.11.0
+- Answer: ok (recomendación)
+- Answered: 2026-12-11
