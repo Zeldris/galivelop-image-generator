@@ -5,7 +5,9 @@ import io
 import json
 import unittest
 
-from gimg import cli, delivery, orders, resources as R
+from unittest import mock
+
+from gimg import brand, brandshop, cli, delivery, orders, paths, resources as R, sheetedit
 from gimg.errors import GimgError
 from tests.test_brand_orders import SHEET
 from tests.test_brandsheet import PORTAL, Env
@@ -86,6 +88,24 @@ class ListingTests(DeliveryBase):
         self.assertEqual([(i["path"], i["inside"], i["referable"]) for i in items],
                          [("brand/x/x-emblema.svg", True, False)])
 
+    def test_workshop_draft_file_is_accepted_by_the_file_route(self):
+        key = brand.SYSTEM_FILES[0]
+        shop = paths.project_data_dir("proj") / "brand" / "x"
+        shop.mkdir(parents=True)
+        (shop / ("x-" + key)).write_text("<svg/>")
+        (item,) = [r for r in R.listing("proj")["resources"] if r.get("workshop")]
+        self.assertEqual(item["workshop"], {"slug": "x", "file": key})
+        self.assertTrue(brandshop.file_path("proj", "x", item["workshop"]["file"]).is_file())
+
+    def test_approved_entry_keeps_its_own_attempt(self):
+        delivery.choose("proj", "a", "banner", self.ids[0])
+        delivery.choose("proj", "a", "banner", self.ids[1])
+        res = R.listing("proj")
+        (root,) = self.by_source(res, "delivered")
+        (approved,) = self.by_source(res, "approved")
+        self.assertEqual(approved["order"]["attempt"], self.ids[0])
+        self.assertEqual(root["order"]["attempt"], self.ids[1])
+
 
 class ChangeTests(Env):
     def setUp(self):
@@ -121,6 +141,20 @@ class ChangeTests(Env):
         R.change_reference("dev", "add", "refs/q311.png")
         R.change_reference("dev", "add", "refs/n.png")
         self.assertEqual(self.own(self.dev), ["refs/q311.png", "refs/n.png"])
+
+    def test_change_between_read_and_write_is_a_409(self):
+        real = sheetedit.own_sheet
+
+        def racing(project):
+            out = real(project)
+            sheet = json.loads((self.portal / "marca.json").read_text())
+            sheet["acceptance"]["references"].append("refs/v.svg")
+            (self.portal / "marca.json").write_text(json.dumps(sheet))
+            return out
+        with mock.patch.object(sheetedit, "own_sheet", racing), self.assertRaises(GimgError) as cm:
+            R.change_reference("portal", "add", "refs/n.png")
+        self.assertEqual(cm.exception.code, "brandsheet.changed")
+        self.assertNotIn("refs/n.png", self.own(self.portal))
 
     def test_error_codes(self):
         def code(*a, **k):

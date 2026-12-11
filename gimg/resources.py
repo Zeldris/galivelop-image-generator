@@ -44,21 +44,25 @@ def _manifest(proj: dict) -> dict:
 
 
 def _delivered(proj: dict, order: dict, data: dict, root) -> list:
-    """`[(rel, source)]` of the delivered and approved files of one order."""
+    """`[(rel, source, attempt)]` of the delivered and approved files of one order; the attempt is the one of the
+    record of the manifest, the chosen one for a delivery without record (0.9.x)."""
     if folders.enabled(proj):
         files = data.get("files", {})
         if isinstance(files, dict):
             mine = {rel: r for rel, r in files.items()
                     if isinstance(r, dict) and (r.get("key"), r.get("profile")) == (order["key"], order["profile"])}
-            found = [(rel, "delivered") for rel, r in mine.items() if r.get("where") == folders.ROOT]
-            found += [(rel, "approved") for rel, r in mine.items() if r.get("where") == folders.APPROVED]
-            if not any(s == "delivered" for _, s in found):
+            chosen = order.get("chosen")
+            found = [(rel, "delivered", r.get("attempt", chosen)) for rel, r in mine.items()
+                     if r.get("where") == folders.ROOT]
+            found += [(rel, "approved", r.get("attempt", chosen)) for rel, r in mine.items()
+                      if r.get("where") == folders.APPROVED]
+            if not any(f[1] == "delivered" for f in found):
                 rel = folders._unrecorded(root, order, data)
                 if rel:
-                    found.insert(0, (rel, "delivered"))
+                    found.insert(0, (rel, "delivered", chosen))
             return sorted(found, key=lambda f: f[1] != "delivered")
     rel = data["images"].get(order["key"], {}).get(order["profile"], {}).get("file")
-    return [(rel, "delivered")] if isinstance(rel, str) else []
+    return [(rel, "delivered", order.get("chosen"))] if isinstance(rel, str) else []
 
 
 def _workshop(proj: dict, project: str, root) -> list:
@@ -79,35 +83,28 @@ def _workshop(proj: dict, project: str, root) -> list:
     for shop in brandshop.listing(project):
         for key in shop["files"]:
             found.append({"path": None, "source": "workshop", "inside": False, "exists": True, "referable": False,
-                          "reference": None, "workshop": {"slug": shop["slug"], "file": "%s-%s" % (shop["slug"], key)},
+                          "reference": None, "workshop": {"slug": shop["slug"], "file": key},
                           "_key": "workshop:%s:%s" % (shop["slug"], key)})
     return found
 
 
-def _references(project: str, root) -> tuple:
-    """`(sheet, owner, list)`: whether the project has a sheet, who owns the reference list and the list."""
+def _references(project: str) -> tuple:
+    """`(sheet, owner, list, version)`: whether the project has a sheet, who owns the reference list, the list and the
+    `fileVersion`, all from one read of the own sheet (an unreadable sheet is an error)."""
     proj = projects.get(project)
     if brandsheet.declared(proj) is None:
-        return False, None, []
-    try:
-        resolved = brandsheet.resolve(project)
-    except GimgError:
-        return False, None, []
+        return False, None, [], None
+    version, own = sheetedit.own_sheet(project)
+    resolved = brandsheet.resolve(project, {project: own})
     refs = (resolved.get("acceptance") or {}).get("references") or []
     owner = (resolved.get("origin", {}).get(FIELD) or {}).get("project") if refs or FIELD in resolved.get("origin", {}) else None
-    return True, owner, [r for r in refs if isinstance(r, str)]
+    return True, owner, [r for r in refs if isinstance(r, str)], version
 
 
 def listing(project: str) -> dict:
     proj = projects.get(project)
     root = proj["root"]
-    sheet, owner, refs = _references(project, root)
-    version = None
-    if sheet:
-        try:
-            version = sheetedit.file_version(project)
-        except GimgError:
-            sheet = False
+    sheet, owner, refs, version = _references(project)
     found = []
     data = _manifest(proj)
     try:
@@ -119,13 +116,11 @@ def listing(project: str) -> dict:
             files = _delivered(proj, order, data, root)
         except _SKIP:
             files = []
-        has_root = False
-        for rel, source in files:
+        for rel, source, attempt in files:
             item = _entry(root, rel, source)
             if item and item["exists"]:
-                has_root = has_root or source == "delivered"
-                item["order"] = {"profile": order["profile"], "key": order["key"], "attempt": order.get("chosen")}
-                score = _score(order, order.get("chosen"))
+                item["order"] = {"profile": order["profile"], "key": order["key"], "attempt": attempt}
+                score = _score(order, attempt)
                 if score is not None and source == "delivered":
                     item["score"] = score
                 found.append(item)
@@ -167,9 +162,8 @@ def listing(project: str) -> dict:
             "references": {"own": bool(sheet and owner == project), "project": owner}, "resources": out}
 
 
-def _own_references(project: str):
-    """The own reference list of the project, or None (inherited)."""
-    _, own = sheetedit.own_sheet(project)
+def _own_references(own: dict):
+    """The own reference list of a sheet, or None (inherited)."""
     value = (own.get("acceptance") or {}).get("references")
     return list(value) if isinstance(value, list) else None
 
@@ -178,12 +172,15 @@ def change_reference(project: str, action: str, path=None, base=None, dry_run: b
     if action not in ACTIONS:
         raise GimgError("api.bad_param", name="action")
     proj = projects.get(project)
+    version, own_sheet = sheetedit.own_sheet(project)
+    if base is None:
+        base = version  # a change between this read and the write is a 409, not a lost update
     if action == "inherit":
         if not brandsheet.resolve(project)["chain"][1:]:
             raise GimgError("resources.no_parent", project=project)
         return sheetedit.edit(project, base, unset=[FIELD], dry_run=dry_run, lang=lang)
     rel = paths.check_relative(path)
-    own = _own_references(project)
+    own = _own_references(own_sheet)
     if own is None:
         sheet = brandsheet.resolve(project)
         current = list((sheet.get("acceptance") or {}).get("references") or [])
