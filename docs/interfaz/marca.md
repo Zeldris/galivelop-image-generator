@@ -343,6 +343,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 - **Referencias en un hijo** (Q-47): las listas sustituyen al heredar y las rutas heredadas son de la raíz del padre.
   Si el hijo añade o quita una, la lista pasa a ser **propia del hijo, solo con las suyas**; la confirmación avisa
   «deja de usar las N referencias del Portal». «Volver a heredadas» borra la lista propia.
+- **Cómo se cambian:** por `POST …/brand/resources/references`, que comprueba la ruta y aplica Q-47 y escribe con el
+  mismo guardado de §2.12.
 - **Estados:** *sin hoja* (los recursos sin «Usar como referencia», con el aviso de §2.10); *sin recursos*; *ruta
   fuera del proyecto o que no existe* (error de la API con la ruta); *referencia que ya no existe* (fila en rojo con
   «Quitar de referencias»); *cargando*; *error*.
@@ -544,7 +546,7 @@ gana campos.
 | Recortar | `POST …/attempts/{id}/crop` | `{box:[x0,y0,x1,y1], lockRatio, to?:{profile, key}}` → intento derivado. Vista previa: en el cliente con `<canvas>` (sin servidor) |
 | Taller enlazado | `GET /api/projects/{p}/brand` (amplía) · rutas `brand/*` de hoy | Borrador enlazado a `{profile, key, attempt, piece}`; `matte` toma el croma de la hoja por defecto |
 | Entrega | `POST …/choose` (amplía) · `POST …/attempts/{id}/approve` · `GET …/delivery/readme` | `choose` devuelve `replaced:{attempt, movedTo}`; 409 `delivery.foreign_file` si la raíz tiene algo ajeno, con `force` |
-| Recursos | `GET /api/projects/{p}/brand/resources` · `GET …/brand/resources/image?path=` | `[{path, source: delivered|approved|workshop|reference|file|chosen, inside, order?:{profile, key, attempt}, score?, reference: own|inherited|null, referenceProject?}]`; `chosen` lleva `inside: false` |
+| Recursos | `GET /api/projects/{p}/brand/resources` · `GET …/brand/resources/image?path=&from=` · `POST …/brand/resources/references` | `{sheet, fileVersion, references:{own, project}, resources:[{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, order?:{profile, key, attempt}, score?, reference: own|inherited|null, referenceProject?, workshop?:{slug, file}}]}`; `chosen` y los borradores del taller llevan `inside: false` y `path: null`. El `POST` recibe `{action: add|remove|inherit, path?, base?, dryRun?}` y devuelve el resultado de la edición de la hoja |
 | Editar la hoja | `POST /api/projects/{p}/brand/sheet` · `GET …/brand/sheet` (amplía) · `POST …/brand/sheet/undo` | Entra `{base, set:{<ruta>: valor}, unset:[<ruta>]}`; sale `{version, fileVersion, written:[..], children:[..]}`; 409 `brandsheet.changed`, 422 `brandsheet.invalid` con `errors`. El `GET` gana `fileVersion`, `children`, `markdown` (ruta o `null`) y `history` (fecha de la última copia). Las referencias usan el mismo `POST` (`set` / `unset` de `acceptance.references`) |
 | Bandeja | `GET /api/agent/todo[?project=&state=]` · `POST /api/agent/tasks` · `POST /api/agent/tasks/{id}/answer` · `…/apply` · `…/reject` | Tarea `{id, type, project, order?, attempts?, question, context, state, answer?:{by, at, payload}, stale}`; `answer` es el mismo cuerpo que usa `gimg agent answer` y el formulario de la persona. Cabecera `X-Agent-Pending` y `X-Agent-Last-Read` en `GET /api/queue` para la pastilla, como hoy `X-Queue-Paused` |
 

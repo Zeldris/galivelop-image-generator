@@ -729,6 +729,35 @@ Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_
 curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
 ```
 
+### GET /api/projects/{p}/brand/resources
+
+Los recursos del proyecto, calculados (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` es el dueño de la lista de `acceptance.references` (el proyecto o uno del que hereda). Cada recurso: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. Una entrada por archivo (gana el primer origen de ese orden; `reference` se marca igualmente). `path` es relativa a la raíz del proyecto (o a la del dueño, en las referencias heredadas) y es `null` en los `chosen` (intento elegido sin entregar) y en los borradores del taller (`workshop`, su imagen sale por `GET …/brand/files/{name}/{file}`). `referable`: dentro de la raíz, existe y es PNG, JPEG o WebP. Una referencia que ya no existe sale con `exists: false`. Sin hoja: `sheet: false` y sin referencias. Registros ilegibles del manifiesto se saltan.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/brand/resources
+```
+
+### GET /api/projects/{p}/brand/resources/image
+
+Parámetros `?path=<ruta>&from=<proyecto>` (`from` opcional). La imagen (`.png .jpg .jpeg .webp .svg`; el SVG con `Content-Security-Policy: sandbox`) de `path` dentro de la raíz del proyecto, o de la raíz de `from`, que tiene que estar en la cadena `extends` del proyecto (las referencias heredadas). Una ruta que sale de la raíz, un `from` fuera de la cadena o un sufijo no admitido dan `api.not_found` (404).
+
+```sh
+curl -s -o ref.png "$B/api/projects/mi-proyecto/brand/resources/image?path=marca/logo.png"
+```
+
+### POST /api/projects/{p}/brand/resources/references
+
+Cambia la lista de referencias de la hoja; escribe con el mismo guardado que `POST …/brand/sheet` y devuelve su respuesta. Cuerpo: `{"action": "add"|"remove"|"inherit", "path"?: "<ruta>", "base"?: "<sha256>", "dryRun"?: false}`. `add` exige un archivo PNG, JPEG o WebP dentro de la raíz; en un hijo con la lista heredada, `add` deja la lista propia solo con la nueva y `remove` de una heredada la deja vacía (Q-47: las listas sustituyen al heredar); `inherit` borra la lista propia.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"marca/logo.png"}' \
+  $B/api/projects/mi-proyecto/brand/resources/references
+```
+
+Errores: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
+
+CLI: `gimg brand resources <proyecto> [--json]` y `gimg brand ref add|remove|inherit <proyecto> [ruta] [--base HEX] [--dry-run] [--json]`.
+
 ### POST /api/projects/{p}/brand/prompt
 
 Monta el prompt de una pieza de marca y lo comprueba, sin efectos y sin pasar por la cola: lo mismo que

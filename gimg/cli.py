@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, sheetedit, tile, worker
+from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -204,6 +204,11 @@ def _build(lang: str) -> argparse.ArgumentParser:
     leaf(g, "edit", "cli.cmd.brand_edit", arg("project", "cli.arg.project"),
          opt("--set", "cli.arg.edit_set", action="append", default=[], metavar="PATH=JSON"),
          opt("--unset", "cli.arg.edit_unset", action="append", default=[], metavar="PATH"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"),
+         opt("--dry-run", "cli.arg.edit_dry_run", action="store_true"))
+    leaf(g, "resources", "cli.cmd.brand_resources", arg("project", "cli.arg.project"))
+    leaf(g, "ref", "cli.cmd.brand_ref", arg("action", "cli.arg.ref_action", choices=("add", "remove", "inherit")),
+         arg("project", "cli.arg.project"), arg("path", "cli.arg.ref_path", nargs="?"),
          opt("--base", "cli.arg.edit_base", metavar="HEX"),
          opt("--dry-run", "cli.arg.edit_dry_run", action="store_true"))
     leaf(g, "undo", "cli.cmd.brand_undo", arg("project", "cli.arg.project"),
@@ -541,6 +546,39 @@ def _brand_edit(args, out: _Out) -> int:
     return 0
 
 
+def _brand_resources(args, out: _Out) -> int:
+    res = resources.listing(args.project)
+    if out.as_json:
+        out.data(res)
+        return 0
+    if not res["resources"]:
+        out.line("cli.out.resources_none")
+    for item in res["resources"]:
+        order = item.get("order")
+        out.line("cli.out.resource_row", source=item["source"], path=item["path"] or "-",
+                 order="%s/%s#%s" % (order["profile"], order["key"], order["attempt"]) if order else "-",
+                 score=item.get("score", "-"), reference=item["reference"] or "-")
+    return 0
+
+
+def _brand_ref(args, out: _Out) -> int:
+    if args.action == "inherit" and args.path:
+        raise GimgError("cli.ref_inherit_path")
+    res = resources.change_reference(args.project, args.action, args.path, args.base, args.dry_run, out.lang)
+    if out.as_json:
+        out.data(res)
+        return 0
+    for change in res["changes"]:
+        out.line("cli.out.edit_change", path=change["path"], before=json.dumps(change["before"], ensure_ascii=False),
+                 after=json.dumps(change["after"], ensure_ascii=False))
+    for entry in res["files"]:
+        out.line("cli.out.edit_dry_file" if res["dryRun"] else "cli.out.edit_file", project=entry["project"],
+                 path=entry["path"])
+    for name in res["noMarkdown"]:
+        out.line("cli.out.edit_no_markdown", project=name)
+    return 0
+
+
 def _brand_undo(args, out: _Out) -> int:
     res = sheetedit.undo(args.project, args.base)
     if out.as_json:
@@ -557,6 +595,10 @@ def _brand(args, sub, out: _Out):
         return _brand_edit(args, out)
     if sub == "undo":
         return _brand_undo(args, out)
+    if sub == "resources":
+        return _brand_resources(args, out)
+    if sub == "ref":
+        return _brand_ref(args, out)
     if sub == "md":
         return _brand_md(args, out)
     if sub == "init":

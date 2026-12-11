@@ -734,6 +734,35 @@ Errors: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_m
 curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
 ```
 
+### GET /api/projects/{p}/brand/resources
+
+The project's resources, computed (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` owns the `acceptance.references` list (the project or one it inherits from). Each resource: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. One entry per file (the first source in that order wins; `reference` is still marked). `path` is relative to the project root (or the owner's root, for inherited references) and is `null` for `chosen` (chosen attempt not delivered) and for workshop drafts (`workshop`, their image comes from `GET …/brand/files/{name}/{file}`). `referable`: inside the root, exists and is PNG, JPEG or WebP. A reference that no longer exists shows `exists: false`. Without a sheet: `sheet: false` and no references. Unreadable manifest records are skipped.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/brand/resources
+```
+
+### GET /api/projects/{p}/brand/resources/image
+
+Parameters `?path=<path>&from=<project>` (`from` optional). The image (`.png .jpg .jpeg .webp .svg`; SVG with `Content-Security-Policy: sandbox`) at `path` inside the project root, or inside the root of `from`, which must be in the project's `extends` chain (inherited references). A path leaving the root, a `from` outside the chain or an unsupported suffix give `api.not_found` (404).
+
+```sh
+curl -s -o ref.png "$B/api/projects/mi-proyecto/brand/resources/image?path=marca/logo.png"
+```
+
+### POST /api/projects/{p}/brand/resources/references
+
+Changes the sheet's reference list; it writes with the same save as `POST …/brand/sheet` and returns its response. Body: `{"action": "add"|"remove"|"inherit", "path"?: "<path>", "base"?: "<sha256>", "dryRun"?: false}`. `add` requires a PNG, JPEG or WebP file inside the root; in a child with an inherited list, `add` leaves the own list with only the new one and `remove` of an inherited one leaves it empty (Q-47: lists replace when inherited); `inherit` deletes the own list.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"marca/logo.png"}' \
+  $B/api/projects/mi-proyecto/brand/resources/references
+```
+
+Errors: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), those of `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
+
+CLI: `gimg brand resources <project> [--json]` and `gimg brand ref add|remove|inherit <project> [path] [--base HEX] [--dry-run] [--json]`.
+
 ### POST /api/projects/{p}/brand/prompt
 
 Assembles the prompt of a brand piece and checks it, with no side effects and off the queue: the same as
