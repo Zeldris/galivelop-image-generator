@@ -142,7 +142,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 - **Contenido** (`attempt-card.js` + componente nuevo `components/score-chip.js`):
   - **Chip de nota** en la fila de metadatos, delante del chip D31: «8,1 / 10 · propuesta» (verde, ≥ umbral),
     «6,4 / 10 · bajo el umbral» (rojo), siempre con número y palabra. La nota la calcula el trabajador al terminar el
-    intento y viaja en el intento: no hay espera ni cola de medidas para pintarla.
+    intento y viaja en el intento: no hay espera ni cola de medidas para pintarla. En un intento **libre** de un proyecto
+    con hoja la nota es solo informativa: «8,1 / 10 · informativa», sin color, umbral ni «propuesta».
   - **Desglose** (`details` bajo el chip, o `D`): tabla rasgo · valor medido · referencia · puntos / peso, con una
     barra plana por fila y su número («Ajuste a paleta 91 % · ref. ≥ 80 % · 2,7 / 3»; «Colores fuera de paleta:
     `#d9a441` 6 %»; luminancia; saturación; marco crema en el borde; densidad de grabado). Debajo, **«No medido»**:
@@ -155,13 +156,16 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - Dentro de una tanda, orden por nota descendente (la elegida sigue primero en el pedido).
   - El chip D31 (contraste en la zona de texto) se queda para las piezas compuestas; su «paleta %» pasa al desglose
     cuando hay nota, para no decir lo mismo dos veces.
-- **Estados:** *sin nota* (libre sin hoja, o intento anterior a 0.8): chip «sin nota» + «Calcular»; *calculando*
-  (recalcular a mano): `.spin`, por la cola de `measure-chip.js` (`requestMeasure`); *nota caducada* (la hoja cambió
-  desde que se calculó): chip gris «nota de la hoja anterior» + «Recalcular»; *error* («no se pudo medir: falta
-  ffmpeg»): texto y botón; *sin referencias* (la hoja no tiene aprobadas): nota parcial, dicho en el desglose.
+- **Estados:** *sin nota* (de marca, o libre de un proyecto con hoja): chip «sin nota» + «Calcular»; en lo libre de un
+  proyecto **sin hoja** y en un borrador no hay chip de «Calcular» (el servidor da `grade.not_gradable`); *calculando*
+  (recalcular a mano): `.spin` en el botón; *nota caducada* (la hoja cambió desde que se calculó): chip gris «nota de la
+  hoja anterior» + «Recalcular»; *ocupado* (409 `api.heavy_busy`): se dice y se repite a mano; *otro error*: el mensaje
+  del servidor; *sin referencias* (la hoja no tiene aprobadas): nota parcial, dicho en el desglose.
+- **Notas caducadas:** el pedido y la lista de Pedidos de un proyecto con hoja preguntan por ellas (`GET …/scores`) y,
+  si las hay, muestran «La marca ha cambiado, ¿recalcular las notas?» con su botón (`POST …/scores`). Las que fallan
+  (`failed`) quedan escritas con su motivo y siguen caducadas; con `api.heavy_busy`, lo ya recalculado queda guardado.
 - **Mando:** `D` abre el desglose y lleva el foco a la tabla; Esc lo cierra y devuelve el foco a la tarjeta.
-- **Reutiliza / cambia:** `attempt-card.js` (fila `meta`, `badges()`, botón «No»); `measure-chip.js` como modelo y su
-  cola para recalcular; `compare-view.js` enseña las dos notas y marca el rasgo en el que más difieren.
+- **Reutiliza / cambia:** `attempt-card.js` (fila `meta`, `badges()`, botón «No»); `measure-chip.js` como modelo; `compare-view.js` enseña las dos notas y marca el rasgo en el que más difieren.
 
 ### 2.4 Descartes recuperables
 
@@ -255,9 +259,11 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
     montado, nota, de qué versión de la hoja).
   - **Sustituir:** elegir otro intento cuando ya hay entregada abre una confirmación con las dos imágenes lado a lado
     (`compare-view.js`) y sus notas: «q635 pasa a aprobadas/, q641 pasa a la raíz». Nunca borra.
-  - «Aprobar sin elegir» en la tarjeta (≥ umbral): la manda a aprobadas/ sin cambiar la raíz.
+  - «Aprobar sin elegir» en la tarjeta (ni elegida, ni descartada, ni borrador, ni sin componer; el servidor no pide
+    umbral): la copia a aprobadas/ sin cambiar la raíz.
   - En Pedidos (`project-view.js`): columna de entrega («entregada · 2 aprobadas · 1 pendiente») y filtros nuevos
-    «pendientes de juicio» y «en troubleshooting».
+    «pendientes de juicio» (algo suyo en `pendiente/`) y «en troubleshooting» (contador de fallos en el límite). Solo en
+    proyectos con hoja; sin entregar, la columna dice «sin entregar», y los recuentos a cero no se escriben.
 - **Estados:** *sin entregar*; *entregada*; *destino no escribible o fuera de la raíz* (error de la API con la ruta,
   D25/D40); *la raíz ya tiene un archivo que gimg no puso*: bloqueado hasta confirmar, como `brand.exists` en el taller.
 - **Mando:** la confirmación de sustituir tiene el foco inicial en «Cancelar».
@@ -306,7 +312,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - **Comprobación**: la de hoy (`check`) más las filas de la hoja: esquema válido, `extends` resuelto, Markdown y
     datos coinciden, las referencias existen, las aprobadas sacan ≥ umbral.
   - **Troubleshooting** (§2.5) y **Taller** (el de hoy, sin cambios salvo §2.7).
-  - Solo lectura: la hoja se edita en el archivo (ruta copiable). Editarla desde la interfaz queda fuera (pregunta 7).
+  - Desde la 0.10.0 cada ficha se edita (§2.12); hasta entonces, solo lectura con la ruta copiable. **Recursos**
+    (`?s=recursos`, §2.11) es una subpestaña más.
 - **Estados:** *sin hoja* (lo de hoy: paleta y vetos de `brand` de la configuración, más «Este proyecto no tiene
   hoja» y cómo crearla: `gimg brand init` (nueva en 0.6.0, ver el plan), o «Pedir hoja inicial a la bandeja» desde 0.10); *hoja con errores*
   (se pinta lo que se pueda leer y la lista de errores arriba); *padre de `extends` no encontrado* (bloquea el modo
@@ -315,6 +322,75 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 - **Reutiliza / cambia:** `brand-tab.js` (se parte: lo de hoy pasa a `check` y a la ficha de paleta), muestras
   `swatch`, `dl.facts`, `check-list`; `pieces-tab.js` (con hoja, una tarjeta por tipo de pieza, con su perfil dentro;
   los perfiles sin tipo, debajo, con «Pedir» en modo libre).
+
+### 2.11 Recursos del proyecto (0.10.0, paso 6; persona, 2026-12-11, Q-44 a Q-47)
+
+- **Propósito:** usar lo ya generado y aprobado como referencia de la nota o como capa, sin tocar archivos a mano.
+- **Qué es un recurso:** una lista que gimg **calcula**, sin registro propio ni subida de archivos desde la interfaz:
+  - lo **entregado**: la raíz y `aprobadas/` de cada carpeta de entrega del proyecto (`delivery_folders`);
+  - lo guardado en el **taller** (logos, SVG, lockups: lo que lista `GET …/brand`);
+  - las **referencias** que ya tiene la hoja (`acceptance.references`), propias o heredadas (estas, con su proyecto);
+  - un **archivo** cualquiera de dentro de la raíz del proyecto, que la persona escribe por su ruta (PNG, JPEG o WebP;
+    `paths.inside`, D25).
+  - Un **intento elegido sin entregar** sale también, marcado «fuera del proyecto»: vive en los datos de gimg y una
+    referencia tiene que estar dentro de la raíz, así que no se usa como referencia; enseña «Entrégalo primero» con
+    el botón de entregar al lado (Q-45).
+- **Contenido** (subpestaña `?s=recursos` de Marca, componente nuevo `components/resources.js`): rejilla de
+  miniaturas con filtro por origen (entregado, aprobado, taller, referencia, archivo); en cada una, la ruta copiable,
+  el origen (pedido y intento, o taller, o archivo), la nota si el intento la tiene y «es referencia» (propia o «del
+  Portal»). Acciones: **«Usar como referencia»**, **«Quitar de referencias»** y **«Usar como capa»** (solo intentos:
+  abre el «Guardar como plantilla» de hoy, D40). Arriba, un campo «Añadir por ruta» con «Usar como referencia».
+- **Referencias en un hijo** (Q-47): las listas sustituyen al heredar y las rutas heredadas son de la raíz del padre.
+  Si el hijo añade o quita una, la lista pasa a ser **propia del hijo, solo con las suyas**; la confirmación avisa
+  «deja de usar las N referencias del Portal». «Volver a heredadas» borra la lista propia.
+- **Cómo se cambian:** por `POST …/brand/resources/references`, que comprueba la ruta y aplica Q-47 y escribe con el
+  mismo guardado de §2.12.
+- **Estados:** *sin hoja* (los recursos sin «Usar como referencia», con el aviso de §2.10); *sin recursos*; *ruta
+  fuera del proyecto o que no existe* (error de la API con la ruta); *referencia que ya no existe* (fila en rojo con
+  «Quitar de referencias»); *cargando*; *error*.
+- **Mando:** la rejilla se recorre con las flechas, como la galería; Intro abre el recurso.
+- **Reutiliza / cambia:** `brand-tab.js` (subpestaña nueva), `gallery` (tarjeta), `confirm.js`, el diálogo de
+  plantilla de `order-view.js`. Cada cambio de referencias es una edición de la hoja (§2.12): mismo guardado, copia y
+  aviso a los hijos.
+
+### 2.12 Editar la hoja desde la interfaz (0.10.0, paso 6; persona, 2026-12-11, Q-48 a Q-53)
+
+- **Propósito:** cambiar la hoja sin abrir `marca.json`, viendo qué es propio y qué heredado, sin pisar a nadie.
+- **Contenido** (`components/sheet-view.js` gana el modo edición; componente nuevo `components/sheet-edit.js`):
+  - **«Editar» en cada ficha:** paleta por papeles, registros, cierre y frase de paleta, vetos, tipos de pieza,
+    aceptación y palabras del prompt. Campos normales (hex con muestra, textos, listas con añadir y quitar, números con
+    su rango del esquema), **sin editor de JSON crudo** (Q-48). La validación es del servidor (esquema y resolución) y
+    sus errores salen junto al campo.
+  - **Heredado en un hijo** (Q-49): editar un campo heredado escribe la clave en el `marca.json` del hijo y lo marca
+    «propio»; **«Volver a heredado»** la borra (solo donde el padre tiene valor). Las excepciones de vetos del padre
+    se suman y no se quitan desde el hijo (como hoy en `_merge_sheets`).
+  - **Fuera** (Q-53): `name`, `schemaVersion` y `extends` no se editan; «Pedir hoja inicial a la bandeja» va con la
+    bandeja (0.11.0).
+  - **Guardar** abre una confirmación con los campos cambiados (antes → después), los archivos que se escriben
+    (`marca.json` y, si el proyecto declara `brand.sheetMarkdown`, el bloque generado de su `hoja.md`) y, si el proyecto es
+    padre, **los proyectos que heredan** (directos e indirectos) y que sus notas quedan desactualizadas (Q-52). Nada se
+    recalcula solo: cada proyecto enseña después el aviso «La marca ha cambiado, ¿recalcular las notas?» (paso 4).
+    El bloque generado de la `hoja.md` de cada hijo con `brand.sheetMarkdown` se regenera también (es de gimg, no de la
+    persona; la confirmación los lista).
+  - **«Deshacer el último guardado»** en la ficha *Ficha*, con su fecha: vuelve a la copia anterior (Q-51).
+- **Reglas del guardado** (Q-50, Q-51):
+  - El guardado manda la **versión de partida del archivo** (sha256 de los bytes de `marca.json`, no la versión
+    resuelta: un cambio del padre no bloquea editar el hijo). Si el archivo cambió en disco, 409
+    `brandsheet.changed` y la interfaz ofrece recargar.
+  - Antes de escribir, **copia** del `marca.json` anterior en los datos de gimg (`brand-history/<proyecto>/`, las 10
+    últimas); deshacer restaura la más reciente y la quita (se puede deshacer varias veces).
+  - `marca.json` lo escribe gimg con su formato (JSON con sangría de 2, el orden de claves que tenía): un formato
+    hecho a mano se pierde la primera vez.
+  - **`brand.sheetMarkdown`** (la clave que ya usa `gimg doctor`, ruta de `hoja.md` dentro de la raíz; el bloque
+    conserva su idioma, `es` o `en`): sin ella no se regenera nada y la confirmación lo dice, con la orden
+    `gimg brand md --write`.
+  - Escritura con el cerrojo de la hoja del proyecto; todo o nada (si un `hoja.md` no se puede escribir, no se guarda
+    `marca.json`).
+- **Estados:** *sin hoja* (no hay «Editar»); *hoja con errores* (se edita igual y el guardado se niega mientras
+  haya errores de esquema); *padre no encontrado* (no se edita); *guardando*; *cambiado en disco*; *error*.
+- **Mando:** Esc cancela la edición de la ficha; la confirmación tiene el foco inicial en «Cancelar».
+- **Reutiliza / cambia:** `sheet-view.js`, `confirm.js`, el aviso de recalcular del paso 4 (`components/delivery.js`
+  y Pedidos).
 
 ---
 
@@ -461,7 +537,7 @@ gana campos.
 | Pedido | `GET …/orders/{profile}/{key}` (amplía) | `mode`, `piece`, `subject`, `batches:[{id, index, subject, warnings, state, best, failed, reason}]`, `failures:{count, limit, reasons}`, `troubleshooting:{state, row?, task?}`, `steps:[{id, state, reason?, href?}]`, `delivery:{root, approved:[..], pending:[..], discards:n, paths}`; cada intento: `batch`, `mode`, `score`, `human:{<rasgo>: ok|bad}`, `derivedFrom:{attempt, box}` |
 | Cola | `GET /api/queue` (amplía) | Cada entrada: `batch:{id, index, size}`, `held?: "troubleshooting"` |
 | Cola por tanda | `POST /api/queue/batches/{id}/move` · `…/cancel` | `{to: up|down|first}` |
-| Nota | (dentro del intento) + `POST …/attempts/{id}/score` | `score:{value, threshold, verdict, sheetVersion, stale, traits:[{id, label, measured, reference, points, weight, status, detail}], unmeasured:[{id, label}]}`. El `POST` recalcula (pesada, puede dar `measure.busy`) |
+| Nota | (dentro del intento) + `POST …/attempts/{id}/score` · `GET`/`POST …/orders/{profile}/{key}/scores` · `GET`/`POST /api/projects/{p}/scores` | `score:{value, traits:[{id, value (0-1), weight, score}], unmeasured:[ids], sheetVersion?}`; el umbral es el `below` de `GET …/discard-proposal`. `POST` de un intento: lo recalcula (pesada: 409 `api.heavy_busy`; 409 `grade.not_gradable` en un borrador o en lo libre sin hoja). `scores`: `{stale}` y `{recalculated, failed}` (`docs/api.md`) |
 | Juicio a ojo | `POST …/attempts/{id}/judge` | `{trait, verdict: ok|bad}` |
 | Descartar con motivo | `POST …/attempts/{id}/mark` (amplía) | `{state: "discarded", reason?: {trait?, text?}}`; mueve el archivo |
 | Tanda sin válidos | `POST …/batches/{id}/fail` | `{reason}` → `failures` actualizado |
@@ -470,6 +546,8 @@ gana campos.
 | Recortar | `POST …/attempts/{id}/crop` | `{box:[x0,y0,x1,y1], lockRatio, to?:{profile, key}}` → intento derivado. Vista previa: en el cliente con `<canvas>` (sin servidor) |
 | Taller enlazado | `GET /api/projects/{p}/brand` (amplía) · rutas `brand/*` de hoy | Borrador enlazado a `{profile, key, attempt, piece}`; `matte` toma el croma de la hoja por defecto |
 | Entrega | `POST …/choose` (amplía) · `POST …/attempts/{id}/approve` · `GET …/delivery/readme` | `choose` devuelve `replaced:{attempt, movedTo}`; 409 `delivery.foreign_file` si la raíz tiene algo ajeno, con `force` |
+| Recursos | `GET /api/projects/{p}/brand/resources` · `GET …/brand/resources/image?path=&from=` · `POST …/brand/resources/references` | `{sheet, fileVersion, references:{own, project}, resources:[{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, order?:{profile, key, attempt}, score?, reference: own|inherited|null, referenceProject?, workshop?:{slug, file}}]}`; `chosen` y los borradores del taller llevan `inside: false` y `path: null`. El `POST` recibe `{action: add|remove|inherit, path?, base?, dryRun?}` y devuelve el resultado de la edición de la hoja |
+| Editar la hoja | `POST /api/projects/{p}/brand/sheet` · `GET …/brand/sheet` (amplía) · `POST …/brand/sheet/undo` | Entra `{base, set:{<ruta>: valor}, unset:[<ruta>]}`; sale `{version, fileVersion, written:[..], children:[..]}`; 409 `brandsheet.changed`, 422 `brandsheet.invalid` con `errors`. El `GET` gana `fileVersion`, `children`, `markdown` (ruta o `null`) y `history` (fecha de la última copia). Las referencias usan el mismo `POST` (`set` / `unset` de `acceptance.references`) |
 | Bandeja | `GET /api/agent/todo[?project=&state=]` · `POST /api/agent/tasks` · `POST /api/agent/tasks/{id}/answer` · `…/apply` · `…/reject` | Tarea `{id, type, project, order?, attempts?, question, context, state, answer?:{by, at, payload}, stale}`; `answer` es el mismo cuerpo que usa `gimg agent answer` y el formulario de la persona. Cabecera `X-Agent-Pending` y `X-Agent-Last-Read` en `GET /api/queue` para la pastilla, como hoy `X-Queue-Paused` |
 
 Dos peticiones al backend que salen del diseño: (a) **la nota se calcula en el trabajador al terminar el intento** y

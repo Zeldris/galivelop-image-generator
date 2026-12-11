@@ -14,7 +14,7 @@ const projects = {
   [PROJECT]: {
     name: PROJECT, root: '/home/deck/Desarrollos/galivelop-image-generator',
     config: {
-      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'] }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
+      name: PROJECT, brand: { palette: PALETTE, paletteMin: 72, bannedWords: ['sun', 'muted'], sheet: 'marca.json' }, delivery: { root: 'docs/marcas/galivelop-image-generator' },
       profiles: {
         og: { width: 1280, height: 640, steps: 6, cfg: 1.0, sampler: 'euler', model: 'flux2-klein-4b-q8', targetWidth: 1200, targetHeight: 630, draft: { scale: 0.5, steps: 4 },
           style: 'dark abyssal blue background, violet luminous filaments, calm, no text', compose: { template: 'plantillas/og.svg', fields: ['title1', 'title2', 'subtitle', 'subtitle2'], logo: 'logos/b-lockup.svg', fonts: ['Sora', 'Inter'], fit: 'cover' } },
@@ -50,13 +50,159 @@ const SHEET = {
   acceptance: { traits: { palette: 3, frame: 1 }, references: ['refs/q311.png'], autoDiscard: false, unmeasured: [{ id: 'horizon', label: { es: 'Horizonte', en: 'Horizon' } }] },
   promptWords: { min: 120, max: 200 },
   origin: {
-    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0', 'vetoes.neverWrite', 'acceptance.traits.frame'),
+    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0.term', 'vetoes.exceptions.0.pieces', 'vetoes.neverWrite', 'acceptance.traits.frame'),
     ...owned('palette.accent.$value', 'vetoes.groups.nautical.terms', 'vetoes.colorWords', 'pieceTypes.og.profile', 'pieceTypes.icon.profile', 'acceptance.references'),
   },
 };
 const sheetInfo = (name) => (name === PROJECT
   ? { sheet: { present: true, valid: true, version: SHEET.version, path: 'marca.json', extends: ['portal'], errors: [] }, pieceTypes: SHEET.pieceTypes }
   : { sheet: { present: false, valid: false, version: null, path: null, extends: [], errors: [] }, pieceTypes: [] });
+/* Edición de la hoja (0.10.0 §2.12), como `POST …/brand/sheet` y `…/sheet/undo`: `base` contra el `fileVersion`
+   (409 `brandsheet.changed`), `dryRun`, `changes` antes → después, copia para deshacer y errores de esquema con su ruta
+   (422 `brandsheet.invalid`). El «padre» del prototipo es la hoja tal como arranca: `unset` vuelve a ese valor. */
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const SHEET_EDIT = { n: 1, history: [], parent: clone(SHEET) };
+const sheetFileVersion = () => `mock-file-${SHEET_EDIT.n}`;
+const sheetView = () => ({
+  ...SHEET, palette: Object.fromEntries(Object.entries(SHEET.roles).map(([r, x]) => [r, { $value: x.hex, promptName: x.name }])),
+  fileVersion: sheetFileVersion(), children: [], inheritable: Object.keys(SHEET_EDIT.parent.origin).sort(),
+  undo: { available: SHEET_EDIT.history.length, last: SHEET_EDIT.history.length ? SHEET_EDIT.history[SHEET_EDIT.history.length - 1].at : null },
+});
+const under = (field, path) => field === path || field.startsWith(`${path}.`);
+/** [objeto, clave] de una ruta con puntos en la vista de la hoja; null si la ruta no se edita. */
+function sheetSlot(sheet, path) {
+  const p = path.split('.');
+  if (p[0] === 'palette' && p.length === 2) return [sheet.roles, p[1]];
+  if (p[0] === 'palette' && p.length === 3 && sheet.roles[p[1]]) return p[2] === '$value' ? [sheet.roles[p[1]], 'hex'] : p[2] === 'promptName' ? [sheet.roles[p[1]], 'name'] : null;
+  if (p[0] === 'registers' && p.length === 2) return [sheet.registers, p[1]];
+  if (p[0] === 'registers' && p.length === 3 && sheet.registers[p[1]]) return [sheet.registers[p[1]], p[2]];
+  if (p[0] === 'vetoes' && p[1] === 'groups' && p.length >= 3) {
+    const i = sheet.vetoes.groups.findIndex((g) => g.id === p[2]);
+    return i < 0 ? null : p.length === 3 ? [sheet.vetoes.groups, i] : [sheet.vetoes.groups[i], p[3]];
+  }
+  if (p[0] === 'vetoes' && p.length === 2) return [sheet.vetoes, p[1]];
+  if (p[0] === 'pieceTypes' && p.length >= 2) { // en la vista son una lista: se buscan por id
+    const i = sheet.pieceTypes.findIndex((x) => x.id === p[1]);
+    if (i < 0) return null;
+    if (p.length === 2) return [sheet.pieceTypes, i];
+    if (p.length === 3) return [sheet.pieceTypes[i], p[2]];
+    return p.length === 4 && p[2] === 'label' ? [sheet.pieceTypes[i].label, p[3]] : null;
+  }
+  if (p[0] === 'acceptance' && p.length === 2) return [sheet.acceptance, p[1]];
+  if (p[0] === 'acceptance' && p[1] === 'traits' && p.length === 3) return [sheet.acceptance.traits, p[2]];
+  if (p.length === 1 && ['closing', 'paletteSentence', 'promptWords'].includes(p[0])) return [sheet, p[0]];
+  return null;
+}
+function sheetChanged() {
+  return err(409, 'brandsheet.changed', `la hoja de ${PROJECT} ha cambiado en disco (versión actual ${sheetFileVersion()}); recárgala`, { project: PROJECT, current: sheetFileVersion() });
+}
+function editSheet(body) {
+  if (typeof body.base !== 'string') return err(400, 'api.bad_param', 'Parámetro no válido: base', { param: 'base' });
+  if (body.base !== sheetFileVersion()) return sheetChanged();
+  const set = body.set || {};
+  const unset = body.unset || [];
+  if (!Object.keys(set).length && !unset.length) return err(400, 'brandsheet.nothing_to_edit', 'No hay nada que editar', { project: PROJECT });
+  const next = clone(SHEET);
+  const changes = [];
+  const errors = [];
+  const ownAt = (path) => Object.entries(SHEET.origin).some(([f, o]) => under(f, path) && o.origin === 'own');
+  const peek = (sheet, path) => { const s = sheetSlot(sheet, path); return s && s[0][s[1]] !== undefined ? s[0][s[1]] : null; };
+  const mark = (path, origin, project) => { next.origin[path] = { origin, project, file: 'marca.json' }; };
+  const isInherited = (i) => (SHEET.origin[`vetoes.exceptions.${i}.term`] || {}).origin === 'inherited';
+  const ownExceptions = () => SHEET.vetoes.exceptions.filter((x, i) => !isInherited(i));
+  const putExceptions = (own) => {
+    const kept = SHEET.vetoes.exceptions.filter((x, i) => isInherited(i));
+    for (const f of Object.keys(next.origin)) if (f.startsWith('vetoes.exceptions.')) delete next.origin[f];
+    next.vetoes.exceptions = [...kept, ...own];
+    next.vetoes.exceptions.forEach((x, i) => ['term', 'pieces'].forEach((k) => mark(`vetoes.exceptions.${i}.${k}`, i < kept.length ? 'inherited' : 'own', i < kept.length ? 'portal' : PROJECT)));
+  };
+  for (const path of unset) {
+    const to = sheetSlot(next, path);
+    if (!to || !ownAt(path)) return err(400, 'brandsheet.not_own', `La hoja propia no tiene «${path}»`, { path });
+    if (path === 'vetoes.exceptions') { changes.push({ path, before: ownExceptions(), after: null }); putExceptions([]); continue; }
+    changes.push({ path, before: peek(SHEET, path), after: null });
+    const from = sheetSlot(SHEET_EDIT.parent, path);
+    if (from && from[0][from[1]] !== undefined) to[0][to[1]] = clone(from[0][from[1]]);
+    for (const f of Object.keys(next.origin)) if (under(f, path)) mark(f, 'inherited', 'portal');
+  }
+  for (const [path, value] of Object.entries(set)) {
+    const to = sheetSlot(next, path);
+    if (!to) return err(400, 'brandsheet.bad_path', `Ruta no válida: ${path}`, { path });
+    const pointer = `/${path.split('.').join('/')}`;
+    if (path.endsWith('.$value') && !/^#[0-9A-Fa-f]{6}$/.test(value)) errors.push(`${pointer}: no cumple el formato esperado (^#[0-9A-Fa-f]{6}$)`);
+    else if (value === '') errors.push(`${pointer}: debe tener al menos 1 caracteres`);
+    if (path === 'vetoes.exceptions') { changes.push({ path, before: ownExceptions(), after: value }); putExceptions(value); continue; }
+    changes.push({ path, before: ownAt(path) ? peek(SHEET, path) : null, after: value });
+    to[0][to[1]] = value;
+    mark(path, 'own', PROJECT);
+  }
+  if (errors.length) {
+    return { status: 422, json: { error: { code: 'brandsheet.invalid', message: ['la hoja de marca marca.json no es válida:', ...errors].join('\n'), params: { path: 'marca.json' }, errors } } };
+  }
+  next.paletteSentenceText = next.paletteSentence;
+  next.version = `${(`0000000${((SHEET_EDIT.n + 1) * 2654435761 % 4294967296).toString(16)}`).slice(-8)}beef`; // la versión resuelta cambia: las notas quedan desactualizadas
+  const out = { project: PROJECT, fileVersion: sheetFileVersion(), version: next.version, changes, files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }], children: [], noMarkdown: [PROJECT], dryRun: Boolean(body.dryRun) };
+  if (body.dryRun) return ok(out);
+  SHEET_EDIT.history.push({ at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), sheet: clone(SHEET) });
+  if (SHEET_EDIT.history.length > 10) SHEET_EDIT.history.shift();
+  Object.assign(SHEET, next);
+  SHEET_EDIT.n += 1;
+  return ok({ ...out, fileVersion: sheetFileVersion() });
+}
+/* Recursos del proyecto (0.10.0 §2.11), con las formas de `GET …/brand/resources` y `POST …/brand/resources/references`:
+   PROJECT hereda dos referencias de «portal»; añadir o quitar una deja la lista propia solo con las suyas (Q-47) e
+   `inherit` la borra. Una ruta con «no-existe» no está (404) y solo valen PNG, JPEG y WebP. */
+const REFS = { own: null, parent: ['referencias/carta-01.png', 'referencias/carta-02.png'] };
+function resourcesOf(p) {
+  if (p !== PROJECT) return { sheet: false, fileVersion: null, references: { own: false, project: null }, resources: [] };
+  const own = REFS.own !== null;
+  const refs = own ? REFS.own : REFS.parent;
+  const found = orders.filter((o) => o.chosen !== null).map((o) => {
+    const path = deliveryOf(p, o).root;
+    const score = ((o.attempts.find((a) => a.id === o.chosen) || {}).score || {}).value;
+    return { path, source: path ? 'delivered' : 'chosen', inside: Boolean(path), exists: true, referable: Boolean(path), reference: null,
+      order: { profile: o.profile, key: o.key, attempt: o.chosen }, ...(typeof score === 'number' ? { score } : {}) };
+  });
+  found.push({ path: 'logos/b-lockup.svg', source: 'workshop', inside: true, exists: true, referable: false, reference: null });
+  for (const path of refs) {
+    const first = own ? found.find((r) => r.path === path) : null;   // una entrada por archivo: gana el primer origen
+    if (first) Object.assign(first, { reference: 'own', referenceProject: p });
+    else found.push({ path, source: 'reference', inside: true, exists: !path.includes('no-existe'), referable: !path.includes('no-existe'), reference: own ? 'own' : 'inherited', referenceProject: own ? p : 'portal' });
+  }
+  return { sheet: true, fileVersion: sheetFileVersion(), references: { own, project: refs.length || own ? (own ? p : 'portal') : null }, resources: found };
+}
+function changeReference(body) {
+  const { action, path } = body;
+  if (!['add', 'remove', 'inherit'].includes(action)) return err(400, 'api.bad_param', 'Parámetro no válido: action', { name: 'action' });
+  if (body.base !== undefined && body.base !== null && body.base !== sheetFileVersion()) return sheetChanged();
+  const current = REFS.own !== null ? REFS.own : REFS.parent;
+  let value = null;
+  if (action !== 'inherit') {
+    if (typeof path !== 'string' || !path || path.startsWith('/') || path.split('/').includes('..')) return err(400, 'path.outside', `La ruta sale de la raíz del proyecto: ${path}`, { path });
+    if (action === 'add') {
+      if (path.includes('no-existe')) return err(404, 'resources.not_found', `No existe «${path}» en el proyecto`, { path });
+      if (!/\.(png|jpe?g|webp)$/i.test(path)) return err(400, 'resources.not_image', `«${path}» no es PNG, JPEG ni WebP`, { path });
+      if (REFS.own !== null && REFS.own.includes(path)) return err(409, 'resources.already_reference', `«${path}» ya es referencia`, { path });
+      value = REFS.own !== null ? [...REFS.own, path] : [path];
+    } else {
+      if (!current.includes(path)) return err(409, 'resources.not_reference', `«${path}» no es referencia`, { path });
+      value = REFS.own !== null ? REFS.own.filter((r) => r !== path) : [];
+    }
+  }
+  const out = { project: PROJECT, fileVersion: sheetFileVersion(), version: SHEET.version, changes: [{ path: 'acceptance.references', before: REFS.own, after: value }], files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }], children: [], noMarkdown: [PROJECT], dryRun: Boolean(body.dryRun) };
+  if (body.dryRun) return ok(out);
+  REFS.own = value;
+  SHEET_EDIT.n += 1;
+  return ok({ ...out, fileVersion: sheetFileVersion() });
+}
+function undoSheet(body) {
+  if (body.base !== undefined && body.base !== sheetFileVersion()) return sheetChanged();
+  const last = SHEET_EDIT.history.pop();
+  if (!last) return err(409, 'brandsheet.history_empty', `No hay guardados que deshacer en «${PROJECT}»`, { project: PROJECT });
+  Object.assign(SHEET, last.sheet);
+  SHEET_EDIT.n += 1;
+  return ok({ project: PROJECT, fileVersion: sheetFileVersion(), version: SHEET.version, restored: last.at, remaining: SHEET_EDIT.history.length, files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }] });
+}
 const lintChecks = (prompt) => {
   const words = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
   const checks = [{ id: 'words', status: words >= 120 && words <= 200 ? 'ok' : 'warn', message: { key: words >= 120 && words <= 200 ? 'lint.ok.words' : 'lint.words', params: { count: words, min: 120, max: 200 } } }];
@@ -71,16 +217,24 @@ const att = (id, seed, state, extra = {}) => ({ id, state, seed, prompt: null, p
 function brandAtt(id, seed, batch, palette, frame, createdAt) {
   const traits = [{ id: 'palette', value: palette, weight: 3, score: Math.round(100 * palette) / 10 }, { id: 'frame', value: frame, weight: 1, score: Math.round(100 * frame) / 10 }];
   const value = Math.round(100 * (3 * palette + frame) / 4) / 10;
-  return { ...att(id, seed, 'new'), compose: undefined, batch, sheetVersion: SHEET.version, createdAt, score: { value, traits, unmeasured: ['horizon'], sheetVersion: SHEET.version } };
+  return { ...att(id, seed, 'new'), compose: undefined, mode: 'brand', batch, sheetVersion: SHEET.version, createdAt, score: { value, traits, unmeasured: ['horizon'], sheetVersion: SHEET.version } };
 }
 /* ajustes del descarte (orders._discard_config, auto_discard_state): calibrada solo la nota de PROJECT; el interruptor, el de la hoja */
 const discardCfg = { [PROJECT]: { calibrated: true, below: 7 } };
 const autoSwitch = {};
 const discardConfig = (p) => discardCfg[p] || { calibrated: false, below: 7 };
 const autoState = (p) => { const c = discardConfig(p); const on = p in autoSwitch ? autoSwitch[p] : (p === PROJECT && SHEET.acceptance.autoDiscard === true); return { enabled: c.calibrated && on, calibrated: c.calibrated, below: c.below }; };
-const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
+const gradeUnder = (order, a, below) => { const v = (a.score || {}).value; return a.mode === 'brand' && a.state !== 'discarded' && a.id !== order.chosen && typeof v === 'number' && v < below ? v : null; };
 const inBatch = (a, batch) => batch === null || batch === undefined || a.batch === batch;   // orders._in_batch
 const proposal = (p, order, batch = null) => { const { below } = discardConfig(p); const enabled = order.mode === 'brand'; return { enabled, below, attempts: enabled ? order.attempts.filter((a) => inBatch(a, batch) && gradeUnder(order, a, below) !== null).map((a) => ({ id: a.id, score: a.score.value })) : [] }; };
+/* orders.stale_grades / regrade: solo PROJECT tiene hoja; recalcular solo cambia la nota (el mock le pone la versión actual) */
+const staleGrades = (p, list) => (p === PROJECT ? list.flatMap((o) => o.attempts.filter((a) => a.score && a.score.sheetVersion && a.score.sheetVersion !== SHEET.version).map((a) => ({ key: o.key, profile: o.profile, id: a.id }))) : []);
+function regrade(a) { a.score = { value: 7.5, traits: [], unmeasured: [], ...a.score, sheetVersion: SHEET.version }; return a; }
+function regradeStale(p, list) {
+  const done = staleGrades(p, list);
+  for (const i of done) regrade(list.find((o) => o.key === i.key && o.profile === i.profile).attempts.find((a) => a.id === i.id));
+  return { recalculated: done, failed: [] };
+}
 function setState(a, state) {   // orders.set_state: discardedAt al entrar en discarded, fuera al salir
   const was = a.state === 'discarded'; a.state = state;
   if (state === 'discarded' && !was) a.discardedAt = now(); else if (state !== 'discarded' && was) delete a.discardedAt;
@@ -107,7 +261,7 @@ const orders = [
     batches: [{ id: 1, size: 2, mode: 'brand', warnings: [], createdAt: ago(3000), scoreFailed: true }, { id: 2, size: 2, mode: 'brand', warnings: [], createdAt: ago(1500) }],
     failures: { count: 1, limit: 3, reasons: [{ batch: 1, attempt: 9, trait: 'score', text: '6.6', at: ago(2900) }] },
     attempts: [brandAtt(9, 42, 1, 0.55, 1, ago(2900)), brandAtt(10, 43, 1, 0.5, 0.9, ago(2800)), brandAtt(11, 44, 2, 0.95, 1, ago(1400)), brandAtt(12, 45, 2, 0.6, 0.8, ago(1300))],
-    chosen: null, chosenHistory: [], createdAt: ago(3000), updatedAt: ago(1300) },
+    chosen: null, chosenHistory: [], foreign: true, createdAt: ago(3000), updatedAt: ago(1300) },
 ];
 nextAttempt = 13;
 const ordersOf = { [PROJECT]: orders, tarkor: [{ key: 'og', profile: 'og', prompt: 'desert fortress at dusk', params: { steps: 6, cfg: 1, sampler: 'euler' }, seed: 1, draft: false, text: {}, attempts: [], chosen: null, chosenHistory: [], createdAt: ago(100), updatedAt: ago(100) }] };
@@ -132,7 +286,7 @@ setInterval(() => {
       const order = findOrder(running.project, running.profile, running.key);
       const id = nextAttempt++;
       const prof = projects[running.project].config.profiles[running.profile];
-      order.attempts.push({ ...att(id, running.seed, 'new'), params: { ...prof, ...running.params, width: running.params.width || prof.width, height: running.params.height || prof.height }, prompt: running.prompt || null, draft: running.draft, compose: prof.compose && !running.draft ? { templateId: 'default' } : undefined, createdAt: now(), durationMs: Math.round(elapsed * 1000) });
+      order.attempts.push({ ...att(id, running.seed, 'new'), ...(order.mode === 'brand' ? { mode: 'brand' } : {}), params: { ...prof, ...running.params, width: running.params.width || prof.width, height: running.params.height || prof.height }, prompt: running.prompt || null, draft: running.draft, compose: prof.compose && !running.draft ? { templateId: 'default' } : undefined, createdAt: now(), durationMs: Math.round(elapsed * 1000) });
       order.updatedAt = now();
       running.attemptId = id;
     }
@@ -141,6 +295,36 @@ setInterval(() => {
     if (q) { q.state = 'running'; q.startedAt = now(); q.progress = { step: 0, steps: q.params.steps || 6, etaS: (q.params.steps || 6) * 2 }; }
   }
 }, 1000);
+
+/* Entrega por carpetas (delivery.view), solo PROJECT (tiene hoja): lo aprobado o sustituido, en aprobadas/; lo que pasa el
+   umbral sin juzgar, en pendiente/; descartes/ cuenta lo descartado que había estado entregado. `order.foreign` simula
+   en la raíz un archivo que gimg no puso; `order.unrecorded`,
+   una elegida cuyo archivo la tarjeta no conoce (`root` nulo hasta elegir otra). */
+const deliveryBase = (p) => `docs/marcas/${p}`;
+const deliveredName = (o) => `${o.key.replace('/', '-')}-${o.profile}`;
+function deliveryOf(p, o) {
+  const base = deliveryBase(p);
+  const file = (folder, a) => `${base}/${folder}/${deliveredName(o)}-q${a.id}.png`;
+  const rest = o.attempts.filter((a) => a.id !== o.chosen && a.state !== 'discarded');
+  return {
+    root: o.chosen === null || o.unrecorded ? null : `${base}/${deliveredName(o)}.png`,
+    approved: rest.filter((a) => a.approved).map((a) => file('aprobadas', a)),
+    pending: rest.filter((a) => !a.approved && !a.draft && a.score && a.score.value >= 7).map((a) => file('pendiente', a)),
+    discards: o.attempts.filter((a) => a.state === 'discarded' && a.approved).length, svg: [],
+    paths: { root: base, approved: `${base}/aprobadas`, pending: `${base}/pendiente`, discards: `${base}/descartes`, svg: `${base}/svg` },
+  };
+}
+function deliveryCounts(p, o) {   // delivery_folders.add_counts
+  const d = deliveryOf(p, o);
+  return { delivered: o.chosen !== null, approved: d.approved.length, pending: d.pending.length };
+}
+function foreignFile(p, order, body) {
+  if (p !== PROJECT || !order.foreign) return null;
+  const path = `${deliveryBase(p)}/${deliveredName(order)}.png`;
+  if (!(body && body.force)) return err(409, 'delivery.foreign_file', `«${path}» no lo puso gimg o se cambió a mano`, { path });
+  order.foreign = false;
+  return null;
+}
 
 function findOrder(p, profile, key) { return (ordersOf[p] || []).find((o) => o.profile === profile && o.key === key); }
 const err = (status, code, message, params = {}) => ({ status, json: { error: { code, params, message } } });
@@ -207,9 +391,14 @@ export async function transport(method, url, body) {
     if (!p) return err(404, 'project.not_found', `No existe el proyecto «${r1}»`, { name: r1 });
     if (p.error) return err(409, p.error.code, p.error.message);
     if (!r2) return ok({ name: p.name, root: p.root, config: p.config, ...sheetInfo(p.name) });
+    if (r2 === 'brand' && r3 === 'resources') {
+      if (r4 === 'references' && method === 'POST') return p.name === PROJECT ? changeReference(body || {}) : err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
+      if (!r4 && method === 'GET') return ok(resourcesOf(p.name));
+    }
     if (r2 === 'brand' && r3 === 'sheet') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
-      return ok(SHEET);
+      if (method === 'POST') return u.pathname.endsWith('/undo') ? undoSheet(body || {}) : editSheet(body || {});
+      return ok(u.searchParams.get('edit') === '1' ? { ...sheetView(), valid: true, errors: [] } : sheetView()); // `?edit=1`: la vista de edición
     }
     if (r2 === 'brand' && r3 === 'prompt' && method === 'POST') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
@@ -228,6 +417,8 @@ export async function transport(method, url, body) {
       if (!body || typeof body.prompt !== 'string') return err(400, 'api.bad_param', 'Falta «prompt»', { field: 'prompt' });
       return ok({ checks: lintChecks(body.prompt) });
     }
+    if (r2 === 'scores' && method === 'GET') return ok({ stale: staleGrades(p.name, ordersOf[p.name] || []) });
+    if (r2 === 'scores' && method === 'POST') return ok(regradeStale(p.name, ordersOf[p.name] || []));
     if (r2 === 'auto-discard' && method === 'GET') return ok(autoState(p.name));
     if (r2 === 'auto-discard' && method === 'POST') {   // server.auto_discard_set + orders.set_auto_discard
       if (!body || typeof body.enabled !== 'boolean') return err(400, 'api.bad_param', 'Parámetro «enabled» no válido', { name: 'enabled' });
@@ -274,11 +465,32 @@ export async function transport(method, url, body) {
       if (!r3) {
         const prof = u.searchParams.get('profile'); const chosen = u.searchParams.get('chosen');
         if (chosen !== null && chosen !== '' && chosen !== 'true' && chosen !== 'false') return err(400, 'api.bad_param', `Parámetro «chosen» no válido: ${chosen}`, { name: 'chosen' });
-        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))));   // como el servicio: los pedidos enteros, con sus intentos
+        return ok((ordersOf[r1] || []).filter((o) => (!prof || o.profile === prof) && (chosen === null || chosen === '' || (chosen === 'true') === (o.chosen !== null))).map((o) => (o.mode === 'brand' ? { ...o, piece: o.piece || o.profile } : o)).map((o) => (r1 === PROJECT ? { ...o, delivery: deliveryCounts(r1, o) } : o)));   // como el servicio: los pedidos enteros, con sus intentos
       }
       const order = findOrder(r1, r3, r4);
       if (!order) return err(404, 'order.not_found', `No hay pedido «${r4}» con el perfil «${r3}»`, { key: r4, profile: r3 });
-      if (!r5) return ok(order);
+      if (!r5) {
+        if (r1 !== PROJECT) return ok(order);
+        // la tira de pasos (§2.7), solo en los pedidos de marca; el mock no tiene borradores del taller
+        const piece = order.mode === 'brand' ? SHEET.pieceTypes.find((x) => x.id === (order.piece || order.profile)) : null;
+        if (!piece) return ok({ ...order, delivery: deliveryOf(r1, order) });
+        const chosen = order.attempts.find((a) => a.id === order.chosen);
+        const done = { generate: order.attempts.some((a) => a.image), choose: Boolean(chosen), crop: Boolean(chosen && chosen.crop), deliver: Boolean(chosen && order.deliveredTo) };
+        let pending = null;
+        const steps = ['generate', 'choose', ...piece.workshop, 'deliver'].map((id) => {
+          const after = id === 'deliver' ? (done.choose ? null : 'choose') : pending;
+          const state = done[id] ? 'done' : after ? 'blocked' : 'current';
+          if (!done[id] && id !== 'deliver') pending = pending || id;
+          return { id, state, ...(state === 'blocked' ? { reason: { key: `steps.after_${after}`, params: {} } } : {}),
+            ...(chosen && id !== 'generate' ? { attempt: chosen.id } : {}), ...(piece.workshop.includes(id) ? { name: order.key.split('/').pop() } : {}) };
+        });
+        return ok({ ...order, piece: piece.id, steps, delivery: deliveryOf(r1, order) });
+      }
+      if (r5 === 'delivery' && r6 === 'readme') {
+        if (r1 !== PROJECT) return err(422, 'brand.no_sheet', `El proyecto «${r1}» no tiene hoja de marca`, { project: r1 });
+        const lines = order.attempts.filter((a) => a.id === order.chosen || a.approved).map((a) => `| ${a.id === order.chosen ? 'raíz' : 'aprobadas/'} | q${a.id} | ${a.seed} |`);
+        return ok({ path: `${deliveryBase(r1)}/LEEME.md`, text: lines.length ? `# Imágenes entregadas\n\n| Carpeta | Intento | Semilla |\n|---|---|---|\n${lines.join('\n')}\n` : '' });
+      }
       if (r5 === 'text' && method === 'PUT') {
         const fields = (projects[r1].config.profiles[r3].compose || {}).fields || [];
         const bad = Object.keys(body.text || {}).filter((k) => !fields.includes(k));
@@ -292,9 +504,16 @@ export async function transport(method, url, body) {
         if (a.state === 'discarded') return err(409, 'order.choose_discarded', `q${a.id} está descartado`, { id: a.id });
         if (a.draft) return err(409, 'order.choose_draft', `q${a.id} es un borrador: no se puede elegir`, { id: a.id });
         if (a.composeError) return err(409, a.composeError.code, a.composeError.message);
-        order.chosenHistory.push(order.chosen); order.chosen = a.id; a.state = 'candidate'; order.updatedAt = now();
-        return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png` });
+        const blockedBy = foreignFile(r1, order, body);
+        if (blockedBy) return blockedBy;
+        const old = order.attempts.find((x) => x.id === order.chosen);
+        let replaced = null;
+        if (r1 === PROJECT && old && old.id !== a.id) { old.approved = now(); replaced = { attempt: old.id, movedTo: `${deliveryBase(r1)}/aprobadas/${deliveredName(order)}-q${old.id}.png` }; }
+        order.chosenHistory.push(order.chosen); order.chosen = a.id; delete order.unrecorded; a.state = 'candidate'; order.updatedAt = now();
+        return ok({ old: order.chosenHistory[order.chosenHistory.length - 1], new: a.id, deliveredTo: `docs/marcas/${r1}/${r4.replace('/', '-')}-${r3}.png`, ...(r1 === PROJECT ? { replaced } : {}) });
       }
+      if (r5 === 'scores' && method === 'GET') return ok({ stale: staleGrades(r1, [order]) });
+      if (r5 === 'scores' && method === 'POST') return ok(regradeStale(r1, [order]));
       if (r5 === 'discard-proposal' && method === 'GET') {   // server.discard_proposal: ?batch= opcional, solo esa tanda
         const q = u.searchParams.get('batch');
         if (q !== null && !/^-?\d+$/.test(q)) return err(400, 'api.bad_param', 'Parámetro «batch» no válido', { name: 'batch' });
@@ -317,7 +536,11 @@ export async function transport(method, url, body) {
       }
       if (r5 === 'undo') {
         if (!order.chosenHistory.length) return err(409, 'order.nothing_to_undo', 'No hay nada que deshacer');
+        const blockedBy = foreignFile(r1, order, body);
+        if (blockedBy) return blockedBy;
         const old = order.chosen; order.chosen = order.chosenHistory.pop(); order.updatedAt = now();
+        const left = order.attempts.find((x) => x.id === old);
+        if (r1 === PROJECT && left) left.approved = now();
         return ok({ old, new: order.chosen });
       }
       if (r5 === 'attempts' && !r6) {
@@ -336,6 +559,19 @@ export async function transport(method, url, body) {
         const a = order.attempts.find((x) => x.id === Number(r6));
         if (!a) return err(404, 'attempt.not_found', `No hay intento q${r6}`, { id: r6 });
         if (r7 === 'mark') { if (body.state === 'discarded' && order.chosen === a.id) return err(409, 'order.discard_chosen', 'No se descarta la elegida: deshaz primero'); setState(a, body.state); delete a.reason; if (body.state === 'discarded') { if (body.reason) a.reason = { ...body.reason }; failWholeBatch(order, a, body.reason); } return ok(a); }
+        if (r7 === 'score') {
+          if (a.draft || (a.mode !== 'brand' && r1 !== PROJECT)) return err(409, 'grade.not_gradable', `q${a.id} no lleva nota`, { attempt: a.id });
+          return ok(regrade(a));
+        }
+        if (r7 === 'approve') {
+          if (r1 !== PROJECT) return err(422, 'brand.no_sheet', `El proyecto «${r1}» no tiene hoja de marca`, { project: r1 });
+          if (a.state === 'discarded') return err(409, 'order.choose_discarded', `q${a.id} está descartado`, { id: a.id });
+          if (a.draft) return err(409, 'order.choose_draft', `q${a.id} es un borrador: no se puede elegir`, { id: a.id });
+          if (a.composeError) return err(409, 'order.choose_uncomposed', `q${a.id} está sin componer`, { id: a.id });
+          const blockedBy = foreignFile(r1, order, body);
+          if (blockedBy) return blockedBy;
+          a.approved = a.approved || now(); return ok(a);
+        }
         if (r7 === 'note') { a.note = body.text; return ok(a); }
         if (r7 === 'compose') {
           if (a.composeError && a.id === 6) return err(422, 'compose.font_missing', 'Falta la fuente Sora (gimg doctor)', { font: 'Sora' });

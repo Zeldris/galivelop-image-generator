@@ -20,6 +20,7 @@ from unittest import mock
 from urllib.parse import quote
 
 from gimg import cli, orders, paths, png, server, worker
+from gimg.errors import GimgError
 from tests import browser
 from tests.test_brandsheet import PORTAL, SUBJECT
 
@@ -39,6 +40,7 @@ PROFILE = "og"
 KEY = "fondos/r1"
 # the status is anchored (BiDi «HTTP 404», CDP «status of 404»): a «404» in the port must not forgive a 500
 PREVIEW_GONE = re.compile(r"^log: (?:HTTP 404 |Failed to load resource: .*status of 404 \(Not Found\) )\S*/api/queue/\d+/preview\?")
+SHEET_REFUSED = re.compile(r"^log: (?:HTTP 422 |Failed to load resource: .*status of 422 \(Unprocessable Content\) )\S*/api/projects/[^/]+/brand/sheet\?")
 
 
 def run_cli(*argv):
@@ -330,6 +332,271 @@ class OrderPages(UiBase):
             const b = [...root.querySelectorAll('button, a')].find(x => x.textContent.includes(%s));
             if (!b) throw new Error('no button ' + %s); b.click(); })()""" % (
             json.dumps(selector), json.dumps(text or ""), json.dumps(text)))
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class NextStepStrip(OrderPages):
+    """0.10.0 §2.7: the strip of steps of a brand order. One order per scenario."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.sheet_steps("cover", ["crop"])
+        cls.sheet_steps("icon", ["matte", "trace"], chroma=None)
+        path = cls.root / "marca.json"  # a type that is cropped on a profile without composition: it can save in place
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        sheet["pieceTypes"]["cut"] = dict(sheet["pieceTypes"]["icon"], workshop=["crop"])
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+
+    @classmethod
+    def sheet_steps(cls, piece, workshop, **fields):
+        """Sets the workshop of a piece type; a field given as None is removed."""
+        path = cls.root / "marca.json"
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        spec = sheet["pieceTypes"][piece]
+        spec.update(fields, workshop=workshop)
+        for name in [k for k, v in fields.items() if v is None]:
+            del spec[name]
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/sin", "portada/crop", "portada/entrega"):
+            cls.submit(key, count=2, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/derivado", profile="social", count=2, seed=500, mode="brand", piece="cut", subject=SUBJECT, prompt=None)
+
+    def states(self):
+        return self.js("[...document.querySelectorAll('.next-steps li')].map(l => l.dataset.step + ':' + l.dataset.state).join(' ')")
+
+    def primary(self):
+        return self.js("[...document.querySelectorAll('.next-steps .btn-primary')].map(b => b.dataset.go).join(' ')")
+
+    def focused(self):
+        return self.js("document.activeElement.dataset.go || document.activeElement.dataset.attempt || ''")
+
+    def choose_first(self):
+        self.js("document.querySelector(%s).dispatchEvent(new KeyboardEvent('keydown', {key: 'e', bubbles: true}))" % json.dumps(self.card(1)))
+        self.page.wait("document.querySelector('.next-steps li[data-step=choose][data-state=done]')")
+
+    def test_without_a_chosen_attempt_the_later_steps_are_disabled_with_their_reason(self):
+        self.order("portada/sin")
+        self.assertEqual(self.states(), "generate:done choose:current crop:blocked deliver:blocked")
+        self.assertEqual(self.primary(), "choose")
+        self.assertEqual(self.js("[...document.querySelectorAll('.next-steps [data-go]:disabled')].map(b => b.dataset.go).join(' ')"), "crop deliver")
+        self.assertIn("antes hay que elegir un intento", self.js("document.querySelector('.next-steps li[data-step=crop]').textContent"))
+        self.assertIn("✓", self.js("document.querySelector('.next-steps [data-go=generate]').textContent"))
+        # ←/→ move between the enabled steps, not between the cards of the gallery
+        self.js("document.querySelector('.next-steps [data-go=generate]').focus()")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.focused(), "choose")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.focused(), "choose")
+        self.page.key("ArrowLeft")
+        self.assertEqual(self.focused(), "generate")
+        self.click(".next-steps [data-go=choose]")
+        self.assertRegex(self.focused(), r"^\d+$")
+        self.no_problems()
+
+    def test_the_workshop_step_is_the_only_primary_and_crop_opens_the_editor(self):
+        self.order("portada/crop")
+        self.choose_first()
+        self.assertEqual(self.states(), "generate:done choose:done crop:current deliver:done")  # choosing delivers
+        self.assertEqual(self.primary(), "crop")
+        # with «deliver» also current, the workshop step wins wherever it stands in the list
+        self.assertEqual(self.js("import('/ui/js/components/next-step.js').then(m => m.mainStep("
+                                 "[{id: 'deliver', state: 'current'}, {id: 'crop', state: 'current'}]).id)"), "crop")
+        self.click(".next-steps [data-go=crop]")
+        self.page.wait("document.querySelector('dialog[open] .crop-stage, dialog[open] img')")
+        self.no_problems()
+
+    def test_the_deliver_step_delivers_the_chosen_attempt_again(self):
+        self.order("portada/entrega")
+        self.choose_first()
+        self.js("""import('/ui/js/api.js').then(async (m) => { window.__chosen = [];
+            const get = m.api.order, choose = m.api.choose;
+            m.api.order = async (...a) => { const o = await get(...a);
+                for (const s of o.steps) if (s.id === 'deliver') s.state = window.__chosen.length ? 'done' : 'current';
+                return o; };
+            m.api.choose = (...a) => { window.__chosen.push(a[3]); return choose(...a); };
+            return true; })""")
+        self.press(".gallery-bar", "⟳")
+        self.page.wait("document.querySelector('.next-steps li[data-step=deliver][data-state=current]')")
+        self.click(".next-steps [data-go=deliver]")
+        self.page.wait("window.__chosen.length === 1 && document.querySelector('.next-steps li[data-step=deliver][data-state=done]')")
+        self.assertEqual(self.js("window.__chosen"), [self.data("portada/entrega")["chosen"]])
+        self.click(".next-steps [data-go=deliver]")  # done: the focus goes to the delivered root
+        self.assertEqual(self.js("(document.activeElement.closest('[data-folder]') || {dataset: {}}).dataset.folder || ''"), "root")
+        self.no_problems()
+
+    def test_after_the_crop_the_derived_attempt_can_be_chosen(self):
+        self.ORDER_PROFILE = "social"
+        self.order("iconos/derivado")
+        self.choose_first()
+        self.click(".next-steps [data-go=crop]")
+        self.page.wait("document.querySelector('dialog[open] .crop-box:not([hidden])')")
+        self.press("dialog[open]", "Guardar como intento derivado")
+        self.page.wait("[...document.querySelectorAll('dialog[open] h2')].some(h => h.textContent.includes('Elegir el recorte'))")
+        self.press("dialog[open]", "Elegir el recorte")
+        self.page.wait("document.querySelector('dialog[open] .compare')")  # the same replace confirmation as a card
+        self.press("dialog[open]", "Sustituir")
+        self.page.wait("document.querySelector('.next-steps li[data-step=crop][data-state=done]')")
+        self.assertEqual(self.data("iconos/derivado")["chosen"], 3)
+        self.no_problems()
+
+    def test_matte_links_to_the_workshop_and_warns_without_chroma(self):
+        self.ORDER_PROFILE = "social"
+        self.order("iconos/halo")
+        self.choose_first()
+        self.assertEqual(self.primary(), "matte")
+        self.assertEqual(self.js("document.querySelector('.next-steps a[data-go=matte]').getAttribute('href')"),
+                         "#/p/%s/marca?src=social%%7Ciconos%%2Fhalo%%7C1&piece=icon&name=halo" % PROJECT)
+        self.assertIn("puede dejar halo", self.js("document.querySelector('.next-steps li[data-step=matte]').textContent"))
+        self.sheet_steps("icon", ["matte", "trace"], chroma="#00ff00")
+        self.press(".gallery-bar", "⟳")  # reloads the order and the sheet
+        self.page.wait("!document.querySelector('.next-steps [data-slot=halo]')")
+        self.no_problems()
+
+
+class WorkshopLinked(OrderPages):
+    """0.10.0 §2.7: the workshop opened from the strip of an order (`?src=&piece=&name=`). No real step is run: the
+    calls are captured in the page and the pieces are seeded on disk."""
+
+    SRC = "social%7Ciconos%2Fhalo%7C1"
+    GO = "[...document.querySelectorAll('#brand-shop .shop-action button')].find(b => b.textContent === %s)"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        NextStepStrip.sheet_steps.__func__(cls, "cover", ["crop"])
+        NextStepStrip.sheet_steps.__func__(cls, "icon", ["matte", "trace"], chroma="#00ff00")
+        path = cls.root / "marca.json"  # a `logo` type with the same steps: it still gets the whole workshop
+        sheet = json.loads(path.read_text(encoding="utf-8"))
+        sheet["pieceTypes"]["logo"] = sheet["pieceTypes"]["icon"]
+        sheet["pieceTypes"]["cover"] = dict(sheet["pieceTypes"]["cover"])
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("portada/otra", count=1, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/otro", profile="social", count=1, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+        cls.submit("iconos/halo", profile="social", count=2, seed=500, mode="brand", piece="icon", subject=SUBJECT, prompt=None)
+
+    def workshop(self, query):
+        self.open("/p/%s/marca?s=taller&%s" % (PROJECT, query), "document.querySelector('#brand-shop .shop-step')")
+
+    def linked(self, piece="icon"):
+        self.workshop("src=%s&piece=%s&name=halo" % (self.SRC, piece))
+        self.page.wait("document.querySelector('#brand-shop input[name=shop-attempt]:checked')")
+
+    def sections(self):
+        return self.js("[...document.querySelectorAll('#brand-shop .shop-step')].map(s => s.getAttribute('aria-labelledby').split('-')[1]).join(' ')")
+
+    def capture(self, method, answer):
+        self.js("""import('/ui/js/api.js').then(m => { window.__bodies = [];
+            m.api.%s = (project, body) => { window.__bodies.push(body); return Promise.resolve(%s); }; return true; })"""
+                % (method, json.dumps(answer)))
+
+    def run_step(self, label, n):
+        go = self.GO % json.dumps(label)
+        self.page.wait("!(%s).disabled" % go)
+        self.js("(%s).click(); true" % go)
+        self.page.wait("window.__bodies.length === %d" % n)
+        return self.js("window.__bodies[%d]" % (n - 1))
+
+    def test_a_piece_shows_only_its_steps_with_its_name_and_chroma(self):
+        self.linked()
+        self.assertEqual(self.sections(), "name source matte trace save")
+        self.assertEqual(self.js("[...document.querySelectorAll('#brand-shop .shop-n')].map(n => n.textContent).join('')"), "01234")
+        self.assertEqual(self.js("document.getElementById('shop-name').value"), "halo")
+        self.assertEqual(self.js("document.getElementById('shop-bg').value"), "#00ff00")
+        self.assertIsNone(self.js("document.getElementById('shop-wtext')"))
+        self.no_problems()
+
+    def test_logo_and_a_piece_without_workshop_steps_show_everything(self):
+        for piece in ("logo", "cover"):
+            self.linked(piece)
+            self.assertEqual(self.sections(), "name source matte trace word lock save", piece)
+        self.no_problems()
+
+    def test_the_matte_sends_the_link_and_the_background_that_can_be_cleared(self):
+        self.linked()
+        self.capture("brandMatte", {})
+        body = self.run_step("Quitar fondo", 1)
+        self.assertEqual(body["link"], {"profile": "social", "key": "iconos/halo", "attempt": 1, "piece": "icon"})
+        self.assertEqual(body["source"], {"profile": "social", "key": "iconos/halo", "attempt": 1})
+        self.assertEqual(body["background"], "#00ff00")
+        self.js("document.getElementById('shop-bg').value = ''")
+        self.assertEqual(self.run_step("Quitar fondo", 2)["background"], "")
+        self.no_problems()
+
+    def test_the_filtered_source_lists_only_orders_of_the_piece_and_links_each(self):
+        self.linked()
+        self.assertEqual(self.js("[...document.getElementById('shop-order').options].map(o => o.value).filter(Boolean).sort()"),
+                         ["iconos/halo", "iconos/otro"])
+        # the other profile only holds an order of another piece: nothing to pick there
+        self.js("(() => { const s = document.getElementById('shop-profile'); s.value = %s; s.dispatchEvent(new Event('change')); })()" % json.dumps(PROFILE))
+        self.page.wait("document.getElementById('shop-order').disabled && !document.getElementById('shop-order').textContent.includes('Cargando')")
+        self.js("(() => { const s = document.getElementById('shop-profile'); s.value = 'social'; s.dispatchEvent(new Event('change')); })()")
+        self.page.wait("document.getElementById('shop-order').options.length === 3")
+        self.js("(() => { const s = document.getElementById('shop-order'); s.value = 'iconos/otro'; s.dispatchEvent(new Event('change')); })()")
+        self.page.wait("document.querySelectorAll('#brand-shop input[name=shop-attempt]').length === 1")
+        self.click("#brand-shop input[name=shop-attempt]")
+        self.capture("brandMatte", {})
+        self.assertEqual(self.run_step("Quitar fondo", 1)["link"], {"profile": "social", "key": "iconos/otro", "attempt": 1, "piece": "icon"})
+        self.no_problems()
+
+    def test_a_draft_with_a_wordmark_shows_the_whole_workshop(self):
+        shop = paths.project_data_dir(PROJECT) / "brand" / "halo"
+        shop.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, shop, ignore_errors=True)
+        (shop / "halo-wordmark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path d="M0 0h2v2z"/></svg>')
+        self.linked()
+        self.page.wait("document.getElementById('shop-wtext')")
+        self.assertEqual(self.sections(), "name source matte trace word lock save")
+        self.assertEqual(self.js("[...document.querySelectorAll('#brand-shop .shop-n')].map(n => n.textContent).join('')"), "0123456")
+        self.no_problems()
+
+    def test_a_trace_only_piece_also_shows_the_matte(self):
+        path = self.root / "marca.json"
+        before = path.read_text(encoding="utf-8")
+        self.addCleanup(path.write_text, before, encoding="utf-8")
+        NextStepStrip.sheet_steps.__func__(type(self), "icon", ["trace"])
+        self.linked()
+        self.assertEqual(self.sections(), "name source matte trace save")
+        self.no_problems()
+
+    def test_without_a_piece_nothing_new_is_sent(self):
+        self.workshop("src=" + self.SRC)
+        self.page.wait("document.querySelector('#brand-shop input[name=shop-attempt]:checked')")
+        self.assertTrue(self.js("document.getElementById('shop-bg').closest('.field').hidden"))
+        self.capture("brandMatte", {})
+        body = self.run_step("Quitar fondo", 1)
+        self.assertNotIn("link", body)
+        self.assertNotIn("background", body)
+        self.no_problems()
+
+    def test_a_partial_save_needs_only_its_pieces_and_links_back_to_the_order(self):
+        shop = paths.project_data_dir(PROJECT) / "brand" / "halo"
+        shop.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, shop, ignore_errors=True)
+        (shop / "halo-emblema-alpha.png").write_bytes(png.rgba_bytes(2, 2, bytes([20, 90, 40, 255]) * 4))
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><path d="M0 0h2v2z"/></svg>'
+        for name in ("emblema.svg", "emblema-mono.svg"):
+            (shop / ("halo-" + name)).write_text(svg)
+        self.linked()
+        self.assertIn("3 de 3", self.js("document.querySelector('#brand-shop .btn-toggle').textContent"))
+        files = {k: "/x/halo-" + k for k in ("emblema-alpha.png", "emblema.svg", "emblema-mono.svg")}
+        self.capture("brandSave", {"out_dir": "/x", "files": files, "contact_size": None, "overwritten": []})
+        self.run_step("Guardar sistema", 1)
+        self.page.wait("document.querySelector('#brand-shop [data-slot=back]')")
+        self.assertEqual(self.js("document.querySelector('#brand-shop [data-slot=back]').getAttribute('href')"),
+                         "#/p/%s/o/social/iconos%%2Fhalo?a=1" % PROJECT)
+        self.assertIn("emblema-mono.svg", self.js("document.querySelector('#brand-shop [data-slot=saved]').textContent"))
+        self.assertEqual(self.js("document.querySelectorAll('#brand-shop img[src*=contactos]').length"), 0)
+        self.no_problems()
 
 
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
@@ -664,7 +931,7 @@ class CropScreen(OrderPages):
         self.assertEqual(b[3], y1 + 10)
         self.assertEqual(self.js("document.querySelector('.crop-preview').width > 0"), True)
         self.press("dialog.crop", "Guardar como intento derivado")
-        self.page.wait("!document.querySelector('dialog.crop')")
+        self.page.wait("!document.querySelector('dialog.crop')", timeout=60)  # saving writes an image; slow under load
         derived = [a for a in self.data(key)["attempts"] if a.get("derivedFrom")]
         self.assertEqual(len(derived), 1)
         self.assertEqual(derived[0]["derivedFrom"]["box"], b)
@@ -1045,13 +1312,13 @@ class BrandSheetScreen(UiBase):
         self.assertEqual(self.js("document.querySelectorAll('[data-card=pieces] tbody tr').length"), 2)
         self.assertEqual(self.js("document.querySelectorAll('[data-card=pieces] [data-slot=new-order]').length"), 2)
         self.js("document.getElementById('sub-hoja').focus(); true")
-        for expected in ("probar", "check", "troubleshooting", "taller", "hoja"):
+        for expected in ("probar", "check", "troubleshooting", "taller", "recursos", "hoja"):
             self.page.key("ArrowRight")
             self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === %s" % json.dumps(expected))
             self.assertIn("s=" + expected, self.js("location.hash"))
             self.assertEqual(self.js("document.activeElement.dataset.sub"), expected)
         self.page.key("ArrowLeft")
-        self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === 'taller'")
+        self.page.wait("document.querySelector('[role=tab][aria-selected=true]').dataset.sub === 'recursos'")
         self.assertTrue(self.js("document.querySelector('#subpanel-hoja').hidden"))
         self.assertTrue(self.js("document.querySelector('#brand-shop') !== null"))
         self.no_problems()
@@ -1902,6 +2169,116 @@ class BrandScores(OrderPages):
 
 
 @unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class FreeScores(OrderPages):
+    """0.10.0 step 4: informative grade of free work in a project with sheet, and grades of a previous sheet."""
+
+    KEY = "libre/s1"
+    TRAITS = [{"id": "palette", "value": 0.91, "weight": 3, "score": 9.1}]
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        cls.submit(cls.KEY, count=3, seed=900)
+
+    def setUp(self):
+        super().setUp()
+        for attempt, value in ((1, 4.2), (2, 8.1), (3, 6.4)):
+            score = {"value": value, "traits": self.TRAITS, "unmeasured": []}
+            if attempt == 3:
+                score["sheetVersion"] = "another-sheet"
+            orders.set_score(PROJECT, self.KEY, PROFILE, attempt, score)
+
+    def chip(self, n):
+        return "document.querySelector(\'%s [data-slot=score-chip]\')" % self.card(n).replace("'", '"')
+
+    def open_free(self):
+        self.open(order_route(self.KEY), "%s && document.querySelector('[data-action=regrade]')" % self.chip(1))
+
+    def test_a_free_grade_is_informative_in_the_card_the_order_and_compare(self):
+        self.open_free()
+        ids = self.js("[...document.querySelectorAll('.gallery .attempt[data-kind=attempt]')].map(c => c.dataset.attempt)")
+        self.assertEqual(ids, ["2", "3", "1"])
+        self.assertEqual(self.js(self.chip(2) + ".textContent"), "8,1 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".textContent"), "4,2 / 10 · informativa")
+        self.assertEqual(self.js(self.chip(1) + ".className"), "chip")
+        self.press(self.card(2), "Comparar")
+        self.press(self.card(1), "Comparar")
+        self.page.wait("document.querySelectorAll('section.compare [data-slot=score-chip]').length === 2")
+        self.assertEqual(self.js("[...document.querySelectorAll('section.compare [data-slot=score-chip]')].map(c => c.dataset.level)"),
+                         ["info", "info"])
+        self.no_problems()
+
+    def test_an_attempt_without_mode_stays_informative_in_a_brand_order(self):
+        def mode(value):
+            orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.update(mode=value))
+
+        def old_attempts(order):
+            for attempt in order["attempts"]:
+                attempt.pop("mode", None)
+
+        before = orders._modify(PROJECT, self.KEY, PROFILE, lambda order: order.get("mode"))
+        self.addCleanup(mode, before)
+        mode("brand")
+        orders._modify(PROJECT, self.KEY, PROFILE, old_attempts)
+        self.open_free()
+        self.assertEqual(self.js(self.chip(2) + ".dataset.level"), "info")
+        self.no_problems()
+
+    def test_stale_grades_of_the_order_say_busy_then_failures_then_are_recalculated(self):
+        self.open_free()
+        notice = "document.querySelector('[data-slot=regrade]')"
+        self.assertIn("La marca ha cambiado, ¿recalcular las notas?", self.js(notice + ".textContent"))
+        with mock.patch.object(server, "HEAVY_WAIT_S", 0):
+            server._HEAVY.acquire()
+            try:
+                self.click("[data-action=regrade]")
+                self.page.wait("document.querySelector('[data-slot=regrade-problem]')")
+            finally:
+                server._HEAVY.release()
+        self.assertIn("otra tarea pesada", self.js(notice + ".textContent"))
+        with mock.patch.object(orders, "regrade", side_effect=GimgError("grade.no_score", attempt=3)):
+            self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+            self.click("[data-action=regrade]")
+            self.page.wait("document.querySelector('[data-slot=regrade-failed]')")
+        self.assertIn("libre/s1 @ og · q3:", self.js(notice + ".textContent"))
+        self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.assertIsNone(self.js("document.querySelector('[data-slot=regrade-failed]')"))
+        self.page.pump(0.3)
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_stale_grades_are_offered_in_the_orders_of_the_project(self):
+        self.open("/p/%s/pedidos" % PROJECT, "document.querySelector('[data-action=regrade]')")
+        self.click("[data-action=regrade]")
+        self.page.wait("!document.querySelector('[data-action=regrade]')")
+        self.assertEqual(self.api("GET", "/api/projects/%s/scores" % PROJECT), {"stale": []})
+        self.no_problems()
+
+    def test_a_card_calculates_its_grade_and_without_sheet_nothing_offers_it(self):
+        self.open_free()
+        self.click("%s [data-action=score]" % self.card(3))
+        self.page.wait("%s.dataset.level === 'info'" % self.chip(3))
+        self.page.wait("!document.querySelector('[data-action=score], [data-action=regrade]')")
+        config = self.root / "galivelop-images.json"
+        before = config.read_text(encoding="utf-8")
+        self.addCleanup(config.write_text, before, encoding="utf-8")
+        cfg = json.loads(before)
+        cfg["brand"].pop("sheet")
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+        orders.set_score(PROJECT, self.KEY, PROFILE, 3, {"value": 6.4, "traits": [], "sheetVersion": "another-sheet"})
+        self.page.goto("about:blank")
+        self.open(order_route(self.KEY), self.chip(1))
+        self.assertIsNone(self.js("document.querySelector('[data-action=score], [data-action=regrade]')"))
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
 class BrandDiscards(OrderPages):
     """0.9.0 paso 5b: los descartes recuperables, el descarte propuesto y el interruptor del descarte automático."""
 
@@ -2002,7 +2379,7 @@ class BrandDiscards(OrderPages):
         self.js(card + ".focus(); true")
         self.page.key("u")
         self.back_in_the_gallery(1)
-        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "1")
+        self.page.wait("document.activeElement.dataset.attempt === '1'")  # focus moves after reload() resolves
         self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
         self.no_problems()
 
@@ -2046,6 +2423,688 @@ class BrandDiscards(OrderPages):
         self.assertFalse(self.js(self.SWITCH + ".checked"))
         self.assertIn("no está calibrada", self.js(self.WHY + ".textContent"))
         self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryList(OrderPages):
+    """0.10.0 §2.8: the delivery column and the two filters of the orders list of a project with a brand sheet."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/l1", "portada/l2", "portada/l3"):
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+        from gimg import delivery, failures
+        config = cls.root / "galivelop-images.json"
+        cfg = json.loads(config.read_text(encoding="utf-8"))
+        cfg["brand"].update(gradeCalibrated=True, failureLimit=1)
+        config.write_text(json.dumps(cfg), encoding="utf-8")
+
+        def ids(key):
+            return [a["id"] for a in orders.get(PROJECT, key, PROFILE)["attempts"]]
+        delivery.choose(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[0])
+        delivery.approve(PROJECT, "portada/l1", PROFILE, ids("portada/l1")[1])
+        orders.set_score(PROJECT, "portada/l2", PROFILE, ids("portada/l2")[0], {"value": 8.5, "traits": [], "unmeasured": []})
+        delivery.sync(PROJECT, "portada/l2", PROFILE)
+        score = {"value": 2.0, "traits": [], "unmeasured": []}
+        orders.set_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score)
+        if not failures.fail_on_score(PROJECT, "portada/l3", PROFILE, ids("portada/l3")[0], score):
+            raise AssertionError("the grade did not count as a failure")
+
+    def keys(self, state, expected):
+        self.js("(() => { const s = document.getElementById('f-state'); s.value = '%s'; "
+                "s.dispatchEvent(new Event('change')); })()" % state)
+        self.page.wait("[...document.querySelectorAll('.order-row .key')].map(k => k.textContent).join() === '%s'" % expected)
+
+    def test_rows_say_their_delivery_and_filter_by_judgement_and_troubleshooting(self):
+        self.open("/p/tarkor/pedidos", "document.querySelectorAll('.order-row').length === 3")
+        cells = self.js("[...document.querySelectorAll('.order-row')].map(r => r.querySelector('.key').textContent + '=' + "
+                        "r.querySelector('[data-col=delivery]').textContent).sort()")
+        self.assertEqual(cells, ["portada/l1=entregada · 1 aprobada", "portada/l2=sin entregar · 1 pendiente",
+                                 "portada/l3=sin entregar"])
+        self.keys("judge", "portada/l2")
+        self.keys("blocked", "portada/l3")
+        self.no_problems()
+
+
+@unittest.skipUnless(TOOLS, "ffmpeg and rsvg-convert are needed to compose")
+class DeliveryScreen(OrderPages):
+    """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
+
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7")
+    DIALOG = "document.querySelector('dialog.confirm[open]')"
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def prepare(cls):
+        for key in cls.KEYS:
+            cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+
+    def ids(self, key):
+        return sorted(a["id"] for a in self.data(key)["attempts"])
+
+    def folder_count(self, folder):
+        return self.js("document.querySelector('.delivery [data-folder=%s] .n').textContent" % folder)
+
+    def waits_count(self, folder, n):
+        self.page.wait("document.querySelector('.delivery [data-folder=%s] .n').textContent === '%d'" % (folder, n))
+
+    def choose(self, n):
+        self.press(self.card(n), "Elegir")
+
+    def root_file(self, key):
+        """Where `choose` puts the chosen file of `key`, before anything is delivered."""
+        base = self.data(key)["delivery"]["paths"]["root"]
+        template = json.loads((self.root / "galivelop-images.json").read_text())["delivery"]["template"]
+        return self.root / base / template.replace("{key}", key).replace("{profile}", PROFILE)
+
+    def test_the_card_counts_the_folders_and_shows_the_leeme(self):
+        key = "portada/e1"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.assertEqual([self.folder_count(f) for f in ("root", "approved", "pending", "discards")], ["0"] * 4)
+        self.choose(one)
+        self.waits_count("root", 1)
+        paths_ = self.js("[...document.querySelectorAll('.delivery code.path')].map(c => c.textContent)")
+        self.assertEqual(paths_[0], self.data(key)["delivery"]["root"])
+        self.assertTrue(paths_[1].endswith("aprobadas"), paths_)
+        self.assertEqual(self.js("document.querySelectorAll('.delivery [data-slot=copy]').length"), 4)
+        self.click(".delivery [data-slot=readme]")
+        self.page.wait("document.querySelector('dialog.readme[open] pre')")
+        self.assertIn("q%d" % one, self.js("document.querySelector('dialog.readme pre').textContent"))
+        self.no_problems()
+
+    def test_replacing_the_delivered_one_asks_with_both_images(self):
+        key = "portada/e2"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.assertEqual(self.js(self.DIALOG + ".querySelectorAll('.pair img').length"), 2)
+        self.assertIn("q%d pasa a aprobadas/, q%d pasa a la raíz" % (one, two), self.js(self.DIALOG + ".textContent"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")
+        self.js("document.activeElement.click()")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Sustituir")
+        self.waits_count("approved", 1)
+        self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_replacing_asks_even_if_the_card_has_no_root_file(self):
+        key = "portada/e6"
+        self.order(key)
+        one, two = self.ids(key)
+        self.choose(one)
+        self.waits_count("root", 1)
+        (self.root / self.data(key)["delivery"]["root"]).unlink()
+        self.open("/")
+        self.order(key)
+        self.waits_count("root", 0)
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.no_problems()
+
+    def test_approving_without_choosing_leaves_the_root_alone(self):
+        key = "portada/e3"
+        self.order(key)
+        one = self.ids(key)[0]
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(self.folder_count("root"), "0")
+        self.page.wait("document.querySelector(\"%s [data-slot=approved]\")" % self.card(one))
+        self.assertTrue(self.js("!document.querySelector(\"%s [data-action=approve]\")" % self.card(one)))
+        self.no_problems()
+
+    def test_a_foreign_file_blocks_until_confirmed(self):
+        key = "portada/e4"
+        self.order(key)
+        one = self.ids(key)[0]
+        target = self.root_file(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.assertIn(target.name, self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertIsNone(self.data(key)["chosen"])
+        self.assertEqual(target.read_bytes(), b"mine")
+        self.choose(one)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Guardar copia y seguir")
+        self.waits_count("root", 1)
+        self.assertEqual(self.data(key)["chosen"], one)
+        self.assertNotEqual(target.read_bytes(), b"mine")
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_delivering_from_resources_asks_before_replacing_a_foreign_file(self):
+        from gimg import orders
+        key = "portada/e7"
+        self.order(key)
+        one = self.ids(key)[0]
+        target = self.root_file(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"mine")
+        self.addCleanup(target.unlink, missing_ok=True)  # the folder is shared by every order of the class
+        orders._modify(PROJECT, key, PROFILE, lambda o: o.update(chosen=one))  # chosen, never delivered
+        card = '[data-resource="chosen:%s:%s"]' % (PROFILE, key)
+        self.open("/p/%s/marca?s=recursos" % PROJECT, q(card + " [data-act=deliver]"))
+        self.click(card + " [data-act=deliver]")
+        self.page.wait(self.DIALOG)
+        self.assertIn(target.name, self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Guardar copia y seguir")
+        self.page.wait("!" + q(card))
+        self.assertNotEqual(target.read_bytes(), b"mine")
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_delivery_errors_stay_on_the_card_with_the_path(self):
+        key = "portada/e5"
+        self.order(key)
+        one, two = self.ids(key)
+        self.press(self.card(one), "Aprobar sin elegir")
+        self.waits_count("approved", 1)
+        readme = self.root / self.data(key)["delivery"]["paths"]["root"] / "LEEME.md"
+        self.addCleanup(readme.unlink, missing_ok=True)  # the folder is shared by every order of the class
+        readme.write_text("edited by hand", encoding="utf-8")
+        self.press(self.card(two), "No")
+        self.page.wait("document.querySelector('dialog.reason[open]')")
+        self.press("dialog.reason[open]", "Sin motivo")
+        self.page.wait("document.querySelector('.delivery [data-slot=delivery-problem]')")
+        text = self.js("document.querySelector('.delivery [data-slot=delivery-problem]').textContent")
+        self.assertIn("delivery.foreign_file", text)
+        self.assertIn(self.data(key)["delivery"]["paths"]["root"], text)
+        self.assertEqual(self.data(key)["attempts"][1]["state"], "discarded")
+        self.no_problems()
+
+
+CHILD_SHEET = {"schemaVersion": 1, "name": "tarkor", "extends": "base", "closing": "Child closing."}
+
+
+def q(selector):
+    return "document.querySelector(%s)" % json.dumps(selector)
+
+
+def tiny_png():
+    """A valid 1×1 white PNG."""
+    import struct
+    import zlib
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"\x00\xff\xff\xff")) + chunk(b"IEND", b""))
+
+
+class BrandResources(UiBase):
+    """0.10.0 step 6c (§2.11): the «Recursos» subtab. `tarkor` inherits from `base` (the portal sheet), whose only
+    reference is `refs/q311.png` in the root of `base`."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.base = cls.tmp / "base"
+        shutil.copytree(cls.root, cls.base)
+        cfg_path = cls.base / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["name"] = "base"
+        cfg_path.write_text(json.dumps(cfg))
+        cls.sheet = cls.root / "marca.json"
+        for path in (cls.base / "refs" / "q311.png", cls.root / "marca" / "ref.png"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(tiny_png())
+
+    @classmethod
+    def prepare(cls):
+        run_cli("project", "add", str(cls.base))
+
+    INHERITED = '[data-resource="base:refs/q311.png"]'
+    MINE = '[data-resource="marca/ref.png"]'
+    GONE = '[data-resource="marca/gone.png"]'
+
+    def setUp(self):
+        from gimg import sheetedit
+        self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
+        shutil.rmtree(sheetedit._history_dir(PROJECT), ignore_errors=True)
+        super().setUp()
+
+    def own(self):
+        return json.loads(self.sheet.read_text(encoding="utf-8"))
+
+    def text(self, selector):
+        return self.js(q(selector) + ".textContent")
+
+    def open_resources(self, wait):
+        self.open("/p/%s/marca?s=recursos" % PROJECT, q(wait))
+
+    def add(self, path):
+        self.js("(() => { const el = document.getElementById('resources-path'); el.focus(); el.value = %s; return true; })()"
+                % json.dumps(path))
+        self.click("[data-resources=add] button[type=submit]")
+
+    def confirm_open(self):
+        self.page.wait(q("dialog.confirm[open]"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")  # the safe answer has the focus
+
+    def test_adding_by_path_leaves_the_inherited_list_and_it_can_go_back(self):
+        self.open_resources(self.INHERITED)
+        self.assertEqual(self.text(self.INHERITED + " [data-chip=reference]"), "referencia de base")
+        self.assertIn("from=base", self.js(q(self.INHERITED + " img") + ".src"))
+        self.page.wait(q(self.INHERITED + " img") + ".naturalWidth === 1")  # served from the root of the parent
+        self.assertIn("«base» (1)", self.text("[data-resources=inherited]"))
+        self.assertFalse(self.js("!!" + q(self.INHERITED + " [data-act=use]")))  # it is not a file of this project
+        self.assertFalse(self.js("!!" + q("[data-act=inherit]")))
+        self.add("marca/ref.png")
+        self.confirm_open()
+        self.assertIn("«base» que deja de usar: 1", self.text("dialog [data-resources=leaves]"))  # Q-47
+        self.assertIn("marca/ref.png", self.text('dialog [data-change="acceptance.references"]'))
+        self.assertEqual(self.own(), CHILD_SHEET)  # the dry run wrote nothing
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q(self.MINE + " [data-act=remove]"))
+        self.assertEqual(self.own()["acceptance"]["references"], ["marca/ref.png"])
+        self.assertFalse(self.js("!!" + q(self.INHERITED)))  # the own list replaces the inherited one
+        self.assertEqual(self.text(self.MINE + " [data-chip=reference]"), "es referencia")
+        self.assertEqual(self.js("document.activeElement.closest('[data-resource]').dataset.resource"), "marca/ref.png")
+        self.assertEqual(self.js("document.getElementById('resources-path').value"), "")
+        self.js(q("[data-act=inherit]") + ".focus(); true")
+        self.click("[data-act=inherit]")
+        self.confirm_open()
+        self.assertFalse(self.js("!!" + q("dialog [data-resources=leaves]")))
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q(self.INHERITED))
+        self.assertNotIn("references", self.own().get("acceptance", {}))
+        self.assertTrue(self.js("document.activeElement.id === 'resources-path'"))  # its button is gone: the field
+        self.no_problems()
+
+    def edit_closing(self, text):
+        """From «Recursos» (already built), opens the registers card of «Hoja» and types a closing."""
+        self.click("#sub-hoja")
+        self.page.wait(q("[data-edit=registers]"))
+        self.click("[data-edit=registers]")
+        self.page.wait(q("form[data-editing=registers]"))
+        self.js("%s.value = %s; true" % (q('[data-field="closing"] textarea'), json.dumps(text)))
+
+    def test_saving_in_the_sheet_leaves_the_references_usable(self):
+        self.open_resources(self.INHERITED)
+        self.add("marca/nope.png")  # what is typed by path survives the refresh
+        self.page.wait("!" + q("#resources-path-error") + ".hidden")
+        self.edit_closing("Edited in the browser.")
+        self.click("[data-sheet=save]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]"))
+        self.click("#sub-recursos")
+        self.page.wait(q(self.INHERITED))
+        self.assertEqual(self.js("document.getElementById('resources-path').value"), "marca/nope.png")
+        self.add("marca/ref.png")
+        self.page.wait(q("dialog.confirm[open]") + " || " + q("[data-resources=changed]"))
+        self.assertFalse(self.js("!!" + q("[data-resources=changed]")))
+
+    def test_a_reference_change_asks_before_losing_what_is_typed_in_the_sheet(self):
+        self.open_resources(self.INHERITED)
+        self.edit_closing("Not saved yet.")
+        self.click("#sub-recursos")
+        self.add("marca/ref.png")
+        self.confirm_open()
+        self.assertTrue(self.js("!!" + q("dialog [data-resources=unsaved]")))
+        self.click("dialog.confirm .btn:not(.btn-primary)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.click("#sub-hoja")
+        self.assertEqual(self.js(q('[data-field="closing"] textarea') + ".value"), "Not saved yet.")
+
+    def test_a_path_that_is_not_there_or_leaves_the_root_says_why_next_to_the_field(self):
+        self.open_resources(self.INHERITED)
+        self.add("")
+        self.page.wait("!" + q("#resources-path-error") + ".hidden")
+        self.assertEqual(self.text("#resources-path-error"), "Escribe la ruta del archivo.")
+        self.add("marca/nope.png")
+        self.page.wait(q("#resources-path-error") + ".textContent.includes('marca/nope.png')")  # the API names the path
+        self.assertEqual(self.js("document.activeElement.id"), "resources-path")
+        self.add("../fuera.png")
+        self.page.wait("(() => { const p = %s; return !p.hidden && p.textContent && !p.textContent.includes('nope'); })()"
+                       % q("#resources-path-error"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), CHILD_SHEET)
+
+    def test_a_reference_that_no_longer_exists_is_marked_and_removed_and_esc_gives_the_focus_back(self):
+        self.sheet.write_text(json.dumps(dict(CHILD_SHEET, acceptance={"references": ["marca/ref.png", "marca/gone.png"]})),
+                              encoding="utf-8")
+        self.open_resources(self.GONE)
+        self.assertTrue(self.js(q(self.GONE) + ".classList.contains('is-missing')"))
+        self.assertFalse(self.js("!!" + q(self.GONE + " img")))
+        self.assertIn("ya no existe", self.text(self.GONE))
+        self.assertEqual(self.js("document.querySelectorAll('[data-resource]').length"), 2)
+        self.click("[data-filter=delivered]")
+        self.page.wait(q("[data-resources=empty-filter]"))
+        self.assertEqual(self.js("document.activeElement.dataset.filter"), "delivered")
+        self.assertEqual(self.js("document.activeElement.getAttribute('aria-pressed')"), "true")
+        self.click("[data-filter=reference]")
+        self.page.wait("document.querySelectorAll('[data-resource]').length === 2")
+        self.click(self.GONE + " [data-act=remove]")
+        self.confirm_open()
+        self.assertFalse(self.js("!!" + q("dialog [data-resources=leaves]")))  # the list is already its own
+        self.page.key("Escape")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "remove")
+        self.assertEqual(self.js("document.activeElement.closest('[data-resource]').dataset.resource"), "marca/gone.png")
+        self.assertEqual(len(self.own()["acceptance"]["references"]), 2)
+        self.click(self.GONE + " [data-act=remove]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q(self.MINE) + " && !" + q(self.GONE))
+        self.assertEqual(self.own()["acceptance"]["references"], ["marca/ref.png"])
+        self.assertEqual(self.js("document.activeElement.id"), "resources-path")
+
+
+class BrandSheetEdit(UiBase):
+    """0.10.0 step 6c (§2.12): the cards of the sheet are edited from the UI. `tarkor` inherits from `base` (the portal
+    sheet) and only has its own closing."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.base = cls.tmp / "base"
+        shutil.copytree(cls.root, cls.base)
+        cfg_path = cls.base / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["name"] = "base"
+        cfg_path.write_text(json.dumps(cfg))
+        cls.sheet = cls.root / "marca.json"
+        cls.parent_text = (cls.base / "marca.json").read_text(encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        run_cli("project", "add", str(cls.base))
+
+    def setUp(self):
+        from gimg import sheetedit
+        self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
+        (self.base / "marca.json").write_text(self.parent_text, encoding="utf-8")
+        for name in (PROJECT, "base"):
+            shutil.rmtree(sheetedit._history_dir(name), ignore_errors=True)
+        super().setUp()
+
+    def own(self, root=None):
+        return json.loads(((root or self.root) / "marca.json").read_text(encoding="utf-8"))
+
+    def edit(self, card, project=PROJECT):
+        self.open("/p/%s/marca" % project, q("[data-edit=%s]" % card))
+        self.click("[data-edit=%s]" % card)
+        self.page.wait(q("form[data-editing=%s]" % card))
+
+    def fill(self, field, value, control="input, textarea"):
+        self.js("""(() => { const el = %s.querySelector(%s); el.focus(); el.value = %s;
+            el.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"""
+                % (q('[data-field="%s"]' % field), json.dumps(control), json.dumps(value)))
+
+    def save(self):
+        self.click("[data-sheet=save]")
+
+    def confirm_open(self):
+        self.page.wait(q("dialog.confirm[open]"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")  # the safe answer has the focus
+
+    def text(self, selector):
+        return self.js(q(selector) + ".textContent")
+
+    def focused_field(self):
+        return self.js("document.activeElement.closest('[data-field]').dataset.field")
+
+    def test_a_colour_is_confirmed_before_and_after_saved_as_own_and_undone(self):
+        self.edit("palette")
+        self.assertEqual(self.focused_field(), "palette.paper.$value")
+        self.assertFalse(self.js("!!" + q("[data-revert]")))  # nothing own in the palette: nothing to go back to
+        self.fill("palette.paper.$value", "#fafafa")
+        self.save()
+        self.confirm_open()
+        change = self.text('dialog [data-change="palette.paper.$value"]')
+        self.assertIn("(sin valor propio)", change)
+        self.assertIn("#fafafa", change)
+        self.assertIn("tarkor: marca.json", self.text("dialog [data-plan=files]"))
+        self.assertIn("gimg brand md --write", self.text("dialog [data-plan=no-markdown]"))
+        self.assertIn("desactualizadas en: tarkor", self.text("dialog [data-plan=stale]"))
+        self.assertFalse(self.js("!!" + q("dialog [data-plan=children]")))  # nobody inherits from tarkor
+        self.assertEqual(self.own(), CHILD_SHEET)  # the dry run wrote nothing
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-role=paper] code") + ".textContent === '#fafafa'")
+        self.assertEqual(self.own()["palette"]["paper"]["$value"], "#fafafa")
+        self.assertEqual(self.js(q("[data-role=paper] [data-origin]") + ".dataset.origin"), "own")
+        self.assertEqual(self.js(q("[data-role=ink] [data-origin]") + ".dataset.origin"), "inherited")
+        self.assertRegex(self.text("[data-sheet=undo-date]"), r"Último guardado: .*\d")
+        self.click("[data-sheet=undo]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q("[data-role=paper] code") + ".textContent === '#fbfcfd' && !" + q("[data-sheet=undo]"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.no_problems()
+
+    def test_a_server_error_shows_next_to_its_field_and_esc_cancels_the_card(self):
+        self.edit("palette")
+        self.fill("palette.paper.$value", "#12")
+        self.save()
+        error = '[data-error="palette.paper.$value"]'
+        self.page.wait("!%s.hidden" % q(error))
+        self.assertIn("/palette/paper/$value", self.text(error))  # the server's own message, with its path
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.js("document.activeElement.getAttribute('aria-invalid')"), "true")
+        self.assertEqual(self.focused_field(), "palette.paper.$value")
+        self.assertTrue(self.js(q('[data-error="palette.ink.$value"]') + ".hidden"))
+        self.page.key("Escape")
+        self.page.wait("!" + q("form[data-editing]"))
+        self.assertEqual(self.js("document.activeElement.dataset.edit"), "palette")
+        self.assertFalse(self.js(q("[data-card=palette] .sheet-card-body") + ".hidden"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+
+    def test_back_to_inherited_only_where_the_value_is_own(self):
+        self.edit("registers")
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-revert]')].map(b => b.dataset.revert).join()"), "closing")
+        marks = self.js("[...document.querySelectorAll('.sheet-unit')].map(u => u.dataset.unit + ':' + u.querySelector('[data-origin]').dataset.origin).join()")
+        self.assertEqual(marks, "registers.engraved:inherited,registers.line:inherited,closing:own")
+        self.click("[data-revert=closing]")
+        self.assertTrue(self.js(q("[data-unit=closing] fieldset") + ".disabled"))
+        self.assertEqual(self.js(q("[data-revert=closing]") + ".getAttribute('aria-pressed')"), "true")
+        self.save()
+        self.confirm_open()
+        change = self.text("dialog [data-change=closing]")
+        self.assertIn("Child closing.", change)
+        self.assertIn("(vuelve al heredado)", change)
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-card=registers]") + ".textContent.includes('Child closing.')")
+        self.assertNotIn("closing", self.own())
+        self.assertIn("No photographic rendering", self.text("[data-card=registers]"))  # the parent's closing again
+
+    def test_the_parent_exceptions_are_not_edited_nor_copied_into_the_child(self):
+        self.edit("vetoes")
+        rows = "document.querySelectorAll('[data-exception=row]').length"
+        self.assertEqual(self.js(rows), 0)
+        self.assertIn("Las excepciones heredadas", self.text('[data-unit="vetoes.exceptions"]'))
+        self.click("[data-add=exception]")
+        self.js("""(() => { const [term, pieces] = document.querySelectorAll('[data-exception=row] input');
+            term.value = 'boat'; pieces.value = 'cover'; return true; })()""")
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]"))
+        self.assertEqual(self.own()["vetoes"]["exceptions"], [{"term": "boat", "pieces": ["cover"]}])
+        self.click("[data-edit=vetoes]")
+        self.assertEqual(self.js(rows), 1)  # only the child's own one
+        self.no_problems()
+
+    def test_an_inherited_value_cannot_be_emptied_and_an_own_one_returns_to_it(self):
+        self.edit("palette")
+        field = "palette.paper.promptName"
+        self.fill(field, "")
+        self.save()
+        self.page.wait("!%s.hidden" % q('[data-error="%s"]' % field))
+        self.assertIn("no se puede vaciar", self.text('[data-error="%s"]' % field))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.sheet.write_text(json.dumps(dict(CHILD_SHEET, vetoes={"fillPhrase": "own phrase"})), encoding="utf-8")
+        self.edit("vetoes")
+        self.fill("vetoes.fillPhrase", "")
+        self.save()
+        self.confirm_open()
+        self.assertIn("(vuelve al heredado)", self.text('dialog [data-change="vetoes.fillPhrase"]'))
+
+    def test_only_one_card_is_edited_and_typed_changes_are_not_lost_silently(self):
+        self.edit("palette")
+        self.fill("palette.paper.$value", "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn:not(.btn-danger)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertFalse(self.js("!!" + q("form[data-editing=registers]")))
+        self.assertEqual(self.js(q('[data-field="palette.paper.$value"] input') + ".value"), "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q("form[data-editing=registers]"))
+        self.assertEqual(self.js("document.querySelectorAll('form[data-editing]').length"), 1)
+        self.click("[data-edit=palette]")  # nothing typed in registers: no question
+        self.page.wait(q("form[data-editing=palette]") + " && !" + q("form[data-editing=registers]"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+
+    def test_a_sheet_changed_on_disk_is_not_saved_and_offers_to_reload(self):
+        self.edit("registers")
+        self.fill("closing", "Edited in the browser.")
+        by_hand = dict(CHILD_SHEET, closing="Edited by hand.")
+        self.sheet.write_text(json.dumps(by_hand), encoding="utf-8")
+        self.save()
+        self.page.wait(q("[data-sheet=changed]"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), by_hand)
+        self.click("[data-sheet=reload]")
+        self.page.wait("!%s && %s.textContent.includes('Edited by hand.')" % (q("form[data-editing]"), q("[data-card=registers]")))
+        self.assertEqual(self.own(), by_hand)
+
+    def test_a_parent_lists_who_inherits_and_cancel_writes_nothing(self):
+        self.edit("vetoes", "base")
+        self.assertFalse(self.js("!!" + q("form [data-origin]")))  # no parent: no own/inherited marks
+        self.fill("vetoes.colorWords", "teal", "input")
+        self.click('[data-field="vetoes.colorWords"] [data-add=item]')
+        self.click('[data-field="vetoes.colorWords"] [data-item=white] button')
+        self.save()
+        self.confirm_open()
+        self.assertIn('["golden","red","teal"]', self.text('dialog [data-change="vetoes.colorWords"]'))
+        kids = self.text("dialog [data-plan=children]")
+        self.assertIn("tarkor", kids)
+        self.assertIn("directo", kids)
+        self.assertIn("desactualizadas en: base, tarkor", self.text("dialog [data-plan=stale]"))
+        self.click("dialog.confirm .btn:not(.btn-primary)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual((self.base / "marca.json").read_text(encoding="utf-8"), self.parent_text)
+        self.assertTrue(self.js("!!" + q("form[data-editing=vetoes]")))  # still editing, nothing lost
+        self.assertEqual(self.js("document.activeElement.dataset.sheet"), "save")
+
+    def test_prompt_words_are_edited_on_the_identity_card(self):
+        self.edit("identity")
+        self.fill("promptWords", "90", "input")
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-sheet=words]") + ".textContent.includes('de 90 a 200')")
+        self.assertEqual(self.own()["promptWords"], {"min": 90, "max": 200})
+        self.assertEqual(self.js(q("[data-sheet=words] [data-origin]") + ".dataset.origin"), "own")
+        self.assertEqual(self.js("document.activeElement.dataset.sheet"), "done")
+        self.no_problems()
+
+    def send(self):
+        """Save, check the confirmation and accept it."""
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+
+    def test_a_piece_type_is_edited_within_its_range_and_goes_back_to_inherited(self):
+        self.edit("pieces")
+        count = '[data-field="pieceTypes.icon.count"]'
+        self.assertEqual(self.js("(el => el.min + '-' + el.max)(%s)" % q(count + " input")), "1-50")  # the schema range
+        self.assertIn("(1–50)", self.text(count + " label"))
+        self.assertEqual(self.js(q('[data-unit="pieceTypes.icon"] [data-origin]') + ".dataset.origin"), "inherited")
+        self.assertFalse(self.js("!!" + q("[data-revert]")))  # no own piece type: nothing to go back to
+        self.fill("pieceTypes.icon.count", "99", "input")
+        self.save()
+        error = '[data-error="pieceTypes.icon.count"]'
+        self.page.wait("!%s.hidden" % q(error))
+        self.assertIn("/pieceTypes/icon/count", self.text(error))  # the server's message, next to its field
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.focused_field(), "pieceTypes.icon.count")
+        self.assertEqual(self.own(), CHILD_SHEET)
+        refused = self.browser.take_problems()  # the refused dry run is the only thing the console may hold so far
+        self.assertEqual([p for p in refused if not SHEET_REFUSED.match(p)], [])
+        self.fill("pieceTypes.icon.count", "7", "input")
+        self.save()
+        self.confirm_open()
+        self.assertIn("7", self.text('dialog [data-change="pieceTypes.icon.count"]'))
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-piece=icon]") + ".cells[5].textContent === '7'")
+        own = self.own()["pieceTypes"]["icon"]
+        self.assertEqual((own["count"], sorted(own)), (7, ["count", "label", "profile", "register"]))
+        self.assertEqual(self.js(q("[data-piece=icon] [data-origin]") + ".dataset.origin"), "own")
+        self.click("[data-edit=pieces]")
+        self.page.wait(q("form[data-editing=pieces]"))
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-revert]')].map(b => b.dataset.revert).join()"), "pieceTypes.icon")
+        self.click('[data-revert="pieceTypes.icon"]')
+        self.send()
+        self.page.wait("!" + q("form[data-editing]") + " && " + q("[data-piece=icon] [data-origin]") + ".dataset.origin === 'inherited'")
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.no_problems()
+
+    def test_acceptance_gets_a_trait_only_a_person_judges(self):
+        self.edit("acceptance")
+        self.click("[data-add=labelled]")
+        self.assertEqual(self.js("document.activeElement.closest('[data-labelled]').dataset.labelled"), "row")  # the new row has the focus
+        self.js("""(() => { const row = [...document.querySelectorAll('[data-labelled=row]')].pop();
+            row.querySelectorAll('input').forEach((el, i) => { el.value = ['mood', 'Ánimo', 'Mood'][i]; el.dispatchEvent(new Event('input', {bubbles: true})); });
+            return true; })()""")
+        self.send()
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-card=acceptance]") + ".textContent.includes('Ánimo')")
+        self.assertIn({"id": "mood", "label": {"es": "Ánimo", "en": "Mood"}}, self.own()["acceptance"]["unmeasured"])
+        self.no_problems()
+
+    def test_a_sheet_with_errors_is_edited_and_its_save_refused_until_it_is_mended(self):
+        self.sheet.write_text(json.dumps({**CHILD_SHEET, "promptWords": {"min": 0, "max": 200}}), encoding="utf-8")
+        self.edit("registers")
+        self.assertIn("/promptWords/min", self.text("[data-sheet=errors]"))
+        self.assertIn("se puede editar igual", self.text("[data-sheet=broken]"))
+        self.assertEqual(self.text("[data-sheet=chain]"), "tarkor")  # the own sheet, not resolved
+        self.fill("closing", "Other closing.", "textarea")
+        self.save()
+        self.page.wait(q("form [data-sheet=save-error]"))
+        self.assertIn("/promptWords/min", self.text("form [data-sheet=save-error]"))  # refused for the error that remains
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own()["closing"], "Child closing.")
+        self.page.key("Escape")
+        self.page.wait("!" + q("form[data-editing]"))
+        self.click("#sub-probar")
+        self.page.wait(q("#subpanel-probar .notice-warn"))
+        self.click("#sub-hoja")
+        self.click("[data-edit=identity]")
+        self.page.wait(q("form[data-editing=identity]"))
+        self.fill("promptWords", "90", "input")
+        self.send()
+        self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-sheet=errors]") + " && " + q("[data-sheet=chain]") + ".textContent.includes('base')")
+        self.assertEqual(self.own()["promptWords"], {"min": 90, "max": 200})
+        self.click("#sub-probar")  # built again from the mended sheet
+        self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
 if __name__ == "__main__":

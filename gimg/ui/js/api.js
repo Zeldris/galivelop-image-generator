@@ -112,9 +112,14 @@ export const paths = {
   },
   choose: (p, profile, key) => `${paths.order(p, profile, key)}/choose`,
   undo: (p, profile, key) => `${paths.order(p, profile, key)}/undo`,
+  approve: (p, profile, key, id) => `${paths.attempt(p, profile, key, id)}/approve`,
+  deliveryReadme: (p, profile, key) => `${paths.order(p, profile, key)}/delivery/readme`,
   /** El descarte propuesto; con `batch` (el id de su primera entrada), solo el de esa tanda. */
   discardProposal: (p, profile, key, batch) =>
     `${paths.order(p, profile, key)}/discard-proposal${batch !== undefined && batch !== null ? '?batch=' + enc(batch) : ''}`,
+  score: (p, profile, key, id) => `${paths.attempt(p, profile, key, id)}/score`,
+  scores: (p, profile, key) => `${paths.order(p, profile, key)}/scores`,
+  projectScores: (p) => `/api/projects/${enc(p)}/scores`,
   autoDiscard: (p) => `/api/projects/${enc(p)}/auto-discard`,
   asset: (p, profile, kind, id) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/assets/${enc(kind)}${id ? '?id=' + enc(id) : ''}`,
   templates: (p, profile) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/templates`,
@@ -133,6 +138,7 @@ export const paths = {
   check: (p) => `/api/projects/${enc(p)}/check`,
   brand: (p) => `/api/projects/${enc(p)}/brand`,
   brandSheet: (p) => `/api/projects/${enc(p)}/brand/sheet`,
+  brandSheetUndo: (p) => `/api/projects/${enc(p)}/brand/sheet/undo`,
   brandPrompt: (p) => `/api/projects/${enc(p)}/brand/prompt`,
   brandLint: (p) => `/api/projects/${enc(p)}/brand/lint`,
   brandMatte: (p) => `/api/projects/${enc(p)}/brand/matte`,
@@ -140,6 +146,10 @@ export const paths = {
   brandWordmark: (p) => `/api/projects/${enc(p)}/brand/wordmark`,
   brandLockup: (p) => `/api/projects/${enc(p)}/brand/lockup`,
   brandSave: (p) => `/api/projects/${enc(p)}/brand/save`,
+  brandResources: (p) => `/api/projects/${enc(p)}/brand/resources`,
+  /** La imagen de un recurso por su ruta; `from`, el proyecto dueño de una referencia heredada. */
+  brandResourceImage: (p, path, from = '') => `/api/projects/${enc(p)}/brand/resources/image?path=${enc(path)}${from ? '&from=' + enc(from) : ''}`,
+  brandReferences: (p) => `/api/projects/${enc(p)}/brand/resources/references`,
   brandFile: (p, slug, file, v = '') => `/api/projects/${enc(p)}/brand/files/${enc(slug)}/${enc(file)}${v ? '?v=' + enc(v) : ''}`,
   preview: (id) => `/api/queue/${enc(id)}/preview?t=${Date.now()}`,
 };
@@ -162,6 +172,12 @@ export const api = {
   /** Descarta lo propuesto; con `batch`, solo lo de esa tanda (cuerpo `{batch}`; sin ella, `{}`: todo el pedido). */
   applyDiscardProposal: (p, profile, key, batch) =>
     post(paths.discardProposal(p, profile, key), batch !== undefined && batch !== null ? { batch } : {}),
+  /** Notas de marca: recalcular la de un intento, y las caducadas ({stale}) de un pedido o de un proyecto ({recalculated, failed}). */
+  scoreAttempt: (p, profile, key, id) => post(paths.score(p, profile, key, id), {}),
+  staleScores: (p, profile, key) => get(paths.scores(p, profile, key)),
+  regradeScores: (p, profile, key) => post(paths.scores(p, profile, key), {}),
+  projectStaleScores: (p) => get(paths.projectScores(p)),
+  regradeProjectScores: (p) => post(paths.projectScores(p), {}),
   autoDiscard: (p) => get(paths.autoDiscard(p)),
   setAutoDiscard: (p, enabled) => post(paths.autoDiscard(p), { enabled }),
   troubleshootingRows: (p) => get(paths.troubleshooting(p)),
@@ -173,8 +189,11 @@ export const api = {
   compose: (p, profile, key, id, body = {}) => post(paths.compose(p, profile, key, id), body),
   crop: (p, profile, key, id, body) => post(paths.crop(p, profile, key, id), body),
   measure: (p, profile, key, id, opts) => get(paths.measure(p, profile, key, id, opts)),
-  choose: (p, profile, key, attempt) => post(paths.choose(p, profile, key), { attempt }),
-  undo: (p, profile, key) => post(paths.undo(p, profile, key), {}),
+  /** `force` sobrescribe un archivo ajeno de la entrega (`delivery.foreign_file`), guardando antes una copia. */
+  choose: (p, profile, key, attempt, force) => post(paths.choose(p, profile, key), force ? { attempt, force } : { attempt }),
+  undo: (p, profile, key, force) => post(paths.undo(p, profile, key), force ? { force } : {}),
+  approve: (p, profile, key, id, force) => post(paths.approve(p, profile, key, id), force ? { force } : {}),
+  deliveryReadme: (p, profile, key) => get(paths.deliveryReadme(p, profile, key)),
   /** La cola y la pausa, de la cabecera `X-Queue-Paused` de la misma respuesta: {entries, paused} (`paused` es null si falta). */
   queueState: async (state) => {
     const { json, header } = await getWithHeaders(paths.queue(state));
@@ -191,7 +210,17 @@ export const api = {
   check: (p) => get(paths.check(p)),
   newOrder: (p, body) => post(paths.newOrder(p), body),
   brandList: (p) => get(paths.brand(p)),
-  brandSheet: (p) => get(paths.brandSheet(p)),
+  /** La hoja resuelta. `edit`: la vista de la que parte la edición (`valid`, `errors`); una hoja con errores de
+      contenido llega entonces como la hoja propia sin resolver (`valid: false`) en vez de un 422. */
+  brandSheet: (p, { edit = false } = {}) => get(`${paths.brandSheet(p)}${edit ? '?edit=1' : ''}`),
+  /** Edita la hoja propia: {base (el `fileVersion` leído), set: {ruta: valor}, unset: [ruta], dryRun?}; 409 `brandsheet.changed` si cambió en disco. */
+  editBrandSheet: (p, body) => post(paths.brandSheet(p), body),
+  /** Deshace el último guardado de la hoja; `base` es el `fileVersion` leído. */
+  undoBrandSheet: (p, base) => post(paths.brandSheetUndo(p), base ? { base } : {}),
+  /** Los recursos del proyecto, calculados: {sheet, fileVersion, references: {own, project}, resources: [...]}. */
+  brandResources: (p) => get(paths.brandResources(p)),
+  /** Cambia las referencias de la hoja: {action: add|remove|inherit, path?, base?, dryRun?}; responde como `editBrandSheet`. */
+  changeReference: (p, body) => post(paths.brandReferences(p), body),
   brandPrompt: (p, body) => post(paths.brandPrompt(p), body),
   brandLint: (p, body) => post(paths.brandLint(p), body),
   brandMatte: (p, body) => post(paths.brandMatte(p), body),

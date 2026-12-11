@@ -1,6 +1,7 @@
 /* Pantalla de un proyecto: pestañas Pedidos (lista con filtros por perfil y estado y el botón «Nuevo pedido»), Piezas
    (los perfiles: pieces-tab.js) y Marca (solo lectura y comprobación: brand-tab.js). Usa GET /api/projects/{p} (config:
-   perfiles, marca) y GET /api/projects/{p}/orders?profile=&chosen=. */
+   perfiles, marca) y GET /api/projects/{p}/orders?profile=&chosen=. Con hoja de marca, cada fila dice su entrega (`delivery`) y hay dos
+   filtros más, que se aplican aquí: pendientes de juicio y en troubleshooting. */
 
 import { h, replace, when } from '../dom.js';
 import { t } from '../i18n.js';
@@ -9,8 +10,9 @@ import { to } from '../router.js';
 import * as store from '../store.js';
 import { newOrderButton } from './slots.js';
 import { piecesTab } from './pieces-tab.js';
+import { regradeNotice } from './score-chip.js';
 import { brandTab } from './brand-tab.js';
-import { modeBadge, failureMarker } from './brand-order.js';
+import { modeBadge, failureMarker, failuresOf, isBrand } from './brand-order.js';
 
 const TABS = ['pedidos', 'piezas', 'marca'];
 
@@ -35,12 +37,17 @@ export async function projectView(host, route) {
   else await brandTab(panel, project, cfg, info, route.query || {});
 }
 
+const LOCAL_FILTERS = {
+  judge: (o) => Boolean(o.delivery && o.delivery.pending),
+  blocked: (o) => { const f = failuresOf(o); return isBrand(o) && f.count >= f.limit; },
+};
+
 async function ordersTab(panel, project, profiles, cfg) {
   const saved = store.get('filters')[project] || { profile: '', state: '' };
   const profileSel = h('select', { id: 'f-profile', value: saved.profile },
     h('option', { value: '' }, t('ui.project.filter.allProfiles')), profiles.map((p) => h('option', { value: p, selected: p === saved.profile }, p)));
   const stateSel = h('select', { id: 'f-state', value: saved.state },
-    ['', 'pending', 'chosen'].map((s) => h('option', { value: s, selected: s === saved.state }, t(`ui.project.filter.${s || 'allStates'}`))));
+    ['', 'pending', 'chosen', ...(cfg.brand && cfg.brand.sheet ? Object.keys(LOCAL_FILTERS) : [])].map((s) => h('option', { value: s, selected: s === saved.state }, t(`ui.project.filter.${s || 'allStates'}`))));
   const list = h('div.order-list', { aria: { live: 'polite', busy: 'true' } });
   const count = h('span.hint');
   let loadSeq = 0;
@@ -53,7 +60,9 @@ async function ordersTab(panel, project, profiles, cfg) {
     try {
       const res = await api.orders(project, { profile: f.profile, chosen: f.state === 'chosen' ? 'true' : f.state === 'pending' ? 'false' : undefined });
       if (seq !== loadSeq) return;
-      const orders = Array.isArray(res) ? res : (res && res.orders) || [];
+      let orders = Array.isArray(res) ? res : (res && res.orders) || [];
+      const keep = LOCAL_FILTERS[stateSel.value]; // lo que el select ofrece: un filtro guardado de antes sin hoja no cuenta
+      if (keep) orders = orders.filter(keep);
       orders.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
       count.textContent = t('ui.project.orderCount', { n: orders.length });
       replace(list, orders.length ? orders.map((o) => row(project, o, cfg)) : h('div.empty', {}, h('p', {}, t('ui.project.noOrders')), h('code.mono', {}, `gimg order submit ${project} <clave> --profile <perfil>`)));
@@ -65,6 +74,10 @@ async function ordersTab(panel, project, profiles, cfg) {
   };
   profileSel.addEventListener('change', load);
   stateSel.addEventListener('change', load);
+  const regrade = cfg.brand && cfg.brand.sheet ? regradeNotice({
+    load: () => api.projectStaleScores(project), run: () => api.regradeProjectScores(project), after: () => load(),
+  }) : null;
+  if (regrade) panel.append(regrade.node);
   panel.append(
     h('div.filters', {},
       h('div.field', {}, h('label', { for: 'f-profile' }, t('ui.project.filter.profile')), profileSel),
@@ -72,6 +85,14 @@ async function ordersTab(panel, project, profiles, cfg) {
       count, h('span.grow'), newOrderButton(project)),
     list);
   await load();
+  if (regrade) await regrade.refresh();
+}
+
+function deliveryText(d) {
+  const parts = [d.delivered ? t('ui.project.delivery.delivered') : t('ui.project.delivery.none')];
+  if (d.approved) parts.push(t(d.approved === 1 ? 'ui.project.delivery.approvedOne' : 'ui.project.delivery.approved', { n: d.approved }));
+  if (d.pending) parts.push(t('ui.project.delivery.pending', { n: d.pending }));
+  return parts.join(' · ');
 }
 
 function row(project, o, cfg) {
@@ -88,6 +109,7 @@ function row(project, o, cfg) {
     h('div', {}, h('div.key', {}, o.key), h('div.meta', {},
       h('span', {}, o.profile, prof.width ? ` · ${prof.width}×${prof.height}` : ''),
       h('span', { data: { col: 'mode' }, title: t('ui.project.col.mode') }, modeBadge(o.mode)),
+      o.delivery ? h('span', { data: { col: 'delivery' }, title: t('ui.project.col.delivery') }, deliveryText(o.delivery)) : null,
       o.mode === 'brand' ? h('span', { data: { col: 'failures' }, title: t('ui.project.col.failures') }, failureMarker(o) || t('ui.project.noFailures')) : null,
       h('span', {}, t('ui.project.attempts', { n })),
       pending ? h('span.chip.chip-accent', {}, t('ui.project.pending', { n: pending })) : null,

@@ -74,7 +74,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
 `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
 ## Routes
@@ -161,6 +161,19 @@ project root, or `null` if there is no chosen attempt. On a brand order (`order.
 `troubleshooting: {rows, extendPending, extensions}`; an old one without them is fine) the response carries `failures` (always, with `count: 0` and
 by default; `limit` is the project's current `brand.failureLimit`, 3 without it, not the stored one) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
 
+A brand order whose `piece` is a piece type of the resolved sheet also carries `steps` (linked workshop; otherwise, or
+if the sheet cannot be resolved, the field is absent): `[{"id", "state", "reason"?, "attempt"?, "name"?}]`, in this order:
+`generate`, `choose`, the type's `workshop` steps (`crop`, `matte`, `trace`, in the sheet's order) and `deliver`.
+`state` is `done` (there is evidence: an attempt with an image; there is a chosen one; the chosen one is a crop; a
+workshop draft linked to the chosen one has `emblema-alpha.png`, for `matte`, or `emblema.svg` and `emblema-mono.svg`,
+for `trace`; the chosen one is at the delivery root), `current`
+(the first not done) or `blocked` (the later ones). `deliver` depends only on `choose`: with the chosen one undelivered it
+is `current` even if a workshop step is missing. `reason` (only on `blocked`) is `{"key", "params"}`, an i18n key:
+`steps.after_<missing step>`. `attempt` is the attempt it acts on (the chosen one) and `name`, on the workshop steps, the
+slug proposed for the brand: that of the draft already linked to this profile and key (the chosen one's first) and,
+without one, that of the last segment of the key; if a draft unrelated to the order holds that slug, `<segment>-<profile>`,
+`<segment>-<profile>-2`... (60 characters at most). No `href` is sent: the interface builds it.
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
 ```
@@ -189,7 +202,8 @@ On a brand-mode order, `subject` and `cleanZone` (`""` removes it) rebuild the p
 (`brand.blocked`, 422, the order stays untouched); without them it is rebuilt from the stored ones. The order's
 `subject`, `cleanZone`, `prompt` and `sheetVersion` are updated. A `prompt` on a brand order is `order.brand_prompt`,
 unless sent with `"mode": "free"` («switch to free image»): the order becomes free with that prompt (the profile `style`
-is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` without
+is appended as usual) and the change is recorded in `modeChanges: [{"from", "to", "at"}]`; the order loses `piece`,
+`subject`, `cleanZone` and `sheetVersion` (its attempts keep theirs); `mode: "free"` without
 `prompt`, or with `subject` or `cleanZone`, is `order.mode_conflict`. On a free order, `subject`, `cleanZone` or
 `mode: "brand"` are `order.not_brand` (free to brand does not exist here). The response carries `checks` like order
 creation.
@@ -229,6 +243,7 @@ engine or a cancellation does not. The counter is per order and reaches its limi
 order is then in troubleshooting; an attempt scoring 5 or more, a new subject or a troubleshooting row put it back to
 zero. Errors: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404), `order.batch_failed` (409, the
 batch already counts), `order.discard_chosen` (409). CLI: `gimg order fail <project> <key> <profile> <batch> --reason TRAIT [--note TEXT]`.
+A batch of drafts is only discarded: it is not marked `failed` and adds no failure, nor does discarding its attempts one by one.
 Failure by grade: only with `brand.gradeCalibrated: true` (uncalibrated, a low grade is informative), an attempt graded under 5 adds one failure if no attempt of its batch reaches 5 (once per batch, reason `score`); an attempt of 5 or more that comes later in the batch takes it back and puts the counter to zero. Entries of that batch still in the queue are not cancelled by it (`POST /api/queue/batches/{id}/cancel`) and, when that failure is the one reaching the limit, they are still generated.
 
 ```sh
@@ -256,6 +271,54 @@ attempt's image (and the raw one) from `attempts/` to the order's `discarded/`; 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/score
+
+Recalculates the brand grade of one attempt against the current sheet and returns the attempt. Body: `{}`. Only `score` changes: no
+state change, discard, failure or batch stop. One heavy task at a time (409 `api.heavy_busy`). Errors: `grade.not_gradable` (409:
+a draft, or a free image of a project without a sheet), `grade.no_score` (409: no palette or references to compare with),
+`measure.*`, `order.*`, `brandsheet.*`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/attempts/1/score -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/scores
+
+The stale grades of the order (calculated with another version of the sheet): `{"stale": [{"key", "profile", "id"}]}`. Empty
+without a brand sheet.
+
+```sh
+curl -s $B/api/projects/my-project/orders/banner/fauna%2Flobo/scores
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/scores
+
+Recalculates the stale grades of the order, one by one. Body: `{}`. Answer: `{"recalculated": [{"key", "profile", "id"}],
+"failed": [{"key", "profile", "id", "error": {"code", "message", "params"}}]}`; the failed ones stay stale. With the heavy slot
+taken, 409 `api.heavy_busy`: what was recalculated is stored and asking again goes on with the rest.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/scores -d '{}'
+```
+
+### GET /api/projects/{p}/scores
+
+As for the order, for every order of the project.
+
+```sh
+curl -s $B/api/projects/my-project/scores
+```
+
+### POST /api/projects/{p}/scores
+
+As for the order, for every order of the project.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/scores -d '{}'
 ```
 
 ### GET /api/projects/{p}/auto-discard
@@ -349,6 +412,39 @@ Goes back to the previous chosen attempt (or to none, and then withdraws what wa
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/undo -d '{}'
 ```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/approve
+
+"Approve without choosing": copies the attempt (neither discarded nor a draft) to `aprobadas/` without touching the root
+and records it on the attempt (`approved`). Projects with a brand sheet only (`brand.no_sheet`, 422). Body: `{}` or
+`{"force": true}`. Reply: the attempt.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/my-project/orders/banner/fauna%2Flobo/attempts/1/approve -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/delivery/readme
+
+`{"path", "text"}` of the `LEEME.md` of the order's delivery folder (`text` is empty if nothing was delivered yet).
+Projects with a brand sheet only.
+
+```sh
+curl -s $B/api/projects/my-project/orders/banner/fauna%2Flobo/delivery/readme
+```
+
+**Delivery by folders** (projects with a brand sheet, their free orders too): the base folder is
+`pieceTypes.<piece>.delivery` (brand order whose piece declares it) or `delivery.dir`; the chosen file goes at its root,
+and `aprobadas/`, `pendiente/`, `descartes/` (files `<name>-q<attempt>.png`) and `LEEME.md` are shared by all pieces.
+`svg/` stays unused: gimg has no SVG of an attempt. `choose` and `undo` add `replaced` (`{"attempt", "movedTo"}` or
+`null`) and take `"force": true`: without it, a delivery file gimg did not put there or that was changed by hand is
+`delivery.foreign_file` (409) and nothing is touched; with it a copy is kept in `aprobadas/` (`LEEME.md`, next to it as
+`.bak`). The manifest records the hash of every delivered file in `files`. The order `GET` adds `delivery: {root,
+approved, pending, discards, svg, paths}` (relative to the project root). Marking, discarding and failing a batch update
+the folders; if that fails the change stands and the reply carries `deliveryError`.
+
+On the CLI: `gimg choose|undo … [--force]`, `gimg approve <project> <key> <profile> <attempt> [--force]`,
+`gimg delivery sync|readme <project> <key> <profile>`.
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/compose
 
@@ -468,7 +564,8 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 The queue: each entry with `progress`, `errorText`, `held: "troubleshooting"` (a `queued` entry of a brand order in troubleshooting: the
 worker does not start it until it is resolved or cancelled; an entry of an `extended` batch is not held) and `estimateMs` where applicable (without the preview path). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. The response carries the header
-`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list.
+`X-Queue-Paused: 1|0` (whether the queue is paused, as `paused` of `/api/health`); the body is still the list. On the CLI, `gimg queue list [--state S] [--id N]`
+(`--id` repeatable: only those entries, also with `--json`; the API has no such filter).
 
 ```sh
 curl -s "$B/api/queue?state=running"
@@ -505,7 +602,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Moves a whole batch. A batch is the entries of one order submit or one `attempts` call; brand-mode ones always make a
 batch (even of one entry), free ones only when there is more than one. Each batch entry carries
 `batch: {"id", "index", "size"}` (`id` is its first entry's; also in `GET /api/queue`), the attempt it generates carries
-`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`. The
+`batch: <id>` and `order.json` stores `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`. The
 batch's `queued` entries move together as one block: `up`/`down` pass one neighbouring entry or batch; `top` makes
 them first. Body: `{"to": "up|down|top"}`. Response: `{"entries": [...]}` (the ones moved). Errors:
 `queue.batch_not_found` (404), `queue.batch_not_movable` (409, none is `queued`), `queue.bad_move` (400). CLI:
@@ -520,8 +617,10 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancels the batch's `queued` entries and requests the cancellation of the running one (like `cancel`). Body: `{}`.
 Response: `{"entries": [...]}` (all of the batch's). Errors: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, none is `queued` or `running` any more). CLI: `gimg queue cancel --batch <id>`. Stop on score: when an attempt
-of the batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades brand attempts like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
+of a brand batch finishes with `score.value` >= 9 (`queue.STOP_SCORE`; the worker grades it like `gimg grade` does and stores it with `orders.set_score`), the worker cancels the
 batch's remaining `queued` entries and sets `stoppedBy: <attempt id>` on them.
+
+Informative grade: in a project with a brand sheet, free attempts (`mode` other than `brand`) also get a `score`, of the same shape. It only informs: it does not stop the batch, add failures, take part in the discard (proposed or automatic) or move files to `pendiente/`. Without a sheet it is not computed.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cancel -d '{}'
@@ -578,7 +677,8 @@ curl -s $B/api/projects/mi-proyecto/check
 
 ### GET /api/projects/{p}/brand
 
-The project's brand drafts: `[{"slug", "files": [keys present], "modified"}]`. Each brand's workshop is
+The project's brand drafts: `[{"slug", "files": [keys present], "modified", "link"}]` (`link`:
+`{"profile", "key", "attempt", "piece"}` of the order it was made for, or `null`). Each brand's workshop is
 `<data>/projects/<p>/brand/<slug>/` (slug = the name without accents, lowercase and with hyphens); the keys are those of
 the system files: `emblema-alpha.png`, `emblema.svg`, `emblema-mono.svg`, `wordmark.svg`, `lockup-h.svg`, `lockup-v.svg`,
 `contactos.png`. Each step overwrites its own copy in the workshop and never touches the source attempt. Error:
@@ -594,13 +694,74 @@ The resolved brand sheet (`extends` applied): `name`, `version`, `chain` (projec
 (`{role: {"hex", "name"}}` for `paper`, `ink`, `accent`, `halo`, `grid`), `palette` (the tokens), `registers`, `closing`,
 `paletteSentence` and `paletteSentenceText` (colours filled in), `vetoes`, `pieceTypes` (a list, each type with `profileProject` as in `GET /api/projects/{p}`), `acceptance`,
 `promptWords` and `origin`: for every value (dotted path, e.g. `palette.paper.$value`; veto exceptions by position in the
-merged list) `{"origin": "own|inherited", "project", "file"}`. Errors: `brandsheet.none` and `brandsheet.missing` (404),
+merged list) `{"origin": "own|inherited", "project", "file"}`. Also: `fileVersion` (sha256 of the bytes of `marca.json`; it is the `base` of an edit), `children` (`[{"name", "direct"}]`, the projects that inherit from this one, direct and indirect) and `undo` (`{"available", "last"}`: copies to undo and the ISO date of the newest). Errors: `brandsheet.none` and `brandsheet.missing` (404),
 `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`, `brandsheet.extends_cycle`,
 `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (no accent tone reaches 4.5:1 on the paper), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` and any other `brandsheet.*` without its own status (422), `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
 ```
+
+### POST /api/projects/{p}/brand/sheet
+
+Edits the project's **own** sheet (its `marca.json`, never the parent's). Body: `{"base": "<sha256>", "set": {path: value}, "unset": [path], "dryRun": false}`;
+`base` is required and is the `fileVersion` of `GET .../brand/sheet` (unknown fields and bad types give `api.bad_param`); at least one of `set` and `unset`.
+Paths are dotted, the same as in `origin`: object keys by name; `vetoes.groups.<id>[.field…]` addresses the group with that `id` (a missing one is appended as `{"id": id}`);
+`vetoes.exceptions` only as a whole list (the parent's exceptions are never touched); lists are set whole. `name`, `schemaVersion`, `extends` and `$schema` cannot be edited.
+All `unset` run first, then all `set`; unsetting what the own sheet does not have is `brandsheet.not_own`, and objects left empty are pruned.
+When the edit creates an own object in a child (a palette role, a register, a piece type, a veto group, a `label`, `promptWords`), the fields the schema requires and that are missing
+are filled from what the project inherits at the same path (only those); they appear in `changes`.
+Before writing, the new sheet is validated (schema and resolution, 422 with their codes) and the generated block of the `hoja.md` of the project and of each child (direct or indirect) that declares
+`brand.sheetMarkdown` is computed; if anything fails, nothing is written. All under one gimg-wide lock for every edit and undo of any sheet (in gimg's data; an edit writes the children's `hoja.md`): if `base` is not the current `fileVersion`, `brandsheet.changed` (409, with `current`).
+A copy of the previous `marca.json` is kept in gimg's data (`brand-history/`, the 10 newest) and the write is all or nothing. `marca.json` is rewritten with indent 2 and the key order it had: hand formatting is lost.
+Returns `{"project", "fileVersion" (the new one), "version" (the new resolved one), "changes": [{"path", "before", "after"}] (own-sheet values, `null` when absent), "files": [{"project", "path", "kind": "sheet|markdown"}],
+"children": [{"name", "direct", "markdown"}], "noMarkdown": [projects without `brand.sheetMarkdown`], "dryRun"}`; with `dryRun: true` nothing is written and `fileVersion` is the current one.
+Errors: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed`, `brandsheet.markdown_markers` (a `hoja.md` of the project or of a child with broken block markers) (409), `brandsheet.invalid` and the resolution ones (422), `path.*` (400, a `brand.sheetMarkdown` that leaves its root), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: application/json' \
+  -d '{"base": "<fileVersion>", "set": {"pieceTypes.icon.seed": 99}, "unset": ["closing"], "dryRun": true}'
+```
+
+### POST /api/projects/{p}/brand/sheet/undo
+
+Undoes the last save: the newest copy in `brand-history/` becomes `marca.json` again (as stored) and the `hoja.md` of the project and of its children with `brand.sheetMarkdown` is regenerated; the copy is removed (it can be undone several times).
+Body: `{"base"?: "<sha256>"}` (if given and not the current `fileVersion`, `brandsheet.changed`). Even without `base`, it refuses with `brandsheet.changed` (409, with `current`) when `marca.json` is not what gimg last wrote (every edit and undo records its sha256 in `brand-history/last-written`): a hand edit would be lost with no copy. Under the same gimg-wide lock as the edit.
+Returns `{"project", "fileVersion", "version", "restored" (ISO UTC date of the copy), "remaining", "files"}`.
+Errors: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), the resolution ones (422), `path.*` (400), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
+```
+
+### GET /api/projects/{p}/brand/resources
+
+The project's resources, computed (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` owns the `acceptance.references` list (the project or one it inherits from). Each resource: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. One entry per file (the first source in that order wins; `reference` is still marked). `path` is relative to the project root (or the owner's root, for inherited references) and is `null` for `chosen` (chosen attempt not delivered) and for workshop drafts (`workshop`, their image comes from `GET …/brand/files/{name}/{file}`). `referable`: inside the root, exists and is PNG, JPEG or WebP. A reference that no longer exists shows `exists: false`. Without a sheet: `sheet: false` and no references. Unreadable manifest records are skipped.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/brand/resources
+```
+
+### GET /api/projects/{p}/brand/resources/image
+
+Parameters `?path=<path>&from=<project>` (`from` optional). The image (`.png .jpg .jpeg .webp .svg`; SVG with `Content-Security-Policy: sandbox`) at `path` inside the project root, or inside the root of `from`, which must be in the project's `extends` chain (inherited references). A path leaving the root, a `from` outside the chain or an unsupported suffix give `api.not_found` (404).
+
+```sh
+curl -s -o ref.png "$B/api/projects/mi-proyecto/brand/resources/image?path=marca/logo.png"
+```
+
+### POST /api/projects/{p}/brand/resources/references
+
+Changes the sheet's reference list; it writes with the same save as `POST …/brand/sheet` and returns its response. Body: `{"action": "add"|"remove"|"inherit", "path"?: "<path>", "base"?: "<sha256>", "dryRun"?: false}`. `add` requires a PNG, JPEG or WebP file inside the root; in a child with an inherited list, `add` leaves the own list with only the new one and `remove` of an inherited one leaves it empty (Q-47: lists replace when inherited); `inherit` deletes the own list.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"marca/logo.png"}' \
+  $B/api/projects/mi-proyecto/brand/resources/references
+```
+
+Errors: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), those of `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
+
+CLI: `gimg brand resources <project> [--json]` and `gimg brand ref add|remove|inherit <project> [path] [--base HEX] [--dry-run] [--json]`.
 
 ### POST /api/projects/{p}/brand/prompt
 
@@ -632,9 +793,15 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lint -H 'Content-Type: applica
 Removes the flat background of one of the project's attempts. Fields: `name` (the brand name), `source`
 (`{"profile", "key", "attempt"}`, resolved like `attempt_image`), `tol` (60), `soft` (110), `border` (6), `grow` (3, 0 to 32),
 `holes` (false: with `true`, background-coloured regions not connected to the edge are emptied too, such as an enclosed
-ring). Writes `emblema-alpha.png` and returns what `gimg brand matte` returns. Errors: `api.bad_param`,
-`brand.bad_name`, `brand.empty_text`, `brand.no_matte`, `order.attempt_unknown` (404), `api.not_found` (404),
-`project.unknown`.
+ring; in any case, an already transparent pixel of the input empties what is connected to it, if the border has an opaque colour).
+`link` (optional, `{"profile", "key", "attempt", "piece"}`) links the draft to an attempt of a brand order of that
+piece type; its `profile`, `key` and `attempt` are those of `source`. It is stored in the draft (`link.json`) and a
+cut-out without `link` removes that of an earlier one. `background` (optional, hex) is the background colour to remove;
+without it, the `chroma` of the `link`'s piece type, and if there is no `link` or the type has none, the border colour;
+`""` is the border colour even with a `link`. A malformed hex gives `brand.bad_option`.
+Writes `emblema-alpha.png` and returns what `gimg brand matte` returns. Errors: `api.bad_param` (also a malformed `link`
+or one whose order is not a brand order of that piece), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
+`order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/matte -H 'Content-Type: application/json' \
@@ -681,7 +848,12 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lockup -H 'Content-Type: appli
 Contact sheet and the whole system (7 files prefixed with the slug). Fields: `name`, `dest` (`data`: the
 `brand-out/<slug>/` folder in the project's data; `project`: the `brand.dir` folder of its configuration, inside the
 root, like `compose.templatesDir`), `force` (false). Returns `{name, slug, dest, out_dir, files, contact_size,
-overwritten}`. Errors: `brand.missing_piece` (409), `brand.exists` (409, without `force`), `brand.dir_missing` (400,
+overwritten}`.
+A draft linked to a piece type other than `logo` requires and copies only the files of that type's `workshop` steps
+(`matte`: `emblema-alpha.png`; `trace`: `emblema.svg` and `emblema-mono.svg`), without a contact sheet
+(`contact_size`: `null`; `brandsheet.unknown_piece` if the type is no longer in the sheet). The whole system is saved, as
+without a link, if the draft already has `wordmark.svg` or any lockup, or if the type's `workshop` has neither `matte` nor `trace`.
+Errors: `brand.missing_piece` (409), `brand.exists` (409, without `force`), `brand.dir_missing` (400,
 `dest: project` without `brand.dir`), `path.outside` (400, a `brand.dir` that leaves the root through a link),
 `brand.bad_option`.
 

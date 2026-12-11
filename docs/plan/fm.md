@@ -139,6 +139,43 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 
+### 0.10.0 en pasos (2026-12-10)
+
+Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0` (fase 1 por PR).
+
+1. **Barrido:** `gimg queue list --id N` (R2); R3 (a) y (b); al pasar a libre, quitar `piece`, `subject`, `cleanZone`
+   y `sheetVersion`.
+2. **Entrega (backend):** raíz / `aprobadas/` / `pendiente/` / `descartes/` / `svg/` por tipo de pieza (y para lo libre
+   de un proyecto con hoja), LEEME, sustituir sin perder, «Aprobar sin elegir», `delivery.foreign_file`. CLI y API.
+   **Contrato (disposición elegida por la persona, 2026-12-10): carpetas comunes en la base**, para todas las piezas
+   (no `<carpeta>/<slug>/` como decía el punto 10). Solo proyectos con hoja; base = `pieceTypes.<pieza>.delivery` o
+   `delivery.dir`; la elegida en la raíz, `aprobadas/`, `pendiente/` (nota ≥ `brand.discardBelow`, 7 por defecto, con
+   rasgos sin juzgar), `descartes/` (solo lo que había estado en la entrega) y `LEEME.md`; sin `svg/` (no hay SVG por
+   intento). Nada entregado se pierde; lo ajeno es `delivery.foreign_file` salvo con `force`. Detalle: `docs/api.md`.
+3. **Notas (backend):** recalcular (Q-17) y nota informativa de lo libre de un proyecto con hoja (Q-20).
+4. **Entrega y notas (interfaz):** `components/delivery.js`, sustituir con comparación, LEEME, columna y filtros en
+   Pedidos (`docs/interfaz/marca.md` §2.8), «La marca ha cambiado, ¿recalcular las notas?».
+5. **Taller enlazado:** pasos por tipo de pieza, `next-step.js`, `?piece=` en el taller (§2.7). Backend e interfaz.
+6. **Recursos y hoja editable:** diseño en `docs/interfaz/marca.md` §2.11 y §2.12 (persona, 2026-12-11, Q-44 a Q-53:
+   las recomendaciones). Tres PR a `v/0.10.0`:
+   - **6a. Escribir la hoja (backend):** `set` / `unset` por ruta sobre el `marca.json` propio, con versión de partida
+     del archivo (409 `brandsheet.changed`), validación (422 `brandsheet.invalid`), copia en `brand-history/` (10) y
+     deshacer, cerrojo, todo o nada; con `brand.sheetMarkdown`, regenerar el bloque de `hoja.md` del proyecto y de sus
+     hijos; `children` en la vista de la hoja. CLI `gimg brand edit <p> --set ruta=json --unset ruta` y
+     `gimg brand undo <p>`; API; `docs/api.md`.
+   - **6b. Recursos (backend):** la lista calculada (entregado, aprobado, taller —guardado en `brand.dir` y
+     borradores—, referencias, elegido sin entregar; «archivo» por ruta es solo la acción «Añadir por ruta», que va a
+     referencias) y su imagen, guardada por `paths.inside`; referencias propias del hijo (Q-47) sobre 6a. CLI
+     `gimg brand resources <p>` y `gimg brand ref add|remove|inherit <p> [ruta]`; API.
+   - **6c. Interfaz:** «Editar» por ficha, «Volver a heredado», confirmación con hijos y archivos, deshacer;
+     subpestaña Recursos con «Usar como referencia», «Quitar», «Usar como capa» y «Añadir por ruta».
+7. **Cierre:** CHANGELOG es/en, README, `releases.py bump 0.10.0`, `galivelop-product.json` en la raíz y `SHA256SUMS`
+   en la release (Petición P-5p8wmc: `gvsd show P-5p8wmc` trae el esquema y el manifiesto propuesto; se entrega con
+   `gvsd deliver P-5p8wmc --version <tag>`); «Pasa si»: una pieza del Portal entregada en su
+   carpeta sin tocar archivos a mano (manual, persona).
+   **Pendiente, persona (2026-12-11):** probar en el navegador real del Deck la subpestaña de recursos y la edición de
+   la hoja de marca (no se da por probado con tests).
+
 ### Barrido B de `gimg/brandsheet.py` en 0.8.0 (retro 2026-11-18, P2, aprobada)
 
 **Hecho (2026-11-25/26):** (a) en `bdc482a`, (b) en `5fdaefd` y `594c9fe` (paso 1 #12 y paso 3 #8: no aplican), arreglos de la revisión del bloque en `730f488`.

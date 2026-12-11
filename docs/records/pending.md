@@ -4,6 +4,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 
 ## Pendiente
 
+- **Leves de la interfaz del taller enlazado (0.10.0 paso 5, 2026-12-11):** (a) el mock nunca marca «Recortar» ni «Entregar» (usa `chosen.crop` y `deliveredTo`, `api-mock.js`); (b) con el foco en la tira, Alt+← no vuelve atrás (`next-step.js`); (c) la tira no bloquea un paso por herramienta que falta (`marca.md` §2.7; ningún paso de hoy usa una externa); (d) la ayuda del nombre del taller no cuadra con el nombre propuesto desde la clave; (e) en el taller filtrado, «Volver al pedido» va al de la URL aunque se elija otro origen; (f) un recorte a un perfil con composición va a otro pedido y no pregunta si elegirlo.
+- **Leves de la revisión del backend del taller enlazado (0.10.0 paso 5, 2026-12-10):** (a) un perfil con `compose` no puede recortar y deja croma/SVG bloqueados tras «recortar» (`next_steps.py`); (b) si `matte` falla a medias queda el `link.json` del intento anterior sobre el emblema nuevo; (c) un guardado parcial forzado deja en el destino lockups y contactos viejos del mismo slug; (d) faltan casos de ruta hostil de `link.profile`/`link.key` (D25); (e) un `background` mal formado da un error que habla de «palette» (`brand.py`).
 - **Renombrar `gimg` a `gvig` antes de la 1.0.0 (la persona, 2026-12-09; tarea de versión, sin fecha).** El nombre del producto es GVIG; la orden, el paquete (`gimg/`), `python3 -m gimg`, las variables `GIMG_*` y las carpetas `~/.config/gimg` y `~/.local/share/gimg` siguen con el nombre viejo. Por decidir con la persona: alcance (completo o solo el nombre visible), alias `gimg` temporal y migración de las carpetas de datos (cola, intentos, registro de proyectos). Hacerlo en una rama aparte, sin cola generando, con el check completo y aviso gvsd a los repos que llaman a la orden (Portal, `grun` P-9b9n0p, GVTerm).
 - **Peticiones gvsd aceptadas (2026-12-08, Q-31..Q-35); se entregan con `gvsd deliver <id>` y se apuntan en la bitácora:**
   (1) **entregada** (`1c00e7b`) `P-efthe2` hoja del GVE en `hojas-repos`: dudas 2-6 decididas el 2026-12-01, monograma «GVE», icono el dial
@@ -28,21 +30,18 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   Ya hechos en su destino, quitados de aquí: gw-worker en barridos (E68), retro 11-16 P1/P4, stash de
   `red-without-fix.sh` (D98), retros del 2026-10-25 (hechas o rechazadas por el flujo el 2026-11-03), autor del agente
   (E41/E55); retro 11-16 P2 (ledger fuera del árbol) recogida en el flujo como E79/E127.
-- **Nota informativa en lo libre (`nota-090`, Q-20, 2026-12-05):** un intento libre de un proyecto con hoja no se puntúa
-  (`worker._grade_attempt` sale si el modo no es `brand`); la persona la aplaza a la 0.10.0.
 - **Leves de la fase 1 de `nota-090` que siguen (2026-12-05):** el trabajador no tiene prueba de humo con `grade` y
   ffmpeg reales; `has_frame` no ve un marco más ancho que `FRAME_REACH` (limitación documentada).
 - **Leves de la fase 1 de `mock-nota` (2026-12-08):** (a) en una tanda `scoreFailed` la interfaz quita «Ninguno vale»
   pero `fail_batch` la sigue aceptando y `reset_on_score` puede borrar luego el fallo: decidir si el servidor la
-  rechaza o vuelve el botón; (b) Q-29 a medias: `orders._fail_whole_batch` (en `mark`), `failures.fail_batch` y
-  «Ninguno vale» no saltan los borradores, y tres tandas de borradores descartadas bloquean el pedido;
+  rechaza o vuelve el botón;
   (c) `worker._grade_attempt` resuelve la hoja dos veces (rasgos de v1 con `sheetVersion` v2 si se guarda en medio);
   (d) la calibración de `gimg grade` con `--json` da `separates: false` en vez de `null` cuando no hay datos; (e) el mock acepta
   `?batch=-1` y el servidor no (`/^\d{1,9}$/`).
 - **Ideas del reglado de voice para la nota (0.10.0, sin decidir, 2026-12-05):** corpus acumulado de juicios de la
   persona con motivo, repasado entero al cambiar la nota; separación (AUC) por rasgo y tipo de pieza; un rasgo que no
   separa solo avisa; versión de la medida guardada con cada nota.
-- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** recalcular la nota («Calcular»/«Recalcular»), juicio
+- **Interfaz de la nota, sin backend (`nota-090`, 2026-12-05):** juicio
   «Bien/Mal» y «Pedir juicio a la bandeja», error de medida guardado en el intento, referencia y colores fuera de paleta
   en `score.traits`, la nota que contó el fallo en el registro de la tanda (la cabecera usa la mínima); el umbral solo
   llega por `discard-proposal` y queda en caché por pedido.
@@ -102,7 +101,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   modelos de WMF-imagenes, `--models-from` evita bajarlos otra vez.
 - **Cuando la persona avise:** revisar las actualizaciones de Tarkor (otro repo) sobre su generador de imágenes: lo lee
   un subagente `Explore` que devuelve un resumen con rutas (`gw-orchestrate-dealer`); desde aquí no se modifica.
-- 0.8.0 paso 1 (`860a79f`), leve: «Pasar a imagen libre» (`orders.plan_attempt`) deja `piece`, `subject`, `cleanZone` y `sheetVersion` en un pedido ya libre; sirven para «Convertir en pieza de marca», pero la interfaz no debe leerlos como vigentes.
 - 0.8.1 (revisión del bloque), observaciones no bloqueantes: `failures.held_entry` lee registro y configuración por cada entrada de marca en cola en cada sondeo; `orders.apply_changes` sobre un pedido ya pasado a libre encola con el prompt de la petición y el pedido conserva el primero (fijado por un test: confirmar que se quiere); `queue._record` deja la nota de ampliación apuntando a un id reutilizable si `note_extension` falla; `retouch-panel.js:189-192` «Variar» sin encolar no avisa y deja la semilla avanzada.
 - 0.8.1 (revisión del bloque), leve probable: `troubleshoot.js:91` cada repintado recrea el `span[role=status]` del contador y el lector de pantalla puede no anunciar el cambio de filtro; un único elemento de estado fuera de `body`. Observaciones: `queue.py:316`, si falla la escritura de la cola no se deshace lo que `apply_changes` guardó en el pedido (anterior); `docs/records/bases-cola-portal-2026-12-04.py:4` deja la carpeta `mkdtemp` y escribe el pedido aunque no valide.
 - De filas archivadas (2026-12-05): `claude/marca-r9`, medir una ronda plana y `og`/`social` con el lockup nuevo (y quitar la copia congelada y `REDRAWN_COPY_SHA256`); `gw-0.10.1` P2 (conectores/MCP, `/context`), en manos de la persona.
@@ -125,3 +123,49 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **Leve de la fase 1 del PR de 0.9.1 a `v/0.9.1` (2026-12-10):** en `.github/workflows/check.yml`, con
   `push: branches-ignore: ['**']`, el `paths-ignore` y su comentario sobre el ledger ya no hacen nada. Mirar antes si el
   bloque lo genera el flujo.
+- 0.10.0 paso 1, leves de la revisión: (a) `gimg queue list --id N` o `--state` sin coincidencias dice «La cola está vacía»; (b) `failWholeBatch` de `gimg/ui/mock/api-mock.js` no salta los borradores como el servidor; (c) volver de libre a marca con el mismo sujeto en un pedido bloqueado se acepta y deja las entradas retenidas, sin 409; (d) una tanda sin `draft` guardado (anterior a 0.10.0) y sin intentos sigue contando como fallo.
+- 0.10.0 paso 2, leve de la revisión: `worker.py` ~L557: la nota y el descarte automático no sincronizan las carpetas (`pendiente/` sin llenar ni limpiar hasta la siguiente acción o `gimg delivery sync`).
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L255: la copia de `pendiente/` no se quita cuando su intento deja de cumplir (baja la nota, sube `discardBelow`, rasgos juzgados).
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L71: un `files` mal formado en el manifiesto da un error inesperado en vez de `delivery.manifest_corrupt` (GET del pedido, 500).
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L226: `deliveredTo` puede nombrar un archivo que no existe si cambia la carpeta de la pieza; devolver el `file` de la entrada del manifiesto cuando la haya.
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L297: `LEEME.md` solo en español aunque `languages.ui` es `es` y `en`.
+- 0.10.0 paso 2, leve de la revisión: `delivery.py` ~L278: la forma de la entrada del manifiesto está escrita dos veces (`_entry` y `_apply`).
+- 0.10.0 paso 2, leve de la revisión: `delivery_folders.py` ~L210: el umbral de `pendiente/` vuelve a leer `brand.discardBelow` en vez de usar `orders._discard_config`.
+- 0.10.0 paso 2, leve de la revisión: sin cubrir por el backend: no hay tests de las órdenes nuevas de la CLI; el README no está actualizado (paso 7).
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1048: `order regrade` sale con 0 aunque haya notas en `failed`.
+- 0.10.0 paso 3, leve de la revisión: `server.py` ~L900: recalcular no sincroniza `pendiente/` ni `LEEME.md` (como el trabajador).
+- 0.10.0 paso 3, leve de la revisión: `grade.no_score` (es/en y los dos `api.md`) culpa a la paleta o las referencias aunque la causa sean los rasgos de la hoja.
+- 0.10.0 paso 3, leve de la revisión: `cli.py` ~L1046: con `--json`, el error de cada fallo va sin `params`.
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L96: el aviso de entrega sigue después de «Actualizar».
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L106: el aviso de fallo al sincronizar no nombra el archivo que lo bloquea y la orden sugerida va sin `--force`.
+- 0.10.0 paso 4, leve de la revisión: `delivery.js` ~L70: el diálogo de archivo ajeno pega la pregunta al mensaje del servidor, escrito para la CLI.
+- 0.10.0 paso 4, leve de la revisión: `css/components.css` ~L181: `base.css` limita a 720px los diálogos de sustituir y de LEEME.
+- 0.10.0 paso 4, leve de la revisión: `compare-view.js` ~L196: la confirmación de sustituir muestra las imágenes sin componer cuando `showRaw` está activo.
+- 0.10.0 paso 4, leve de la revisión: `gimg/server.py` ~L475 (anterior): `order_show` se traga el error de `delivery.status` (manifiesto corrupto, carpeta fuera de la raíz) y la interfaz no muestra ninguno.
+- 0.10.0 paso 4, leve de la revisión: `locales/es.json`/`en.json` `ui.project.delivery.pending` sin plural («2 pendiente»).
+- 0.10.0 paso 4, leve de la revisión: `project-view.js` ~L64: con el manifiesto roto, el filtro «Pendientes de juicio» sale vacío sin decir por qué.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` pierde el foco de teclado al recalcular (aviso y tarjeta).
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` recrea las regiones `status`/`alert` del aviso de recálculo en cada recarga.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` deja el aviso de fallidas/ocupado cuando ya no es cierto.
+- 0.10.0 paso 4, leve de la revisión: `score-chip.js` ~L129: con la hoja rota (`brandsheet.*`) no avisa de nada.
+- 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L122: el ocupado de un solo intento usa el texto del recálculo en bloque.
+- 0.10.0 paso 4, leve de la revisión: `api-mock.js`: `regrade` nunca da `failed` ni `api.heavy_busy`, y no hay notas caducadas sembradas.
+- 0.10.0 paso 6a, leve de la revisión: `sheetedit._unset` de la última `vetoes.groups` propia deja `{"vetoes": {"groups": []}}` (no poda la lista vacía).
+- 0.10.0 paso 6a, leve de la revisión: un `.json` ajeno en `brand-history/` rompe `GET …/brand/sheet` y el deshacer (500 por `strptime` en `_stamp_iso`).
+- 0.10.0 paso 6a, leve de la revisión: `sheetedit.edit(lang=…)` no se usa (CLI y servidor lo pasan).
+- 0.10.0 paso 6a, leve de la revisión: `tests/test_cli_sheet.py`: `EditCliTests` va después de `if __name__ == "__main__"` (no corre con el archivo suelto).
+- 0.10.0 paso 6b, leve de la revisión: `resources.listing` calla una referencia fuera de la raíz (`../x.png`, enlace que sale): debería salir con `inside: false, referable: false` para poder quitarla; el parámetro `project_root` de `_entry` no hace nada.
+- 0.10.0 paso 6b, leve de la revisión: faltan tests D25 de `\n`, `\x00` y `~` en el `path` del `POST …/brand/resources/references` y en `path` y `from` de `…/resources/image`.
+- 0.10.0 paso 6b, leve de la revisión: `change_reference add` compara la ruta sin normalizar: `refs/./n.png` o `refs//n.png` entran aunque `refs/n.png` ya sea referencia.
+- 0.10.0 paso 6c-1, leve de la revisión: tras editar `marca.json` a mano, «Deshacer el último guardado» da siempre 409 `brandsheet.changed` (`sheet-edit.js`): decirlo o no ofrecerlo.
+- 0.10.0 paso 6c-1, leve de la revisión: al quitar una excepción con el teclado el foco cae en `body` y Esc deja de cancelar; `inputs: []` deja sus errores sin foco ni `aria-invalid` (`sheet-edit.js`).
+- 0.10.0 paso 6c-2, leve de la revisión: `sheetedit.py:135`: un contenedor de tipo equivocado da `bad_path` al rellenar.
+- 0.10.0 paso 6c-2, leve de la revisión: `sheet-view.js:190`: un hijo con la hoja rota dice que no hereda de nadie.
+- 0.10.0 paso 6c-2, leve de la revisión: `brandsheet.py:707`: `?edit=1` da 200 con un padre inexistente y todo guardado falla.
+- 0.10.0 paso 6c-2, leve de la revisión: «Taller» usa los `pieceTypes` viejos tras guardar en Hoja.
+- Prueba intermitente con carga alta (2026-12-11): `DeliveryScreen::test_replacing_the_delivered_one_asks_with_both_images` no ve el diálogo en 15 s con carga ~30; sola y con carga baja pasa.
+- 0.10.0 paso 6c-3, leve de la revisión: doble Intro en una acción de referencias apila dos confirmaciones.
+- 0.10.0 paso 6c-3, leve de la revisión: tras «Entregar» o cancelar «Volver a heredadas» el foco no vuelve a la tarjeta o botón.
+- 0.10.0 paso 6c-3, leve de la revisión: un `brandsheet.changed` desde «Añadir por ruta» sale como error del campo sin «Recargar».
+- 0.10.0 paso 6c-3, leve de la revisión: la rejilla de recursos no se recorre con flechas (§2.11; mando al final de la hoja de ruta).
+- 0.10.0 paso 6c-3, leve de la revisión: `referencias`, sin prueba de navegador el estado sin hoja ni «Usar como capa».

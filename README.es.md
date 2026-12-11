@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.9.1**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.10.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -24,7 +24,7 @@ color liso) sigue siendo el de por defecto hasta que `instalar.sh` elige el real
 | F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina, `instalar.sh`, catálogo de modelos, composición, medida de marca y `gimg doctor` (0.3.0) |
 | F3 API y arranque | API HTTP local (`gimg serve`), arranque bajo demanda y `gimg ui` (0.3.0) |
 | F4 Interfaz | Tres pantallas en el navegador, es/en, con plantillas elegibles y editor de elementos (0.4.0) |
-| FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0) y pieza de marca (0.8.0) hechas; nota y descarte, taller y entrega y bandeja del agente, en 0.9.0-0.11.0 |
+| FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0), pieza de marca (0.8.0), nota y descarte (0.9.0) y taller, recursos y entrega (0.10.0) hechas; la bandeja del agente, en 0.11.0 |
 | F5 Piloto WMF | Configuración de ejemplo, guía de integración y medidas |
 | F6 Director local | Opcional: un LLM local (Ollama) redacta prompts y ayuda a elegir |
 | F7 Compatibilidad | Última fase: cualquier equipo, no solo Vulkan (CPU, CUDA, ROCm, Metal), otros Linux, Windows y quizá macOS |
@@ -135,7 +135,7 @@ python3 -m gimg choose mi-proyecto fauna/red-howler banner 1   # entrega el PNG 
 python3 -m gimg undo mi-proyecto fauna/red-howler banner       # vuelve a la elegida anterior (o a ninguna)
 python3 -m gimg attempt new mi-proyecto fauna/red-howler banner --count 2 --steps 8   # más intentos
 python3 -m gimg order list mi-proyecto --unchosen
-python3 -m gimg queue list                            # estado de la cola, con los errores
+python3 -m gimg queue list                            # estado de la cola, con los errores (--id N: solo esa entrada, repetible)
 python3 -m gimg queue cancel 3                        # --batch ID cancela la tanda entera
 python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: la tanda entera)
 python3 -m gimg queue pause                           # y queue resume; queue clear [--project P] vacía lo que espera

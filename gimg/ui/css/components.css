@@ -178,6 +178,9 @@ dialog.new-order { width: min(94vw, 680px); max-height: 94vh; overflow: hidden; 
 .no-form { display: grid; gap: 12px; }
 .no-form h3 { margin: 0; }
 dialog.confirm { width: min(92vw, 420px); }
+dialog.confirm.confirm-wide { width: min(94vw, 900px); }
+dialog.readme { width: min(94vw, 900px); }
+dialog.readme pre { max-height: 60vh; overflow: auto; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
 .piece-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap); align-items: start; }
 .piece-card { display: grid; gap: 8px; align-content: start; }
 .piece-card h2, .piece-card h3 { margin: 0; }
@@ -198,6 +201,24 @@ dialog.confirm { width: min(92vw, 420px); }
 .role-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .role-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .sheet-code { margin: 0; padding: 10px 12px; border: 1px solid var(--rule); background: var(--surface-2); font: 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Edición de la hoja (0.10.0 §2.12): el cuerpo de la ficha se cambia por el formulario; los errores van junto al campo. */
+.sheet-card-body { display: contents; }
+.sheet-card-body[hidden] { display: none; }
+.sheet-actions { display: flex; justify-content: flex-end; }
+.sheet-form { border-top: 1px solid var(--rule); padding-top: 12px; }
+.sheet-unit { display: grid; gap: 6px; }
+.sheet-unit h3 { margin: 0; }
+.sheet-fields { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.sheet-fields:disabled { opacity: .55; }
+.sheet-form textarea, .sheet-form .field > input[type="text"] { width: 100%; max-width: 72ch; }
+.sheet-form [aria-invalid="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+.field-error { margin: 0; }
+.field-error[hidden] { display: none; }
+.edit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-x { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; }
+.sheet-plan h3 { margin: 0; }
+.sheet-plan ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.plan-before { text-decoration: line-through; opacity: .75; }
 .table-wrap { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th, .tbl td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
@@ -249,6 +270,8 @@ dialog.confirm { width: min(92vw, 420px); }
 /* Pedido de marca: estado en la cabecera y secciones por tanda (0.8.0) */
 .order-status { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
 .order-status .notice { flex: 1 1 100%; }
+.next-steps { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
+.next-steps li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 22em; }
 .gallery .batch-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .gallery .batch-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 
@@ -268,3 +291,17 @@ details.discards > .row { display: flex; flex-wrap: wrap; align-items: stretch; 
 .card.discard .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-3); font: 500 12px/1.4 var(--font-mono); }
 .card.discard .hint { margin: 0; overflow-wrap: anywhere; }
 .card.discard > .btn { margin-top: auto; align-self: start; }
+/* Recursos del proyecto (0.10.0, docs/interfaz/marca.md §2.11): rejilla de miniaturas con su ruta, origen y acciones */
+.resources-add { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.resources-add .field { flex: 1 1 320px; max-width: 72ch; }
+.resources-add input[type="text"] { width: 100%; }
+.resource-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gap); }
+.card.resource { display: flex; flex-direction: column; gap: 6px; padding: 10px; min-width: 0; }
+.card.resource:focus-visible { outline: var(--focus-w) solid var(--focus); }
+.card.resource.is-missing { border-color: var(--bad); }
+.card.resource .path { overflow-wrap: anywhere; min-width: 0; }
+.card.resource .hint { margin: 0; }
+.resource-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--grid); }
+.resource-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.resource-thumb.is-missing { color: var(--bad); font: 500 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.resource-actions { margin-top: auto; }

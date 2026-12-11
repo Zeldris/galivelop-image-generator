@@ -9,6 +9,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+### Added
+
+- `galivelop-product.json` (marketplace manifest, with `docs/icono.svg`) in the root, and the release workflow now
+  attaches the source archive, the manifest and `SHA256SUMS` to each release.
+
+- Project resources: `gimg brand resources <project> [--json]`, `gimg brand ref add|remove|inherit <project> [path]
+  [--base] [--dry-run]`, `GET …/brand/resources`, `GET …/brand/resources/image?path=&from=` and
+  `POST …/brand/resources/references`. The list shows what was delivered, approved, kept in the workshop, the own or
+  inherited references and the chosen attempts not yet delivered; in a child, adding or removing a reference leaves the
+  own list with only its own entries.
+
+- Project resources in the web UI: the brand tab has a "Resources" subtab with a grid of what was delivered, approved,
+  kept in the workshop and used as a reference, filtered by origin. A file becomes a grade reference or stops being
+  one from its card or by typing its path, with a confirmation that lists what is written and, in a child project,
+  warns that the inherited references are no longer used; "Back to inherited" removes the own list. A chosen attempt
+  that was not delivered can be delivered from there, and an attempt can be saved as a template ("Use as layer").
+
+- Brand sheet editing: `gimg brand edit <project> --set PATH=JSON --unset PATH [--base] [--dry-run]`, `gimg brand undo`,
+  and `POST …/brand/sheet` and `…/brand/sheet/undo`. Edits by dotted path to the project's own `marca.json` with a file
+  version check, inherited units filled in a child, a history of 10 copies, all-or-nothing writes and the regenerated
+  `hoja.md` block of the project and its children (`brand.sheetMarkdown`, in the language it already has). `GET …/brand/sheet` adds
+  `fileVersion`, `children` and `undo`.
+
+- Brand sheet editing in the web UI: the cards of the sheet (identity, palette, registers, vetoes, piece types and
+  acceptance) are edited and saved with a confirmation of the changes, and the last save can be undone.
+  `GET …/brand/sheet?edit=1` adds `valid` and `errors`, so a sheet with errors can still be edited and mended.
+
+- Web UI, linked workshop: the order of a brand piece shows a strip with its steps (Generate, Choose, the piece's
+  workshop steps, Deliver) and a «Next: …» button; the workshop opens linked to that piece, shows only its steps and
+  saves only its files.
+- Linked workshop in the API: the order `GET` returns `steps`, `POST …/brand/matte` takes `link` and `background`
+  (the piece's chroma by default), and `…/brand/save` saves only the files of the linked piece type.
+- Web UI, brand grades of a project with a brand sheet: free attempts show theirs as «informative», each attempt has
+  «Calculate»/«Recalculate», and the order and the orders list ask «The brand has changed. Recalculate the grades?»
+  when grades are stale, listing the ones that fail.
+- Web UI, orders list of a project with a brand sheet: each row says its delivery (delivered, approved, pending) and
+  two new filters, «Waiting for judgement» and «In troubleshooting».
+- Web UI, order view of a project with a brand sheet: a «Delivery» card with the four folders (root, `aprobadas/`,
+  `pendiente/`, `descartes/`), a confirmation before replacing the delivered one («Replace the delivered one?»), the
+  «View LEEME» viewer and «Approve without choosing».
+- Projects with a brand sheet deliver by folders: the chosen file at the root, `aprobadas/`, `pendiente/`, `descartes/`
+  and a generated `LEEME.md`; a replaced choice is kept, never overwritten. `gimg approve`, `gimg delivery sync|readme`,
+  `--force` on `choose` and `undo`, the matching API routes and the `delivery.foreign_file` error (409).
+- Recalculate brand grades after the sheet changes: one attempt, or the stale grades of an order or a whole project
+  (`gimg attempt score`, `gimg order regrade [--order KEY PROFILE] [--check]` and the matching API routes).
+- `gimg queue list --id N` (repeatable) lists only those queue entries, also with `--json`.
+- Free attempts of a project with a brand sheet get an informative brand grade: it never stops a batch, adds failures,
+  discards or moves delivery files.
+
+### Fixed
+
+- Discarding a batch of drafts, or «None is any good» on it, no longer counts as a brand failure.
+- Switching an order to a free image removes `piece`, `subject`, `cleanZone` and `sheetVersion` from the order.
+
 ## [0.9.1] - 2026-12-10
 
 ### Changed

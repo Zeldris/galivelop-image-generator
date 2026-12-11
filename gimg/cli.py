@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, tile, worker
+from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -82,7 +82,12 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--reason", "cli.arg.fail_reason", required=True, metavar="TRAIT"),
          opt("--note", "cli.arg.fail_note", metavar="TEXT"))
 
+    leaf(g, "regrade", "cli.cmd.order_regrade", project,
+         opt("--order", "cli.arg.regrade_order", nargs=2, metavar=("KEY", "PROFILE")),
+         opt("--check", "cli.arg.regrade_check", action="store_true"))
+
     g = group(top, "attempt", "cli.cmd.attempt")
+    leaf(g, "score", "cli.cmd.attempt_score", project, okey, oprofile, attempt)
     leaf(g, "new", "cli.cmd.attempt_new", project, okey, oprofile,
          opt("--seed", "cli.arg.seed", type=int), opt("--count", "cli.arg.count", type=int, default=1),
          opt("--prompt", "cli.arg.prompt"), opt("--negative", "cli.arg.negative"),
@@ -110,8 +115,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--by", "cli.arg.ts_by", metavar="NAME"))
     leaf(g, "extend", "cli.cmd.troubleshoot_extend", project, okey, oprofile)
 
-    leaf(top, "choose", "cli.cmd.choose", project, okey, oprofile, attempt)
-    leaf(top, "undo", "cli.cmd.undo", project, okey, oprofile)
+    force = opt("--force", "cli.arg.delivery_force", action="store_true")
+    leaf(top, "choose", "cli.cmd.choose", project, okey, oprofile, attempt, force)
+    leaf(top, "undo", "cli.cmd.undo", project, okey, oprofile, force)
+    leaf(top, "approve", "cli.cmd.approve", project, okey, oprofile, attempt, force)
+    g = group(top, "delivery", "cli.cmd.delivery")
+    leaf(g, "sync", "cli.cmd.delivery_sync", project, okey, oprofile, force)
+    leaf(g, "readme", "cli.cmd.delivery_readme", project, okey, oprofile)
     leaf(top, "crop", "cli.cmd.crop", project, okey, oprofile, attempt,
          opt("--box", "cli.arg.crop_box", metavar="x0,y0,x1,y1", required=True),
          opt("--free", "cli.arg.crop_free", action="store_true"),
@@ -191,6 +201,18 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--clean-zone", "cli.arg.sheet_clean_zone", metavar="TEXT"))
     leaf(g, "md", "cli.cmd.brand_md", arg("project", "cli.arg.project"),
          opt("--write", "cli.arg.md_write", metavar="FILE"), opt("--check", "cli.arg.md_check", metavar="FILE"))
+    leaf(g, "edit", "cli.cmd.brand_edit", arg("project", "cli.arg.project"),
+         opt("--set", "cli.arg.edit_set", action="append", default=[], metavar="PATH=JSON"),
+         opt("--unset", "cli.arg.edit_unset", action="append", default=[], metavar="PATH"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"),
+         opt("--dry-run", "cli.arg.edit_dry_run", action="store_true"))
+    leaf(g, "resources", "cli.cmd.brand_resources", arg("project", "cli.arg.project"))
+    leaf(g, "ref", "cli.cmd.brand_ref", arg("action", "cli.arg.ref_action", choices=("add", "remove", "inherit")),
+         arg("project", "cli.arg.project"), arg("path", "cli.arg.ref_path", nargs="?"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"),
+         opt("--dry-run", "cli.arg.edit_dry_run", action="store_true"))
+    leaf(g, "undo", "cli.cmd.brand_undo", arg("project", "cli.arg.project"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"))
     props = (opt("--cap", "cli.arg.brand_cap", type=float, default=0.45),
              opt("--gap", "cli.arg.brand_gap", type=float, default=0.25),
              opt("--width", "cli.arg.brand_width", type=float, default=1.6))
@@ -263,7 +285,8 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--force", "cli.arg.export_force", action="store_true"))
 
     g = group(top, "queue", "cli.cmd.queue")
-    leaf(g, "list", "cli.cmd.queue_list", opt("--state", "cli.arg.queue_state", choices=queue.STATES))
+    leaf(g, "list", "cli.cmd.queue_list", opt("--state", "cli.arg.queue_state", choices=queue.STATES),
+         opt("--id", "cli.arg.queue_id", type=int, action="append", metavar="N"))
     leaf(g, "cancel", "cli.cmd.queue_cancel", arg("entry", "cli.arg.entry", type=int, nargs="?", default=None),
          opt("--batch", "cli.arg.queue_batch", type=int, metavar="ID"))
     leaf(g, "move", "cli.cmd.queue_move", arg("words", "cli.arg.queue_move_words", nargs="+", metavar="[ENTRY] TO"),
@@ -283,6 +306,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
     leaf(top, "doctor", "cli.cmd.doctor", opt("--verify", "cli.arg.verify", action="store_true"))
     leaf(top, "version", "cli.cmd.version")
     return parser
+
+
+def _synced(args, out) -> None:
+    """After a mark or a discard: bring the delivery folders up to date; a problem there is told, not fatal."""
+    problem = delivery.try_sync(args.project, args.key, args.profile)
+    if problem is not None:
+        print(problem.message(out.lang), file=sys.stderr)
 
 
 class _Out:
@@ -491,7 +521,84 @@ def _brand_md(args, out: _Out) -> int:
     return 0
 
 
+def _brand_edit(args, out: _Out) -> int:
+    sets = {}
+    for item in args.set:
+        path, eq, raw = item.partition("=")
+        try:
+            if not eq:
+                raise ValueError("no =")
+            sets[path] = json.loads(raw)
+        except ValueError:
+            raise GimgError("cli.bad_set", item=item)
+    res = sheetedit.edit(args.project, args.base, sets, args.unset, args.dry_run, out.lang)
+    if out.as_json:
+        out.data(res)
+        return 0
+    for change in res["changes"]:
+        out.line("cli.out.edit_change", path=change["path"], before=json.dumps(change["before"], ensure_ascii=False),
+                 after=json.dumps(change["after"], ensure_ascii=False))
+    for entry in res["files"]:
+        out.line("cli.out.edit_dry_file" if res["dryRun"] else "cli.out.edit_file", project=entry["project"],
+                 path=entry["path"])
+    for name in res["noMarkdown"]:
+        out.line("cli.out.edit_no_markdown", project=name)
+    return 0
+
+
+def _brand_resources(args, out: _Out) -> int:
+    res = resources.listing(args.project)
+    if out.as_json:
+        out.data(res)
+        return 0
+    if not res["resources"]:
+        out.line("cli.out.resources_none")
+    for item in res["resources"]:
+        order = item.get("order")
+        out.line("cli.out.resource_row", source=item["source"], path=item["path"] or "-",
+                 order="%s/%s#%s" % (order["profile"], order["key"], order["attempt"]) if order else "-",
+                 score=item.get("score", "-"), reference=item["reference"] or "-")
+    return 0
+
+
+def _brand_ref(args, out: _Out) -> int:
+    if args.action == "inherit" and args.path:
+        raise GimgError("cli.ref_inherit_path")
+    res = resources.change_reference(args.project, args.action, args.path, args.base, args.dry_run, out.lang)
+    if out.as_json:
+        out.data(res)
+        return 0
+    for change in res["changes"]:
+        out.line("cli.out.edit_change", path=change["path"], before=json.dumps(change["before"], ensure_ascii=False),
+                 after=json.dumps(change["after"], ensure_ascii=False))
+    for entry in res["files"]:
+        out.line("cli.out.edit_dry_file" if res["dryRun"] else "cli.out.edit_file", project=entry["project"],
+                 path=entry["path"])
+    for name in res["noMarkdown"]:
+        out.line("cli.out.edit_no_markdown", project=name)
+    return 0
+
+
+def _brand_undo(args, out: _Out) -> int:
+    res = sheetedit.undo(args.project, args.base)
+    if out.as_json:
+        out.data(res)
+        return 0
+    out.line("cli.out.undo_done", restored=res["restored"], remaining=res["remaining"])
+    for entry in res["files"]:
+        out.line("cli.out.edit_file", project=entry["project"], path=entry["path"])
+    return 0
+
+
 def _brand(args, sub, out: _Out):
+    if sub == "edit":
+        return _brand_edit(args, out)
+    if sub == "undo":
+        return _brand_undo(args, out)
+    if sub == "resources":
+        return _brand_resources(args, out)
+    if sub == "ref":
+        return _brand_ref(args, out)
     if sub == "md":
         return _brand_md(args, out)
     if sub == "init":
@@ -610,14 +717,32 @@ def _run(args, out: _Out) -> int:
         _troubleshoot(args, sub, out)
     elif cmd in ("choose", "undo"):
         if cmd == "choose":
-            result = delivery.choose(args.project, args.key, args.profile, args.attempt)
+            result = delivery.choose(args.project, args.key, args.profile, args.attempt, force=args.force)
         else:
-            result = delivery.undo(args.project, args.key, args.profile)
+            result = delivery.undo(args.project, args.key, args.profile, force=args.force)
         if out.as_json:
             out.data(result)
         else:
             out.line("cli.out.chosen" if cmd == "choose" else "cli.out.undone",
                      new=out.none(result["new"]), old=out.none(result["old"]))
+            if result.get("replaced"):
+                out.line("cli.out.replaced", id=result["replaced"]["attempt"], path=result["replaced"]["movedTo"])
+    elif cmd == "approve":
+        item = delivery.approve(args.project, args.key, args.profile, args.attempt, force=args.force)
+        out.data(item) if out.as_json else out.line("cli.out.approved", id=item["id"])
+    elif cmd == "delivery":
+        if sub == "readme":
+            found = delivery.readme(args.project, args.key, args.profile)
+            out.data(found) if out.as_json else print(found["text"], end="")
+        else:
+            state = delivery.sync(args.project, args.key, args.profile, force=args.force)
+            if state is None:
+                raise GimgError("brand.no_sheet", project=args.project)
+            if out.as_json:
+                out.data(state)
+            else:
+                out.line("cli.out.synced", approved=len(state["approved"]), pending=len(state["pending"]),
+                         discards=state["discards"], path=state["paths"]["root"])
     elif cmd == "crop":
         to = None
         if args.to is not None or args.to_profile is not None:
@@ -943,13 +1068,19 @@ def _order(args, sub, out: _Out) -> None:
             for o in found:
                 out.line("cli.out.order_line", order=o["key"], profile=o["profile"],
                          chosen=out.none(o["chosen"]), attempts=len(o["attempts"]))
+    elif sub == "regrade":
+        _regrade(args, out)
     elif sub == "fail":
         res = failures.fail_batch(args.project, args.key, args.profile, args.batch, _reason(args))
+        _synced(args, out)
         if out.as_json:
             out.data(res)
         else:
             f = res["failures"]
-            out.line("cli.out.batch_failed", id=args.batch, count=f["count"], limit=f["limit"])
+            batches = orders.get(args.project, args.key, args.profile).get("batches", ())
+            failed = any(b["id"] == args.batch and b.get("failed") for b in batches)  # a batch of drafts never is
+            out.line("cli.out.batch_failed" if failed else "cli.out.batch_drafts_discarded", id=args.batch,
+                     count=f["count"], limit=f["limit"])
             state = res["troubleshooting"]["state"]
             if state != "open":
                 out.line("cli.out.troubleshoot_extended" if state == "extended" else "cli.out.order_blocked",
@@ -984,6 +1115,28 @@ def _order(args, sub, out: _Out) -> None:
                 out.line("cli.out.compose_error_mark", error=queue.error_text(a["composeError"], out.lang))
             if a.get("note"):
                 out.line("cli.out.attempt_note", note=a["note"])
+
+
+def _regrade(args, out: _Out) -> None:
+    """``order regrade``: the stale grades of the project (or of ``--order``), recalculated or only listed (``--check``)."""
+    key, profile = args.order or (None, None)
+    if args.check:
+        stale = orders.stale_grades(args.project, key, profile)
+        if out.as_json:
+            out.data({"stale": stale})
+            return
+        out.line("cli.out.regrade_stale", count=len(stale))
+        for i in stale:
+            out.line("cli.out.regrade_item", order=i["key"], profile=i["profile"], id=i["id"])
+        return
+    done, failed = orders.regrade_stale(args.project, key, profile, out.lang)
+    if out.as_json:
+        out.data({"recalculated": done,
+                  "failed": [{**i, "error": {"code": e.code, "message": e.message(out.lang)}} for i, e in failed]})
+        return
+    out.line("cli.out.regrade_done", done=len(done), failed=len(failed))
+    for i, e in failed:
+        out.line("cli.out.regrade_failed", order=i["key"], profile=i["profile"], id=i["id"], reason=e.message(out.lang))
 
 
 def _reason(args):
@@ -1039,9 +1192,14 @@ def _attempt(args, sub, out: _Out) -> None:
             draft=args.draft, template=args.template, model=args.model, negative=args.negative,
             subject=args.subject, clean_zone=args.clean_zone, mode=args.mode)
         _queued(out, entries, provider, checks)
+    elif sub == "score":
+        item = orders.regrade(args.project, args.key, args.profile, args.attempt, out.lang)
+        out.data(item) if out.as_json else out.line("cli.out.attempt_score", id=item["id"],
+                                                     score=item["score"]["value"])
     elif sub == "mark":
         item = orders.mark(args.project, args.key, args.profile, args.attempt, args.state, reason=_reason(args))
         out.data(item) if out.as_json else out.line("cli.out.marked", id=item["id"], state=item["state"])
+        _synced(args, out)
     else:
         item = orders.note(args.project, args.key, args.profile, args.attempt, args.text)
         out.data(item) if out.as_json else out.line("cli.out.noted", id=item["id"])
@@ -1089,6 +1247,8 @@ def _queue(args, sub, out: _Out) -> None:
                 _autostart(out)
     elif sub == "list":
         entries = queue.list_entries(None if args.state is None else [args.state])
+        if args.id is not None:
+            entries = [e for e in entries if e["id"] in args.id]
         if queue.is_paused() and not out.as_json:
             out.line("cli.out.queue_paused_note")
         if out.as_json:

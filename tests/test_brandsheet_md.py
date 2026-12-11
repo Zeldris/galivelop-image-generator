@@ -54,9 +54,9 @@ class MarkdownTests(PortalEnv):
         self.assertEqual(B._code("a `````` b")[0], "`" * 7)
 
     def test_marker_in_data_is_refused(self):
-        real = B.sheet_view("portal")
+        real = B._view("portal")
         real["closing"] = "x <!-- gimg brand md: end --> y"
-        with mock.patch.object(B, "sheet_view", return_value=real):
+        with mock.patch.object(B, "_view", return_value=real):
             with self.assertRaises(GimgError) as ctx:
                 B.markdown("portal")
         self.assertEqual(ctx.exception.code, "brandsheet.markdown_marker_in_data")

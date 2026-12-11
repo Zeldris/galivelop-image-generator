@@ -7,7 +7,8 @@ This module neither enqueues (queue, F1.4) nor delivers (F1.5): `choose` and `un
 new chosen ids so delivery can hook in. Every read-modify-write holds `fsutil.lock` of ``order.json``.
 
 Public API: `submit`, `set_text`, `attempt_specs`, `add_attempt`, `add_derived`, `set_composed`, `attempt_for_entry`, `attempt_image`, `peek`, `check_reason`, `add_failure`, `reset_failures`,
-`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
+`count_batch_failure` (a batch already counted by grade, ``scoreFailed``, is not counted again), `set_state`, `modify_moving`,
+`raw_image`, `prepare`, `plan_attempt`, `apply_changes`, `compose_names`, `compose_paths`, `compose_lock_path`, `pending_image_path`, `mark`, `discard_proposal`, `discard_proposed`, `auto_discard_state`, `set_auto_discard`, `auto_discard`, `note`, `set_approved`, `choose`, `undo`, `get`, `list_orders`. All raise `GimgError` with codes ``order.*`` on bad input.
 """
 from __future__ import annotations
 
@@ -276,7 +277,7 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
         "mode": order.get("mode", "free"),
     }
     brand = fields["mode"] == "brand"
-    for name in ("piece", "subject", "cleanZone", "sheetVersion"):  # only brand orders carry them
+    for name in _BRAND_ONLY:
         if brand and name in order:
             fields[name] = order[name]
     if _neg(order.get("negative")):
@@ -296,10 +297,13 @@ def _submit(project: str, order: dict, only_new: bool) -> tuple:
             if only_new:
                 return copy.deepcopy(record), False
             created = False
-        if "subject" in record and record["subject"] != fields.get("subject"):
+        previous = record.get("subject")
+        if "subject" not in record and brand:  # back from free, which drops it: the last brand batch keeps it
+            previous = next((b["subject"] for b in reversed(record.get("batches", [])) if "subject" in b), None)
+        if previous is not None and previous != fields.get("subject"):
             reset_failures(record)
         record.update(fields)
-        for name in ("piece", "subject", "cleanZone", "sheetVersion"):
+        for name in _BRAND_ONLY:
             if not brand or name not in fields:  # a resubmission drops what the new order does not carry
                 record.pop(name, None)
         if not _neg(order.get("negative")):  # only orders with a negative carry the key, so stored orders keep their shape
@@ -442,6 +446,7 @@ def build_specs(order: dict, profile_cfg: dict, count: int = 1, *, seed=None, pr
 
 
 _BRAND_KEYS = ("mode", "piece", "subject", "cleanZone")
+_BRAND_ONLY = ("piece", "subject", "cleanZone", "sheetVersion")  # what only a brand order carries
 
 
 def _sheet(project: str) -> dict:
@@ -545,7 +550,8 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     - free order: `subject`, `clean_zone` or ``mode="brand"`` are ``order.not_brand``; nothing changes.
     - brand order: the prompt is assembled again from the stored (or the given) subject and clean zone with the sheet as it
       is now, and linted (``brand.blocked``). A `prompt` is ``order.brand_prompt`` unless ``mode="free"``: then the order
-      becomes free with that prompt and the change goes to ``modeChanges`` (with a subject or clean zone: ``order.mode_conflict``)."""
+      becomes free with that prompt, loses ``piece``, ``subject``, ``cleanZone`` and ``sheetVersion`` (its attempts keep
+      theirs) and the change goes to ``modeChanges`` (with a subject or clean zone: ``order.mode_conflict``)."""
     probe = {"key": "x", "profile": "x", "prompt": "x"}
     for name, value in (("mode", mode), ("subject", subject), ("cleanZone", clean_zone)):
         if value is not None:
@@ -562,8 +568,9 @@ def plan_attempt(project: str, key: str, profile: str, *, subject=None, clean_zo
     if mode == "free":
         if prompt is None or subject is not None or clean_zone is not None:
             raise GimgError("order.mode_conflict", reason="mode free needs a prompt and takes no subject or cleanZone")
-        changes = {"mode": "free", "prompt": prompt}  # `apply_changes` notes the switch in ``modeChanges``
-        return {**order, **changes}, changes, _free_checks(project, prompt)
+        changes = {"mode": "free", "prompt": prompt, **{name: None for name in _BRAND_ONLY}}
+        candidate = {k: v for k, v in {**order, **changes}.items() if v is not None}
+        return candidate, changes, _free_checks(project, prompt)
     if prompt is not None:
         raise GimgError("order.brand_prompt")
     new_subject = order["subject"] if subject is None else subject
@@ -590,7 +597,7 @@ def apply_changes(project: str, key: str, profile: str, changes: dict) -> None:
             raise GimgError("order.not_brand", order=key, profile=profile)
         if changes.get("mode") == "free":
             order.setdefault("modeChanges", []).append({"from": "brand", "to": "free", "at": _now()})
-        if "subject" in changes and changes["subject"] != order.get("subject"):
+        if changes.get("subject") is not None and changes["subject"] != order.get("subject"):
             reset_failures(order)  # a new subject starts the count again
         for name, value in changes.items():
             if value is None:
@@ -837,6 +844,71 @@ def set_score(project: str, key: str, profile: str, attempt_id: int, score: dict
     return _modify(project, key, profile, change)
 
 
+def graded(project: str, mode) -> bool:
+    """Whether an attempt of this ``mode`` gets a grade: a brand one, or any of a project with a brand sheet (that one only
+    informs: `informative`)."""
+    return mode == "brand" or bool((projects.get(project)["config"].get("brand") or {}).get("sheet"))
+
+
+def grade_attempt(project: str, key: str, profile: str, attempt: dict, lang=None):
+    """Measure `attempt` against the project's brand and store its grade (`set_score`); returns the attempt (a copy), or
+    ``None`` when there is no grade (nothing stored). The raw image is measured when there is one (composing adds text)."""
+    palette, refs, traits = grade.project_inputs(project, lang=lang)
+    res = grade.grade(raw_image(project, key, profile, attempt), palette, refs, traits)
+    if res.get("score") is None:
+        return None
+    score = {"value": res["score"], "traits": res["traits"], "unmeasured": res["unmeasured"]}
+    version = None  # graded against the current sheet: its version, not the attempt's
+    with contextlib.suppress(Exception):
+        version = brandsheet.resolve(project).get("version")
+    if version:
+        score["sheetVersion"] = version
+    return set_score(project, key, profile, attempt["id"], score)
+
+
+def regrade(project: str, key: str, profile: str, attempt_id: int, lang=None) -> dict:
+    """Recalculate the grade of one attempt, by hand; returns the attempt. Only the score changes: no state, failure, stop or
+    discard. A draft or a free attempt of a project without a sheet is ``grade.not_gradable``; nothing to grade against is
+    ``grade.no_score`` (the stored grade stays)."""
+    attempt = _attempt(get(project, key, profile), attempt_id)
+    if attempt.get("draft") is True or not graded(project, attempt.get("mode")):
+        raise GimgError("grade.not_gradable", attempt=attempt_id)
+    done = grade_attempt(project, key, profile, attempt, lang)
+    if done is None:
+        raise GimgError("grade.no_score", attempt=attempt_id)
+    return done
+
+
+def stale_grades(project: str, key: str | None = None, profile: str | None = None) -> list:
+    """``[{key, profile, id}]`` of the attempts (of one order, or of the whole project) whose grade was calculated with another
+    version of the sheet. Without a sheet nothing is stale; a configured sheet that does not resolve is its own error."""
+    found = list_orders(project) if key is None else [get(project, key, profile)]
+    if not (projects.get(project)["config"].get("brand") or {}).get("sheet"):
+        return []
+    version = brandsheet.resolve(project).get("version")
+    return [{"key": o["key"], "profile": o["profile"], "id": a["id"]} for o in found for a in o["attempts"]
+            if version and (a.get("score") or {}).get("sheetVersion") not in (None, version)]
+
+
+def regrade_stale(project: str, key: str | None = None, profile: str | None = None, lang=None,
+                  guard=contextlib.nullcontext) -> tuple:
+    """`regrade` each of `stale_grades`, each inside ``guard()`` (the service's heavy slot). Returns ``(done, failed)``: the
+    items recalculated and ``(item, GimgError)`` of those that could not be (they stay stale). ``api.heavy_busy`` stops the
+    run; asking again goes on with what is still stale."""
+    done, failed = [], []
+    for item in stale_grades(project, key, profile):
+        try:
+            with guard():
+                regrade(project, item["key"], item["profile"], item["id"], lang)
+        except GimgError as exc:
+            if exc.code == "api.heavy_busy":
+                raise
+            failed.append((item, exc))
+        else:
+            done.append(item)
+    return done, failed
+
+
 def clear_compose_error(project: str, key: str, profile: str, attempt_id: int) -> dict:
     """Drop ``composeError`` (and ``compose``) of attempt `attempt_id`, for a profile that no longer composes: its ``image``
     is then the raw one, which already is what `set_compose_error` left. Returns the attempt (a copy). Nothing on disk."""
@@ -1031,8 +1103,8 @@ def _relocate(project: str, key: str, profile: str, item: dict, source: str, tar
 
 def _fail_whole_batch(order: dict, project: str, item: dict, reason) -> None:
     """`item` was discarded by the person: if that leaves its batch with every attempt discarded, the batch is a failure
-    (once, see `count_batch_failure`)."""
-    if order.get("mode") != "brand" or type(item.get("batch")) is not int:
+    (once, see `count_batch_failure`). A batch of drafts never is (Q-29)."""
+    if order.get("mode") != "brand" or type(item.get("batch")) is not int or item.get("draft") is True:
         return
     for record in order.get("batches", ()):
         if record["id"] == item["batch"] and not record.get("failed"):
@@ -1067,9 +1139,18 @@ def _discard_config(project: str) -> tuple:
     return brand.get("gradeCalibrated") is True, below
 
 
+def informative(item: dict) -> bool:
+    """Whether the grade of attempt `item` only informs (it is not a brand attempt): it never fails, stops, discards or moves
+    a delivery file. ``mode`` is the attempt's own, absent = free."""
+    return item.get("mode") != "brand"
+
+
 def _grade_under(order: dict, item: dict, below):
-    """The grade of `item` if it is to be discarded for it (under `below`, not discarded nor chosen), else ``None``."""
+    """The grade of `item` if it is to be discarded for it (under `below`, a brand attempt, not discarded nor chosen), else
+    ``None``."""
     value = (item.get("score") or {}).get("value")
+    if informative(item):
+        return None
     if item["state"] != "discarded" and item["id"] != order["chosen"] and type(value) in (int, float) and value < below:
         return value
     return None
@@ -1206,6 +1287,20 @@ def note(project: str, key: str, profile: str, attempt_id: int, text: str) -> di
     def change(order):
         item = _attempt(order, attempt_id)
         item["note"] = text
+        return copy.deepcopy(item)
+
+    return _modify(project, key, profile, change)
+
+
+def set_approved(project: str, key: str, profile: str, attempt_id: int, when) -> dict:
+    """Set (`when`, an ISO time) or drop (None) the ``approved`` mark of an attempt: it passed and is kept in
+    ``aprobadas/`` unless it is the chosen one. Returns the attempt (a copy)."""
+    def change(order):
+        item = _attempt(order, attempt_id)
+        if when is None:
+            item.pop("approved", None)
+        else:
+            item["approved"] = when
         return copy.deepcopy(item)
 
     return _modify(project, key, profile, change)

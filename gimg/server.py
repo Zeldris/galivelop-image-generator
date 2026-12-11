@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, orders, paths, projects, queue
+from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit
 from .errors import GimgError
 
 API_VERSION = 1
@@ -45,7 +45,7 @@ BASE_HEADERS = {
 _EXACT = {
     403: ("api.bad_host", "api.bad_origin"),
     404: ("project.unknown", "order.unknown", "order.profile_unknown", "order.attempt_unknown", "queue.unknown", "queue.batch_not_found", "order.batch_unknown",
-          "api.not_found", "compose.template_missing", "compose.logo_missing", "brandsheet.none", "brandsheet.missing"),
+          "api.not_found", "resources.not_found", "compose.template_missing", "compose.logo_missing", "brandsheet.none", "brandsheet.missing"),
     # the project's sheet exists but its content (or its parents) cannot be used; listed for reference:
     # the `brandsheet.` prefix below already gives 422 to these and to any new content code
     422: ("brand.blocked", "brand.no_sheet", "brandsheet.invalid", "brandsheet.unreadable", "brandsheet.extends_missing", "brandsheet.extends_broken",
@@ -55,9 +55,11 @@ _EXACT = {
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
     409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
-          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists",
-          "brand.not_calibrated"),
-    400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported",
+          "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
+          # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
+          "brandsheet.markdown_markers",
+          "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
+    400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
           "export.size_not_for_ico", "export.icon_sizes_only_ico", "export.upscale", "export.too_big",
@@ -67,8 +69,9 @@ _EXACT = {
 _SERVER_FAULTS = ("compose.svg_too_big", "engine.unknown", "engine.bad_delay", "machine.invalid", "machine.bad_path", "machine.bad_name",
                   "model.catalog_invalid", "png.invalid", "png.bad_key", "order.spec_invalid", "queue.bad_progress",
                   "compose.bad_fit", "compose.bad_size", "project.config_invalid",
-                  # CLI only (`brand md --write|--check`): hoja.md, not the sheet's data
-                  "brandsheet.markdown_markers", "brandsheet.markdown_stale")
+                  # CLI only (`brand md --check`): no endpoint checks hoja.md (`markdown_markers` is a 409: the sheet
+                  # edit and undo endpoints raise it)
+                  "brandsheet.markdown_stale")
 _PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400),
            # any other brandsheet.* code is about the sheet's content: 422 (retro 2026-11-18, P1)
            ("brandsheet.", 422))
@@ -452,7 +455,9 @@ def orders_list(req):
     profile = (req.query.get("profile") or [None])[0] or None
     if profile is not None:
         _config_profile(projects.get(name)["config"], profile)
-    return orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    found = orders.list_orders(name, profile, _bool_query(req, "chosen"))
+    delivery.add_counts(name, found)
+    return found
 
 
 def _delivered_to(project: str, key: str, profile: str, chosen) -> str | None:
@@ -470,6 +475,15 @@ def order_show(req):
     q = req.params
     order = failures.view(q["p"], orders.get(q["p"], q["key"], q["profile"]))
     order["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], order["chosen"])
+    try:
+        status = delivery.status(q["p"], q["key"], q["profile"])
+    except GimgError:  # a broken sheet or manifest must not hide the order
+        status = None
+    if status is not None:
+        order["delivery"] = status
+    steps = next_steps.steps(q["p"], order, status)
+    if steps is not None:
+        order["steps"] = steps
     return order
 
 
@@ -738,7 +752,8 @@ def attempt_mark(req):
     q = req.params
     body = _fields(req.body, ("state", "reason"))
     state = _str_field(body, "state")
-    return orders.mark(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), state, reason=body.get("reason"))
+    return _synced(req, orders.mark(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), state,
+                                    reason=body.get("reason")))
 
 
 @route("POST", _ORD + "/batches/{id}/fail")
@@ -747,7 +762,8 @@ def batch_fail(req):
     body = _fields(req.body, ("reason",))
     if "reason" not in body:
         raise GimgError("api.bad_param", name="reason")
-    return failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), body["reason"])
+    return _synced(req, failures.fail_batch(q["p"], q["key"], q["profile"], _int_param("id", q["id"]),
+                                            body["reason"]))
 
 
 @route("GET", _ORD + "/discard-proposal")
@@ -763,7 +779,7 @@ def discard_proposal_apply(req):
     q = req.params
     body = _fields(req.body, ("batch",))
     batch = None if body.get("batch") is None else _int(body, "batch", None)  # optional, as the GET's ?batch=
-    return orders.discard_proposed(q["p"], q["key"], q["profile"], batch=batch)
+    return _synced(req, orders.discard_proposed(q["p"], q["key"], q["profile"], batch=batch))
 
 
 @route("GET", "/api/projects/{p}/auto-discard")
@@ -807,11 +823,41 @@ def attempt_note(req):
     return orders.note(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), text)
 
 
+def _force(body) -> bool:
+    force = body.get("force", False)
+    if not isinstance(force, bool):
+        raise GimgError("api.bad_param", name="force")
+    return force
+
+
+def _synced(req, result):
+    """After a mark or a discard: bring the delivery folders up to date (a problem there does not undo the mark)."""
+    q = req.params
+    problem = delivery.try_sync(q["p"], q["key"], q["profile"])
+    if problem is not None and isinstance(result, dict):
+        result["deliveryError"] = problem.code
+    return result
+
+
+@route("POST", _ATT + "/approve")
+def attempt_approve(req):
+    q = req.params
+    body = _fields(req.body, ("force",))
+    return delivery.approve(q["p"], q["key"], q["profile"], _int_param("id", q["id"]), force=_force(body))
+
+
+@route("GET", _ORD + "/delivery/readme")
+def delivery_readme(req):
+    q = req.params
+    return delivery.readme(q["p"], q["key"], q["profile"])
+
+
 @route("POST", _ORD + "/choose")
 def order_choose(req):
     q = req.params
-    attempt = _attempt_id(_fields(req.body, ("attempt",)).get("attempt"))
-    result = delivery.choose(q["p"], q["key"], q["profile"], attempt)
+    body = _fields(req.body, ("attempt", "force"))
+    attempt = _attempt_id(body.get("attempt"))
+    result = delivery.choose(q["p"], q["key"], q["profile"], attempt, force=_force(body))
     result["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], result["new"])
     return result
 
@@ -819,8 +865,8 @@ def order_choose(req):
 @route("POST", _ORD + "/undo")
 def order_undo(req):
     q = req.params
-    _fields(req.body, ())
-    result = delivery.undo(q["p"], q["key"], q["profile"])
+    body = _fields(req.body, ("force",))
+    result = delivery.undo(q["p"], q["key"], q["profile"], force=_force(body))
     result["deliveredTo"] = _delivered_to(q["p"], q["key"], q["profile"], result["new"])
     return result
 
@@ -851,6 +897,44 @@ def attempt_crop(req):
     attempt_id = _int_param("id", q["id"])
     with _heavy():
         return crop.crop(q["p"], q["key"], q["profile"], attempt_id, body.get("box"), lock, body.get("to"))
+
+
+@route("POST", _ATT + "/score")
+def attempt_score(req):
+    q = req.params
+    _fields(req.body, ())
+    attempt_id = _int_param("id", q["id"])
+    with _heavy():
+        return orders.regrade(q["p"], q["key"], q["profile"], attempt_id, req.lang)
+
+
+def _regrade(req, key=None, profile=None) -> dict:
+    """The stale grades of an order or of the whole project, recalculated one heavy slot at a time."""
+    _fields(req.body, ())
+    done, failed = orders.regrade_stale(req.params["p"], key, profile, req.lang, guard=_heavy)
+    return {"recalculated": done,
+            "failed": [{**item, "error": safe_error_body(exc, req.lang)["error"]} for item, exc in failed]}
+
+
+@route("GET", "/api/projects/{p}/scores")
+def project_scores(req):
+    return {"stale": orders.stale_grades(req.params["p"])}
+
+
+@route("POST", "/api/projects/{p}/scores")
+def project_scores_apply(req):
+    return _regrade(req)
+
+
+@route("GET", "/api/projects/{p}/orders/{profile}/{key}/scores")
+def order_scores(req):
+    q = req.params
+    return {"stale": orders.stale_grades(q["p"], q["key"], q["profile"])}
+
+
+@route("POST", "/api/projects/{p}/orders/{profile}/{key}/scores")
+def order_scores_apply(req):
+    return _regrade(req, req.params["key"], req.params["profile"])
 
 
 @route("GET", _ATT + "/measure")
@@ -1004,6 +1088,20 @@ def _source_image(project: str, source) -> Path:
     raise GimgError("order.attempt_unknown", attempt=attempt_id, order=order["key"], profile=order["profile"])
 
 
+def _draft_link(project: str, link, source: dict):
+    """The optional ``link`` of a matte: it names the attempt of `source` (already resolved by `_source_image`), of a brand
+    order of that piece type."""
+    if link is None:
+        return None
+    if not (isinstance(link, dict) and set(link) == set(brandshop.LINK_KEYS) and isinstance(link["piece"], str)
+            and type(link["attempt"]) is int and {k: link[k] for k in source} == source):
+        raise GimgError("api.bad_param", name="link")
+    order = orders.get(project, link["key"], link["profile"])
+    if order.get("mode") != "brand" or order.get("piece") != link["piece"]:
+        raise GimgError("api.bad_param", name="link")
+    return link
+
+
 @route("GET", _BRAND)
 def brand_list(req):
     return brandshop.listing(_brand_project(req))
@@ -1012,13 +1110,16 @@ def brand_list(req):
 @route("POST", _BRAND + "/matte")
 def brand_matte(req):
     project = _brand_project(req)
-    body = _fields(req.body, ("name", "source", "tol", "soft", "border", "grow", "holes"))
+    body = _fields(req.body, ("name", "source", "link", "background", "tol", "soft", "border", "grow", "holes"))
     name = _str_field(body, "name")
     opts = {"tol": _number(body, "tol", 60), "soft": _number(body, "soft", 110), "border": _int(body, "border", 6),
             "grow": _int(body, "grow", 3), "holes": _flag(body, "holes")}
+    if body.get("background") is not None:
+        opts["background"] = _str_field(body, "background")
     src = _source_image(project, body.get("source"))
+    link = _draft_link(project, body.get("link"), body["source"])
     with _heavy():
-        return brandshop.matte(project, name, src, **opts)
+        return brandshop.matte(project, name, src, link, **opts)
 
 
 @route("POST", _BRAND + "/trace")
@@ -1093,6 +1194,52 @@ def brand_file(req):
     return reply
 
 
+_IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+                ".svg": "image/svg+xml"}
+
+
+@route("GET", _BRAND + "/resources")
+def brand_resources(req):
+    return resources.listing(_brand_project(req))
+
+
+@route("GET", _BRAND + "/resources/image")
+def brand_resource_image(req):
+    project = _brand_project(req)
+    rel = (req.query.get("path") or [None])[0]
+    if not isinstance(rel, str):
+        raise GimgError("api.bad_param", name="path")
+    owner = (req.query.get("from") or [None])[0] or project
+    try:
+        chain = brandsheet.resolve(project)["chain"]
+    except GimgError:
+        chain = [project]
+    if owner not in chain:
+        raise GimgError("api.not_found", path=rel)
+    path = _guarded(lambda: paths.inside(projects.get(owner)["root"], rel))
+    ctype = _IMAGE_TYPES.get(path.suffix.lower())
+    if ctype is None:
+        raise GimgError("api.not_found", path=rel)
+    reply = _file_reply(req, path, ctype, cache="no-cache")
+    if ctype == "image/svg+xml":
+        reply.headers["Content-Security-Policy"] = SVG_CSP
+    return reply
+
+
+@route("POST", _BRAND + "/resources/references")
+def brand_resource_references(req):
+    project = _brand_project(req)
+    body = _fields(req.body, ("action", "path", "base", "dryRun"))
+    dry = body.get("dryRun", False)
+    for name in ("path", "base"):
+        if body.get(name) is not None and not isinstance(body[name], str):
+            raise GimgError("api.bad_param", name=name)
+    if not isinstance(dry, bool):
+        raise GimgError("api.bad_param", name="dryRun")
+    return resources.change_reference(project, _str_field(body, "action"), body.get("path"), body.get("base"), dry,
+                                      req.lang)
+
+
 # --- server ---
 class Server(ThreadingHTTPServer):
     daemon_threads = True
@@ -1138,7 +1285,33 @@ def start_thread(server: Server) -> threading.Thread:
 # --- brand sheet (D41, 0.7.0): read-only and fast, so none of it goes through `_heavy()` ---
 @route("GET", _BRAND + "/sheet")
 def brand_sheet(req):
-    return brandsheet.sheet_view(_brand_project(req))
+    project = _brand_project(req)
+    if (req.query.get("edit") or [None])[0] == "1":  # the view to edit from: a sheet with errors answers too (§2.12)
+        return brandsheet.edit_view(project, req.lang)
+    return brandsheet.sheet_view(project)
+
+
+@route("POST", _BRAND + "/sheet")
+def brand_sheet_edit(req):
+    project = _brand_project(req)
+    body = _fields(req.body, ("base", "set", "unset", "dryRun"))
+    sets, unset, dry = body.get("set", {}), body.get("unset", []), body.get("dryRun", False)
+    if not isinstance(sets, dict):
+        raise GimgError("api.bad_param", name="set")
+    if not isinstance(unset, list) or not all(isinstance(u, str) for u in unset):
+        raise GimgError("api.bad_param", name="unset")
+    if not isinstance(dry, bool):
+        raise GimgError("api.bad_param", name="dryRun")
+    return sheetedit.edit(project, _str_field(body, "base"), sets, unset, dry, req.lang)
+
+
+@route("POST", _BRAND + "/sheet/undo")
+def brand_sheet_undo(req):
+    project = _brand_project(req)
+    base = _fields(req.body, ("base",)).get("base")
+    if base is not None and not isinstance(base, str):
+        raise GimgError("api.bad_param", name="base")
+    return sheetedit.undo(project, base)
 
 
 @route("POST", _BRAND + "/prompt")

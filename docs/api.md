@@ -69,7 +69,7 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
 (`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
 ## Rutas
@@ -114,7 +114,9 @@ curl -s $B/api/projects/mi-proyecto
 ### GET /api/projects/{p}/orders
 
 Pedidos del proyecto, como `order list --json`. Query: `profile=<perfil>`, `chosen=true|false`. Errores:
-`order.profile_unknown`, `api.bad_param`.
+`order.profile_unknown`, `api.bad_param`. Si el proyecto tiene hoja de marca, cada pedido lleva además
+`delivery: {"delivered", "approved", "pending"}` (si su archivo está en la raíz y cuántos suyos hay en `aprobadas/` y
+`pendiente/`); con un manifiesto ilegible la lista llega sin ese campo.
 
 ```sh
 curl -s "$B/api/projects/mi-proyecto/orders?profile=banner&chosen=false"
@@ -155,6 +157,19 @@ del proyecto, o `null` si no hay elegida. En un pedido de marca (`order.json`, q
 `troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0`
 por omisión; `limit` es el `brand.failureLimit` actual del proyecto, 3 sin él, no el guardado) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
 
+Un pedido de marca cuya `piece` es un tipo de pieza de la hoja resuelta lleva además `steps` (taller enlazado; si no, o
+si la hoja no se puede resolver, el campo no está): `[{"id", "state", "reason"?, "attempt"?, "name"?}]`, en este orden:
+`generate`, `choose`, los pasos de `workshop` del tipo (`crop`, `matte`, `trace`, en el orden de la hoja) y `deliver`.
+`state` es `done` (hay evidencia: un intento con imagen; hay elegida; la elegida es un recorte; un borrador del taller
+enlazado a la elegida tiene `emblema-alpha.png`, para `matte`, o `emblema.svg` y `emblema-mono.svg`, para `trace`; la
+elegida está en la raíz de la entrega), `current`
+(el primero sin hacer) o `blocked` (los posteriores). `deliver` solo depende de `choose`: con la elegida sin entregar es
+`current` aunque falte un paso del taller. `reason` (solo en `blocked`) es `{"key", "params"}`, clave de i18n:
+`steps.after_<paso que falta>`. `attempt` es el intento sobre el que actúa (la elegida) y `name`, en los pasos del
+taller, el slug propuesto para la marca: el del borrador ya enlazado a este perfil y clave (antes el de la elegida) y,
+sin él, el del último segmento de la clave; si ese slug lo tiene un borrador ajeno al pedido, `<segmento>-<perfil>`,
+`<segmento>-<perfil>-2`... (máximo 60 caracteres). No se envía `href`: la interfaz lo construye.
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
 ```
@@ -183,7 +198,8 @@ En un pedido de modo marca, `subject` y `cleanZone` (`""` la quita) rearman el p
 (`brand.blocked`, 422, sin tocar el pedido); sin ellos se rearma con los guardados. Se actualizan `subject`,
 `cleanZone`, `prompt` y `sheetVersion` del pedido. `prompt` en un pedido de marca es `order.brand_prompt`, salvo con
 `"mode": "free"` («Pasar a imagen libre»): el pedido pasa a libre con ese prompt (se le añade el `style` del perfil
-como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; `mode: "free"` sin `prompt` o con `subject` o
+como siempre) y se anota en `modeChanges: [{"from", "to", "at"}]`; el pedido pierde `piece`, `subject`, `cleanZone` y
+`sheetVersion` (sus intentos conservan los suyos); `mode: "free"` sin `prompt` o con `subject` o
 `cleanZone` es `order.mode_conflict`. En un pedido libre, `subject`, `cleanZone` o `mode: "brand"` son
 `order.not_brand` (pasar de libre a marca no existe aquí). La respuesta lleva `checks` como la de crear el pedido.
 
@@ -222,6 +238,7 @@ técnico del motor o una cancelación no suman. El contador por pedido llega al 
 proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
 `order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
+Una tanda de borradores solo se descarta: no queda `failed` ni suma un fallo, tampoco al descartar sus intentos uno a uno.
 Fallo por nota: solo con `brand.gradeCalibrated: true` (sin calibrar, la nota baja es informativa), un intento con nota menor de 5 suma un fallo si ningún intento de su tanda llega a 5 (una vez por tanda, motivo `score`); un intento de 5 o más que salga después en la tanda lo retira y pone el contador a cero. Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`) y, si es ese fallo el que llega al límite, se siguen generando.
 
 ```sh
@@ -249,6 +266,54 @@ imagen del intento (y la cruda) de `attempts/` a `discarded/` del pedido; volver
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/discard-proposal -d '{}'
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/score
+
+Recalcula la nota de marca de un intento con la hoja actual y devuelve el intento. Cuerpo: `{}`. Solo cambia `score`: no cambia el
+estado, no descarta, no cuenta fallos ni para tandas. Una tarea pesada a la vez (409 `api.heavy_busy`). Errores:
+`grade.not_gradable` (409: un borrador, o una imagen libre de un proyecto sin hoja), `grade.no_score` (409: sin paleta ni
+referencias con las que comparar), `measure.*`, `order.*`, `brandsheet.*`.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/attempts/1/score -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/scores
+
+Las notas caducadas del pedido (calculadas con otra versión de la hoja): `{"stale": [{"key", "profile", "id"}]}`. Sin hoja de
+marca, vacía.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/scores
+```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/scores
+
+Recalcula las notas caducadas del pedido, una a una. Cuerpo: `{}`. Respuesta: `{"recalculated": [{"key", "profile", "id"}],
+"failed": [{"key", "profile", "id", "error": {"code", "message", "params"}}]}`; las fallidas siguen caducadas. Con la ranura de
+tareas pesadas ocupada, 409 `api.heavy_busy`: lo ya recalculado queda guardado y repetir sigue con el resto.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/scores -d '{}'
+```
+
+### GET /api/projects/{p}/scores
+
+Como el del pedido, para todos los pedidos del proyecto.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/scores
+```
+
+### POST /api/projects/{p}/scores
+
+Como el del pedido, para todos los pedidos del proyecto.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/scores -d '{}'
 ```
 
 ### GET /api/projects/{p}/auto-discard
@@ -328,6 +393,17 @@ Elige un intento y entrega su PNG y el manifiesto al proyecto. Cuerpo: `{"attemp
 `{"old", "new", "deliveredTo"}`; `deliveredTo` es relativa a la raíz del proyecto. Errores: `order.choose_*` (409),
 `delivery.*`, `order.attempt_unknown`.
 
+**Proyecto con hoja de marca** (entrega por carpetas, también para sus pedidos libres): la carpeta base es
+`pieceTypes.<pieza>.delivery` (pedido de marca cuya pieza la declara) o `delivery.dir`; la elegida va en su raíz con
+`delivery.template`, y `aprobadas/`, `pendiente/`, `descartes/` (archivos `<nombre>-q<intento>.png`) y `LEEME.md` son
+comunes a todas las piezas. `svg/` queda sin usar: gimg no tiene un SVG por intento. La respuesta añade `replaced`:
+`{"attempt", "movedTo"}` o `null`. El cuerpo admite `"force": true`: sin él, un archivo de la entrega que gimg no puso o
+que se cambió a mano es `delivery.foreign_file` (409) y no se toca nada; con él se guarda una copia en `aprobadas/`
+(`LEEME.md`, a su lado como `.bak`) y se sigue. El manifiesto apunta en `files` la huella de cada archivo entregado. El
+`GET` del pedido añade `delivery: {root, approved, pending, discards, svg, paths}` (rutas desde la raíz del proyecto).
+Marcar, descartar y «Ninguno vale» ponen al día las carpetas; si eso falla, el cambio queda y la respuesta lleva
+`deliveryError`.
+
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/choose -d '{"attempt":1}'
@@ -335,13 +411,37 @@ curl -s -X POST -H 'Content-Type: application/json' \
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/undo
 
-Vuelve a la elegida anterior (o a ninguna, y entonces retira lo entregado). Cuerpo: `{}`. Respuesta: `{"old", "new",
+Vuelve a la elegida anterior (o a ninguna, y entonces retira lo entregado; con hoja, lo retirado queda en
+`aprobadas/`). Cuerpo: `{}` (con hoja, opcional `{"force": true}` y la respuesta lleva `replaced`). Respuesta: `{"old", "new",
 "deliveredTo"}` (`null` si ya no hay elegida). Errores: `order.history_empty`, `order.undo_*` (409).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
   $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/undo -d '{}'
 ```
+
+### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/approve
+
+«Aprobar sin elegir»: copia el intento (ni descartado ni borrador) a `aprobadas/` sin tocar la raíz y lo apunta en el
+intento (`approved`). Solo proyectos con hoja (`brand.no_sheet`, 422). Cuerpo: `{}` u `{"force": true}`. Respuesta: el
+intento.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' \
+  $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/attempts/1/approve -d '{}'
+```
+
+### GET /api/projects/{p}/orders/{profile}/{key}/delivery/readme
+
+`{"path", "text"}` del `LEEME.md` de la carpeta de entrega del pedido (`text` vacío si aún no se entregó nada). Solo
+proyectos con hoja.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/delivery/readme
+```
+
+En la CLI: `gimg choose|undo … [--force]`, `gimg approve <proyecto> <clave> <perfil> <intento> [--force]`,
+`gimg delivery sync|readme <proyecto> <clave> <perfil>` (`sync` pone al día las carpetas y admite `--force`).
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/compose
 
@@ -459,7 +559,8 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 La cola: cada entrada con `progress`, `errorText`, `held: "troubleshooting"` (una entrada `queued` de un pedido de marca en troubleshooting: el
 trabajador no la arranca hasta resolverlo o cancelarla; la de una tanda `extended` no) y `estimateMs` si procede (sin la ruta de la vista previa). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. La respuesta lleva la cabecera
-`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista.
+`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista. En la CLI, `gimg queue list [--state E] [--id N]`
+(`--id` repetible: solo esas entradas, también con `--json`; la API no tiene ese filtro).
 
 ```sh
 curl -s "$B/api/queue?state=running"
@@ -496,7 +597,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to
 Mueve una tanda entera. Una tanda son las entradas de un mismo envío de pedido o de una misma llamada a `attempts`;
 las de modo marca siempre forman una (también de una), las libres solo si son más de una. Cada entrada de tanda lleva
 `batch: {"id", "index", "size"}` (`id` es el de su primera entrada; también sale en `GET /api/queue`), el intento que
-genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, warnings, createdAt}]`.
+genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, subject?, cleanZone?, draft?, warnings, createdAt}]`.
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
 Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
@@ -511,8 +612,10 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
 Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
 (409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
-intento de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` en los intentos de marca y la guarda con `orders.set_score`), el trabajador cancela
+intento de marca de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` y la guarda con `orders.set_score`), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.
+
+Nota informativa: en un proyecto con hoja de marca, los intentos libres (`mode` distinto de `brand`) también llevan `score`, con la misma forma. Solo informa: no para la tanda, no suma fallos, no entra en el descarte (propuesto ni automático) y no mueve archivos a `pendiente/`. Sin hoja no se calcula.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cancel -d '{}'
@@ -570,7 +673,8 @@ curl -s $B/api/projects/mi-proyecto/check
 
 ### GET /api/projects/{p}/brand
 
-Los borradores de marca del proyecto: `[{"slug", "files": [claves presentes], "modified"}]`. El taller de cada marca es
+Los borradores de marca del proyecto: `[{"slug", "files": [claves presentes], "modified", "link"}]` (`link`:
+`{"profile", "key", "attempt", "piece"}` del pedido para el que se hizo, o `null`). El taller de cada marca es
 `<datos>/projects/<p>/brand/<slug>/` (slug = nombre sin acentos, minúsculas y guiones); las claves son las de los archivos
 del sistema: `emblema-alpha.png`, `emblema.svg`, `emblema-mono.svg`, `wordmark.svg`, `lockup-h.svg`, `lockup-v.svg`,
 `contactos.png`. Cada paso pisa su copia en el taller y nunca toca el intento de origen. Error: `project.unknown`.
@@ -585,13 +689,78 @@ La hoja de marca resuelta (con la herencia de `extends` aplicada): `name`, `vers
 `roles` (`{papel: {"hex", "name"}}` de `paper`, `ink`, `accent`, `halo`, `grid`), `palette` (los tokens), `registers`,
 `closing`, `paletteSentence` y `paletteSentenceText` (con los colores puestos), `vetoes`, `pieceTypes` (lista, cada tipo con `profileProject` como en `GET /api/projects/{p}`), `acceptance`,
 `promptWords` y `origin`: por cada valor (ruta con puntos, p. ej. `palette.paper.$value`; las excepciones de vetos, por su
-posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Errores: `brandsheet.none` y
+posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Además: `fileVersion` (sha256 de los bytes de `marca.json`; es la `base` de la edición), `children` (`[{"name", "direct"}]`, los proyectos que heredan de este, directos e indirectos), `undo` (`{"available", "last"}`: copias para deshacer y la fecha ISO de la última) e `inheritable` (las rutas de `origin` de la hoja resuelta del padre, ordenadas; `[]` sin `extends`: donde «Volver a heredado» tiene a qué volver). Errores: `brandsheet.none` y
 `brandsheet.missing` (404), `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`,
 `brandsheet.extends_cycle`, `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (sin tono del acento con contraste 4,5:1 sobre el papel), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` y cualquier otro `brandsheet.*` sin estado propio (422), `project.unknown`.
 
+**`?edit=1`** (la vista de la que parte la edición, §2.12 de `docs/interfaz/marca.md`): la misma respuesta más `valid` y `errors`. Con la hoja bien, `valid: true` y `errors: []`. **Una hoja con errores de contenido** (de esquema, `brandsheet.invalid`, o de la hoja resuelta: `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone`…) **ya no da 422: responde 200 con la hoja propia sin resolver** para que se pueda editar: `valid: false`, `errors` (las líneas del error, las mismas de `sheet.errors` en `GET /api/projects/{p}`), `version: null`, `chain` solo con el proyecto, `inheritable: []`, todo `origin` propio y `paletteSentenceText` sin los colores puestos; un valor que no es del tipo que pide el esquema (un objeto donde va una lista, un número donde va un texto) se omite. El guardado (`POST`) parte del archivo sin validar y valida el resultado: se niega con `brandsheet.invalid` mientras queden errores de esquema. Siguen dando error con `?edit=1`: `brandsheet.none`, `brandsheet.missing`, `brandsheet.unreadable` (no es un objeto JSON) y los de un padre que no se encuentra (`brandsheet.extends_*`): no se edita. Sin `?edit=1` la respuesta no cambia (422).
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
+curl -s "$B/api/projects/mi-proyecto/brand/sheet?edit=1"
 ```
+
+### POST /api/projects/{p}/brand/sheet
+
+Edita la hoja **propia** del proyecto (su `marca.json`, nunca la del padre). Cuerpo: `{"base": "<sha256>", "set": {ruta: valor}, "unset": [ruta], "dryRun": false}`;
+`base` es obligatorio y es el `fileVersion` de `GET .../brand/sheet` (los campos desconocidos y los tipos malos dan `api.bad_param`); `set` y `unset`, al menos uno.
+Las rutas llevan puntos y son las de `origin`: claves de objeto por su nombre; `vetoes.groups.<id>[.campo…]` direcciona el grupo con ese `id` (si no existe, se añade `{"id": id}`);
+`vetoes.exceptions` solo entera (las excepciones del padre no se tocan); las listas se ponen enteras. `name`, `schemaVersion`, `extends` y `$schema` no se editan.
+Se aplican primero todos los `unset` y luego los `set`; un `unset` de lo que la hoja propia no tiene es `brandsheet.not_own`, y los objetos que quedan vacíos se podan.
+Cuando la edición crea un objeto propio en un hijo (un papel de la paleta, un registro, un tipo de pieza, un grupo de vetos, un `label`, `promptWords`), los campos que el esquema exige y faltan
+se rellenan con lo que el proyecto hereda en esa misma ruta (solo esos); salen en `changes`.
+Antes de escribir se valida el esquema de la hoja nueva y su resolución (422 con sus códigos), y se calcula el bloque generado de la `hoja.md` del proyecto y de cada hijo (directo o indirecto) que declare
+`brand.sheetMarkdown`; si algo falla, no se escribe nada. Todo con un cerrojo único de gimg para cualquier edición o deshacer de cualquier hoja (en los datos de gimg; una edición escribe la `hoja.md` de los hijos): si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
+Se guarda una copia del `marca.json` anterior en los datos de gimg (`brand-history/`, las 10 últimas) y la escritura es todo o nada. `marca.json` se reescribe con sangría de 2 y el orden de claves que tenía: un formato hecho a mano se pierde.
+Devuelve `{"project", "fileVersion" (el nuevo), "version" (la resuelta nueva), "changes": [{"path", "before", "after"}] (valores de la hoja propia, `null` si no existían), "files": [{"project", "path", "kind": "sheet|markdown"}],
+"children": [{"name", "direct", "markdown"}], "noMarkdown": [proyectos sin `brand.sheetMarkdown`], "dryRun"}`; con `dryRun: true` no se escribe nada y `fileVersion` es el actual.
+Errores: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed`, `brandsheet.markdown_markers` (una `hoja.md` del proyecto o de un hijo con las marcas del bloque rotas) (409), `brandsheet.invalid` y los de resolución (422), `path.*` (400, una `brand.sheetMarkdown` que sale de su raíz), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: application/json' \
+  -d '{"base": "<fileVersion>", "set": {"pieceTypes.icon.seed": 99}, "unset": ["closing"], "dryRun": true}'
+```
+
+### POST /api/projects/{p}/brand/sheet/undo
+
+Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a ser `marca.json` (tal cual) y se regenera la `hoja.md` del proyecto y de sus hijos con `brand.sheetMarkdown`; la copia se quita (se puede deshacer varias veces).
+Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gimg (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
+Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
+Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), los de resolución (422), `path.*` (400), `api.bad_param`, `project.unknown`.
+La copia se comprueba como un guardado antes de escribir: una que no pasa el esquema (la hoja con errores que se arregló) no se restaura, da `brandsheet.invalid` (422, con `errors`) y no se escribe nada.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
+```
+
+### GET /api/projects/{p}/brand/resources
+
+Los recursos del proyecto, calculados (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` es el dueño de la lista de `acceptance.references` (el proyecto o uno del que hereda). Cada recurso: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. Una entrada por archivo (gana el primer origen de ese orden; `reference` se marca igualmente). `path` es relativa a la raíz del proyecto (o a la del dueño, en las referencias heredadas) y es `null` en los `chosen` (intento elegido sin entregar) y en los borradores del taller (`workshop`, su imagen sale por `GET …/brand/files/{name}/{file}`). `referable`: dentro de la raíz, existe y es PNG, JPEG o WebP; una referencia heredada (de otro proyecto) sale siempre con `inside: false` y `referable: false`. Al quitar (y al añadir) las rutas se comparan por el archivo al que apuntan, no por cómo están escritas (`./a.png` es `a.png`). Una referencia que ya no existe sale con `exists: false`. Sin hoja: `sheet: false` y sin referencias. Registros ilegibles del manifiesto se saltan.
+
+```sh
+curl -s $B/api/projects/mi-proyecto/brand/resources
+```
+
+### GET /api/projects/{p}/brand/resources/image
+
+Parámetros `?path=<ruta>&from=<proyecto>` (`from` opcional). La imagen (`.png .jpg .jpeg .webp .svg`; el SVG con `Content-Security-Policy: sandbox`) de `path` dentro de la raíz del proyecto, o de la raíz de `from`, que tiene que estar en la cadena `extends` del proyecto (las referencias heredadas). Una ruta que sale de la raíz, un `from` fuera de la cadena o un sufijo no admitido dan `api.not_found` (404).
+
+```sh
+curl -s -o ref.png "$B/api/projects/mi-proyecto/brand/resources/image?path=marca/logo.png"
+```
+
+### POST /api/projects/{p}/brand/resources/references
+
+Cambia la lista de referencias de la hoja; escribe con el mismo guardado que `POST …/brand/sheet` y devuelve su respuesta. Cuerpo: `{"action": "add"|"remove"|"inherit", "path"?: "<ruta>", "base"?: "<sha256>", "dryRun"?: false}`. `add` exige un archivo PNG, JPEG o WebP dentro de la raíz; en un hijo con la lista heredada, `add` deja la lista propia solo con la nueva y `remove` de una heredada la deja vacía (Q-47: las listas sustituyen al heredar); `inherit` borra la lista propia.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"marca/logo.png"}' \
+  $B/api/projects/mi-proyecto/brand/resources/references
+```
+
+Errores: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
+
+CLI: `gimg brand resources <proyecto> [--json]` y `gimg brand ref add|remove|inherit <proyecto> [ruta] [--base HEX] [--dry-run] [--json]`.
 
 ### POST /api/projects/{p}/brand/prompt
 
@@ -622,8 +791,14 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lint -H 'Content-Type: applica
 
 Quita el fondo plano de un intento del proyecto. Campos: `name` (nombre de la marca), `source`
 (`{"profile", "key", "attempt"}`, resuelto como `attempt_image`), `tol` (60), `soft` (110), `border` (6), `grow` (3, de 0 a 32), `holes` (false: con `true` también se vacían las regiones de color de fondo no conectadas al borde, como un anillo encerrado; en cualquier caso, un píxel ya transparente de la entrada vacía lo conectado a él, si el borde tiene color opaco).
-Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param`, `brand.bad_name`,
-`brand.empty_text`, `brand.no_matte`, `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
+`link` (opcional, `{"profile", "key", "attempt", "piece"}`) enlaza el borrador a un intento de un pedido de marca de ese
+tipo de pieza; su `profile`, `key` y `attempt` son los de `source`. Se guarda en el borrador (`link.json`) y un recorte
+sin `link` borra el de uno anterior. `background` (opcional, hex) es el color de fondo a quitar; sin él, el `chroma` del
+tipo de pieza del `link`, y si no hay `link` o el tipo no tiene, el color del borde; `""` es el color del borde aunque
+haya `link`. Un hex mal formado da `brand.bad_option`.
+Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param` (también un `link` mal
+formado o cuyo pedido no es de marca de esa pieza), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
+`order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/matte -H 'Content-Type: application/json' \
@@ -669,6 +844,10 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lockup -H 'Content-Type: appli
 Hoja de contactos y sistema completo (7 archivos con el prefijo del slug). Campos: `name`, `dest` (`data`: carpeta
 `brand-out/<slug>/` de los datos del proyecto; `project`: la carpeta `brand.dir` de su configuración, dentro de la raíz,
 como `compose.templatesDir`), `force` (false). Devuelve `{name, slug, dest, out_dir, files, contact_size, overwritten}`.
+Un borrador enlazado a un tipo de pieza distinto de `logo` exige y copia solo los archivos de los pasos `workshop` de ese
+tipo (`matte`: `emblema-alpha.png`; `trace`: `emblema.svg` y `emblema-mono.svg`), sin hoja de contactos
+(`contact_size`: `null`; `brandsheet.unknown_piece` si el tipo ya no está en la hoja). Se guarda el sistema completo, como
+sin enlace, si el borrador ya tiene `wordmark.svg` o algún lockup, o si el `workshop` del tipo no tiene `matte` ni `trace`.
 Errores: `brand.missing_piece` (409), `brand.exists` (409, sin `force`), `brand.dir_missing` (400, `dest: project` sin
 `brand.dir`), `path.outside` (400, `brand.dir` que sale de la raíz por un enlace), `brand.bad_option`.
 

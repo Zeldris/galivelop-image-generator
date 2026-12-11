@@ -133,3 +133,38 @@ class LintTests(SheetCli):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefCliTests(SheetCli):
+    def test_ref_warns_without_markdown_and_rejects_path_with_inherit(self):
+        self.project("portal", PORTAL)
+        code, out, err = self.run_cli("brand", "ref", "remove", "portal", "refs/q311.png", "--dry-run")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("portal has no brand.sheetMarkdown", out)
+        code, _, err = self.run_cli("brand", "ref", "inherit", "portal", "refs/q311.png")
+        self.assertEqual(code, 1)
+        self.assertIn("inherit takes no path", err)
+
+
+class EditCliTests(SheetCli):
+    def test_set_unset_json_error_and_happy_path(self):
+        root = self.project("portal", PORTAL)
+        code, _, err = self.run_cli("brand", "edit", "portal", "--set", "closing=not json")
+        self.assertEqual(code, 1)
+        self.assertIn("valid JSON", err)
+        self.assertIn("quotes", err)
+        code, out, err = self.run_cli("brand", "edit", "portal", "--set", 'closing="New."', "--dry-run")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("would write: portal/marca.json", out)
+        self.assertEqual(json.loads((root / "marca.json").read_text())["closing"], PORTAL["closing"])
+        code, out, err = self.run_cli("brand", "edit", "portal", "--set", 'closing="New."')
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("closing:", out)
+        self.assertIn("written: portal/marca.json", out)
+        self.assertEqual(json.loads((root / "marca.json").read_text())["closing"], "New.")
+        code, out, _ = self.run_cli("brand", "undo", "portal", "--json")
+        self.assertEqual((code, json.loads(out)["remaining"]), (0, 0))
+        self.assertEqual(json.loads((root / "marca.json").read_text())["closing"], PORTAL["closing"])
+        code, _, err = self.run_cli("brand", "undo", "portal")
+        self.assertEqual(code, 1)
+        self.assertIn("no previous sheet copy", err)

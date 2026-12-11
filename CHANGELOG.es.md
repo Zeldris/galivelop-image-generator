@@ -9,6 +9,63 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-11
+
+### Añadido
+
+- `galivelop-product.json` (manifiesto del marketplace, con `docs/icono.svg`) en la raíz, y el flujo de release
+  adjunta ahora a cada release el archivo de fuentes, el manifiesto y `SHA256SUMS`.
+
+- Recursos del proyecto: `gimg brand resources <proyecto> [--json]`, `gimg brand ref add|remove|inherit <proyecto>
+  [ruta] [--base] [--dry-run]`, `GET …/brand/resources`, `GET …/brand/resources/image?path=&from=` y
+  `POST …/brand/resources/references`. La lista muestra lo entregado, lo aprobado, lo guardado en el taller, las
+  referencias propias o heredadas y los intentos elegidos sin entregar; en un hijo, añadir o quitar una referencia deja
+  la lista propia solo con las suyas.
+
+- Recursos del proyecto en la interfaz web: la pestaña de marca tiene la subpestaña «Recursos», una rejilla con lo
+  entregado, lo aprobado, lo guardado en el taller y lo que es referencia, con filtro por origen. Un archivo pasa a
+  ser referencia de la nota o deja de serlo desde su tarjeta o escribiendo su ruta, con una confirmación que lista lo
+  que se escribe y, en un proyecto hijo, avisa de que deja de usar las referencias heredadas; «Volver a heredadas»
+  borra la lista propia. Un intento elegido sin entregar se entrega desde ahí, y un intento se guarda como plantilla
+  («Usar como capa»).
+
+- Edición de la hoja de marca: `gimg brand edit <proyecto> --set RUTA=JSON --unset RUTA [--base] [--dry-run]`,
+  `gimg brand undo`, y `POST …/brand/sheet` y `…/brand/sheet/undo`. Ediciones por ruta con puntos de la `marca.json`
+  propia con comprobación de la versión del archivo, unidades heredadas rellenadas en un hijo, historial de 10 copias,
+  escritura todo o nada y el bloque regenerado de la `hoja.md` del proyecto y de sus hijos (`brand.sheetMarkdown`, en el
+  idioma que ya tenía). `GET …/brand/sheet` añade `fileVersion`, `children` y `undo`.
+
+- Edición de la hoja de marca desde la interfaz web: las fichas de la hoja (identidad, paleta, registros, vetos, tipos
+  de pieza y aceptación) se editan y se guardan con una confirmación de los cambios, y el último guardado se puede
+  deshacer. `GET …/brand/sheet?edit=1` añade `valid` y `errors`, así una hoja con errores se edita y se arregla.
+
+- Interfaz web, taller enlazado: el pedido de una pieza de marca muestra una tira con sus pasos (Generar, Elegir, los
+  pasos de taller de la pieza, Entregar) y un botón «Siguiente: …»; el taller se abre enlazado a esa pieza, muestra
+  solo sus pasos y guarda solo sus archivos.
+- Taller enlazado en la API: el `GET` del pedido devuelve `steps`, `POST …/brand/matte` admite `link` y `background`
+  (por omisión, el croma de la pieza) y `…/brand/save` guarda solo los archivos del tipo de pieza enlazado.
+- Interfaz web, notas de marca de un proyecto con hoja: las de los intentos libres salen como «informativa», cada
+  intento tiene «Calcular»/«Recalcular», y el pedido y la lista de Pedidos preguntan «La marca ha cambiado,
+  ¿recalcular las notas?» si hay caducadas, diciendo las que fallan.
+- Interfaz web, Pedidos de un proyecto con hoja de marca: cada fila dice su entrega (entregada, aprobadas, pendiente) y
+  hay dos filtros nuevos, «Pendientes de juicio» y «En troubleshooting».
+- Interfaz web, vista del pedido de un proyecto con hoja de marca: tarjeta «Entrega» con las cuatro carpetas (raíz,
+  `aprobadas/`, `pendiente/`, `descartes/`), confirmación antes de sustituir la entregada («¿Sustituir la
+  entregada?»), visor «Ver LEEME» y «Aprobar sin elegir».
+- Los proyectos con hoja de marca entregan por carpetas: la elegida en la raíz, `aprobadas/`, `pendiente/`,
+  `descartes/` y un `LEEME.md` generado; la elegida sustituida se guarda, nunca se pisa. `gimg approve`,
+  `gimg delivery sync|readme`, `--force` en `choose` y `undo`, sus rutas de API y el error `delivery.foreign_file` (409).
+- Recalcular las notas de marca cuando cambia la hoja: un intento, o las notas caducadas de un pedido o de todo el
+  proyecto (`gimg attempt score`, `gimg order regrade [--order KEY PROFILE] [--check]` y sus rutas de la API).
+- `gimg queue list --id N` (repetible) lista solo esas entradas de la cola, también con `--json`.
+- Los intentos libres de un proyecto con hoja de marca llevan una nota informativa: nunca para la tanda, suma fallos,
+  descarta ni mueve archivos de la entrega.
+
+### Corregido
+
+- Descartar una tanda de borradores, o «Ninguno vale» sobre ella, ya no cuenta como fallo de marca.
+- Al pasar un pedido a imagen libre se quitan del pedido `piece`, `subject`, `cleanZone` y `sheetVersion`.
+
 ## [0.9.1] - 2026-12-10
 
 ### Cambiado
