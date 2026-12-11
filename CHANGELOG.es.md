@@ -9,7 +9,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-11
+
 ### Añadido
+
+- `galivelop-product.json` (manifiesto del marketplace, con `docs/icono.svg`) en la raíz, y el flujo de release
+  adjunta ahora a cada release el archivo de fuentes, el manifiesto y `SHA256SUMS`.
 
 - Recursos del proyecto: `gimg brand resources <proyecto> [--json]`, `gimg brand ref add|remove|inherit <proyecto>
   [ruta] [--base] [--dry-run]`, `GET …/brand/resources`, `GET …/brand/resources/image?path=&from=` y
