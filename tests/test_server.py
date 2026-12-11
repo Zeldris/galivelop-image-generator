@@ -45,6 +45,8 @@ INTENDED_500 = {
     # CLI only (0.7.0 step 4): `brand md --check`; no endpoint checks hoja.md (`markdown_markers` is 409 since the
     # sheet edit and undo endpoints of 0.10.0 regenerate hoja.md)
     "brandsheet.markdown_stale", "cli.md_target",
+    # CLI only (0.10.0 step 6b): `brand ref inherit` with a path; the API ignores `path` for inherit
+    "cli.ref_inherit_path",
 }
 
 
