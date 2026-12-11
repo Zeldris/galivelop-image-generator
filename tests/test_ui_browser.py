@@ -2900,12 +2900,17 @@ class BrandSheetEdit(UiBase):
         self.assertEqual(self.own()["closing"], "Child closing.")
         self.page.key("Escape")
         self.page.wait("!" + q("form[data-editing]"))
+        self.click("#sub-probar")
+        self.page.wait(q("#subpanel-probar .notice-warn"))
+        self.click("#sub-hoja")
         self.click("[data-edit=identity]")
         self.page.wait(q("form[data-editing=identity]"))
         self.fill("promptWords", "90", "input")
         self.send()
         self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-sheet=errors]") + " && " + q("[data-sheet=chain]") + ".textContent.includes('base')")
         self.assertEqual(self.own()["promptWords"], {"min": 90, "max": 200})
+        self.click("#sub-probar")  # built again from the mended sheet
+        self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
 if __name__ == "__main__":

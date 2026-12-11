@@ -716,12 +716,12 @@ class F4dUi(unittest.TestCase):
     def test_the_brand_tab_has_subtabs_and_the_sheet_calls(self):
         tab = self.comp("brand-tab.js")
         for needle in ("role: 'tablist'", "role: 'tab'", "'ArrowRight'", "'ArrowLeft'", "SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller']",
-                       "sheetView(host, project, cfg, info)", "brandPrompt(host, project, info.pieceTypes"):
+                       "sheetView(host, project, cfg, info, changed)", "brandPrompt(host, project, now.pieceTypes"):
             self.assertIn(needle, tab)
         api = read(UI / "js" / "api.js")
-        for needle in ("brandSheet: (p) => get(paths.brandSheet(p))", "post(paths.brandPrompt(p), body)", "post(paths.brandLint(p), body)"):
+        for needle in ("get(`${paths.brandSheet(p)}", "post(paths.brandPrompt(p), body)", "post(paths.brandLint(p), body)"):
             self.assertIn(needle, api)
-        self.assertIn("api.brandSheet(project)", self.comp("sheet-view.js"))
+        self.assertIn("api.brandSheet(project, { edit: true })", self.comp("sheet-view.js"))
         self.assertIn("api.brandPrompt(project, body)", self.comp("brand-prompt.js"))
         self.assertIn("api.brandLint(project, body)", self.comp("brand-prompt.js"))
         mock = read(UI / "mock" / "api-mock.js")

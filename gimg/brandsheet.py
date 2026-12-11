@@ -700,7 +700,8 @@ def sheet_view(project_name: str) -> dict:
             "inheritable": sorted(resolve(parent, complete=False)["origin"]) if parent else []}
 
 
-_NOT_EDITABLE = ("brandsheet.none", "brandsheet.missing", "brandsheet.unreadable")
+_NOT_EDITABLE = ("brandsheet.none", "brandsheet.missing", "brandsheet.unreadable", "brandsheet.extends_missing",
+                 "brandsheet.extends_broken", "brandsheet.extends_cycle")
 
 
 def edit_view(project_name: str, lang=None) -> dict:
@@ -713,8 +714,7 @@ def edit_view(project_name: str, lang=None) -> dict:
     try:
         return {**sheet_view(project_name), "valid": True, "errors": []}
     except GimgError as exc:
-        if (not exc.code.startswith("brandsheet.") or exc.code in _NOT_EDITABLE
-                or exc.code.startswith("brandsheet.extends_")):
+        if not exc.code.startswith("brandsheet.") or exc.code in _NOT_EDITABLE:
             raise
         errors = _error_lines(exc, lang)
     version, own = sheetedit.own_raw(project_name)

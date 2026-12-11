@@ -36,7 +36,7 @@ export function originOf(origin, prefix) {
   return found;
 }
 
-export async function sheetView(host, project, cfg, info) {
+export async function sheetView(host, project, cfg, info, onChange = () => {}) {
   const sheet = info.sheet || {};
   const body = h('div.stack', { aria: { live: 'polite', busy: 'true' } });
   host.append(body);
@@ -63,7 +63,7 @@ export async function sheetView(host, project, cfg, info) {
     body.setAttribute('aria-busy', 'false');
     const many = (view.chain || []).length > 1;
     const facts = brandFacts(project, cfg, { title: false });
-    const ctx = { project, view, many, reload: load };
+    const ctx = { project, view, many, reload: (text) => { onChange(); return load(text); } };
     const done = message ? h('p.notice.notice-ok', { role: 'status', tabindex: '-1', data: { sheet: 'done' } }, message) : null;
     // hoja con errores (§2.12): la vista es la hoja propia sin resolver (`valid: false`) y se edita igual; sus errores
     // son los de esta respuesta, no los de `info` (de antes del último guardado)

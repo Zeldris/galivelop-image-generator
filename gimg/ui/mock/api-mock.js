@@ -64,7 +64,8 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const SHEET_EDIT = { n: 1, history: [], parent: clone(SHEET) };
 const sheetFileVersion = () => `mock-file-${SHEET_EDIT.n}`;
 const sheetView = () => ({
-  ...SHEET, fileVersion: sheetFileVersion(), children: [], inheritable: Object.keys(SHEET_EDIT.parent.origin).sort(),
+  ...SHEET, palette: Object.fromEntries(Object.entries(SHEET.roles).map(([r, x]) => [r, { $value: x.hex, promptName: x.name }])),
+  fileVersion: sheetFileVersion(), children: [], inheritable: Object.keys(SHEET_EDIT.parent.origin).sort(),
   undo: { available: SHEET_EDIT.history.length, last: SHEET_EDIT.history.length ? SHEET_EDIT.history[SHEET_EDIT.history.length - 1].at : null },
 });
 const under = (field, path) => field === path || field.startsWith(`${path}.`);
