@@ -1,10 +1,12 @@
 """Editing the brand sheet (0.10.0 step 6a): paths, inherited units, validation, history, hoja.md, all or nothing."""
+import contextlib
 import copy
 import hashlib
 import json
+from pathlib import Path
 from unittest import mock
 
-from gimg import brandsheet as B, fsutil, sheetedit as E
+from gimg import brandsheet as B, fsutil, paths, projects, sheetedit as E
 from tests.test_brandsheet import PORTAL, Env
 
 CHILD = {"schemaVersion": 1, "name": "dev", "extends": "portal", "closing": "Child closing."}
@@ -297,3 +299,118 @@ class EditTests(EditEnv):
         self.assertEqual(B.resolve("portal", overrides={"portal": new})["closing"], "Over.")
         self.assertEqual(B.resolve("portal")["closing"], PORTAL["closing"])
         self.assertEqual(B.resolve("dev", overrides={"portal": new})["closing"], "Child closing.")
+
+
+class ReviewFixesBTests(EditEnv):
+    def test_sheet_view_content_and_file_version_come_from_one_read(self):
+        sheet = self.portal / "marca.json"
+        original = sheet.read_bytes()
+        real_view = B._view
+
+        def racing(*args, **kwargs):  # the file changes on disk right after the view is built
+            out = real_view(*args, **kwargs)
+            sheet.write_text(json.dumps({**PORTAL, "closing": "Changed."}))
+            return out
+
+        with mock.patch.object(B, "_view", racing):
+            view = B.sheet_view("portal")
+        self.assertEqual(view["closing"], PORTAL["closing"])
+        self.assertEqual(view["fileVersion"], hashlib.sha256(original).hexdigest())
+
+    def test_load_bytes_parses_and_validates_like_load(self):
+        self.assertEqual(B.load_bytes((self.portal / "marca.json").read_bytes(), "x"), PORTAL)
+        self.assertEqual(self.code(B.load_bytes, b"{broken", "x").code, "brandsheet.unreadable")
+        self.assertEqual(self.code(B.load_bytes, b"\xff", "x").code, "brandsheet.unreadable")
+        self.assertEqual(self.code(B.load_bytes, b"{}", "x").code, "brandsheet.invalid")
+
+    def test_one_global_lock_in_gimg_data_for_parent_and_child(self):
+        seen = []
+
+        @contextlib.contextmanager
+        def recording(path):
+            seen.append(Path(path))
+            yield
+
+        with mock.patch.object(fsutil, "lock", recording):
+            E.edit("portal", None, set={"closing": "a"})
+            E.edit("dev", None, set={"closing": "b"})
+            E.undo("dev")
+        mine = [p for p in seen if p.name == "brandsheet"]
+        self.assertEqual(mine, [paths.data_dir() / "brandsheet"] * 3)
+
+    def test_undo_refuses_after_a_hand_edit_even_without_base(self):
+        E.edit("portal", None, set={"closing": "one"})
+        sheet = self.portal / "marca.json"
+        sheet.write_text(json.dumps({**PORTAL, "closing": "By hand."}))
+        hand = sheet.read_bytes()
+        err = self.code(E.undo, "portal")
+        self.assertEqual((err.code, err.params["current"]), ("brandsheet.changed", hashlib.sha256(hand).hexdigest()))
+        self.assertEqual(sheet.read_bytes(), hand)
+        self.assertEqual(len(self.history("portal")), 1)
+
+    def test_edit_then_undo_then_undo_updates_the_record(self):
+        original = (self.portal / "marca.json").read_bytes()
+        E.edit("portal", None, set={"closing": "one"})
+        one = (self.portal / "marca.json").read_bytes()
+        E.edit("portal", None, set={"closing": "two"})
+        E.undo("portal")
+        self.assertEqual(E._last_written("portal").read_text(), hashlib.sha256(one).hexdigest())
+        E.undo("portal")
+        self.assertEqual((self.portal / "marca.json").read_bytes(), original)
+        self.assertEqual(E._last_written("portal").read_text(), hashlib.sha256(original).hexdigest())
+        self.assertEqual(E.undo_info("portal")["available"], 0)
+
+    def test_undo_without_a_record_proceeds_as_before(self):
+        E.edit("portal", None, set={"closing": "one"})
+        E._last_written("portal").unlink()
+        (self.portal / "marca.json").write_text(json.dumps({**PORTAL, "closing": "By hand."}))
+        E.undo("portal")
+        self.assertEqual(self.read(self.portal)["closing"], PORTAL["closing"])
+
+    def assert_refused(self, code, fn, *args, **kwargs):
+        sheet = self.portal / "marca.json"
+        before, history = sheet.read_bytes(), self.history("portal")
+        self.assertEqual(self.code(fn, *args, **kwargs).code, code)
+        self.assertEqual(sheet.read_bytes(), before)
+        self.assertEqual(self.history("portal"), history)
+
+    def test_child_markdown_paths_outside_its_root_are_refused(self):
+        # the project config schema already refuses these values at load time (`project.config_invalid`); the
+        # config is injected past it so the guard of sheetedit (`paths.inside`) is what is tested
+        self.markdown(self.portal)
+        E.edit("portal", None, set={"closing": "first"})
+        cfg_path = self.dev / "galivelop-images.json"
+        good_cfg = cfg_path.read_text()
+        real_get = projects.get
+        cases = (("../x.md", "path.dotdot"), (str(self.tmp / "abs.md"), "path.absolute"), ("~/x.md", "path.tilde"),
+                 ("a\nb.md", "path.control"), ("a\x00b.md", "path.nul"))
+        for bad, code in cases:
+            cfg = json.loads(good_cfg)
+            cfg["brand"]["sheetMarkdown"] = bad
+            cfg_path.write_text(json.dumps(cfg))
+            self.assertEqual(self.code(projects.get, "dev").code, "project.config_invalid", bad)
+            cfg_path.write_text(good_cfg)
+
+            def injected(name, bad=bad):
+                proj = real_get(name)
+                if name == "dev":
+                    proj["config"].setdefault("brand", {})["sheetMarkdown"] = bad
+                return proj
+
+            with mock.patch.object(projects, "get", injected):
+                self.assert_refused(code, E.edit, "portal", None, set={"closing": "x"})
+                self.assert_refused(code, E.undo, "portal")
+        self.assertFalse((self.tmp / "x.md").exists())
+        self.assertFalse((self.tmp / "abs.md").exists())
+
+    def test_child_markdown_symlink_out_of_its_root_is_refused(self):
+        E.edit("portal", None, set={"closing": "first"})
+        outside = self.tmp / "outside.md"
+        outside.write_text("keep\n")
+        (self.dev / "link.md").symlink_to(outside)
+        cfg = json.loads((self.dev / "galivelop-images.json").read_text())
+        cfg["brand"]["sheetMarkdown"] = "link.md"
+        (self.dev / "galivelop-images.json").write_text(json.dumps(cfg))
+        self.assert_refused("path.outside", E.edit, "portal", None, set={"closing": "x"})
+        self.assert_refused("path.outside", E.undo, "portal")
+        self.assertEqual(outside.read_text(), "keep\n")

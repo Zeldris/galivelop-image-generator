@@ -255,3 +255,18 @@ class EditApiTests(SheetApi):
         self.err(*self.post("", {"base": base, "set": {"pieceTypes.icon.register": "zz"}}), 422,
                  "brandsheet.unknown_register")
         self.err(*self.post("/undo", {}), 409, "brandsheet.history_empty")
+
+    def test_broken_markers_in_a_child_hoja_md_are_409_and_write_nothing(self):
+        self.ok("POST", "/api/projects/portal/brand/sheet", {"base": self.base(), "set": {"closing": "One."}})
+        dev = self.tmp / "dev"
+        cfg = json.loads((dev / "galivelop-images.json").read_text())
+        cfg["brand"]["sheetMarkdown"] = "hoja.md"
+        (dev / "galivelop-images.json").write_text(json.dumps(cfg))
+        (dev / "hoja.md").write_text(B.MD_START + "\nno end\n")
+        sheet = self.tmp / "portal" / "marca.json"
+        before = sheet.read_bytes()
+        self.err(*self.post("", {"base": self.base(), "set": {"closing": "x"}}), 409, "brandsheet.markdown_markers")
+        self.err(*self.post("/undo", {}), 409, "brandsheet.markdown_markers")
+        self.assertEqual(sheet.read_bytes(), before)
+        self.assertEqual((dev / "hoja.md").read_text(), B.MD_START + "\nno end\n")
+        self.assertEqual(self.ok("GET", "/api/projects/portal/brand/sheet")["undo"]["available"], 1)
