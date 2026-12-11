@@ -220,3 +220,7 @@ las crea una vez; desde entonces son del proyecto.
   `release.yml` 4-6 veces, ~30-40k): `python3 releases.py bump X.Y.Z`; `galivelop-product.json` y `docs/icono.svg` en
   la raíz; `release.yml` adjunta el archivo fuente, el manifiesto y `SHA256SUMS`; después, etiqueta `vX.Y.Z` y
   `gvsd deliver <id> --version vX.Y.Z`. No se redescubre.
+
+- Encargos a `gw-worker` (aprobado el 2026-12-11, retro de 0.10.0): modelo y esfuerzo explícitos en cada uno, el más
+  barato que valga, y que devuelva solo el diff y el check (eran $28 de $52 del 2026-12-11). Al abrir 0.11.0,
+  archivar `docs/records/pending.md` (167 líneas) con `pending.py archive`.
