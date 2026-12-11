@@ -95,6 +95,30 @@ class ObjectBoxTest(Base):
         self.assertIsNone(check.object_box(g)["box"])
 
 
+class ReviewFixesTest(Base):
+    def test_black_object_on_transparent_border_is_found(self):
+        g = self.grid(20, 20, lambda x, y: B if 8 <= x < 12 and 8 <= y < 12 else (0, 0, 0, 0))
+        self.assertEqual(check.object_box(g)["box"]["px"], [8, 8, 4, 4])
+        self.assertEqual(check.free_zone(g, (0.4, 0.4, 0.2, 0.2))["free_pct"], 0.0)
+
+    def test_nan_zone_is_bad_zone(self):
+        with self.assertRaises(GimgError) as cm:
+            check.free_zone(self.square(), (float("nan"), 0, 1, 1))
+        self.assertEqual(cm.exception.code, "check.bad_zone")
+
+    def test_missing_ffprobe_code_has_a_message(self):
+        import json
+        from unittest import mock
+        from gimg import measure
+        p = self.tmp / "a.jpg"
+        p.write_bytes(b"x")
+        with mock.patch.object(measure, "_run", side_effect=GimgError("measure.tool_missing", tool="ffprobe")):
+            with self.assertRaises(GimgError) as cm:
+                check.load(p)
+        es = json.loads((Path(__file__).parent.parent / "gimg" / "locales" / "es.json").read_text(encoding="utf-8"))
+        self.assertIn("error." + cm.exception.code, es)
+
+
 class HorizonTest(Base):
     def test_line(self):
         g = self.grid(20, 100, lambda x, y: W if y < 30 else B)

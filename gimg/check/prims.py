@@ -2,6 +2,7 @@
 draw evidence (boxes and zones in relative 0-1 coordinates and in original pixels), never a verdict."""
 from __future__ import annotations
 
+import math
 from collections import Counter
 
 from .. import measure
@@ -18,21 +19,20 @@ def _rgb(p):
 
 
 def background(grid: Grid, bg=None) -> tuple:
-    """`bg` (rgb or #hex) or the most common colour of the grid border."""
+    """`bg` (rgb or #hex) or the most common colour of the grid border; ``None`` if the whole border is transparent."""
     if bg is not None:
         return measure.parse_hex(bg) if isinstance(bg, str) else tuple(bg)
-    w, h = grid.width, grid.height
     cells = list(grid.rows[0]) + list(grid.rows[-1])
     for row in grid.rows[1:-1]:
         cells += [row[0], row[-1]]
     opaque = [_rgb(p) for p in cells if p[3] >= ALPHA_MIN]
-    return Counter(opaque).most_common(1)[0][0] if opaque else (0, 0, 0)
+    return Counter(opaque).most_common(1)[0][0] if opaque else None
 
 
 def _mask(grid: Grid, bg=None, tol=TOL) -> list:
     """Per cell, True if it is NOT background."""
     color = background(grid, bg)
-    lab = measure.rgb_lab(color)
+    lab = measure.rgb_lab(color) if color is not None else None  # transparent border: only alpha tells object from background
     cache = {}
     out = []
     for row in grid.rows:
@@ -40,6 +40,9 @@ def _mask(grid: Grid, bg=None, tol=TOL) -> list:
         for p in row:
             if p[3] < ALPHA_MIN:
                 r.append(False)
+                continue
+            if lab is None:
+                r.append(True)
                 continue
             c = _rgb(p)
             if c not in cache:
@@ -54,7 +57,7 @@ def _zone(zone) -> tuple:
         x, y, w, h = (float(v) for v in zone)
     except (TypeError, ValueError):
         raise GimgError("check.bad_zone", value=str(zone))
-    if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > 1 + 1e-9 or y + h > 1 + 1e-9:
+    if not all(math.isfinite(v) for v in (x, y, w, h)) or x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > 1 + 1e-9 or y + h > 1 + 1e-9:
         raise GimgError("check.bad_zone", value=str(zone))
     return x, y, w, h
 

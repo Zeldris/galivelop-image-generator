@@ -52,7 +52,10 @@ def load(path) -> Grid:
         w, h, rgba = _from_png(path)
         tw, th, rows = _reduce(w, h, rgba)
     except GimgError:
-        w, h = measure.image_size(path, "check")
+        try:
+            w, h = measure.image_size(path)
+        except GimgError as exc:
+            raise GimgError("check.unreadable", path=str(path)) if exc.code == "measure.unreadable" else exc
         tw = min(MAX_WIDTH, w)
         th = max(1, round(h * tw / w))
         try:
