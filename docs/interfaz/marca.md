@@ -312,7 +312,8 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - **Comprobación**: la de hoy (`check`) más las filas de la hoja: esquema válido, `extends` resuelto, Markdown y
     datos coinciden, las referencias existen, las aprobadas sacan ≥ umbral.
   - **Troubleshooting** (§2.5) y **Taller** (el de hoy, sin cambios salvo §2.7).
-  - Solo lectura: la hoja se edita en el archivo (ruta copiable). Editarla desde la interfaz queda fuera (pregunta 7).
+  - Desde la 0.10.0 cada ficha se edita (§2.12); hasta entonces, solo lectura con la ruta copiable. **Recursos**
+    (`?s=recursos`, §2.11) es una subpestaña más.
 - **Estados:** *sin hoja* (lo de hoy: paleta y vetos de `brand` de la configuración, más «Este proyecto no tiene
   hoja» y cómo crearla: `gimg brand init` (nueva en 0.6.0, ver el plan), o «Pedir hoja inicial a la bandeja» desde 0.10); *hoja con errores*
   (se pinta lo que se pueda leer y la lista de errores arriba); *padre de `extends` no encontrado* (bloquea el modo
@@ -321,6 +322,73 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
 - **Reutiliza / cambia:** `brand-tab.js` (se parte: lo de hoy pasa a `check` y a la ficha de paleta), muestras
   `swatch`, `dl.facts`, `check-list`; `pieces-tab.js` (con hoja, una tarjeta por tipo de pieza, con su perfil dentro;
   los perfiles sin tipo, debajo, con «Pedir» en modo libre).
+
+### 2.11 Recursos del proyecto (0.10.0, paso 6; persona, 2026-12-11, Q-44 a Q-47)
+
+- **Propósito:** usar lo ya generado y aprobado como referencia de la nota o como capa, sin tocar archivos a mano.
+- **Qué es un recurso:** una lista que gimg **calcula**, sin registro propio ni subida de archivos desde la interfaz:
+  - lo **entregado**: la raíz y `aprobadas/` de cada carpeta de entrega del proyecto (`delivery_folders`);
+  - lo guardado en el **taller** (logos, SVG, lockups: lo que lista `GET …/brand`);
+  - las **referencias** que ya tiene la hoja (`acceptance.references`), propias o heredadas (estas, con su proyecto);
+  - un **archivo** cualquiera de dentro de la raíz del proyecto, que la persona escribe por su ruta (PNG, JPEG o WebP;
+    `paths.inside`, D25).
+  - Un **intento elegido sin entregar** sale también, marcado «fuera del proyecto»: vive en los datos de gimg y una
+    referencia tiene que estar dentro de la raíz, así que no se usa como referencia; enseña «Entrégalo primero» con
+    el botón de entregar al lado (Q-45).
+- **Contenido** (subpestaña `?s=recursos` de Marca, componente nuevo `components/resources.js`): rejilla de
+  miniaturas con filtro por origen (entregado, aprobado, taller, referencia, archivo); en cada una, la ruta copiable,
+  el origen (pedido y intento, o taller, o archivo), la nota si el intento la tiene y «es referencia» (propia o «del
+  Portal»). Acciones: **«Usar como referencia»**, **«Quitar de referencias»** y **«Usar como capa»** (solo intentos:
+  abre el «Guardar como plantilla» de hoy, D40). Arriba, un campo «Añadir por ruta» con «Usar como referencia».
+- **Referencias en un hijo** (Q-47): las listas sustituyen al heredar y las rutas heredadas son de la raíz del padre.
+  Si el hijo añade o quita una, la lista pasa a ser **propia del hijo, solo con las suyas**; la confirmación avisa
+  «deja de usar las N referencias del Portal». «Volver a heredadas» borra la lista propia.
+- **Estados:** *sin hoja* (los recursos sin «Usar como referencia», con el aviso de §2.10); *sin recursos*; *ruta
+  fuera del proyecto o que no existe* (error de la API con la ruta); *referencia que ya no existe* (fila en rojo con
+  «Quitar de referencias»); *cargando*; *error*.
+- **Mando:** la rejilla se recorre con las flechas, como la galería; Intro abre el recurso.
+- **Reutiliza / cambia:** `brand-tab.js` (subpestaña nueva), `gallery` (tarjeta), `confirm.js`, el diálogo de
+  plantilla de `order-view.js`. Cada cambio de referencias es una edición de la hoja (§2.12): mismo guardado, copia y
+  aviso a los hijos.
+
+### 2.12 Editar la hoja desde la interfaz (0.10.0, paso 6; persona, 2026-12-11, Q-48 a Q-53)
+
+- **Propósito:** cambiar la hoja sin abrir `marca.json`, viendo qué es propio y qué heredado, sin pisar a nadie.
+- **Contenido** (`components/sheet-view.js` gana el modo edición; componente nuevo `components/sheet-edit.js`):
+  - **«Editar» en cada ficha:** paleta por papeles, registros, cierre y frase de paleta, vetos, tipos de pieza,
+    aceptación y palabras del prompt. Campos normales (hex con muestra, textos, listas con añadir y quitar, números con
+    su rango del esquema), **sin editor de JSON crudo** (Q-48). La validación es del servidor (esquema y resolución) y
+    sus errores salen junto al campo.
+  - **Heredado en un hijo** (Q-49): editar un campo heredado escribe la clave en el `marca.json` del hijo y lo marca
+    «propio»; **«Volver a heredado»** la borra (solo donde el padre tiene valor). Las excepciones de vetos del padre
+    se suman y no se quitan desde el hijo (como hoy en `_merge_sheets`).
+  - **Fuera** (Q-53): `name`, `schemaVersion` y `extends` no se editan; «Pedir hoja inicial a la bandeja» va con la
+    bandeja (0.11.0).
+  - **Guardar** abre una confirmación con los campos cambiados (antes → después), los archivos que se escriben
+    (`marca.json` y, si el proyecto declara `brand.sheetMarkdown`, el bloque generado de su `hoja.md`) y, si el proyecto es
+    padre, **los proyectos que heredan** (directos e indirectos) y que sus notas quedan desactualizadas (Q-52). Nada se
+    recalcula solo: cada proyecto enseña después el aviso «La marca ha cambiado, ¿recalcular las notas?» (paso 4).
+    El bloque generado de la `hoja.md` de cada hijo con `brand.sheetMarkdown` se regenera también (es de gimg, no de la
+    persona; la confirmación los lista).
+  - **«Deshacer el último guardado»** en la ficha *Ficha*, con su fecha: vuelve a la copia anterior (Q-51).
+- **Reglas del guardado** (Q-50, Q-51):
+  - El guardado manda la **versión de partida del archivo** (sha256 de los bytes de `marca.json`, no la versión
+    resuelta: un cambio del padre no bloquea editar el hijo). Si el archivo cambió en disco, 409
+    `brandsheet.changed` y la interfaz ofrece recargar.
+  - Antes de escribir, **copia** del `marca.json` anterior en los datos de gimg (`brand-history/<proyecto>/`, las 10
+    últimas); deshacer restaura la más reciente y la quita (se puede deshacer varias veces).
+  - `marca.json` lo escribe gimg con su formato (JSON con sangría de 2, el orden de claves que tenía): un formato
+    hecho a mano se pierde la primera vez.
+  - **`brand.sheetMarkdown`** (la clave que ya usa `gimg doctor`, ruta de `hoja.md` dentro de la raíz; el bloque
+    conserva su idioma, `es` o `en`): sin ella no se regenera nada y la confirmación lo dice, con la orden
+    `gimg brand md --write`.
+  - Escritura con el cerrojo de la hoja del proyecto; todo o nada (si un `hoja.md` no se puede escribir, no se guarda
+    `marca.json`).
+- **Estados:** *sin hoja* (no hay «Editar»); *hoja con errores* (se edita igual y el guardado se niega mientras
+  haya errores de esquema); *padre no encontrado* (no se edita); *guardando*; *cambiado en disco*; *error*.
+- **Mando:** Esc cancela la edición de la ficha; la confirmación tiene el foco inicial en «Cancelar».
+- **Reutiliza / cambia:** `sheet-view.js`, `confirm.js`, el aviso de recalcular del paso 4 (`components/delivery.js`
+  y Pedidos).
 
 ---
 
@@ -476,6 +544,8 @@ gana campos.
 | Recortar | `POST …/attempts/{id}/crop` | `{box:[x0,y0,x1,y1], lockRatio, to?:{profile, key}}` → intento derivado. Vista previa: en el cliente con `<canvas>` (sin servidor) |
 | Taller enlazado | `GET /api/projects/{p}/brand` (amplía) · rutas `brand/*` de hoy | Borrador enlazado a `{profile, key, attempt, piece}`; `matte` toma el croma de la hoja por defecto |
 | Entrega | `POST …/choose` (amplía) · `POST …/attempts/{id}/approve` · `GET …/delivery/readme` | `choose` devuelve `replaced:{attempt, movedTo}`; 409 `delivery.foreign_file` si la raíz tiene algo ajeno, con `force` |
+| Recursos | `GET /api/projects/{p}/brand/resources` · `GET …/brand/resources/image?path=` | `[{path, source: delivered|approved|workshop|reference|file|chosen, inside, order?:{profile, key, attempt}, score?, reference: own|inherited|null, referenceProject?}]`; `chosen` lleva `inside: false` |
+| Editar la hoja | `POST /api/projects/{p}/brand/sheet` · `GET …/brand/sheet` (amplía) · `POST …/brand/sheet/undo` | Entra `{base, set:{<ruta>: valor}, unset:[<ruta>]}`; sale `{version, fileVersion, written:[..], children:[..]}`; 409 `brandsheet.changed`, 422 `brandsheet.invalid` con `errors`. El `GET` gana `fileVersion`, `children`, `markdown` (ruta o `null`) y `history` (fecha de la última copia). Las referencias usan el mismo `POST` (`set` / `unset` de `acceptance.references`) |
 | Bandeja | `GET /api/agent/todo[?project=&state=]` · `POST /api/agent/tasks` · `POST /api/agent/tasks/{id}/answer` · `…/apply` · `…/reject` | Tarea `{id, type, project, order?, attempts?, question, context, state, answer?:{by, at, payload}, stale}`; `answer` es el mismo cuerpo que usa `gimg agent answer` y el formulario de la persona. Cabecera `X-Agent-Pending` y `X-Agent-Last-Read` en `GET /api/queue` para la pastilla, como hoy `X-Queue-Paused` |
 
 Dos peticiones al backend que salen del diseño: (a) **la nota se calcula en el trabajador al terminar el intento** y

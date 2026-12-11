@@ -689,12 +689,44 @@ La hoja de marca resuelta (con la herencia de `extends` aplicada): `name`, `vers
 `roles` (`{papel: {"hex", "name"}}` de `paper`, `ink`, `accent`, `halo`, `grid`), `palette` (los tokens), `registers`,
 `closing`, `paletteSentence` y `paletteSentenceText` (con los colores puestos), `vetoes`, `pieceTypes` (lista, cada tipo con `profileProject` como en `GET /api/projects/{p}`), `acceptance`,
 `promptWords` y `origin`: por cada valor (ruta con puntos, p. ej. `palette.paper.$value`; las excepciones de vetos, por su
-posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Errores: `brandsheet.none` y
+posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Además: `fileVersion` (sha256 de los bytes de `marca.json`; es la `base` de la edición), `children` (`[{"name", "direct"}]`, los proyectos que heredan de este, directos e indirectos) y `undo` (`{"available", "last"}`: copias para deshacer y la fecha ISO de la última). Errores: `brandsheet.none` y
 `brandsheet.missing` (404), `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`,
 `brandsheet.extends_cycle`, `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (sin tono del acento con contraste 4,5:1 sobre el papel), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` y cualquier otro `brandsheet.*` sin estado propio (422), `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
+```
+
+### POST /api/projects/{p}/brand/sheet
+
+Edita la hoja **propia** del proyecto (su `marca.json`, nunca la del padre). Cuerpo: `{"base": "<sha256>", "set": {ruta: valor}, "unset": [ruta], "dryRun": false}`;
+`base` es obligatorio y es el `fileVersion` de `GET .../brand/sheet` (los campos desconocidos y los tipos malos dan `api.bad_param`); `set` y `unset`, al menos uno.
+Las rutas llevan puntos y son las de `origin`: claves de objeto por su nombre; `vetoes.groups.<id>[.campo…]` direcciona el grupo con ese `id` (si no existe, se añade `{"id": id}`);
+`vetoes.exceptions` solo entera (las excepciones del padre no se tocan); las listas se ponen enteras. `name`, `schemaVersion`, `extends` y `$schema` no se editan.
+Se aplican primero todos los `unset` y luego los `set`; un `unset` de lo que la hoja propia no tiene es `brandsheet.not_own`, y los objetos que quedan vacíos se podan.
+Cuando la edición crea un objeto propio en un hijo (un papel de la paleta, un registro, un tipo de pieza, un grupo de vetos, un `label`, `promptWords`), los campos que el esquema exige y faltan
+se rellenan con lo que el proyecto hereda en esa misma ruta (solo esos); salen en `changes`.
+Antes de escribir se valida el esquema de la hoja nueva y su resolución (422 con sus códigos), y se calcula el bloque generado de la `hoja.md` del proyecto y de cada hijo (directo o indirecto) que declare
+`brand.sheetMarkdown`; si algo falla, no se escribe nada. Todo con un cerrojo único de gimg para cualquier edición o deshacer de cualquier hoja (en los datos de gimg; una edición escribe la `hoja.md` de los hijos): si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
+Se guarda una copia del `marca.json` anterior en los datos de gimg (`brand-history/`, las 10 últimas) y la escritura es todo o nada. `marca.json` se reescribe con sangría de 2 y el orden de claves que tenía: un formato hecho a mano se pierde.
+Devuelve `{"project", "fileVersion" (el nuevo), "version" (la resuelta nueva), "changes": [{"path", "before", "after"}] (valores de la hoja propia, `null` si no existían), "files": [{"project", "path", "kind": "sheet|markdown"}],
+"children": [{"name", "direct", "markdown"}], "noMarkdown": [proyectos sin `brand.sheetMarkdown`], "dryRun"}`; con `dryRun: true` no se escribe nada y `fileVersion` es el actual.
+Errores: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed`, `brandsheet.markdown_markers` (una `hoja.md` del proyecto o de un hijo con las marcas del bloque rotas) (409), `brandsheet.invalid` y los de resolución (422), `path.*` (400, una `brand.sheetMarkdown` que sale de su raíz), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: application/json' \
+  -d '{"base": "<fileVersion>", "set": {"pieceTypes.icon.seed": 99}, "unset": ["closing"], "dryRun": true}'
+```
+
+### POST /api/projects/{p}/brand/sheet/undo
+
+Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a ser `marca.json` (tal cual) y se regenera la `hoja.md` del proyecto y de sus hijos con `brand.sheetMarkdown`; la copia se quita (se puede deshacer varias veces).
+Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gimg (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
+Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
+Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), los de resolución (422), `path.*` (400), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
 ```
 
 ### POST /api/projects/{p}/brand/prompt

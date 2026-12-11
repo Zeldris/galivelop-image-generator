@@ -40,10 +40,20 @@ def load(path) -> dict:
     """Read and validate one sheet file (not resolved: `extends` is left as is)."""
     path = Path(path)
     try:
-        data = fsutil.read_json(path)
+        raw = path.read_bytes()
     except FileNotFoundError:
         raise GimgError("brandsheet.missing", path=str(path))
-    except (OSError, ValueError) as exc:
+    except OSError as exc:
+        raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
+    return load_bytes(raw, path)
+
+
+def load_bytes(raw: bytes, path) -> dict:
+    """Parse and validate the bytes of one sheet file already read (`path` only names it in the errors); lets a
+    caller hash and parse the very same bytes (`sheet_view`)."""
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:  # UnicodeDecodeError and JSONDecodeError are both ValueError
         raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
     errors = schema.validate(data, schema.load_schema("brand-sheet"))
     if errors:
@@ -51,7 +61,7 @@ def load(path) -> dict:
     return data
 
 
-def _project_sheet(name: str, child: str | None = None) -> dict:
+def _project_sheet(name: str, child: str | None = None, overrides: dict | None = None) -> dict:
     """The raw sheet of registered project `name`, read inside its root (D25)."""
     try:
         project = projects.get(name)
@@ -67,6 +77,8 @@ def _project_sheet(name: str, child: str | None = None) -> dict:
         if child is not None:
             raise GimgError("brandsheet.extends_missing", project=child, parent=name)
         raise GimgError("brandsheet.none", project=name)
+    if overrides and name in overrides:  # an edit not written yet (sheetedit): used instead of the file
+        return overrides[name]
     if child is None:
         return load(paths.inside(project["root"], rel))
     try:
@@ -175,8 +187,10 @@ def canonical(sheet: dict) -> bytes:
     return json.dumps(sheet, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def resolve(project_name: str) -> dict:
+def resolve(project_name: str, overrides: dict | None = None) -> dict:
     """Resolved sheet of a registered project, following `extends` by registered project name.
+
+    `overrides` is `{project: raw sheet}`: used instead of reading that project's file (an edit not written yet).
 
     Each sheet is read inside its own project root (D25). Returns the merged sheet (without `extends`) plus
     `chain` (project names, child first), `origin` (dotted field path -> {"origin": "own"|"inherited",
@@ -187,7 +201,7 @@ def resolve(project_name: str) -> dict:
         if name in chain:
             raise GimgError("brandsheet.extends_cycle", project=project_name, chain=" -> ".join(chain + [name]))
         chain.append(name)
-        sheet = _project_sheet(name, child)
+        sheet = _project_sheet(name, child, overrides)
         sheets.append(sheet)
         child, name = name, sheet.get("extends")
     merged, origin, shift = {}, {}, 0
@@ -673,9 +687,18 @@ def status(project_name: str, lang=None) -> dict:
 
 
 def sheet_view(project_name: str) -> dict:
-    """`GET .../brand/sheet`: the resolved sheet as the UI shows it, with `origin` (own|inherited + project + file)
-    for every field path `resolve` records (vetoes.exceptions by position in the merged list)."""
-    sheet = resolve(project_name)
+    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children` and `undo`."""
+    from . import sheetedit  # lazy: sheetedit imports this module
+    # one read: the content shown and its `fileVersion` come from the same bytes of the own file
+    version, own = sheetedit.own_sheet(project_name)
+    return {**_view(project_name, overrides={project_name: own}), "fileVersion": version,
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name)}
+
+
+def _view(project_name: str, overrides: dict | None = None) -> dict:
+    """The resolved sheet as the UI shows it, with `origin` (own|inherited + project + file) for every field path
+    `resolve` records (vetoes.exceptions by position in the merged list)."""
+    sheet = resolve(project_name, overrides)
     pal = sheet["palette"]
     roles = {r: {"hex": _value(pal[r]), "name": pal[r].get("promptName")} for r in ROLES if r in pal}
     files = {}
@@ -743,9 +766,9 @@ def _words(value, lang) -> str:
     return i18n.t("brandsheet.md.words_range", lang, min=value["min"], max=value["max"]) if value else None
 
 
-def markdown(project_name: str, lang: str = "es") -> str:
+def markdown(project_name: str, lang: str = "es", overrides: dict | None = None) -> str:
     """The generated `hoja.md` block (markers included) of a project's resolved sheet; deterministic."""
-    view = sheet_view(project_name)
+    view = _view(project_name, overrides)
     _no_marker({k: v for k, v in view.items() if k != "origin"})
     origin = view["origin"]
 

@@ -151,3 +151,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 4, leve de la revisión: `score-chip.js` ~L129: con la hoja rota (`brandsheet.*`) no avisa de nada.
 - 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L122: el ocupado de un solo intento usa el texto del recálculo en bloque.
 - 0.10.0 paso 4, leve de la revisión: `api-mock.js`: `regrade` nunca da `failed` ni `api.heavy_busy`, y no hay notas caducadas sembradas.
+- 0.10.0 paso 6a, leve de la revisión: `sheetedit._unset` de la última `vetoes.groups` propia deja `{"vetoes": {"groups": []}}` (no poda la lista vacía).
+- 0.10.0 paso 6a, leve de la revisión: un `.json` ajeno en `brand-history/` rompe `GET …/brand/sheet` y el deshacer (500 por `strptime` en `_stamp_iso`).
+- 0.10.0 paso 6a, leve de la revisión: `sheetedit.edit(lang=…)` no se usa (CLI y servidor lo pasan).
+- 0.10.0 paso 6a, leve de la revisión: `tests/test_cli_sheet.py`: `EditCliTests` va después de `if __name__ == "__main__"` (no corre con el archivo suelto).

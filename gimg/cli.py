@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, tile, worker
+from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, service, sheet, sheetedit, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -201,6 +201,13 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--clean-zone", "cli.arg.sheet_clean_zone", metavar="TEXT"))
     leaf(g, "md", "cli.cmd.brand_md", arg("project", "cli.arg.project"),
          opt("--write", "cli.arg.md_write", metavar="FILE"), opt("--check", "cli.arg.md_check", metavar="FILE"))
+    leaf(g, "edit", "cli.cmd.brand_edit", arg("project", "cli.arg.project"),
+         opt("--set", "cli.arg.edit_set", action="append", default=[], metavar="PATH=JSON"),
+         opt("--unset", "cli.arg.edit_unset", action="append", default=[], metavar="PATH"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"),
+         opt("--dry-run", "cli.arg.edit_dry_run", action="store_true"))
+    leaf(g, "undo", "cli.cmd.brand_undo", arg("project", "cli.arg.project"),
+         opt("--base", "cli.arg.edit_base", metavar="HEX"))
     props = (opt("--cap", "cli.arg.brand_cap", type=float, default=0.45),
              opt("--gap", "cli.arg.brand_gap", type=float, default=0.25),
              opt("--width", "cli.arg.brand_width", type=float, default=1.6))
@@ -509,7 +516,47 @@ def _brand_md(args, out: _Out) -> int:
     return 0
 
 
+def _brand_edit(args, out: _Out) -> int:
+    sets = {}
+    for item in args.set:
+        path, eq, raw = item.partition("=")
+        try:
+            if not eq:
+                raise ValueError("no =")
+            sets[path] = json.loads(raw)
+        except ValueError:
+            raise GimgError("cli.bad_set", item=item)
+    res = sheetedit.edit(args.project, args.base, sets, args.unset, args.dry_run, out.lang)
+    if out.as_json:
+        out.data(res)
+        return 0
+    for change in res["changes"]:
+        out.line("cli.out.edit_change", path=change["path"], before=json.dumps(change["before"], ensure_ascii=False),
+                 after=json.dumps(change["after"], ensure_ascii=False))
+    for entry in res["files"]:
+        out.line("cli.out.edit_dry_file" if res["dryRun"] else "cli.out.edit_file", project=entry["project"],
+                 path=entry["path"])
+    for name in res["noMarkdown"]:
+        out.line("cli.out.edit_no_markdown", project=name)
+    return 0
+
+
+def _brand_undo(args, out: _Out) -> int:
+    res = sheetedit.undo(args.project, args.base)
+    if out.as_json:
+        out.data(res)
+        return 0
+    out.line("cli.out.undo_done", restored=res["restored"], remaining=res["remaining"])
+    for entry in res["files"]:
+        out.line("cli.out.edit_file", project=entry["project"], path=entry["path"])
+    return 0
+
+
 def _brand(args, sub, out: _Out):
+    if sub == "edit":
+        return _brand_edit(args, out)
+    if sub == "undo":
+        return _brand_undo(args, out)
     if sub == "md":
         return _brand_md(args, out)
     if sub == "init":
