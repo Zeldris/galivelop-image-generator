@@ -94,12 +94,13 @@ def _opaque(rgba) -> bool:
 
 
 def matte(src, out=None, tol: float = 60, soft: float = 110, border: int = 6, grow: int = 3,
-          holes: bool = False) -> dict:
-    """Write the transparent copy of `src` (see the module docstring); ``tol``/``soft``/``holes`` are ``t0``/``t1``/``holes`` of `remove_bg`."""
+          holes: bool = False, bg: str | None = None) -> dict:
+    """Write the transparent copy of `src` (see the module docstring); ``tol``/``soft``/``holes`` are ``t0``/``t1``/``holes`` of
+    `remove_bg`. `bg` is the background to remove, as a hex colour; None: the colour of the border."""
     out = _check_out(src, out or default_out(src, "-alpha", ".png"))
     width, height, rgba = png.read_rgba(src)
     try:
-        bg = _matte.border_color(width, height, rgba, border)
+        bg = _matte.border_color(width, height, rgba, border) if bg is None else _trace.parse_hex(bg)
         res = _matte.remove_bg(width, height, rgba, t0=tol, t1=soft, border=border, grow=grow, holes=holes, bg=bg)
         data = png.rgba_bytes(width, height, res)
     except ValueError as exc:

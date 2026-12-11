@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Web UI, linked workshop: the order of a brand piece shows a strip with its steps (Generate, Choose, the piece's
+  workshop steps, Deliver) and a «Next: …» button; the workshop opens linked to that piece, shows only its steps and
+  saves only its files.
+- Linked workshop in the API: the order `GET` returns `steps`, `POST …/brand/matte` takes `link` and `background`
+  (the piece's chroma by default), and `…/brand/save` saves only the files of the linked piece type.
 - Web UI, brand grades of a project with a brand sheet: free attempts show theirs as «informative», each attempt has
   «Calculate»/«Recalculate», and the order and the orders list ask «The brand has changed. Recalculate the grades?»
   when grades are stale, listing the ones that fail.

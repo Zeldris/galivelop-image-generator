@@ -41,7 +41,7 @@ export async function brandTab(panel, project, cfg, info = {}, query = {}) {
     probar: (host) => (sheet.present && sheet.valid ? brandPrompt(host, project, info.pieceTypes || []) : host.append(unavailable(project, sheet))),
     check: (host) => checkPanel(host, project),
     troubleshooting: async (host) => { const tbl = troubleshootTable(project); host.append(tbl.node); await tbl.load(); },
-    taller: (host) => host.append(brandWorkshop(project, cfg)),
+    taller: (host) => host.append(brandWorkshop(project, cfg, info.pieceTypes || [])),
   };
   const built = new Set();
   const tabs = SUBTABS.map((s) => h('button', {

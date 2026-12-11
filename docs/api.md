@@ -157,6 +157,19 @@ del proyecto, o `null` si no hay elegida. En un pedido de marca (`order.json`, q
 `troubleshooting: {rows, extendPending, extensions}`; uno viejo sin ellos vale) la respuesta lleva `failures` (siempre, con `count: 0`
 por omisión; `limit` es el `brand.failureLimit` actual del proyecto, 3 sin él, no el guardado) y `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: la última fila). Error: `order.unknown`.
 
+Un pedido de marca cuya `piece` es un tipo de pieza de la hoja resuelta lleva además `steps` (taller enlazado; si no, o
+si la hoja no se puede resolver, el campo no está): `[{"id", "state", "reason"?, "attempt"?, "name"?}]`, en este orden:
+`generate`, `choose`, los pasos de `workshop` del tipo (`crop`, `matte`, `trace`, en el orden de la hoja) y `deliver`.
+`state` es `done` (hay evidencia: un intento con imagen; hay elegida; la elegida es un recorte; un borrador del taller
+enlazado a la elegida tiene `emblema-alpha.png`, para `matte`, o `emblema.svg` y `emblema-mono.svg`, para `trace`; la
+elegida está en la raíz de la entrega), `current`
+(el primero sin hacer) o `blocked` (los posteriores). `deliver` solo depende de `choose`: con la elegida sin entregar es
+`current` aunque falte un paso del taller. `reason` (solo en `blocked`) es `{"key", "params"}`, clave de i18n:
+`steps.after_<paso que falta>`. `attempt` es el intento sobre el que actúa (la elegida) y `name`, en los pasos del
+taller, el slug propuesto para la marca: el del borrador ya enlazado a este perfil y clave (antes el de la elegida) y,
+sin él, el del último segmento de la clave; si ese slug lo tiene un borrador ajeno al pedido, `<segmento>-<perfil>`,
+`<segmento>-<perfil>-2`... (máximo 60 caracteres). No se envía `href`: la interfaz lo construye.
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
 ```
@@ -660,7 +673,8 @@ curl -s $B/api/projects/mi-proyecto/check
 
 ### GET /api/projects/{p}/brand
 
-Los borradores de marca del proyecto: `[{"slug", "files": [claves presentes], "modified"}]`. El taller de cada marca es
+Los borradores de marca del proyecto: `[{"slug", "files": [claves presentes], "modified", "link"}]` (`link`:
+`{"profile", "key", "attempt", "piece"}` del pedido para el que se hizo, o `null`). El taller de cada marca es
 `<datos>/projects/<p>/brand/<slug>/` (slug = nombre sin acentos, minúsculas y guiones); las claves son las de los archivos
 del sistema: `emblema-alpha.png`, `emblema.svg`, `emblema-mono.svg`, `wordmark.svg`, `lockup-h.svg`, `lockup-v.svg`,
 `contactos.png`. Cada paso pisa su copia en el taller y nunca toca el intento de origen. Error: `project.unknown`.
@@ -712,8 +726,14 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lint -H 'Content-Type: applica
 
 Quita el fondo plano de un intento del proyecto. Campos: `name` (nombre de la marca), `source`
 (`{"profile", "key", "attempt"}`, resuelto como `attempt_image`), `tol` (60), `soft` (110), `border` (6), `grow` (3, de 0 a 32), `holes` (false: con `true` también se vacían las regiones de color de fondo no conectadas al borde, como un anillo encerrado; en cualquier caso, un píxel ya transparente de la entrada vacía lo conectado a él, si el borde tiene color opaco).
-Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param`, `brand.bad_name`,
-`brand.empty_text`, `brand.no_matte`, `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
+`link` (opcional, `{"profile", "key", "attempt", "piece"}`) enlaza el borrador a un intento de un pedido de marca de ese
+tipo de pieza; su `profile`, `key` y `attempt` son los de `source`. Se guarda en el borrador (`link.json`) y un recorte
+sin `link` borra el de uno anterior. `background` (opcional, hex) es el color de fondo a quitar; sin él, el `chroma` del
+tipo de pieza del `link`, y si no hay `link` o el tipo no tiene, el color del borde; `""` es el color del borde aunque
+haya `link`. Un hex mal formado da `brand.bad_option`.
+Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param` (también un `link` mal
+formado o cuyo pedido no es de marca de esa pieza), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
+`order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/matte -H 'Content-Type: application/json' \
@@ -759,6 +779,10 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lockup -H 'Content-Type: appli
 Hoja de contactos y sistema completo (7 archivos con el prefijo del slug). Campos: `name`, `dest` (`data`: carpeta
 `brand-out/<slug>/` de los datos del proyecto; `project`: la carpeta `brand.dir` de su configuración, dentro de la raíz,
 como `compose.templatesDir`), `force` (false). Devuelve `{name, slug, dest, out_dir, files, contact_size, overwritten}`.
+Un borrador enlazado a un tipo de pieza distinto de `logo` exige y copia solo los archivos de los pasos `workshop` de ese
+tipo (`matte`: `emblema-alpha.png`; `trace`: `emblema.svg` y `emblema-mono.svg`), sin hoja de contactos
+(`contact_size`: `null`; `brandsheet.unknown_piece` si el tipo ya no está en la hoja). Se guarda el sistema completo, como
+sin enlace, si el borrador ya tiene `wordmark.svg` o algún lockup, o si el `workshop` del tipo no tiene `matte` ni `trace`.
 Errores: `brand.missing_piece` (409), `brand.exists` (409, sin `force`), `brand.dir_missing` (400, `dest: project` sin
 `brand.dir`), `path.outside` (400, `brand.dir` que sale de la raíz por un enlace), `brand.bad_option`.
 

@@ -161,6 +161,19 @@ project root, or `null` if there is no chosen attempt. On a brand order (`order.
 `troubleshooting: {rows, extendPending, extensions}`; an old one without them is fine) the response carries `failures` (always, with `count: 0` and
 by default; `limit` is the project's current `brand.failureLimit`, 3 without it, not the stored one) and `troubleshooting: {"state": "open|blocked|extended", "extensionUsed"?, "row"?}` (`row`: the latest row). Error: `order.unknown`.
 
+A brand order whose `piece` is a piece type of the resolved sheet also carries `steps` (linked workshop; otherwise, or
+if the sheet cannot be resolved, the field is absent): `[{"id", "state", "reason"?, "attempt"?, "name"?}]`, in this order:
+`generate`, `choose`, the type's `workshop` steps (`crop`, `matte`, `trace`, in the sheet's order) and `deliver`.
+`state` is `done` (there is evidence: an attempt with an image; there is a chosen one; the chosen one is a crop; a
+workshop draft linked to the chosen one has `emblema-alpha.png`, for `matte`, or `emblema.svg` and `emblema-mono.svg`,
+for `trace`; the chosen one is at the delivery root), `current`
+(the first not done) or `blocked` (the later ones). `deliver` depends only on `choose`: with the chosen one undelivered it
+is `current` even if a workshop step is missing. `reason` (only on `blocked`) is `{"key", "params"}`, an i18n key:
+`steps.after_<missing step>`. `attempt` is the attempt it acts on (the chosen one) and `name`, on the workshop steps, the
+slug proposed for the brand: that of the draft already linked to this profile and key (the chosen one's first) and,
+without one, that of the last segment of the key; if a draft unrelated to the order holds that slug, `<segment>-<profile>`,
+`<segment>-<profile>-2`... (60 characters at most). No `href` is sent: the interface builds it.
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo
 ```
@@ -664,7 +677,8 @@ curl -s $B/api/projects/mi-proyecto/check
 
 ### GET /api/projects/{p}/brand
 
-The project's brand drafts: `[{"slug", "files": [keys present], "modified"}]`. Each brand's workshop is
+The project's brand drafts: `[{"slug", "files": [keys present], "modified", "link"}]` (`link`:
+`{"profile", "key", "attempt", "piece"}` of the order it was made for, or `null`). Each brand's workshop is
 `<data>/projects/<p>/brand/<slug>/` (slug = the name without accents, lowercase and with hyphens); the keys are those of
 the system files: `emblema-alpha.png`, `emblema.svg`, `emblema-mono.svg`, `wordmark.svg`, `lockup-h.svg`, `lockup-v.svg`,
 `contactos.png`. Each step overwrites its own copy in the workshop and never touches the source attempt. Error:
@@ -718,9 +732,15 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lint -H 'Content-Type: applica
 Removes the flat background of one of the project's attempts. Fields: `name` (the brand name), `source`
 (`{"profile", "key", "attempt"}`, resolved like `attempt_image`), `tol` (60), `soft` (110), `border` (6), `grow` (3, 0 to 32),
 `holes` (false: with `true`, background-coloured regions not connected to the edge are emptied too, such as an enclosed
-ring). Writes `emblema-alpha.png` and returns what `gimg brand matte` returns. Errors: `api.bad_param`,
-`brand.bad_name`, `brand.empty_text`, `brand.no_matte`, `order.attempt_unknown` (404), `api.not_found` (404),
-`project.unknown`.
+ring; in any case, an already transparent pixel of the input empties what is connected to it, if the border has an opaque colour).
+`link` (optional, `{"profile", "key", "attempt", "piece"}`) links the draft to an attempt of a brand order of that
+piece type; its `profile`, `key` and `attempt` are those of `source`. It is stored in the draft (`link.json`) and a
+cut-out without `link` removes that of an earlier one. `background` (optional, hex) is the background colour to remove;
+without it, the `chroma` of the `link`'s piece type, and if there is no `link` or the type has none, the border colour;
+`""` is the border colour even with a `link`. A malformed hex gives `brand.bad_option`.
+Writes `emblema-alpha.png` and returns what `gimg brand matte` returns. Errors: `api.bad_param` (also a malformed `link`
+or one whose order is not a brand order of that piece), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
+`order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/matte -H 'Content-Type: application/json' \
@@ -767,7 +787,12 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/lockup -H 'Content-Type: appli
 Contact sheet and the whole system (7 files prefixed with the slug). Fields: `name`, `dest` (`data`: the
 `brand-out/<slug>/` folder in the project's data; `project`: the `brand.dir` folder of its configuration, inside the
 root, like `compose.templatesDir`), `force` (false). Returns `{name, slug, dest, out_dir, files, contact_size,
-overwritten}`. Errors: `brand.missing_piece` (409), `brand.exists` (409, without `force`), `brand.dir_missing` (400,
+overwritten}`.
+A draft linked to a piece type other than `logo` requires and copies only the files of that type's `workshop` steps
+(`matte`: `emblema-alpha.png`; `trace`: `emblema.svg` and `emblema-mono.svg`), without a contact sheet
+(`contact_size`: `null`; `brandsheet.unknown_piece` if the type is no longer in the sheet). The whole system is saved, as
+without a link, if the draft already has `wordmark.svg` or any lockup, or if the type's `workshop` has neither `matte` nor `trace`.
+Errors: `brand.missing_piece` (409), `brand.exists` (409, without `force`), `brand.dir_missing` (400,
 `dest: project` without `brand.dir`), `path.outside` (400, a `brand.dir` that leaves the root through a link),
 `brand.bad_option`.
 
