@@ -158,3 +158,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6b, leve de la revisión: `resources.listing` calla una referencia fuera de la raíz (`../x.png`, enlace que sale): debería salir con `inside: false, referable: false` para poder quitarla; el parámetro `project_root` de `_entry` no hace nada.
 - 0.10.0 paso 6b, leve de la revisión: faltan tests D25 de `\n`, `\x00` y `~` en el `path` del `POST …/brand/resources/references` y en `path` y `from` de `…/resources/image`.
 - 0.10.0 paso 6b, leve de la revisión: `change_reference add` compara la ruta sin normalizar: `refs/./n.png` o `refs//n.png` entran aunque `refs/n.png` ya sea referencia.
+- 0.10.0 paso 6c-1, leve de la revisión: tras editar `marca.json` a mano, «Deshacer el último guardado» da siempre 409 `brandsheet.changed` (`sheet-edit.js`): decirlo o no ofrecerlo.
+- 0.10.0 paso 6c-1, leve de la revisión: al quitar una excepción con el teclado el foco cae en `body` y Esc deja de cancelar; `inputs: []` deja sus errores sin foco ni `aria-invalid` (`sheet-edit.js`).
