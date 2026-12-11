@@ -2613,5 +2613,226 @@ class DeliveryScreen(OrderPages):
         self.no_problems()
 
 
+CHILD_SHEET = {"schemaVersion": 1, "name": "tarkor", "extends": "base", "closing": "Child closing."}
+
+
+def q(selector):
+    return "document.querySelector(%s)" % json.dumps(selector)
+
+
+class BrandSheetEdit(UiBase):
+    """0.10.0 step 6c (§2.12): the cards of the sheet are edited from the UI. `tarkor` inherits from `base` (the portal
+    sheet) and only has its own closing."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+        cls.base = cls.tmp / "base"
+        shutil.copytree(cls.root, cls.base)
+        cfg_path = cls.base / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["name"] = "base"
+        cfg_path.write_text(json.dumps(cfg))
+        cls.sheet = cls.root / "marca.json"
+        cls.parent_text = (cls.base / "marca.json").read_text(encoding="utf-8")
+
+    @classmethod
+    def prepare(cls):
+        run_cli("project", "add", str(cls.base))
+
+    def setUp(self):
+        from gimg import sheetedit
+        self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
+        (self.base / "marca.json").write_text(self.parent_text, encoding="utf-8")
+        for name in (PROJECT, "base"):
+            shutil.rmtree(sheetedit._history_dir(name), ignore_errors=True)
+        super().setUp()
+
+    def own(self, root=None):
+        return json.loads(((root or self.root) / "marca.json").read_text(encoding="utf-8"))
+
+    def edit(self, card, project=PROJECT):
+        self.open("/p/%s/marca" % project, q("[data-edit=%s]" % card))
+        self.click("[data-edit=%s]" % card)
+        self.page.wait(q("form[data-editing=%s]" % card))
+
+    def fill(self, field, value, control="input, textarea"):
+        self.js("""(() => { const el = %s.querySelector(%s); el.focus(); el.value = %s;
+            el.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"""
+                % (q('[data-field="%s"]' % field), json.dumps(control), json.dumps(value)))
+
+    def save(self):
+        self.click("[data-sheet=save]")
+
+    def confirm_open(self):
+        self.page.wait(q("dialog.confirm[open]"))
+        self.assertEqual(self.js("document.activeElement.textContent"), "Cancelar")  # the safe answer has the focus
+
+    def text(self, selector):
+        return self.js(q(selector) + ".textContent")
+
+    def focused_field(self):
+        return self.js("document.activeElement.closest('[data-field]').dataset.field")
+
+    def test_a_colour_is_confirmed_before_and_after_saved_as_own_and_undone(self):
+        self.edit("palette")
+        self.assertEqual(self.focused_field(), "palette.paper.$value")
+        self.assertFalse(self.js("!!" + q("[data-revert]")))  # nothing own in the palette: nothing to go back to
+        self.fill("palette.paper.$value", "#fafafa")
+        self.save()
+        self.confirm_open()
+        change = self.text('dialog [data-change="palette.paper.$value"]')
+        self.assertIn("(sin valor propio)", change)
+        self.assertIn("#fafafa", change)
+        self.assertIn("tarkor: marca.json", self.text("dialog [data-plan=files]"))
+        self.assertIn("gimg brand md --write", self.text("dialog [data-plan=no-markdown]"))
+        self.assertIn("desactualizadas en: tarkor", self.text("dialog [data-plan=stale]"))
+        self.assertFalse(self.js("!!" + q("dialog [data-plan=children]")))  # nobody inherits from tarkor
+        self.assertEqual(self.own(), CHILD_SHEET)  # the dry run wrote nothing
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-role=paper] code") + ".textContent === '#fafafa'")
+        self.assertEqual(self.own()["palette"]["paper"]["$value"], "#fafafa")
+        self.assertEqual(self.js(q("[data-role=paper] [data-origin]") + ".dataset.origin"), "own")
+        self.assertEqual(self.js(q("[data-role=ink] [data-origin]") + ".dataset.origin"), "inherited")
+        self.assertRegex(self.text("[data-sheet=undo-date]"), r"Último guardado: .*\d")
+        self.click("[data-sheet=undo]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q("[data-role=paper] code") + ".textContent === '#fbfcfd' && !" + q("[data-sheet=undo]"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.no_problems()
+
+    def test_a_server_error_shows_next_to_its_field_and_esc_cancels_the_card(self):
+        self.edit("palette")
+        self.fill("palette.paper.$value", "#12")
+        self.save()
+        error = '[data-error="palette.paper.$value"]'
+        self.page.wait("!%s.hidden" % q(error))
+        self.assertIn("/palette/paper/$value", self.text(error))  # the server's own message, with its path
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.js("document.activeElement.getAttribute('aria-invalid')"), "true")
+        self.assertEqual(self.focused_field(), "palette.paper.$value")
+        self.assertTrue(self.js(q('[data-error="palette.ink.$value"]') + ".hidden"))
+        self.page.key("Escape")
+        self.page.wait("!" + q("form[data-editing]"))
+        self.assertEqual(self.js("document.activeElement.dataset.edit"), "palette")
+        self.assertFalse(self.js(q("[data-card=palette] .sheet-card-body") + ".hidden"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+
+    def test_back_to_inherited_only_where_the_value_is_own(self):
+        self.edit("registers")
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-revert]')].map(b => b.dataset.revert).join()"), "closing")
+        marks = self.js("[...document.querySelectorAll('.sheet-unit')].map(u => u.dataset.unit + ':' + u.querySelector('[data-origin]').dataset.origin).join()")
+        self.assertEqual(marks, "registers.engraved:inherited,registers.line:inherited,closing:own")
+        self.click("[data-revert=closing]")
+        self.assertTrue(self.js(q("[data-unit=closing] fieldset") + ".disabled"))
+        self.assertEqual(self.js(q("[data-revert=closing]") + ".getAttribute('aria-pressed')"), "true")
+        self.save()
+        self.confirm_open()
+        change = self.text("dialog [data-change=closing]")
+        self.assertIn("Child closing.", change)
+        self.assertIn("(vuelve al heredado)", change)
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-card=registers]") + ".textContent.includes('Child closing.')")
+        self.assertNotIn("closing", self.own())
+        self.assertIn("No photographic rendering", self.text("[data-card=registers]"))  # the parent's closing again
+
+    def test_the_parent_exceptions_are_not_edited_nor_copied_into_the_child(self):
+        self.edit("vetoes")
+        rows = "document.querySelectorAll('[data-exception=row]').length"
+        self.assertEqual(self.js(rows), 0)
+        self.assertIn("Las excepciones heredadas", self.text('[data-unit="vetoes.exceptions"]'))
+        self.click("[data-add=exception]")
+        self.js("""(() => { const [term, pieces] = document.querySelectorAll('[data-exception=row] input');
+            term.value = 'boat'; pieces.value = 'cover'; return true; })()""")
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]"))
+        self.assertEqual(self.own()["vetoes"]["exceptions"], [{"term": "boat", "pieces": ["cover"]}])
+        self.click("[data-edit=vetoes]")
+        self.assertEqual(self.js(rows), 1)  # only the child's own one
+        self.no_problems()
+
+    def test_an_inherited_value_cannot_be_emptied_and_an_own_one_returns_to_it(self):
+        self.edit("palette")
+        field = "palette.paper.promptName"
+        self.fill(field, "")
+        self.save()
+        self.page.wait("!%s.hidden" % q('[data-error="%s"]' % field))
+        self.assertIn("no se puede vaciar", self.text('[data-error="%s"]' % field))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.sheet.write_text(json.dumps(dict(CHILD_SHEET, vetoes={"fillPhrase": "own phrase"})), encoding="utf-8")
+        self.edit("vetoes")
+        self.fill("vetoes.fillPhrase", "")
+        self.save()
+        self.confirm_open()
+        self.assertIn("(vuelve al heredado)", self.text('dialog [data-change="vetoes.fillPhrase"]'))
+
+    def test_only_one_card_is_edited_and_typed_changes_are_not_lost_silently(self):
+        self.edit("palette")
+        self.fill("palette.paper.$value", "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn:not(.btn-danger)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertFalse(self.js("!!" + q("form[data-editing=registers]")))
+        self.assertEqual(self.js(q('[data-field="palette.paper.$value"] input') + ".value"), "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q("form[data-editing=registers]"))
+        self.assertEqual(self.js("document.querySelectorAll('form[data-editing]').length"), 1)
+        self.click("[data-edit=palette]")  # nothing typed in registers: no question
+        self.page.wait(q("form[data-editing=palette]") + " && !" + q("form[data-editing=registers]"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+
+    def test_a_sheet_changed_on_disk_is_not_saved_and_offers_to_reload(self):
+        self.edit("registers")
+        self.fill("closing", "Edited in the browser.")
+        by_hand = dict(CHILD_SHEET, closing="Edited by hand.")
+        self.sheet.write_text(json.dumps(by_hand), encoding="utf-8")
+        self.save()
+        self.page.wait(q("[data-sheet=changed]"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), by_hand)
+        self.click("[data-sheet=reload]")
+        self.page.wait("!%s && %s.textContent.includes('Edited by hand.')" % (q("form[data-editing]"), q("[data-card=registers]")))
+        self.assertEqual(self.own(), by_hand)
+
+    def test_a_parent_lists_who_inherits_and_cancel_writes_nothing(self):
+        self.edit("vetoes", "base")
+        self.assertFalse(self.js("!!" + q("form [data-origin]")))  # no parent: no own/inherited marks
+        self.fill("vetoes.colorWords", "teal", "input")
+        self.click('[data-field="vetoes.colorWords"] [data-add=item]')
+        self.click('[data-field="vetoes.colorWords"] [data-item=white] button')
+        self.save()
+        self.confirm_open()
+        self.assertIn('["golden","red","teal"]', self.text('dialog [data-change="vetoes.colorWords"]'))
+        kids = self.text("dialog [data-plan=children]")
+        self.assertIn("tarkor", kids)
+        self.assertIn("directo", kids)
+        self.assertIn("desactualizadas en: base, tarkor", self.text("dialog [data-plan=stale]"))
+        self.click("dialog.confirm .btn:not(.btn-primary)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual((self.base / "marca.json").read_text(encoding="utf-8"), self.parent_text)
+        self.assertTrue(self.js("!!" + q("form[data-editing=vetoes]")))  # still editing, nothing lost
+        self.assertEqual(self.js("document.activeElement.dataset.sheet"), "save")
+
+    def test_prompt_words_are_edited_on_the_identity_card(self):
+        self.edit("identity")
+        self.fill("promptWords", "90", "input")
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-sheet=words]") + ".textContent.includes('de 90 a 200')")
+        self.assertEqual(self.own()["promptWords"], {"min": 90, "max": 200})
+        self.assertEqual(self.js(q("[data-sheet=words] [data-origin]") + ".dataset.origin"), "own")
+        self.assertEqual(self.js("document.activeElement.dataset.sheet"), "done")
+        self.no_problems()
+
+
 if __name__ == "__main__":
     unittest.main()

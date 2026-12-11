@@ -187,10 +187,11 @@ def canonical(sheet: dict) -> bytes:
     return json.dumps(sheet, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def resolve(project_name: str, overrides: dict | None = None) -> dict:
+def resolve(project_name: str, overrides: dict | None = None, complete: bool = True) -> dict:
     """Resolved sheet of a registered project, following `extends` by registered project name.
 
     `overrides` is `{project: raw sheet}`: used instead of reading that project's file (an edit not written yet).
+    `complete=False` skips the checks of the merged result: a parent that only its children complete.
 
     Each sheet is read inside its own project root (D25). Returns the merged sheet (without `extends`) plus
     `chain` (project names, child first), `origin` (dotted field path -> {"origin": "own"|"inherited",
@@ -214,7 +215,8 @@ def resolve(project_name: str, overrides: dict | None = None) -> dict:
     merged["name"] = sheets[0]["name"]
     merged.pop("extends", None)
     merged.pop("$schema", None)
-    _check_resolved(merged, project_name)
+    if complete:
+        _check_resolved(merged, project_name)
     version = hashlib.sha256(canonical(merged)).hexdigest()[:12]
     merged.update(chain=chain, origin=dict(sorted(origin.items())), version=version)
     return merged
@@ -687,12 +689,15 @@ def status(project_name: str, lang=None) -> dict:
 
 
 def sheet_view(project_name: str) -> dict:
-    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children` and `undo`."""
+    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children`, `undo` and `inheritable`
+    (the `origin` paths of the parent's resolved sheet: where «back to inherited» has something to go back to)."""
     from . import sheetedit  # lazy: sheetedit imports this module
     # one read: the content shown and its `fileVersion` come from the same bytes of the own file
     version, own = sheetedit.own_sheet(project_name)
+    parent = own.get("extends")
     return {**_view(project_name, overrides={project_name: own}), "fileVersion": version,
-            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name)}
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name),
+            "inheritable": sorted(resolve(parent, complete=False)["origin"]) if parent else []}
 
 
 def _view(project_name: str, overrides: dict | None = None) -> dict:

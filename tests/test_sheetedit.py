@@ -293,6 +293,22 @@ class EditTests(EditEnv):
         self.assertEqual(undo["available"], 1)
         self.assertRegex(undo["last"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 
+    def test_sheet_view_lists_what_the_parent_has(self):
+        self.assertEqual(B.sheet_view("portal")["inheritable"], [])  # no parent
+        paths_ = B.sheet_view("dev")["inheritable"]
+        self.assertEqual(paths_, sorted(B.resolve("portal")["origin"]))
+        self.assertIn("closing", paths_)
+        self.assertIn("palette.paper.$value", paths_)
+        E.edit("dev", None, set={"vetoes.groups.mine.terms": ["x"]})
+        self.assertFalse([p for p in B.sheet_view("dev")["inheritable"] if p.startswith("vetoes.groups.mine")])
+
+    def test_sheet_view_of_a_child_that_completes_its_parent(self):
+        self.project("bare", dict({k: v for k, v in PORTAL.items() if k != "closing"}, name="bare"))
+        self.project("kid", {"schemaVersion": 1, "name": "kid", "extends": "bare", "closing": "Mine."})
+        paths_ = B.sheet_view("kid")["inheritable"]
+        self.assertIn("palette.paper.$value", paths_)
+        self.assertNotIn("closing", paths_)
+
     def test_resolve_overrides_default_unchanged(self):
         new = copy.deepcopy(PORTAL)
         new["closing"] = "Over."

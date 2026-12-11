@@ -2,7 +2,10 @@
    `extends` aplicado) en fichas de solo lectura: Ficha, Paleta por papeles, Registros y cierre, Vetos, Tipos de pieza
    y Aceptación. Cada valor lleva su procedencia (`origin`): «propio» o «heredado (proyecto)»; la marca solo sale si
    la hoja hereda de otra. Estados: cargando, error, hoja con errores (los de `GET /api/projects/{p}`, arriba, y lo
-   que se pueda leer) y padre de `extends` no encontrado. La hoja se edita en su archivo (ruta copiable). */
+   que se pueda leer) y padre de `extends` no encontrado. Desde la 0.10.0 (§2.12) las fichas Ficha (palabras del
+   prompt), Paleta, Registros y Vetos llevan «Editar» (sheet-edit.js: cada ficha da sus unidades en `*Units`), y la
+   Ficha, «Deshacer el último guardado»; tras guardar o deshacer, la hoja se vuelve a pedir y se repinta. Sin vista
+   (hoja con errores, padre no encontrado) no hay edición: solo la ruta copiable. */
 
 import { h, replace } from '../dom.js';
 import { t, lang } from '../i18n.js';
@@ -11,6 +14,7 @@ import { newOrderButton } from './slots.js';
 import { copyButton } from './copy-button.js';
 import { brandFacts, swatch } from './brand-facts.js';
 import { withAutoDiscard } from './discards.js';
+import { attachEditor, undoControl } from './sheet-edit.js';
 
 const ROLES = ['paper', 'ink', 'accent', 'halo', 'grid'];
 const EXTENDS_CODES = ['brandsheet.extends_missing', 'brandsheet.extends_broken', 'brandsheet.extends_cycle'];
@@ -32,33 +36,87 @@ export function originOf(origin, prefix) {
 
 export async function sheetView(host, project, cfg, info) {
   const sheet = info.sheet || {};
-  const body = h('div.stack', { aria: { live: 'polite', busy: 'true' } }, h('p.empty', {}, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.loading')));
+  const body = h('div.stack', { aria: { live: 'polite', busy: 'true' } });
   host.append(body);
-  const errors = (sheet.errors || []).length
-    ? h('div.notice.notice-bad', { role: 'alert', data: { sheet: 'errors' } }, h('div', {}, h('b', {}, t('ui.sheet.errors')),
-      h('ul', {}, sheet.errors.map((line) => h('li', {}, line)))))
-    : null;
-  let view;
-  try { view = await api.brandSheet(project); } catch (e) {
+  await load();
+
+  /** Pide la hoja y pinta las fichas; `message` es el aviso de lo que se acaba de hacer (guardar, deshacer). */
+  async function load(message) {
+    body.setAttribute('aria-busy', 'true');
+    replace(body, h('p.empty', {}, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.loading')));
+    const errors = (sheet.errors || []).length
+      ? h('div.notice.notice-bad', { role: 'alert', data: { sheet: 'errors' } }, h('div', {}, h('b', {}, t('ui.sheet.errors')),
+        h('ul', {}, sheet.errors.map((line) => h('li', {}, line)))))
+      : null;
+    let view;
+    try { view = await api.brandSheet(project); } catch (e) {
+      body.setAttribute('aria-busy', 'false');
+      const parent = e instanceof ApiError && EXTENDS_CODES.includes(e.code);
+      replace(body, errors,
+        h('p.notice.notice-bad', { role: 'alert', data: { sheet: parent ? 'extends' : 'error' } }, parent ? [h('b', {}, t('ui.sheet.extendsMissing')), ' ', describeError(e, t)] : describeError(e, t)),
+        sheetFile(sheet), h('p.hint', {}, t('ui.sheet.readOnly')),
+        (info.pieceTypes || []).length ? pieceTypesCard(project, cfg, info.pieceTypes, null, false) : null);
+      return;
+    }
     body.setAttribute('aria-busy', 'false');
-    const parent = e instanceof ApiError && EXTENDS_CODES.includes(e.code);
-    replace(body, errors,
-      h('p.notice.notice-bad', { role: 'alert', data: { sheet: parent ? 'extends' : 'error' } }, parent ? [h('b', {}, t('ui.sheet.extendsMissing')), ' ', describeError(e, t)] : describeError(e, t)),
-      sheetFile(sheet),
-      (info.pieceTypes || []).length ? pieceTypesCard(project, cfg, info.pieceTypes, null, false) : null);
-    return;
+    const many = (view.chain || []).length > 1;
+    const facts = brandFacts(project, cfg, { title: false });
+    const ctx = { project, view, many, reload: load };
+    const done = message ? h('p.notice.notice-ok', { role: 'status', tabindex: '-1', data: { sheet: 'done' } }, message) : null;
+    replace(body, errors, done,
+      editable(identityCard(view, sheet, many, ctx), 'identity', t('ui.sheet.identity'), () => identityUnits(view), ctx),
+      editable(paletteCard(view, many, facts), 'palette', t('ui.project.palette'), () => paletteUnits(view), ctx),
+      editable(registersCard(view, many), 'registers', t('ui.sheet.registers'), () => registersUnits(view), ctx),
+      editable(vetoesCard(view, many), 'vetoes', t('ui.sheet.vetoes'), () => vetoesUnits(view), ctx),
+      pieceTypesCard(project, cfg, view.pieceTypes || [], view.origin, many),
+      withAutoDiscard(acceptanceCard(view, many), project)); // el interruptor del descarte automático (§5), en la ficha Aceptación
+    if (done) done.focus();
+    await facts.load();
   }
-  body.setAttribute('aria-busy', 'false');
-  const many = (view.chain || []).length > 1;
-  const facts = brandFacts(project, cfg, { title: false });
-  replace(body, errors,
-    identityCard(view, sheet, many),
-    paletteCard(view, many, facts),
-    registersCard(view, many),
-    vetoesCard(view, many),
-    pieceTypesCard(project, cfg, view.pieceTypes || [], view.origin, many),
-    withAutoDiscard(acceptanceCard(view, many), project)); // el interruptor del descarte automático (§5), en la ficha Aceptación
-  await facts.load();
+}
+
+/** Hace editable una ficha (§2.12): `units` da sus unidades con los valores de la vista. */
+function editable(section, id, title, units, ctx) {
+  attachEditor(section, section.querySelector('.sheet-card-body'), { id, title, units }, ctx);
+  return section;
+}
+
+function identityUnits(view) {
+  return [{ unit: 'promptWords', title: t('ui.sheet.words'), fields: [{ path: 'promptWords', kind: 'minmax', value: view.promptWords, min: 1, max: 1000 }] }];
+}
+
+function paletteUnits(view) {
+  const roles = view.roles || {};
+  return [
+    ...ROLES.filter((r) => roles[r]).map((r) => ({ unit: `palette.${r}`, title: t(`ui.sheet.role.${r}`), fields: [
+      { path: `palette.${r}.$value`, kind: 'hex', label: t('ui.sheet.edit.hex'), value: roles[r].hex },
+      { path: `palette.${r}.promptName`, kind: 'text', label: t('ui.sheet.edit.promptName'), value: roles[r].name, optional: true }] })),
+    { unit: 'paletteSentence', title: t('ui.sheet.paletteSentence'), fields: [{ path: 'paletteSentence', kind: 'area', value: view.paletteSentence }] },
+  ];
+}
+
+function registersUnits(view) {
+  return [
+    ...Object.entries(view.registers || {}).map(([id, r]) => ({ unit: `registers.${id}`, title: loc(r.label) || id,
+      fields: [{ path: `registers.${id}.block`, kind: 'area', label: t('ui.sheet.edit.block'), value: r.block }] })),
+    { unit: 'closing', title: t('ui.sheet.closing'), fields: [{ path: 'closing', kind: 'area', value: view.closing }] },
+  ];
+}
+
+function vetoesUnits(view) {
+  const v = view.vetoes || {};
+  // la API da la procedencia por hoja (`….N.term`, `….N.pieces`): se busca por prefijo
+  const inherited = (i) => (originOf(view.origin, `vetoes.exceptions.${i}`) || {}).origin === 'inherited';
+  const all = v.exceptions || [];
+  return [
+    ...(v.groups || []).map((g) => ({ unit: `vetoes.groups.${g.id}`, title: loc(g.label) || g.id,
+      fields: [{ path: `vetoes.groups.${g.id}.terms`, kind: 'list', label: t('ui.sheet.edit.terms'), value: g.terms }] })),
+    { unit: 'vetoes.exceptions', title: t('ui.sheet.exceptions'), note: all.some((x, i) => inherited(i)) ? t('ui.sheet.edit.parentExceptions') : null,
+      fields: [{ path: 'vetoes.exceptions', kind: 'exceptions', value: all.filter((x, i) => !inherited(i)) }] },
+    { unit: 'vetoes.colorWords', title: t('ui.sheet.colorWords'), fields: [{ path: 'vetoes.colorWords', kind: 'list', value: v.colorWords }] },
+    { unit: 'vetoes.neverWrite', title: t('ui.sheet.neverWrite'), fields: [{ path: 'vetoes.neverWrite', kind: 'list', value: v.neverWrite }] },
+    { unit: 'vetoes.fillPhrase', title: t('ui.sheet.fillPhrase'), fields: [{ path: 'vetoes.fillPhrase', kind: 'text', value: v.fillPhrase, optional: true }] },
+  ];
 }
 
 function tag(origin, prefix, many) {
@@ -75,10 +133,10 @@ function sheetFile(sheet) {
 }
 
 function card(id, title, ...children) {
-  return h('section.card', { data: { card: id }, aria: { labelledby: `sheet-${id}` } }, h('h2', { id: `sheet-${id}` }, title), ...children);
+  return h('section.card', { data: { card: id }, aria: { labelledby: `sheet-${id}` } }, h('h2', { id: `sheet-${id}` }, title), h('div.sheet-card-body', {}, ...children));
 }
 
-function identityCard(view, sheet, many) {
+function identityCard(view, sheet, many, ctx) {
   return card('identity', t('ui.sheet.identity'),
     h('dl.facts', {},
       h('dt', {}, t('ui.sheet.name')), h('dd', {}, view.name),
@@ -86,8 +144,8 @@ function identityCard(view, sheet, many) {
       h('dt', {}, t('ui.sheet.file')), h('dd', {}, sheet.path ? h('span.row', {}, h('code.mono', {}, sheet.path), copyButton(sheet.path, { label: t('ui.sheet.copyPath') })) : h('span.hint', {}, t('ui.brand.notSet'))),
       h('dt', {}, t('ui.sheet.chain')), h('dd', {}, h('code.mono', { data: { sheet: 'chain' } }, (view.chain || []).join(' ← ')),
         many ? null : h('span.hint', {}, ' ', t('ui.sheet.noParent'))),
-      h('dt', {}, t('ui.sheet.words')), h('dd', {}, t('ui.sheet.wordsValue', { min: (view.promptWords || {}).min, max: (view.promptWords || {}).max }))),
-    h('p.hint', {}, t('ui.sheet.readOnly')));
+      h('dt', {}, t('ui.sheet.words')), h('dd', { data: { sheet: 'words' } }, t('ui.sheet.wordsValue', { min: (view.promptWords || {}).min, max: (view.promptWords || {}).max }), ' ', tag(view.origin, 'promptWords', many))),
+    undoControl(ctx));
 }
 
 function paletteCard(view, many, facts) {

@@ -50,13 +50,103 @@ const SHEET = {
   acceptance: { traits: { palette: 3, frame: 1 }, references: ['refs/q311.png'], autoDiscard: false, unmeasured: [{ id: 'horizon', label: { es: 'Horizonte', en: 'Horizon' } }] },
   promptWords: { min: 120, max: 200 },
   origin: {
-    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0', 'vetoes.neverWrite', 'acceptance.traits.frame'),
+    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0.term', 'vetoes.exceptions.0.pieces', 'vetoes.neverWrite', 'acceptance.traits.frame'),
     ...owned('palette.accent.$value', 'vetoes.groups.nautical.terms', 'vetoes.colorWords', 'pieceTypes.og.profile', 'pieceTypes.icon.profile', 'acceptance.references'),
   },
 };
 const sheetInfo = (name) => (name === PROJECT
   ? { sheet: { present: true, valid: true, version: SHEET.version, path: 'marca.json', extends: ['portal'], errors: [] }, pieceTypes: SHEET.pieceTypes }
   : { sheet: { present: false, valid: false, version: null, path: null, extends: [], errors: [] }, pieceTypes: [] });
+/* Edición de la hoja (0.10.0 §2.12), como `POST …/brand/sheet` y `…/sheet/undo`: `base` contra el `fileVersion`
+   (409 `brandsheet.changed`), `dryRun`, `changes` antes → después, copia para deshacer y errores de esquema con su ruta
+   (422 `brandsheet.invalid`). El «padre» del prototipo es la hoja tal como arranca: `unset` vuelve a ese valor. */
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const SHEET_EDIT = { n: 1, history: [], parent: clone(SHEET) };
+const sheetFileVersion = () => `mock-file-${SHEET_EDIT.n}`;
+const sheetView = () => ({
+  ...SHEET, fileVersion: sheetFileVersion(), children: [], inheritable: Object.keys(SHEET_EDIT.parent.origin).sort(),
+  undo: { available: SHEET_EDIT.history.length, last: SHEET_EDIT.history.length ? SHEET_EDIT.history[SHEET_EDIT.history.length - 1].at : null },
+});
+const under = (field, path) => field === path || field.startsWith(`${path}.`);
+/** [objeto, clave] de una ruta con puntos en la vista de la hoja; null si la ruta no se edita. */
+function sheetSlot(sheet, path) {
+  const p = path.split('.');
+  if (p[0] === 'palette' && p.length === 2) return [sheet.roles, p[1]];
+  if (p[0] === 'palette' && p.length === 3 && sheet.roles[p[1]]) return p[2] === '$value' ? [sheet.roles[p[1]], 'hex'] : p[2] === 'promptName' ? [sheet.roles[p[1]], 'name'] : null;
+  if (p[0] === 'registers' && p.length === 2) return [sheet.registers, p[1]];
+  if (p[0] === 'registers' && p.length === 3 && sheet.registers[p[1]]) return [sheet.registers[p[1]], p[2]];
+  if (p[0] === 'vetoes' && p[1] === 'groups' && p.length >= 3) {
+    const i = sheet.vetoes.groups.findIndex((g) => g.id === p[2]);
+    return i < 0 ? null : p.length === 3 ? [sheet.vetoes.groups, i] : [sheet.vetoes.groups[i], p[3]];
+  }
+  if (p[0] === 'vetoes' && p.length === 2) return [sheet.vetoes, p[1]];
+  if (p.length === 1 && ['closing', 'paletteSentence', 'promptWords'].includes(p[0])) return [sheet, p[0]];
+  return null;
+}
+function sheetChanged() {
+  return err(409, 'brandsheet.changed', `la hoja de ${PROJECT} ha cambiado en disco (versión actual ${sheetFileVersion()}); recárgala`, { project: PROJECT, current: sheetFileVersion() });
+}
+function editSheet(body) {
+  if (typeof body.base !== 'string') return err(400, 'api.bad_param', 'Parámetro no válido: base', { param: 'base' });
+  if (body.base !== sheetFileVersion()) return sheetChanged();
+  const set = body.set || {};
+  const unset = body.unset || [];
+  if (!Object.keys(set).length && !unset.length) return err(400, 'brandsheet.nothing_to_edit', 'No hay nada que editar', { project: PROJECT });
+  const next = clone(SHEET);
+  const changes = [];
+  const errors = [];
+  const ownAt = (path) => Object.entries(SHEET.origin).some(([f, o]) => under(f, path) && o.origin === 'own');
+  const peek = (sheet, path) => { const s = sheetSlot(sheet, path); return s && s[0][s[1]] !== undefined ? s[0][s[1]] : null; };
+  const mark = (path, origin, project) => { next.origin[path] = { origin, project, file: 'marca.json' }; };
+  const isInherited = (i) => (SHEET.origin[`vetoes.exceptions.${i}.term`] || {}).origin === 'inherited';
+  const ownExceptions = () => SHEET.vetoes.exceptions.filter((x, i) => !isInherited(i));
+  const putExceptions = (own) => {
+    const kept = SHEET.vetoes.exceptions.filter((x, i) => isInherited(i));
+    for (const f of Object.keys(next.origin)) if (f.startsWith('vetoes.exceptions.')) delete next.origin[f];
+    next.vetoes.exceptions = [...kept, ...own];
+    next.vetoes.exceptions.forEach((x, i) => ['term', 'pieces'].forEach((k) => mark(`vetoes.exceptions.${i}.${k}`, i < kept.length ? 'inherited' : 'own', i < kept.length ? 'portal' : PROJECT)));
+  };
+  for (const path of unset) {
+    const to = sheetSlot(next, path);
+    if (!to || !ownAt(path)) return err(400, 'brandsheet.not_own', `La hoja propia no tiene «${path}»`, { path });
+    if (path === 'vetoes.exceptions') { changes.push({ path, before: ownExceptions(), after: null }); putExceptions([]); continue; }
+    changes.push({ path, before: peek(SHEET, path), after: null });
+    const from = sheetSlot(SHEET_EDIT.parent, path);
+    if (from && from[0][from[1]] !== undefined) to[0][to[1]] = clone(from[0][from[1]]);
+    for (const f of Object.keys(next.origin)) if (under(f, path)) mark(f, 'inherited', 'portal');
+  }
+  for (const [path, value] of Object.entries(set)) {
+    const to = sheetSlot(next, path);
+    if (!to) return err(400, 'brandsheet.bad_path', `Ruta no válida: ${path}`, { path });
+    const pointer = `/${path.split('.').join('/')}`;
+    if (path.endsWith('.$value') && !/^#[0-9A-Fa-f]{6}$/.test(value)) errors.push(`${pointer}: no cumple el formato esperado (^#[0-9A-Fa-f]{6}$)`);
+    else if (value === '') errors.push(`${pointer}: debe tener al menos 1 caracteres`);
+    if (path === 'vetoes.exceptions') { changes.push({ path, before: ownExceptions(), after: value }); putExceptions(value); continue; }
+    changes.push({ path, before: ownAt(path) ? peek(SHEET, path) : null, after: value });
+    to[0][to[1]] = value;
+    mark(path, 'own', PROJECT);
+  }
+  if (errors.length) {
+    return { status: 422, json: { error: { code: 'brandsheet.invalid', message: ['la hoja de marca marca.json no es válida:', ...errors].join('\n'), params: { path: 'marca.json' }, errors } } };
+  }
+  next.paletteSentenceText = next.paletteSentence;
+  next.version = `${(`0000000${((SHEET_EDIT.n + 1) * 2654435761 % 4294967296).toString(16)}`).slice(-8)}beef`; // la versión resuelta cambia: las notas quedan desactualizadas
+  const out = { project: PROJECT, fileVersion: sheetFileVersion(), version: next.version, changes, files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }], children: [], noMarkdown: [PROJECT], dryRun: Boolean(body.dryRun) };
+  if (body.dryRun) return ok(out);
+  SHEET_EDIT.history.push({ at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), sheet: clone(SHEET) });
+  if (SHEET_EDIT.history.length > 10) SHEET_EDIT.history.shift();
+  Object.assign(SHEET, next);
+  SHEET_EDIT.n += 1;
+  return ok({ ...out, fileVersion: sheetFileVersion() });
+}
+function undoSheet(body) {
+  if (body.base !== undefined && body.base !== sheetFileVersion()) return sheetChanged();
+  const last = SHEET_EDIT.history.pop();
+  if (!last) return err(409, 'brandsheet.history_empty', `No hay guardados que deshacer en «${PROJECT}»`, { project: PROJECT });
+  Object.assign(SHEET, last.sheet);
+  SHEET_EDIT.n += 1;
+  return ok({ project: PROJECT, fileVersion: sheetFileVersion(), version: SHEET.version, restored: last.at, remaining: SHEET_EDIT.history.length, files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }] });
+}
 const lintChecks = (prompt) => {
   const words = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
   const checks = [{ id: 'words', status: words >= 120 && words <= 200 ? 'ok' : 'warn', message: { key: words >= 120 && words <= 200 ? 'lint.ok.words' : 'lint.words', params: { count: words, min: 120, max: 200 } } }];
@@ -247,7 +337,8 @@ export async function transport(method, url, body) {
     if (!r2) return ok({ name: p.name, root: p.root, config: p.config, ...sheetInfo(p.name) });
     if (r2 === 'brand' && r3 === 'sheet') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
-      return ok(SHEET);
+      if (method === 'POST') return u.pathname.endsWith('/undo') ? undoSheet(body || {}) : editSheet(body || {});
+      return ok(sheetView());
     }
     if (r2 === 'brand' && r3 === 'prompt' && method === 'POST') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });

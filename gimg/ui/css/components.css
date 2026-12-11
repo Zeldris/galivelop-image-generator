@@ -201,6 +201,24 @@ dialog.readme pre { max-height: 60vh; overflow: auto; font-family: var(--font-mo
 .role-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .role-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .sheet-code { margin: 0; padding: 10px 12px; border: 1px solid var(--rule); background: var(--surface-2); font: 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Edición de la hoja (0.10.0 §2.12): el cuerpo de la ficha se cambia por el formulario; los errores van junto al campo. */
+.sheet-card-body { display: contents; }
+.sheet-card-body[hidden] { display: none; }
+.sheet-actions { display: flex; justify-content: flex-end; }
+.sheet-form { border-top: 1px solid var(--rule); padding-top: 12px; }
+.sheet-unit { display: grid; gap: 6px; }
+.sheet-unit h3 { margin: 0; }
+.sheet-fields { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.sheet-fields:disabled { opacity: .55; }
+.sheet-form textarea, .sheet-form .field > input[type="text"] { width: 100%; max-width: 72ch; }
+.sheet-form [aria-invalid="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+.field-error { margin: 0; }
+.field-error[hidden] { display: none; }
+.edit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-x { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; }
+.sheet-plan h3 { margin: 0; }
+.sheet-plan ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.plan-before { text-decoration: line-through; opacity: .75; }
 .table-wrap { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th, .tbl td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
