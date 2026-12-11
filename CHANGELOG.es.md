@@ -23,6 +23,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   escritura todo o nada y el bloque regenerado de la `hoja.md` del proyecto y de sus hijos (`brand.sheetMarkdown`, en el
   idioma que ya tenía). `GET …/brand/sheet` añade `fileVersion`, `children` y `undo`.
 
+- Edición de la hoja de marca desde la interfaz web: las fichas de la hoja (identidad, paleta, registros, vetos, tipos
+  de pieza y aceptación) se editan y se guardan con una confirmación de los cambios, y el último guardado se puede
+  deshacer. `GET …/brand/sheet?edit=1` añade `valid` y `errors`, así una hoja con errores se edita y se arregla.
+
 - Interfaz web, taller enlazado: el pedido de una pieza de marca muestra una tira con sus pasos (Generar, Elegir, los
   pasos de taller de la pieza, Entregar) y un botón «Siguiente: …»; el taller se abre enlazado a esa pieza, muestra
   solo sus pasos y guarda solo sus archivos.

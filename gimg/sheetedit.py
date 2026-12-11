@@ -75,21 +75,24 @@ def own_raw(project: str) -> tuple:
 
 def children(project: str) -> list:
     """Registered projects whose `extends` chain reaches `project`: `[{"name", "direct"}]` sorted by name. A project
-    whose sheet cannot be read is skipped."""
+    whose sheet (or one between it and `project`) cannot be read is skipped. The sheet of `project` itself is not
+    read: mending one with errors must still list, and rewrite the `hoja.md` of, who inherits it."""
     found = []
     for name in projects.list_projects():
         if name == project:
             continue
-        chain, current = [], name
+        seen, current = set(), name
         try:
-            while current is not None and current not in chain:
-                chain.append(current)
+            while current is not None and current not in seen:
+                seen.add(current)
                 _, path = _sheet_path(projects.get(current))
-                current = brandsheet.load(path).get("extends")
+                parent = brandsheet.load(path).get("extends")
+                if parent == project:
+                    found.append({"name": name, "direct": current == name})
+                    break
+                current = parent
         except GimgError:
             continue
-        if current is None and project in chain[1:]:
-            found.append({"name": name, "direct": chain[1] == project})
     return found
 
 
@@ -394,8 +397,14 @@ def undo(project: str, base=None) -> dict:
             raise GimgError("brandsheet.history_empty", project=project)
         newest = copies[-1]
         data = newest.read_bytes()
-        mds, md_files, _, _ = _plan_markdown(project, {project: json.loads(data.decode("utf-8"))})
-        resolved = brandsheet.resolve(project, overrides={project: json.loads(data.decode("utf-8"))})
+        # the copy is checked like a save before anything is written: one that does not pass (the sheet with errors
+        # that was mended) is refused, never restored silently
+        old = brandsheet.load_bytes(data, newest)
+        duplicates = _duplicate_groups(old)
+        if duplicates:
+            raise GimgError("brandsheet.invalid", errors=duplicates, path=str(newest))
+        resolved = brandsheet.resolve(project, overrides={project: old})
+        mds, md_files, _, _ = _plan_markdown(project, {project: old})
         version = hashlib.sha256(data).hexdigest()
         _write_all([(sheet_path, data), (_last_written(project), version.encode())] + mds)
         newest.unlink(missing_ok=True)

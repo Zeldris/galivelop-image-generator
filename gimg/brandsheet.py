@@ -206,11 +206,26 @@ def resolve(project_name: str, overrides: dict | None = None, complete: bool = T
         sheets.append(sheet)
         child, name = name, sheet.get("extends")
     merged, origin, shift = {}, {}, 0
+    profiles = {}  # piece -> (profile, project whose config holds it)
     for owner, sheet in reversed(list(zip(chain, sheets))):
         merged = _merge_sheets(merged, sheet)
         for field in _owned(sheet, shift):
             origin[field] = {"origin": "own" if owner == project_name else "inherited", "project": owner}
         shift += len(sheet.get("vetoes", {}).get("exceptions", []))
+        for piece, spec in sheet.get("pieceTypes", {}).items():
+            name = spec.get("profile")
+            if name is None:
+                continue
+            # the parent's profile written again (an edit fills it in the child) keeps the parent's config unless
+            # the child declares it too
+            if (piece in profiles and profiles[piece][0] == name
+                    and name not in projects.get(owner)["config"].get("profiles", {})):
+                continue
+            profiles[piece] = (name, owner)
+    for piece, (_, holder) in profiles.items():
+        found = origin["pieceTypes.%s.profile" % piece]
+        if found["project"] != holder:
+            found["profileOwner"] = holder
     merged["schemaVersion"] = sheets[0]["schemaVersion"]
     merged["name"] = sheets[0]["name"]
     merged.pop("extends", None)
@@ -608,9 +623,10 @@ def declared(project: dict) -> str | None:
 
 def profile_owner(sheet: dict, piece: str) -> str:
     """Project whose config holds the profile of a piece type: the one that declared that `profile` (an inherited
-    piece type uses the profiles of the project that declared it, not the child's)."""
+    piece type uses the profiles of the project that declared it, not the child's; see `resolve`: `profileOwner`
+    when the child only repeats the parent's name)."""
     found = sheet.get("origin", {}).get("pieceTypes.%s.profile" % piece)
-    return found["project"] if found else sheet["chain"][0]
+    return found.get("profileOwner", found["project"]) if found else sheet["chain"][0]
 
 
 def piece_defaults(sheet: dict, piece: str) -> dict:
@@ -738,11 +754,26 @@ def _own_view(project_name: str, own: dict) -> dict:
     def objects(value):
         return {k: v for k, v in obj(value).items() if isinstance(v, dict)}
 
+    def piece_type(spec):
+        out = {k: spec[k] for k in ("profile", "register", "closing", "paletteSentence", "cleanZone", "delivery")
+               if isinstance(spec.get(k), str)}
+        if "chroma" in spec and (spec["chroma"] is None or isinstance(spec["chroma"], str)):
+            out["chroma"] = spec["chroma"]
+        out.update({k: spec[k] for k in ("seed", "count") if type(spec.get(k)) is int})
+        if "workshop" in spec:
+            out["workshop"] = items(spec["workshop"], str)
+        if "label" in spec:
+            out["label"] = {k: v for k, v in obj(spec["label"]).items() if isinstance(v, str)}
+        if "promptWords" in spec:
+            out["promptWords"] = {k: v for k, v in obj(spec["promptWords"]).items() if type(v) is int}
+        return out
+
     pal = objects(own.get("palette"))
     roles = {r: {"hex": text(pal[r].get("$value")), "name": text(pal[r].get("promptName"), None)}
              for r in ROLES if r in pal}
     clean = {"palette": pal, "registers": objects(own.get("registers")), "closing": text(own.get("closing")),
-             "paletteSentence": text(own.get("paletteSentence")), "pieceTypes": objects(own.get("pieceTypes"))}
+             "paletteSentence": text(own.get("paletteSentence")),
+             "pieceTypes": {k: piece_type(v) for k, v in objects(own.get("pieceTypes")).items()}}
     if isinstance(own.get("vetoes"), dict):
         raw = own["vetoes"]
         vetoes = {k: v for k, v in raw.items() if k not in ("groups", "exceptions", "colorWords", "neverWrite")}

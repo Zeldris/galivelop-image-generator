@@ -159,3 +159,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6b, leve de la revisión: `change_reference add` compara la ruta sin normalizar: `refs/./n.png` o `refs//n.png` entran aunque `refs/n.png` ya sea referencia.
 - 0.10.0 paso 6c-1, leve de la revisión: tras editar `marca.json` a mano, «Deshacer el último guardado» da siempre 409 `brandsheet.changed` (`sheet-edit.js`): decirlo o no ofrecerlo.
 - 0.10.0 paso 6c-1, leve de la revisión: al quitar una excepción con el teclado el foco cae en `body` y Esc deja de cancelar; `inputs: []` deja sus errores sin foco ni `aria-invalid` (`sheet-edit.js`).
+- 0.10.0 paso 6c-2, leve de la revisión: `sheetedit.py:135`: un contenedor de tipo equivocado da `bad_path` al rellenar.
+- 0.10.0 paso 6c-2, leve de la revisión: `sheet-view.js:190`: un hijo con la hoja rota dice que no hereda de nadie.
+- 0.10.0 paso 6c-2, leve de la revisión: `brandsheet.py:707`: `?edit=1` da 200 con un padre inexistente y todo guardado falla.
+- 0.10.0 paso 6c-2, leve de la revisión: «Taller» usa los `pieceTypes` viejos tras guardar en Hoja.

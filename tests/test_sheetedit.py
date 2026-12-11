@@ -476,6 +476,48 @@ class EditViewTests(EditEnv):
         self.assertEqual(view["vetoes"], {"groups": [], "exceptions": [], "colorWords": []})
         self.assertEqual(view["acceptance"], {"traits": {}, "unmeasured": []})
 
+    def test_mending_a_parent_with_schema_errors_lists_and_rewrites_its_heirs(self):
+        notes = self.markdown(self.dev)
+        self.spoil()
+        self.assertEqual([c["name"] for c in B.edit_view("portal")["children"]], ["dev", "grand"])
+        out = E.edit("portal", None, set={"palette.paper.$value": "#fafafa"})
+        self.assertEqual([c["name"] for c in out["children"]], ["dev", "grand"])
+        self.assertIn("#fafafa", notes.read_text())
+
+    def test_a_changed_seed_keeps_the_profile_of_the_parent_config(self):
+        cfg_path = self.portal / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["profiles"]["portada"] = {**cfg["profiles"]["banner"], "model": "zimage-turbo-q6"}
+        cfg_path.write_text(json.dumps(cfg))
+        E.edit("dev", None, set={"pieceTypes.cover.seed": 7})
+        self.assertEqual(self.read(self.dev)["pieceTypes"]["cover"]["profile"], "portada")  # still filled (6a)
+        sheet = B.resolve("dev")
+        self.assertEqual(B.profile_owner(sheet, "cover"), "portal")
+        self.assertEqual(B.piece_defaults(sheet, "cover")["model"], "zimage-turbo-q6")
+
+    def test_undo_does_not_restore_a_copy_that_does_not_pass(self):
+        bad = self.spoil()
+        E.edit("portal", None, set={"palette.paper.$value": "#fafafa"})
+        mended = (self.portal / "marca.json").read_bytes()
+        copy_path = self.history("portal")[-1]
+        no_register = copy.deepcopy(PORTAL)
+        del no_register["pieceTypes"]["cover"]["register"]
+        no_paper = copy.deepcopy(PORTAL)
+        del no_paper["palette"]["paper"]["$value"]
+        for sheet, code in ((bad, "brandsheet.invalid"), (no_paper, "brandsheet.invalid"),
+                            (no_register, "brandsheet.invalid")):
+            copy_path.write_text(json.dumps(sheet))
+            self.assertEqual(self.refused(E.undo, "portal").code, code)
+            self.assertEqual((self.portal / "marca.json").read_bytes(), mended)
+            self.assertEqual(self.history("portal"), [copy_path])
+
+    def test_wrong_kinds_inside_a_piece_type_are_left_out_of_the_view(self):
+        self.spoil(pieceTypes={"a": {"workshop": "crop", "label": "x", "seed": "7", "count": 2, "register": 3,
+                                     "chroma": None, "promptWords": []}})
+        self.assertEqual(B.edit_view("portal")["pieceTypes"], [
+            {"id": "a", "workshop": [], "label": {}, "count": 2, "chroma": None, "promptWords": {},
+             "profileProject": "portal"}])
+
     def test_the_save_is_refused_while_schema_errors_remain_and_then_mends_the_sheet(self):
         bad = self.spoil()
         err = self.refused(E.edit, "portal", None, set={"closing": "Other."})

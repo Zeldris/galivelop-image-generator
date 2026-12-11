@@ -727,6 +727,7 @@ Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a
 Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gimg (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
 Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
 Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), los de resolución (422), `path.*` (400), `api.bad_param`, `project.unknown`.
+La copia se comprueba como un guardado antes de escribir: una que no pasa el esquema (la hoja con errores que se arregló) no se restaura, da `brandsheet.invalid` (422, con `errors`) y no se escribe nada.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'

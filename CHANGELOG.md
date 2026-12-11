@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `hoja.md` block of the project and its children (`brand.sheetMarkdown`, in the language it already has). `GET …/brand/sheet` adds
   `fileVersion`, `children` and `undo`.
 
+- Brand sheet editing in the web UI: the cards of the sheet (identity, palette, registers, vetoes, piece types and
+  acceptance) are edited and saved with a confirmation of the changes, and the last save can be undone.
+  `GET …/brand/sheet?edit=1` adds `valid` and `errors`, so a sheet with errors can still be edited and mended.
+
 - Web UI, linked workshop: the order of a brand piece shows a strip with its steps (Generate, Choose, the piece's
   workshop steps, Deliver) and a «Next: …» button; the workshop opens linked to that piece, shows only its steps and
   saves only its files.
