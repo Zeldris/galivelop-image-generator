@@ -3,9 +3,11 @@
    y Aceptación. Cada valor lleva su procedencia (`origin`): «propio» o «heredado (proyecto)»; la marca solo sale si
    la hoja hereda de otra. Estados: cargando, error, hoja con errores (los de `GET /api/projects/{p}`, arriba, y lo
    que se pueda leer) y padre de `extends` no encontrado. Desde la 0.10.0 (§2.12) las fichas Ficha (palabras del
-   prompt), Paleta, Registros y Vetos llevan «Editar» (sheet-edit.js: cada ficha da sus unidades en `*Units`), y la
-   Ficha, «Deshacer el último guardado»; tras guardar o deshacer, la hoja se vuelve a pedir y se repinta. Sin vista
-   (hoja con errores, padre no encontrado) no hay edición: solo la ruta copiable. */
+   prompt), Paleta, Registros, Vetos, Tipos de pieza y Aceptación llevan «Editar» (sheet-edit.js: cada ficha da sus
+   unidades en `*Units`), y la Ficha, «Deshacer el último guardado»; tras guardar o deshacer, la hoja se vuelve a pedir
+   y se repinta. La hoja se pide con `?edit=1`: una con errores de contenido llega como la hoja propia sin resolver
+   (`valid: false`) y se edita igual (el guardado se niega mientras queden errores de esquema). Sin vista (padre no
+   encontrado, archivo ilegible) no hay edición: solo la ruta copiable. */
 
 import { h, replace } from '../dom.js';
 import { t, lang } from '../i18n.js';
@@ -44,15 +46,15 @@ export async function sheetView(host, project, cfg, info) {
   async function load(message) {
     body.setAttribute('aria-busy', 'true');
     replace(body, h('p.empty', {}, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.loading')));
-    const errors = (sheet.errors || []).length
+    const notice = (lines) => ((lines || []).length
       ? h('div.notice.notice-bad', { role: 'alert', data: { sheet: 'errors' } }, h('div', {}, h('b', {}, t('ui.sheet.errors')),
-        h('ul', {}, sheet.errors.map((line) => h('li', {}, line)))))
-      : null;
+        h('ul', {}, lines.map((line) => h('li', {}, line)))))
+      : null);
     let view;
-    try { view = await api.brandSheet(project); } catch (e) {
+    try { view = await api.brandSheet(project, { edit: true }); } catch (e) {
       body.setAttribute('aria-busy', 'false');
       const parent = e instanceof ApiError && EXTENDS_CODES.includes(e.code);
-      replace(body, errors,
+      replace(body, notice(sheet.errors),
         h('p.notice.notice-bad', { role: 'alert', data: { sheet: parent ? 'extends' : 'error' } }, parent ? [h('b', {}, t('ui.sheet.extendsMissing')), ' ', describeError(e, t)] : describeError(e, t)),
         sheetFile(sheet), h('p.hint', {}, t('ui.sheet.readOnly')),
         (info.pieceTypes || []).length ? pieceTypesCard(project, cfg, info.pieceTypes, null, false) : null);
@@ -63,16 +65,58 @@ export async function sheetView(host, project, cfg, info) {
     const facts = brandFacts(project, cfg, { title: false });
     const ctx = { project, view, many, reload: load };
     const done = message ? h('p.notice.notice-ok', { role: 'status', tabindex: '-1', data: { sheet: 'done' } }, message) : null;
-    replace(body, errors, done,
+    // hoja con errores (§2.12): la vista es la hoja propia sin resolver (`valid: false`) y se edita igual; sus errores
+    // son los de esta respuesta, no los de `info` (de antes del último guardado)
+    const broken = view.valid === false;
+    replace(body, broken ? notice(view.errors) : null,
+      broken ? h('p.hint', { data: { sheet: 'broken' } }, t('ui.sheet.brokenEditable')) : null, done,
       editable(identityCard(view, sheet, many, ctx), 'identity', t('ui.sheet.identity'), () => identityUnits(view), ctx),
       editable(paletteCard(view, many, facts), 'palette', t('ui.project.palette'), () => paletteUnits(view), ctx),
       editable(registersCard(view, many), 'registers', t('ui.sheet.registers'), () => registersUnits(view), ctx),
       editable(vetoesCard(view, many), 'vetoes', t('ui.sheet.vetoes'), () => vetoesUnits(view), ctx),
-      pieceTypesCard(project, cfg, view.pieceTypes || [], view.origin, many),
-      withAutoDiscard(acceptanceCard(view, many), project)); // el interruptor del descarte automático (§5), en la ficha Aceptación
+      editable(pieceTypesCard(project, cfg, view.pieceTypes || [], view.origin, many), 'pieces', t('ui.sheet.pieceTypes'), () => pieceTypesUnits(view), ctx),
+      // el interruptor del descarte automático (§5) va en la ficha Aceptación, fuera de lo que se edita
+      withAutoDiscard(editable(acceptanceCard(view, many), 'acceptance', t('ui.sheet.acceptance'), () => acceptanceUnits(view), ctx), project));
     if (done) done.focus();
     await facts.load();
   }
+}
+
+/** Etiqueta de un número con el rango que le da el esquema. */
+const ranged = (label, min, max) => t('ui.sheet.edit.range', { label, min, max });
+
+/** Un tipo de pieza es una unidad: sus campos del esquema (`pieceTypes.<id>.*`); `promptWords` del tipo no se edita aquí. */
+function pieceTypesUnits(view) {
+  const registers = Object.keys(view.registers || {});
+  return (view.pieceTypes || []).map((p) => {
+    const at = (key) => `pieceTypes.${p.id}.${key}`;
+    const label = p.label && typeof p.label === 'object' ? p.label : {};
+    return { unit: `pieceTypes.${p.id}`, title: loc(p.label) || p.id, fields: [
+      { path: at('label.es'), kind: 'text', label: t('ui.sheet.edit.labelEs'), value: label.es },
+      { path: at('label.en'), kind: 'text', label: t('ui.sheet.edit.labelEn'), value: label.en },
+      { path: at('profile'), kind: 'text', label: t('ui.sheet.col.profile'), value: p.profile },
+      { path: at('register'), kind: 'select', label: t('ui.sheet.col.register'), value: p.register, options: registers },
+      { path: at('chroma'), kind: 'hex', label: t('ui.sheet.edit.chroma'), value: p.chroma, optional: true, empty: null },
+      { path: at('seed'), kind: 'number', label: ranged(t('ui.sheet.col.seed'), 0, 4294967295), value: p.seed, optional: true, min: 0, max: 4294967295 },
+      { path: at('count'), kind: 'number', label: ranged(t('ui.sheet.col.count'), 1, 50), value: p.count, optional: true, min: 1, max: 50 },
+      { path: at('workshop'), kind: 'list', label: t('ui.sheet.edit.workshop'), value: p.workshop },
+      { path: at('cleanZone'), kind: 'select', label: t('ui.sheet.edit.cleanZone'), value: p.cleanZone, optional: true, options: ['beforeRegister', 'afterClosing'] },
+      { path: at('closing'), kind: 'area', label: t('ui.sheet.edit.pieceClosing'), value: p.closing, optional: true },
+      { path: at('paletteSentence'), kind: 'area', label: t('ui.sheet.edit.piecePalette'), value: p.paletteSentence, optional: true },
+      { path: at('delivery'), kind: 'text', label: t('ui.sheet.edit.delivery'), value: p.delivery, optional: true }] };
+  });
+}
+
+/** Aceptación: el peso de cada rasgo medible y la lista de los no medibles. Las referencias son de Recursos (§2.11) y
+    el descarte automático, de su interruptor. */
+function acceptanceUnits(view) {
+  const a = view.acceptance || {};
+  return [
+    ...Object.entries(a.traits || {}).map(([id, weight]) => ({ unit: `acceptance.traits.${id}`, title: t('ui.sheet.edit.trait', { id }),
+      fields: [{ path: `acceptance.traits.${id}`, kind: 'number', label: ranged(t('ui.sheet.edit.weight'), 0, 100), value: weight, min: 0, max: 100, step: 'any' }] })),
+    { unit: 'acceptance.unmeasured', title: t('ui.sheet.unmeasured'), note: t('ui.sheet.edit.acceptanceNote'),
+      fields: [{ path: 'acceptance.unmeasured', kind: 'labelled', value: a.unmeasured }] },
+  ];
 }
 
 /** Hace editable una ficha (§2.12): `units` da sus unidades con los valores de la vista. */

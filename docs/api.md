@@ -693,8 +693,11 @@ posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}
 `brandsheet.missing` (404), `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`,
 `brandsheet.extends_cycle`, `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (sin tono del acento con contraste 4,5:1 sobre el papel), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` y cualquier otro `brandsheet.*` sin estado propio (422), `project.unknown`.
 
+**`?edit=1`** (la vista de la que parte la edición, §2.12 de `docs/interfaz/marca.md`): la misma respuesta más `valid` y `errors`. Con la hoja bien, `valid: true` y `errors: []`. **Una hoja con errores de contenido** (de esquema, `brandsheet.invalid`, o de la hoja resuelta: `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone`…) **ya no da 422: responde 200 con la hoja propia sin resolver** para que se pueda editar: `valid: false`, `errors` (las líneas del error, las mismas de `sheet.errors` en `GET /api/projects/{p}`), `version: null`, `chain` solo con el proyecto, `inheritable: []`, todo `origin` propio y `paletteSentenceText` sin los colores puestos; un valor que no es del tipo que pide el esquema (un objeto donde va una lista, un número donde va un texto) se omite. El guardado (`POST`) parte del archivo sin validar y valida el resultado: se niega con `brandsheet.invalid` mientras queden errores de esquema. Siguen dando error con `?edit=1`: `brandsheet.none`, `brandsheet.missing`, `brandsheet.unreadable` (no es un objeto JSON) y los de un padre que no se encuentra (`brandsheet.extends_*`): no se edita. Sin `?edit=1` la respuesta no cambia (422).
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
+curl -s "$B/api/projects/mi-proyecto/brand/sheet?edit=1"
 ```
 
 ### POST /api/projects/{p}/brand/sheet

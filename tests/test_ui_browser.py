@@ -2833,6 +2833,80 @@ class BrandSheetEdit(UiBase):
         self.assertEqual(self.js("document.activeElement.dataset.sheet"), "done")
         self.no_problems()
 
+    def send(self):
+        """Save, check the confirmation and accept it."""
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+
+    def test_a_piece_type_is_edited_within_its_range_and_goes_back_to_inherited(self):
+        self.edit("pieces")
+        count = '[data-field="pieceTypes.icon.count"]'
+        self.assertEqual(self.js("(el => el.min + '-' + el.max)(%s)" % q(count + " input")), "1-50")  # the schema range
+        self.assertIn("(1–50)", self.text(count + " label"))
+        self.assertEqual(self.js(q('[data-unit="pieceTypes.icon"] [data-origin]') + ".dataset.origin"), "inherited")
+        self.assertFalse(self.js("!!" + q("[data-revert]")))  # no own piece type: nothing to go back to
+        self.fill("pieceTypes.icon.count", "99", "input")
+        self.save()
+        error = '[data-error="pieceTypes.icon.count"]'
+        self.page.wait("!%s.hidden" % q(error))
+        self.assertIn("/pieceTypes/icon/count", self.text(error))  # the server's message, next to its field
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.focused_field(), "pieceTypes.icon.count")
+        self.assertEqual(self.own(), CHILD_SHEET)
+        refused = self.browser.take_problems()  # the refused dry run is the only thing the console may hold so far
+        self.assertEqual([p for p in refused if "HTTP 422" not in p or "/brand/sheet" not in p], [])
+        self.fill("pieceTypes.icon.count", "7", "input")
+        self.save()
+        self.confirm_open()
+        self.assertIn("7", self.text('dialog [data-change="pieceTypes.icon.count"]'))
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-piece=icon]") + ".cells[5].textContent === '7'")
+        own = self.own()["pieceTypes"]["icon"]
+        self.assertEqual((own["count"], sorted(own)), (7, ["count", "label", "profile", "register"]))
+        self.assertEqual(self.js(q("[data-piece=icon] [data-origin]") + ".dataset.origin"), "own")
+        self.click("[data-edit=pieces]")
+        self.page.wait(q("form[data-editing=pieces]"))
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-revert]')].map(b => b.dataset.revert).join()"), "pieceTypes.icon")
+        self.click('[data-revert="pieceTypes.icon"]')
+        self.send()
+        self.page.wait("!" + q("form[data-editing]") + " && " + q("[data-piece=icon] [data-origin]") + ".dataset.origin === 'inherited'")
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.no_problems()
+
+    def test_acceptance_gets_a_trait_only_a_person_judges(self):
+        self.edit("acceptance")
+        self.click("[data-add=labelled]")
+        self.assertEqual(self.js("document.activeElement.closest('[data-labelled]').dataset.labelled"), "row")  # the new row has the focus
+        self.js("""(() => { const row = [...document.querySelectorAll('[data-labelled=row]')].pop();
+            row.querySelectorAll('input').forEach((el, i) => { el.value = ['mood', 'Ánimo', 'Mood'][i]; el.dispatchEvent(new Event('input', {bubbles: true})); });
+            return true; })()""")
+        self.send()
+        self.page.wait(q("[data-sheet=done]") + " && " + q("[data-card=acceptance]") + ".textContent.includes('Ánimo')")
+        self.assertIn({"id": "mood", "label": {"es": "Ánimo", "en": "Mood"}}, self.own()["acceptance"]["unmeasured"])
+        self.no_problems()
+
+    def test_a_sheet_with_errors_is_edited_and_its_save_refused_until_it_is_mended(self):
+        self.sheet.write_text(json.dumps({**CHILD_SHEET, "promptWords": {"min": 0, "max": 200}}), encoding="utf-8")
+        self.edit("registers")
+        self.assertIn("/promptWords/min", self.text("[data-sheet=errors]"))
+        self.assertIn("se puede editar igual", self.text("[data-sheet=broken]"))
+        self.assertEqual(self.text("[data-sheet=chain]"), "tarkor")  # the own sheet, not resolved
+        self.fill("closing", "Other closing.", "textarea")
+        self.save()
+        self.page.wait(q("form [data-sheet=save-error]"))
+        self.assertIn("/promptWords/min", self.text("form [data-sheet=save-error]"))  # refused for the error that remains
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own()["closing"], "Child closing.")
+        self.page.key("Escape")
+        self.page.wait("!" + q("form[data-editing]"))
+        self.click("[data-edit=identity]")
+        self.page.wait(q("form[data-editing=identity]"))
+        self.fill("promptWords", "90", "input")
+        self.send()
+        self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-sheet=errors]") + " && " + q("[data-sheet=chain]") + ".textContent.includes('base')")
+        self.assertEqual(self.own()["promptWords"], {"min": 90, "max": 200})
+
 
 if __name__ == "__main__":
     unittest.main()

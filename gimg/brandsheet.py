@@ -700,6 +700,87 @@ def sheet_view(project_name: str) -> dict:
             "inheritable": sorted(resolve(parent, complete=False)["origin"]) if parent else []}
 
 
+_NOT_EDITABLE = ("brandsheet.none", "brandsheet.missing", "brandsheet.unreadable")
+
+
+def edit_view(project_name: str, lang=None) -> dict:
+    """`GET .../brand/sheet?edit=1`: `sheet_view` plus `valid` and `errors`. A sheet with content errors (schema, or
+    the checks of the resolved sheet) still answers: its **own** file, not resolved (`valid: false`, `version: null`,
+    `chain` with only the project, `inheritable: []`, every value own) and the `errors` lines, so the UI can edit it;
+    the save is the one that refuses while schema errors remain. No file, no JSON object or a parent that cannot be
+    found (`brandsheet.extends_*`) raise as in `sheet_view`: there is nothing to edit from."""
+    from . import sheetedit  # lazy: sheetedit imports this module
+    try:
+        return {**sheet_view(project_name), "valid": True, "errors": []}
+    except GimgError as exc:
+        if (not exc.code.startswith("brandsheet.") or exc.code in _NOT_EDITABLE
+                or exc.code.startswith("brandsheet.extends_")):
+            raise
+        errors = _error_lines(exc, lang)
+    version, own = sheetedit.own_raw(project_name)
+    return {**_own_view(project_name, own), "valid": False, "errors": errors, "fileVersion": version,
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name),
+            "inheritable": []}
+
+
+def _own_view(project_name: str, own: dict) -> dict:
+    """The shape of `_view` from a raw own sheet that may not follow the schema: a value of the wrong kind is left
+    out (object, list or text where the cards expect one), never guessed."""
+    def obj(value):
+        return value if isinstance(value, dict) else {}
+
+    def items(value, kind=dict):
+        return [x for x in value if isinstance(x, kind)] if isinstance(value, list) else []
+
+    def text(value, default=""):
+        return value if isinstance(value, str) else default
+
+    def objects(value):
+        return {k: v for k, v in obj(value).items() if isinstance(v, dict)}
+
+    pal = objects(own.get("palette"))
+    roles = {r: {"hex": text(pal[r].get("$value")), "name": text(pal[r].get("promptName"), None)}
+             for r in ROLES if r in pal}
+    clean = {"palette": pal, "registers": objects(own.get("registers")), "closing": text(own.get("closing")),
+             "paletteSentence": text(own.get("paletteSentence")), "pieceTypes": objects(own.get("pieceTypes"))}
+    if isinstance(own.get("vetoes"), dict):
+        raw = own["vetoes"]
+        vetoes = {k: v for k, v in raw.items() if k not in ("groups", "exceptions", "colorWords", "neverWrite")}
+        if "groups" in raw:
+            vetoes["groups"] = [{**g, "terms": items(g.get("terms"), str)} for g in items(raw["groups"])
+                                if isinstance(g.get("id"), str)]
+        if "exceptions" in raw:
+            vetoes["exceptions"] = [{"term": text(e.get("term")), "pieces": items(e.get("pieces"), str)}
+                                    for e in items(raw["exceptions"])]
+        for key in ("colorWords", "neverWrite"):
+            if key in raw:
+                vetoes[key] = items(raw[key], str)
+        clean["vetoes"] = vetoes
+    if isinstance(own.get("acceptance"), dict):
+        raw = own["acceptance"]
+        acceptance = {k: v for k, v in raw.items() if k not in ("traits", "references", "unmeasured")}
+        if "traits" in raw:
+            acceptance["traits"] = {k: v for k, v in obj(raw["traits"]).items()
+                                    if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        if "references" in raw:
+            acceptance["references"] = items(raw["references"], str)
+        if "unmeasured" in raw:
+            acceptance["unmeasured"] = items(raw["unmeasured"])
+        clean["acceptance"] = acceptance
+    if isinstance(own.get("promptWords"), dict):
+        clean["promptWords"] = own["promptWords"]
+    declared_here = {k: v for k, v in clean.items() if k in own}
+    file = declared(projects.get(project_name))
+    origin = {field: {"origin": "own", "project": project_name, "file": file} for field in sorted(_owned(declared_here))}
+    return {"name": text(own.get("name"), project_name), "version": None, "chain": [project_name], "roles": roles,
+            "palette": pal, "registers": clean["registers"], "closing": clean["closing"],
+            "paletteSentence": clean["paletteSentence"], "paletteSentenceText": clean["paletteSentence"],
+            "vetoes": clean.get("vetoes", {}),
+            "pieceTypes": piece_list(clean["pieceTypes"], None, project_name),
+            "acceptance": clean.get("acceptance", {}), "promptWords": clean.get("promptWords", DEFAULT_WORDS),
+            "origin": origin}
+
+
 def _view(project_name: str, overrides: dict | None = None) -> dict:
     """The resolved sheet as the UI shows it, with `origin` (own|inherited + project + file) for every field path
     `resolve` records (vetoes.exceptions by position in the merged list)."""

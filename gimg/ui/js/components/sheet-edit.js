@@ -20,7 +20,7 @@ import { swatch } from './brand-facts.js';
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const textInput = (id, value) => h('input', { id, type: 'text', spellcheck: 'false', autocomplete: 'off', value: value ?? '' });
-const numberInput = (id, value, f) => h('input', { id, type: 'number', step: '1', min: f.min ?? null, max: f.max ?? null, value: value ?? '' });
+const numberInput = (id, value, f) => h('input', { id, type: 'number', step: f.step ?? '1', min: f.min ?? null, max: f.max ?? null, value: value ?? '' });
 const asNumber = (el) => (el.value.trim() === '' ? null : Number(el.value));
 
 /** Tipos de campo: `(campo, id) → { node, inputs, get() }`. El `id` es el del control que lleva la etiqueta. */
@@ -98,6 +98,41 @@ export const KINDS = {
     return {
       node: h('div.stack', {}, host, h('span.row', {}, h('button.btn', { type: 'button', data: { add: 'exception' }, onclick: () => addRow(undefined, true) }, t('ui.sheet.edit.addException')))),
       inputs: [], get: () => rows.filter((r) => r.term.value.trim() || r.pieces.value.trim()).map((r) => ({ term: r.term.value.trim(), pieces: split(r.pieces.value) })),
+    };
+  },
+  /** Uno de `f.options` (ids); `optional` añade «sin valor». Un valor que no está entre las opciones se conserva. */
+  select(f, id) {
+    const current = f.value ?? '';
+    const options = f.options || [];
+    const values = [...(f.optional ? [''] : []), ...options, ...(current && !options.includes(current) ? [current] : [])];
+    const el = h('select', { id }, values.map((v) => h('option', { value: v }, v || t('ui.sheet.edit.unset'))));
+    el.value = current;
+    return { node: el, inputs: [el], get: () => el.value };
+  },
+  /** Lista de `{id, label: {es, en}}` (rasgos no medibles), con añadir y quitar. */
+  labelled(f, id) {
+    const rows = [];
+    const host = h('div.stack', {});
+    const input = (n, value, key) => {
+      const el = textInput(n, value);
+      el.setAttribute('aria-label', t(key));
+      el.placeholder = t(key);
+      return el;
+    };
+    const addRow = (x = {}, focus = false) => {
+      const n = rows.length ? `${id}-${Date.now()}-${rows.length}` : id;
+      const label = x.label && typeof x.label === 'object' ? x.label : {};
+      const row = { id: input(n, x.id, 'ui.sheet.edit.id'), es: input(`${n}-es`, label.es, 'ui.sheet.edit.labelEs'), en: input(`${n}-en`, label.en, 'ui.sheet.edit.labelEn') };
+      row.node = h('span.row', { data: { labelled: 'row' } }, row.id, row.es, row.en,
+        h('button.btn', { type: 'button', aria: { label: t('ui.sheet.edit.remove', { item: x.id || t('ui.sheet.edit.id') }) }, onclick: () => { rows.splice(rows.indexOf(row), 1); row.node.remove(); } }, '×'));
+      rows.push(row);
+      host.append(row.node);
+      if (focus) row.id.focus();
+    };
+    for (const x of f.value || []) addRow(x);
+    return {
+      node: h('div.stack', {}, host, h('span.row', {}, h('button.btn', { type: 'button', data: { add: 'labelled' }, onclick: () => addRow(undefined, true) }, t('ui.sheet.edit.addUnmeasured')))),
+      inputs: [], get: () => rows.filter((r) => r.id.value.trim() || r.es.value.trim() || r.en.value.trim()).map((r) => ({ id: r.id.value.trim(), label: { es: r.es.value.trim(), en: r.en.value.trim() } })),
     };
   },
 };
@@ -272,7 +307,9 @@ export function attachEditor(section, viewBody, spec, ctx) {
         for (const f of u.fields) {
           const v = f.ctl.get();
           if (same(v, f.initial)) continue;
-          if (!(f.optional && v === '')) set[f.path] = v;
+          // un opcional vaciado (texto o número) se quita de la hoja propia; con `empty` (croma: null), se escribe ese valor
+          if (!(f.optional && (v === '' || v === null))) set[f.path] = v;
+          else if (f.empty !== undefined) set[f.path] = f.empty;
           else if (isOwn(ctx.view, f.path)) unset.push(f.path);
           else stuck.push(f);
         }
@@ -316,7 +353,7 @@ export function attachEditor(section, viewBody, spec, ctx) {
       title: spec.title, close, busy: () => saveBtn.disabled,
       dirty: () => units.some((u) => u.reverted || u.fields.some((f) => !same(f.ctl.get(), f.initial))),
     };
-    const firstInput = form.querySelector('input, textarea');
+    const firstInput = form.querySelector('input, textarea, select');
     if (firstInput) firstInput.focus();
   }
 }

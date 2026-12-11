@@ -60,6 +60,19 @@ def own_sheet(project: str) -> tuple:
     return hashlib.sha256(data).hexdigest(), brandsheet.load_bytes(data, path)
 
 
+def own_raw(project: str) -> tuple:
+    """`(fileVersion, sheet)` of the own `marca.json`, parsed but not validated: what an edit starts from, so a sheet
+    with schema errors can be mended (the result of the edit is what gets validated)."""
+    path, data = _own_bytes(project)
+    try:
+        sheet = json.loads(data.decode("utf-8"))
+    except ValueError as exc:  # UnicodeDecodeError and JSONDecodeError are both ValueError
+        raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
+    if not isinstance(sheet, dict):
+        raise GimgError("brandsheet.unreadable", path=str(path), reason="not a JSON object")
+    return hashlib.sha256(data).hexdigest(), sheet
+
+
 def children(project: str) -> list:
     """Registered projects whose `extends` chain reaches `project`: `[{"name", "direct"}]` sorted by name. A project
     whose sheet cannot be read is skipped."""
@@ -325,7 +338,7 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
     rel, sheet_path = _sheet_path(proj)
     with _lock():
         current = _check_base(project, base)
-        own = brandsheet.load(sheet_path)
+        own = own_raw(project)[1]  # not validated here: a sheet with errors is edited too, `new` is what must pass
         new, changes = copy.deepcopy(own), []
         for path in unset:
             hops = _hops(path)
@@ -336,7 +349,7 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
             hops = _hops(path)
             _set(new, hops, copy.deepcopy(value), path)
             changes.append({"path": path, "before": _peek(own, hops, path), "after": value})
-        if new.get("extends"):
+        if isinstance(new.get("extends"), str) and new["extends"]:
             root = schema.load_schema("brand-sheet")
             _fill(new, root, root, brandsheet.resolve(new["extends"]), "", changes, frozenset(unset), own)
         errors = schema.validate(new, schema.load_schema("brand-sheet"))

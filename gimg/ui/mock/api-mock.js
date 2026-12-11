@@ -80,6 +80,15 @@ function sheetSlot(sheet, path) {
     return i < 0 ? null : p.length === 3 ? [sheet.vetoes.groups, i] : [sheet.vetoes.groups[i], p[3]];
   }
   if (p[0] === 'vetoes' && p.length === 2) return [sheet.vetoes, p[1]];
+  if (p[0] === 'pieceTypes' && p.length >= 2) { // en la vista son una lista: se buscan por id
+    const i = sheet.pieceTypes.findIndex((x) => x.id === p[1]);
+    if (i < 0) return null;
+    if (p.length === 2) return [sheet.pieceTypes, i];
+    if (p.length === 3) return [sheet.pieceTypes[i], p[2]];
+    return p.length === 4 && p[2] === 'label' ? [sheet.pieceTypes[i].label, p[3]] : null;
+  }
+  if (p[0] === 'acceptance' && p.length === 2) return [sheet.acceptance, p[1]];
+  if (p[0] === 'acceptance' && p[1] === 'traits' && p.length === 3) return [sheet.acceptance.traits, p[2]];
   if (p.length === 1 && ['closing', 'paletteSentence', 'promptWords'].includes(p[0])) return [sheet, p[0]];
   return null;
 }
@@ -338,7 +347,7 @@ export async function transport(method, url, body) {
     if (r2 === 'brand' && r3 === 'sheet') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
       if (method === 'POST') return u.pathname.endsWith('/undo') ? undoSheet(body || {}) : editSheet(body || {});
-      return ok(sheetView());
+      return ok(u.searchParams.get('edit') === '1' ? { ...sheetView(), valid: true, errors: [] } : sheetView()); // `?edit=1`: la vista de edición
     }
     if (r2 === 'brand' && r3 === 'prompt' && method === 'POST') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });

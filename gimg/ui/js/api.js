@@ -206,7 +206,9 @@ export const api = {
   check: (p) => get(paths.check(p)),
   newOrder: (p, body) => post(paths.newOrder(p), body),
   brandList: (p) => get(paths.brand(p)),
-  brandSheet: (p) => get(paths.brandSheet(p)),
+  /** La hoja resuelta. `edit`: la vista de la que parte la edición (`valid`, `errors`); una hoja con errores de
+      contenido llega entonces como la hoja propia sin resolver (`valid: false`) en vez de un 422. */
+  brandSheet: (p, { edit = false } = {}) => get(`${paths.brandSheet(p)}${edit ? '?edit=1' : ''}`),
   /** Edita la hoja propia: {base (el `fileVersion` leído), set: {ruta: valor}, unset: [ruta], dryRun?}; 409 `brandsheet.changed` si cambió en disco. */
   editBrandSheet: (p, body) => post(paths.brandSheet(p), body),
   /** Deshace el último guardado de la hoja; `base` es el `fileVersion` leído. */
