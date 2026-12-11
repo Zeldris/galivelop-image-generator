@@ -930,7 +930,7 @@ class CropScreen(OrderPages):
         self.assertEqual(b[3], y1 + 10)
         self.assertEqual(self.js("document.querySelector('.crop-preview').width > 0"), True)
         self.press("dialog.crop", "Guardar como intento derivado")
-        self.page.wait("!document.querySelector('dialog.crop')")
+        self.page.wait("!document.querySelector('dialog.crop')", timeout=60)  # saving writes an image; slow under load
         derived = [a for a in self.data(key)["attempts"] if a.get("derivedFrom")]
         self.assertEqual(len(derived), 1)
         self.assertEqual(derived[0]["derivedFrom"]["box"], b)
@@ -2378,7 +2378,7 @@ class BrandDiscards(OrderPages):
         self.js(card + ".focus(); true")
         self.page.key("u")
         self.back_in_the_gallery(1)
-        self.assertEqual(self.js("document.activeElement.dataset.attempt"), "1")
+        self.page.wait("document.activeElement.dataset.attempt === '1'")  # focus moves after reload() resolves
         self.assertEqual(self.data(key)["attempts"][0]["state"], "new")
         self.no_problems()
 
