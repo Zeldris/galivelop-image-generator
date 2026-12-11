@@ -36,10 +36,13 @@ export function originOf(origin, prefix) {
   return found;
 }
 
-export async function sheetView(host, project, cfg, info, onChange = () => {}) {
+export async function sheetView(host, project, cfg, info, onChange = () => {}, expose = () => {}) {
   const sheet = info.sheet || {};
   const body = h('div.stack', { aria: { live: 'polite', busy: 'true' } });
   host.append(body);
+  let live = null; // el `ctx` de las fichas pintadas
+  // el título de la ficha con algo escrito sin guardar, o null: quien repinte la Hoja desde fuera lo pregunta antes
+  expose(() => (live && live.editor && live.editor.dirty() ? live.editor.title : null));
   await load();
 
   /** Pide la hoja y pinta las fichas; `message` es el aviso de lo que se acaba de hacer (guardar, deshacer). */
@@ -64,6 +67,7 @@ export async function sheetView(host, project, cfg, info, onChange = () => {}) {
     const many = (view.chain || []).length > 1;
     const facts = brandFacts(project, cfg, { title: false });
     const ctx = { project, view, many, reload: (text) => { onChange(); return load(text); } };
+    live = ctx;
     const done = message ? h('p.notice.notice-ok', { role: 'status', tabindex: '-1', data: { sheet: 'done' } }, message) : null;
     // hoja con errores (§2.12): la vista es la hoja propia sin resolver (`valid: false`) y se edita igual; sus errores
     // son los de esta respuesta, no los de `info` (de antes del último guardado)

@@ -149,6 +149,52 @@ function editSheet(body) {
   SHEET_EDIT.n += 1;
   return ok({ ...out, fileVersion: sheetFileVersion() });
 }
+/* Recursos del proyecto (0.10.0 §2.11), con las formas de `GET …/brand/resources` y `POST …/brand/resources/references`:
+   PROJECT hereda dos referencias de «portal»; añadir o quitar una deja la lista propia solo con las suyas (Q-47) e
+   `inherit` la borra. Una ruta con «no-existe» no está (404) y solo valen PNG, JPEG y WebP. */
+const REFS = { own: null, parent: ['referencias/carta-01.png', 'referencias/carta-02.png'] };
+function resourcesOf(p) {
+  if (p !== PROJECT) return { sheet: false, fileVersion: null, references: { own: false, project: null }, resources: [] };
+  const own = REFS.own !== null;
+  const refs = own ? REFS.own : REFS.parent;
+  const found = orders.filter((o) => o.chosen !== null).map((o) => {
+    const path = deliveryOf(p, o).root;
+    const score = ((o.attempts.find((a) => a.id === o.chosen) || {}).score || {}).value;
+    return { path, source: path ? 'delivered' : 'chosen', inside: Boolean(path), exists: true, referable: Boolean(path), reference: null,
+      order: { profile: o.profile, key: o.key, attempt: o.chosen }, ...(typeof score === 'number' ? { score } : {}) };
+  });
+  found.push({ path: 'logos/b-lockup.svg', source: 'workshop', inside: true, exists: true, referable: false, reference: null });
+  for (const path of refs) {
+    const first = own ? found.find((r) => r.path === path) : null;   // una entrada por archivo: gana el primer origen
+    if (first) Object.assign(first, { reference: 'own', referenceProject: p });
+    else found.push({ path, source: 'reference', inside: true, exists: !path.includes('no-existe'), referable: !path.includes('no-existe'), reference: own ? 'own' : 'inherited', referenceProject: own ? p : 'portal' });
+  }
+  return { sheet: true, fileVersion: sheetFileVersion(), references: { own, project: refs.length || own ? (own ? p : 'portal') : null }, resources: found };
+}
+function changeReference(body) {
+  const { action, path } = body;
+  if (!['add', 'remove', 'inherit'].includes(action)) return err(400, 'api.bad_param', 'Parámetro no válido: action', { name: 'action' });
+  if (body.base !== undefined && body.base !== null && body.base !== sheetFileVersion()) return sheetChanged();
+  const current = REFS.own !== null ? REFS.own : REFS.parent;
+  let value = null;
+  if (action !== 'inherit') {
+    if (typeof path !== 'string' || !path || path.startsWith('/') || path.split('/').includes('..')) return err(400, 'path.outside', `La ruta sale de la raíz del proyecto: ${path}`, { path });
+    if (action === 'add') {
+      if (path.includes('no-existe')) return err(404, 'resources.not_found', `No existe «${path}» en el proyecto`, { path });
+      if (!/\.(png|jpe?g|webp)$/i.test(path)) return err(400, 'resources.not_image', `«${path}» no es PNG, JPEG ni WebP`, { path });
+      if (REFS.own !== null && REFS.own.includes(path)) return err(409, 'resources.already_reference', `«${path}» ya es referencia`, { path });
+      value = REFS.own !== null ? [...REFS.own, path] : [path];
+    } else {
+      if (!current.includes(path)) return err(409, 'resources.not_reference', `«${path}» no es referencia`, { path });
+      value = REFS.own !== null ? REFS.own.filter((r) => r !== path) : [];
+    }
+  }
+  const out = { project: PROJECT, fileVersion: sheetFileVersion(), version: SHEET.version, changes: [{ path: 'acceptance.references', before: REFS.own, after: value }], files: [{ project: PROJECT, path: 'marca.json', kind: 'sheet' }], children: [], noMarkdown: [PROJECT], dryRun: Boolean(body.dryRun) };
+  if (body.dryRun) return ok(out);
+  REFS.own = value;
+  SHEET_EDIT.n += 1;
+  return ok({ ...out, fileVersion: sheetFileVersion() });
+}
 function undoSheet(body) {
   if (body.base !== undefined && body.base !== sheetFileVersion()) return sheetChanged();
   const last = SHEET_EDIT.history.pop();
@@ -345,6 +391,10 @@ export async function transport(method, url, body) {
     if (!p) return err(404, 'project.not_found', `No existe el proyecto «${r1}»`, { name: r1 });
     if (p.error) return err(409, p.error.code, p.error.message);
     if (!r2) return ok({ name: p.name, root: p.root, config: p.config, ...sheetInfo(p.name) });
+    if (r2 === 'brand' && r3 === 'resources') {
+      if (r4 === 'references' && method === 'POST') return p.name === PROJECT ? changeReference(body || {}) : err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
+      if (!r4 && method === 'GET') return ok(resourcesOf(p.name));
+    }
     if (r2 === 'brand' && r3 === 'sheet') {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
       if (method === 'POST') return u.pathname.endsWith('/undo') ? undoSheet(body || {}) : editSheet(body || {});

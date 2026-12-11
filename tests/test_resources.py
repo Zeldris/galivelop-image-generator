@@ -61,6 +61,19 @@ class ListingTests(DeliveryBase):
         (one,) = [r for r in R.listing("proj")["resources"] if r["path"] == ROOT]
         self.assertEqual((one["source"], one["reference"]), ("delivered", "own"))
 
+    def test_a_reference_written_another_way_is_removed_from_its_card(self):
+        delivery.choose("proj", "a", "banner", self.ids[0])
+        path = self.projects["proj"] / "marca.json"
+        sheet = json.loads(path.read_text())
+        sheet["acceptance"]["references"] = ["./" + ROOT, "refs/r.png"]
+        path.write_text(json.dumps(sheet))
+        (card,) = [r for r in R.listing("proj")["resources"] if r["reference"] and r["source"] == "delivered"]
+        with self.assertRaises(GimgError) as ctx:
+            R.change_reference("proj", "add", card["path"])
+        self.assertEqual(ctx.exception.code, "resources.already_reference")
+        R.change_reference("proj", "remove", card["path"])
+        self.assertEqual(json.loads(path.read_text())["acceptance"]["references"], ["refs/r.png"])
+
     def test_chosen_without_delivery_has_no_path(self):
         orders._modify("proj", "a", "banner", lambda o: o.update(chosen=self.ids[0]))
         (item,) = self.by_source(R.listing("proj"), "chosen")
@@ -130,7 +143,8 @@ class ChangeTests(Env):
     def test_child_transitions_q47(self):
         self.assertEqual(R.listing("dev")["references"], {"own": False, "project": "portal"})
         item = [r for r in R.listing("dev")["resources"] if r["source"] == "reference"][0]
-        self.assertEqual((item["reference"], item["referenceProject"], item["inside"]), ("inherited", "portal", True))
+        self.assertEqual((item["reference"], item["referenceProject"]), ("inherited", "portal"))
+        self.assertEqual((item["inside"], item["referable"]), (False, False))  # it is a file of the parent
         R.change_reference("dev", "add", "refs/n.png")
         self.assertEqual(self.own(self.dev), ["refs/n.png"])
         self.assertEqual(R.listing("dev")["references"], {"own": True, "project": "dev"})
