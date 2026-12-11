@@ -1717,5 +1717,8 @@
   "ui.resources.confirm.inherit.yes": "Back to inherited",
   "ui.resources.changed.add": "Reference added: {path}",
   "ui.resources.changed.remove": "Reference removed: {path}",
-  "ui.resources.changed.inherit": "Inherited references again."
+  "ui.resources.changed.inherit": "Inherited references again.",
+  "error.check.unreadable": "cannot read the image \"{path}\" (it does not exist or ffmpeg does not understand it)",
+  "error.check.bad_zone": "\"{value}\" is not a zone x,y,w,h of relative numbers (0-1) with positive width and height inside the image",
+  "error.check.bad_ratio": "\"{value}\" is not a positive crop ratio (for example 2.3)"
 }
