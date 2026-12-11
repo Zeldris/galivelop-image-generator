@@ -40,6 +40,7 @@ PROFILE = "og"
 KEY = "fondos/r1"
 # the status is anchored (BiDi «HTTP 404», CDP «status of 404»): a «404» in the port must not forgive a 500
 PREVIEW_GONE = re.compile(r"^log: (?:HTTP 404 |Failed to load resource: .*status of 404 \(Not Found\) )\S*/api/queue/\d+/preview\?")
+SHEET_REFUSED = re.compile(r"^log: (?:HTTP 422 |Failed to load resource: .*status of 422 \(Unprocessable Content\) )\S*/api/projects/[^/]+/brand/sheet\?")
 
 
 def run_cli(*argv):
@@ -3048,7 +3049,7 @@ class BrandSheetEdit(UiBase):
         self.assertEqual(self.focused_field(), "pieceTypes.icon.count")
         self.assertEqual(self.own(), CHILD_SHEET)
         refused = self.browser.take_problems()  # the refused dry run is the only thing the console may hold so far
-        self.assertEqual([p for p in refused if "HTTP 422" not in p or "/brand/sheet" not in p], [])
+        self.assertEqual([p for p in refused if not SHEET_REFUSED.match(p)], [])
         self.fill("pieceTypes.icon.count", "7", "input")
         self.save()
         self.confirm_open()
