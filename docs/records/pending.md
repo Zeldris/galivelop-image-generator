@@ -163,3 +163,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6c-2, leve de la revisión: `sheet-view.js:190`: un hijo con la hoja rota dice que no hereda de nadie.
 - 0.10.0 paso 6c-2, leve de la revisión: `brandsheet.py:707`: `?edit=1` da 200 con un padre inexistente y todo guardado falla.
 - 0.10.0 paso 6c-2, leve de la revisión: «Taller» usa los `pieceTypes` viejos tras guardar en Hoja.
+- Prueba intermitente con carga alta (2026-12-11): `DeliveryScreen::test_replacing_the_delivered_one_asks_with_both_images` no ve el diálogo en 15 s con carga ~30; sola y con carga baja pasa.
