@@ -50,7 +50,7 @@ const SHEET = {
   acceptance: { traits: { palette: 3, frame: 1 }, references: ['refs/q311.png'], autoDiscard: false, unmeasured: [{ id: 'horizon', label: { es: 'Horizonte', en: 'Horizon' } }] },
   promptWords: { min: 120, max: 200 },
   origin: {
-    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0', 'vetoes.neverWrite', 'acceptance.traits.frame'),
+    ...inherited('palette.paper.$value', 'palette.ink.$value', 'palette.halo.$value', 'registers.engraved.block', 'closing', 'paletteSentence', 'vetoes.groups.ethics.terms', 'vetoes.exceptions.0.term', 'vetoes.exceptions.0.pieces', 'vetoes.neverWrite', 'acceptance.traits.frame'),
     ...owned('palette.accent.$value', 'vetoes.groups.nautical.terms', 'vetoes.colorWords', 'pieceTypes.og.profile', 'pieceTypes.icon.profile', 'acceptance.references'),
   },
 };
@@ -98,12 +98,13 @@ function editSheet(body) {
   const ownAt = (path) => Object.entries(SHEET.origin).some(([f, o]) => under(f, path) && o.origin === 'own');
   const peek = (sheet, path) => { const s = sheetSlot(sheet, path); return s && s[0][s[1]] !== undefined ? s[0][s[1]] : null; };
   const mark = (path, origin, project) => { next.origin[path] = { origin, project, file: 'marca.json' }; };
-  const ownExceptions = () => SHEET.vetoes.exceptions.filter((x, i) => (SHEET.origin[`vetoes.exceptions.${i}`] || {}).origin !== 'inherited');
+  const isInherited = (i) => (SHEET.origin[`vetoes.exceptions.${i}.term`] || {}).origin === 'inherited';
+  const ownExceptions = () => SHEET.vetoes.exceptions.filter((x, i) => !isInherited(i));
   const putExceptions = (own) => {
-    const kept = SHEET.vetoes.exceptions.filter((x, i) => (SHEET.origin[`vetoes.exceptions.${i}`] || {}).origin === 'inherited');
+    const kept = SHEET.vetoes.exceptions.filter((x, i) => isInherited(i));
     for (const f of Object.keys(next.origin)) if (f.startsWith('vetoes.exceptions.')) delete next.origin[f];
     next.vetoes.exceptions = [...kept, ...own];
-    next.vetoes.exceptions.forEach((x, i) => (i < kept.length ? mark(`vetoes.exceptions.${i}`, 'inherited', 'portal') : mark(`vetoes.exceptions.${i}`, 'own', PROJECT)));
+    next.vetoes.exceptions.forEach((x, i) => ['term', 'pieces'].forEach((k) => mark(`vetoes.exceptions.${i}.${k}`, i < kept.length ? 'inherited' : 'own', i < kept.length ? 'portal' : PROJECT)));
   };
   for (const path of unset) {
     const to = sheetSlot(next, path);

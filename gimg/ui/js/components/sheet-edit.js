@@ -5,7 +5,8 @@
      `path` es la ruta con puntos que se manda en `set`; `unit`, la que se manda en `unset` con «Volver a heredado».
    - `kind` es una clave de `KINDS` (texto, área, hex, número, lista, mínimo-máximo, excepciones): otra ficha (tipos de
      pieza, aceptación) se enchufa con su lista de unidades y, si le hace falta, un tipo de campo más en `KINDS`.
-   - `ctx = { project, view, many, reload(mensaje) }`; `view` es la respuesta de `GET …/brand/sheet`.
+   - `ctx = { project, view, many, reload(mensaje) }`; `view` es la respuesta de `GET …/brand/sheet`. En `ctx.editor`
+     queda la ficha en edición: solo hay una a la vez, y abrir otra (o deshacer) pregunta antes de perder lo escrito.
    Guardar hace primero un `dryRun` (valida el servidor: sus errores salen junto al campo), enseña la confirmación
    (cambios antes → después, archivos, proyectos que heredan, notas desactualizadas) y solo entonces escribe. Un 409
    `brandsheet.changed` ofrece recargar. Esc cancela la edición de la ficha. No hay editor de JSON crudo. */
@@ -116,19 +117,21 @@ function errorPath(line) {
   return m ? m[1].split('/').slice(1).map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~')).join('.') : null;
 }
 
-function show(v, after) {
-  if (v === null || v === undefined) return t(after ? 'ui.sheet.save.removed' : 'ui.sheet.save.none');
+function show(v, emptyKey) {
+  if (v === null || v === undefined) return t(emptyKey);
   return typeof v === 'string' ? v : JSON.stringify(v);
 }
 
-/** Cuerpo de la confirmación: cambios, archivos, proyectos que heredan y notas que quedan desactualizadas. */
-export function planBody(plan, project) {
+/** Cuerpo de la confirmación: cambios, archivos, proyectos que heredan y notas que quedan desactualizadas. Lo que se
+    quita de la hoja propia y el padre sí tiene no desaparece: vuelve al heredado. */
+export function planBody(plan, project, view) {
   const kids = plan.children || [];
   const none = plan.noMarkdown || [];
+  const gone = (path) => (parentHas(view, path) ? 'ui.sheet.save.reverted' : 'ui.sheet.save.removed');
   return h('div.stack.sheet-plan', { data: { sheet: 'plan' } },
     h('h3', {}, t('ui.sheet.save.changes')),
     h('ul', { data: { plan: 'changes' } }, (plan.changes || []).map((c) => h('li', { data: { change: c.path } },
-      h('code.mono', {}, c.path), ' ', h('span.plan-before', {}, show(c.before, false)), ' → ', h('b.plan-after', {}, show(c.after, true))))),
+      h('code.mono', {}, c.path), ' ', h('span.plan-before', {}, show(c.before, 'ui.sheet.save.none')), ' → ', h('b.plan-after', {}, show(c.after, gone(c.path)))))),
     h('h3', {}, t('ui.sheet.save.files')),
     h('ul', { data: { plan: 'files' } }, (plan.files || []).map((f) => h('li', {},
       h('code.mono', {}, `${f.project}: ${f.path}`), ' ', h('span.hint', {}, t(`ui.sheet.save.kind.${f.kind === 'markdown' ? 'markdown' : 'sheet'}`))))),
@@ -150,10 +153,23 @@ function failure(e, ctx) {
     lines.length ? h('ul', {}, lines.map((l) => h('li', {}, l))) : null));
 }
 
+/** Cierra la ficha en edición antes de repintarla o de abrir otra; con cambios, pregunta. `false`: se queda como está. */
+async function leaveEditor(ctx, opener) {
+  const current = ctx.editor;
+  if (!current) return true;
+  if (current.busy()) return false;
+  if (current.dirty()) {
+    const yes = await confirmAction({ title: t('ui.sheet.discard.title'), message: t('ui.sheet.discard.message', { card: current.title }), confirmLabel: t('ui.sheet.discard.confirm'), opener: () => opener });
+    if (!yes) return false;
+  }
+  current.close(false);
+  return true;
+}
+
 /** Pone «Editar» en la ficha y, al pulsarlo, cambia su contenido (`viewBody`) por el formulario. */
 export function attachEditor(section, viewBody, spec, ctx) {
   const actions = h('div.sheet-actions', {});
-  const editBtn = h('button.btn', { type: 'button', data: { edit: spec.id }, aria: { label: t('ui.sheet.edit.aria', { card: spec.title }) }, onclick: () => open() }, t('ui.sheet.edit.button'));
+  const editBtn = h('button.btn', { type: 'button', data: { edit: spec.id }, aria: { label: t('ui.sheet.edit.aria', { card: spec.title }) }, onclick: async () => { if (await leaveEditor(ctx, editBtn)) open(); } }, t('ui.sheet.edit.button'));
   actions.append(editBtn);
   section.insertBefore(actions, viewBody);
   let form = null;
@@ -161,6 +177,7 @@ export function attachEditor(section, viewBody, spec, ctx) {
   function close(focus = true) {
     if (form) form.remove();
     form = null;
+    if (ctx.editor && ctx.editor.close === close) ctx.editor = null;
     viewBody.hidden = false;
     editBtn.hidden = false;
     if (focus) editBtn.focus();
@@ -216,6 +233,12 @@ export function attachEditor(section, viewBody, spec, ctx) {
       }
     }
 
+    function fieldError(f, text) {
+      f.error.textContent = f.error.textContent ? `${f.error.textContent} ${text}` : text;
+      f.error.hidden = false;
+      for (const el of f.ctl.inputs) el.setAttribute('aria-invalid', 'true');
+    }
+
     /** Los errores del servidor, junto a su campo; lo que no es de ningún campo, en el aviso de la ficha. */
     function showError(e) {
       const all = units.flatMap((u) => u.fields);
@@ -225,9 +248,7 @@ export function attachEditor(section, viewBody, spec, ctx) {
       const put = (path, text) => {
         const f = path && (all.find((x) => x.path === path) || all.find((x) => path.startsWith(`${x.path}.`)) || all.find((x) => x.path.startsWith(`${path}.`)));
         if (!f) return false;
-        f.error.textContent = f.error.textContent ? `${f.error.textContent} ${text}` : text;
-        f.error.hidden = false;
-        for (const el of f.ctl.inputs) el.setAttribute('aria-invalid', 'true');
+        fieldError(f, text);
         first = first || f;
         return true;
       };
@@ -245,13 +266,21 @@ export function attachEditor(section, viewBody, spec, ctx) {
       clearErrors();
       const set = {};
       const unset = [];
+      const stuck = []; // vaciados que la hoja propia no tiene: no hay nada que quitar
       for (const u of units) {
         if (u.reverted) { unset.push(u.unit); continue; }
         for (const f of u.fields) {
           const v = f.ctl.get();
           if (same(v, f.initial)) continue;
-          if (f.optional && v === '') unset.push(f.path); else set[f.path] = v;
+          if (!(f.optional && v === '')) set[f.path] = v;
+          else if (isOwn(ctx.view, f.path)) unset.push(f.path);
+          else stuck.push(f);
         }
+      }
+      if (stuck.length) {
+        for (const f of stuck) fieldError(f, t('ui.sheet.edit.cannotEmpty'));
+        focusField(stuck[0]);
+        return;
       }
       if (!Object.keys(set).length && !unset.length) {
         replace(alert, h('p.notice', { role: 'status', data: { sheet: 'no-changes' } }, t('ui.sheet.edit.noChanges')));
@@ -264,7 +293,7 @@ export function attachEditor(section, viewBody, spec, ctx) {
       busy(false);
       const yes = await confirmAction({
         title: t('ui.sheet.save.title'), message: t('ui.sheet.save.message', { project: ctx.project }), confirmLabel: t('ui.sheet.save.confirm'),
-        body: planBody(plan, ctx.project), danger: false, wide: true, opener: () => saveBtn,
+        body: planBody(plan, ctx.project, ctx.view), danger: false, wide: true, opener: () => saveBtn,
       });
       if (!yes || !form) return;
       busy(true);
@@ -283,6 +312,10 @@ export function attachEditor(section, viewBody, spec, ctx) {
     viewBody.hidden = true;
     editBtn.hidden = true;
     section.insertBefore(form, viewBody);
+    ctx.editor = {
+      title: spec.title, close, busy: () => saveBtn.disabled,
+      dirty: () => units.some((u) => u.reverted || u.fields.some((f) => !same(f.ctl.get(), f.initial))),
+    };
     const firstInput = form.querySelector('input, textarea');
     if (firstInput) firstInput.focus();
   }
@@ -296,7 +329,7 @@ export function undoControl(ctx) {
   const alert = h('div', { aria: { live: 'assertive' } });
   const btn = h('button.btn', { type: 'button', data: { sheet: 'undo' }, onclick: async () => {
     const yes = await confirmAction({ title: t('ui.sheet.undo.title'), message: t('ui.sheet.undo.message', { date }), confirmLabel: t('ui.sheet.undo.confirm'), opener: () => btn });
-    if (!yes) return;
+    if (!yes || !(await leaveEditor(ctx, btn))) return;
     btn.disabled = true;
     try { await api.undoBrandSheet(ctx.project, ctx.view.fileVersion); } catch (e) {
       btn.disabled = false;

@@ -105,7 +105,8 @@ function registersUnits(view) {
 
 function vetoesUnits(view) {
   const v = view.vetoes || {};
-  const inherited = (i) => ((view.origin || {})[`vetoes.exceptions.${i}`] || {}).origin === 'inherited';
+  // la API da la procedencia por hoja (`….N.term`, `….N.pieces`): se busca por prefijo
+  const inherited = (i) => (originOf(view.origin, `vetoes.exceptions.${i}`) || {}).origin === 'inherited';
   const all = v.exceptions || [];
   return [
     ...(v.groups || []).map((g) => ({ unit: `vetoes.groups.${g.id}`, title: loc(g.label) || g.id,

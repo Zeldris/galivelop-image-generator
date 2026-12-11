@@ -2732,11 +2732,62 @@ class BrandSheetEdit(UiBase):
         self.confirm_open()
         change = self.text("dialog [data-change=closing]")
         self.assertIn("Child closing.", change)
-        self.assertIn("(se quita)", change)
+        self.assertIn("(vuelve al heredado)", change)
         self.click("dialog.confirm .btn-primary")
         self.page.wait(q("[data-sheet=done]") + " && !" + q("[data-card=registers]") + ".textContent.includes('Child closing.')")
         self.assertNotIn("closing", self.own())
         self.assertIn("No photographic rendering", self.text("[data-card=registers]"))  # the parent's closing again
+
+    def test_the_parent_exceptions_are_not_edited_nor_copied_into_the_child(self):
+        self.edit("vetoes")
+        rows = "document.querySelectorAll('[data-exception=row]').length"
+        self.assertEqual(self.js(rows), 0)
+        self.assertIn("Las excepciones heredadas", self.text('[data-unit="vetoes.exceptions"]'))
+        self.click("[data-add=exception]")
+        self.js("""(() => { const [term, pieces] = document.querySelectorAll('[data-exception=row] input');
+            term.value = 'boat'; pieces.value = 'cover'; return true; })()""")
+        self.save()
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]"))
+        self.assertEqual(self.own()["vetoes"]["exceptions"], [{"term": "boat", "pieces": ["cover"]}])
+        self.click("[data-edit=vetoes]")
+        self.assertEqual(self.js(rows), 1)  # only the child's own one
+        self.no_problems()
+
+    def test_an_inherited_value_cannot_be_emptied_and_an_own_one_returns_to_it(self):
+        self.edit("palette")
+        field = "palette.paper.promptName"
+        self.fill(field, "")
+        self.save()
+        self.page.wait("!%s.hidden" % q('[data-error="%s"]' % field))
+        self.assertIn("no se puede vaciar", self.text('[data-error="%s"]' % field))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.sheet.write_text(json.dumps(dict(CHILD_SHEET, vetoes={"fillPhrase": "own phrase"})), encoding="utf-8")
+        self.edit("vetoes")
+        self.fill("vetoes.fillPhrase", "")
+        self.save()
+        self.confirm_open()
+        self.assertIn("(vuelve al heredado)", self.text('dialog [data-change="vetoes.fillPhrase"]'))
+
+    def test_only_one_card_is_edited_and_typed_changes_are_not_lost_silently(self):
+        self.edit("palette")
+        self.fill("palette.paper.$value", "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn:not(.btn-danger)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertFalse(self.js("!!" + q("form[data-editing=registers]")))
+        self.assertEqual(self.js(q('[data-field="palette.paper.$value"] input') + ".value"), "#fafafa")
+        self.click("[data-edit=registers]")
+        self.page.wait(q("dialog.confirm[open]"))
+        self.click("dialog.confirm .btn-danger")
+        self.page.wait(q("form[data-editing=registers]"))
+        self.assertEqual(self.js("document.querySelectorAll('form[data-editing]').length"), 1)
+        self.click("[data-edit=palette]")  # nothing typed in registers: no question
+        self.page.wait(q("form[data-editing=palette]") + " && !" + q("form[data-editing=registers]"))
+        self.assertFalse(self.js("!!" + q("dialog.confirm")))
 
     def test_a_sheet_changed_on_disk_is_not_saved_and_offers_to_reload(self):
         self.edit("registers")
