@@ -138,6 +138,7 @@ export const paths = {
   check: (p) => `/api/projects/${enc(p)}/check`,
   brand: (p) => `/api/projects/${enc(p)}/brand`,
   brandSheet: (p) => `/api/projects/${enc(p)}/brand/sheet`,
+  brandSheetUndo: (p) => `/api/projects/${enc(p)}/brand/sheet/undo`,
   brandPrompt: (p) => `/api/projects/${enc(p)}/brand/prompt`,
   brandLint: (p) => `/api/projects/${enc(p)}/brand/lint`,
   brandMatte: (p) => `/api/projects/${enc(p)}/brand/matte`,
@@ -206,6 +207,10 @@ export const api = {
   newOrder: (p, body) => post(paths.newOrder(p), body),
   brandList: (p) => get(paths.brand(p)),
   brandSheet: (p) => get(paths.brandSheet(p)),
+  /** Edita la hoja propia: {base (el `fileVersion` leído), set: {ruta: valor}, unset: [ruta], dryRun?}; 409 `brandsheet.changed` si cambió en disco. */
+  editBrandSheet: (p, body) => post(paths.brandSheet(p), body),
+  /** Deshace el último guardado de la hoja; `base` es el `fileVersion` leído. */
+  undoBrandSheet: (p, base) => post(paths.brandSheetUndo(p), base ? { base } : {}),
   brandPrompt: (p, body) => post(paths.brandPrompt(p), body),
   brandLint: (p, body) => post(paths.brandLint(p), body),
   brandMatte: (p, body) => post(paths.brandMatte(p), body),

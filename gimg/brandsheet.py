@@ -687,12 +687,15 @@ def status(project_name: str, lang=None) -> dict:
 
 
 def sheet_view(project_name: str) -> dict:
-    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children` and `undo`."""
+    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children`, `undo` and `inheritable`
+    (the `origin` paths of the parent's resolved sheet: where «back to inherited» has something to go back to)."""
     from . import sheetedit  # lazy: sheetedit imports this module
     # one read: the content shown and its `fileVersion` come from the same bytes of the own file
     version, own = sheetedit.own_sheet(project_name)
+    parent = own.get("extends")
     return {**_view(project_name, overrides={project_name: own}), "fileVersion": version,
-            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name)}
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name),
+            "inheritable": sorted(resolve(parent)["origin"]) if parent else []}
 
 
 def _view(project_name: str, overrides: dict | None = None) -> dict:
