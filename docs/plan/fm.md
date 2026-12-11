@@ -173,6 +173,8 @@ Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0
    en la release (Petición P-5p8wmc: `gvsd show P-5p8wmc` trae el esquema y el manifiesto propuesto; se entrega con
    `gvsd deliver P-5p8wmc --version <tag>`); «Pasa si»: una pieza del Portal entregada en su
    carpeta sin tocar archivos a mano (manual, persona).
+   **Pendiente, persona (2026-12-11):** probar en el navegador real del Deck la subpestaña de recursos y la edición de
+   la hoja de marca (no se da por probado con tests).
 
 ### Barrido B de `gimg/brandsheet.py` en 0.8.0 (retro 2026-11-18, P2, aprobada)
 

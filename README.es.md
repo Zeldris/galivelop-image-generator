@@ -24,7 +24,7 @@ color liso) sigue siendo el de por defecto hasta que `instalar.sh` elige el real
 | F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina, `instalar.sh`, catálogo de modelos, composición, medida de marca y `gimg doctor` (0.3.0) |
 | F3 API y arranque | API HTTP local (`gimg serve`), arranque bajo demanda y `gimg ui` (0.3.0) |
 | F4 Interfaz | Tres pantallas en el navegador, es/en, con plantillas elegibles y editor de elementos (0.4.0) |
-| FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0) pieza de marca (0.8.0), nota y descarte (0.9.0) y taller, recursos y entrega (0.10.0) hechas; la bandeja del agente, en 0.11.0 |
+| FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0), pieza de marca (0.8.0), nota y descarte (0.9.0) y taller, recursos y entrega (0.10.0) hechas; la bandeja del agente, en 0.11.0 |
 | F5 Piloto WMF | Configuración de ejemplo, guía de integración y medidas |
 | F6 Director local | Opcional: un LLM local (Ollama) redacta prompts y ayuda a elegir |
 | F7 Compatibilidad | Última fase: cualquier equipo, no solo Vulkan (CPU, CUDA, ROCm, Metal), otros Linux, Windows y quizá macOS |
