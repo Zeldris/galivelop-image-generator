@@ -215,3 +215,8 @@ las crea una vez; desde entonces son del proyecto.
 - **Medida de referencia, 2026-11-22 (`/gw-update` a 0.8.2, `gw-0.8.2`):** 36 llamadas, 4,0 M, contexto medio 110k,
   suelo 91k, techo 127k. `measure.py` sin `--session` ya mide la sesión en curso (0.8.2). Fase 1 en la sesión por
   diff trivial; `review-scope.py` necesita `--workflow ../zeldris/galivelop-workflow` en la nube (retro 2026-11-22, P1).
+
+- Cerrar una versión (aprobado el 2026-12-11; el cierre de 0.10.0 releyó `releases.py`, README, CHANGELOG y
+  `release.yml` 4-6 veces, ~30-40k): `python3 releases.py bump X.Y.Z`; `galivelop-product.json` y `docs/icono.svg` en
+  la raíz; `release.yml` adjunta el archivo fuente, el manifiesto y `SHA256SUMS`; después, etiqueta `vX.Y.Z` y
+  `gvsd deliver <id> --version vX.Y.Z`. No se redescubre.
