@@ -11,7 +11,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import brandsheet, fsutil, paths, projects, schema
+from . import brandsheet, fsutil, i18n, paths, projects, schema
 from .errors import GimgError
 
 LOCKED = ("name", "schemaVersion", "extends", "$schema")
@@ -134,6 +134,11 @@ def _set(sheet, hops, value, path):
         found, item = _child(node, hop, path)
         if hop[0] == "group":
             if last:
+                if isinstance(value, dict):
+                    if "id" not in value:
+                        value = {"id": hop[1], **value}
+                    elif value["id"] != hop[1]:
+                        raise GimgError("brandsheet.bad_path", path=path)
                 if found:
                     node[node.index(item)] = value
                 else:
@@ -181,8 +186,9 @@ def _deref(sch, root):
     return sch
 
 
-def _fill(node, sch, root, parent, path, rows):
-    """Fill, from the resolved sheet of the parent, the required fields an object created in the own sheet lacks."""
+def _fill(node, sch, root, parent, path, rows, skip=frozenset(), own=None):
+    """Fill, from the resolved sheet of the parent, the required fields an object created in the own sheet lacks.
+    Never a path in `skip` (unset by this very edit); a node that is not an object is left to the schema."""
     sch = _deref(sch, root)
     if not isinstance(sch, dict):
         return
@@ -190,26 +196,48 @@ def _fill(node, sch, root, parent, path, rows):
         items = sch.get("items")
         if path == "vetoes.groups" and items is not None and isinstance(parent, list):
             for item in node:
+                if not isinstance(item, dict):
+                    continue
                 twin = next((g for g in parent if isinstance(g, dict) and g.get("id") == item.get("id")), None)
-                _fill(item, items, root, twin, "%s.%s" % (path, item.get("id")), rows)
+                _fill(item, items, root, twin, "%s.%s" % (path, item.get("id")), rows, skip, own)
         return
     if not isinstance(node, dict):
         return
     if not isinstance(parent, dict):
         parent = {}
     for field in sch.get("required", []):
-        if field not in node and field in parent:
+        full = "%s.%s" % (path, field) if path else field
+        if field not in node and field in parent and full not in skip:
             node[field] = copy.deepcopy(parent[field])
-            rows.append({"path": "%s.%s" % (path, field) if path else field, "before": None, "after": node[field]})
+            try:
+                before = _peek(own, _hops(full), full) if own is not None else None
+            except GimgError:
+                before = None
+            rows.append({"path": full, "before": before, "after": node[field]})
     props = sch.get("properties", {})
     extra = sch.get("additionalProperties")
     for key in list(node):
         sub = props.get(key, extra if isinstance(extra, dict) else None)
         if sub is not None:
-            _fill(node[key], sub, root, parent.get(key), "%s.%s" % (path, key) if path else key, rows)
+            _fill(node[key], sub, root, parent.get(key), "%s.%s" % (path, key) if path else key, rows, skip, own)
 
 
 # --- the edit ---------------------------------------------------------------------------------------------------
+
+def _duplicate_groups(sheet) -> list:
+    groups = (sheet.get("vetoes") or {}).get("groups") if isinstance(sheet.get("vetoes"), dict) else None
+    if not isinstance(groups, list):
+        return []
+    seen, errors = set(), []
+    for item in groups:
+        gid = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(gid, str):
+            continue
+        if gid in seen:
+            errors.append(schema.ValidationError("/vetoes/groups", "duplicate_id", {"id": gid}))
+        seen.add(gid)
+    return errors
+
 
 def _check_base(project: str, base) -> str:
     current = file_version(project)
@@ -233,8 +261,10 @@ def _plan_markdown(project: str, overrides: dict):
             continue
         path = paths.inside(proj["root"], rel)
         old = (_read(path) or b"").decode("utf-8")
-        # the block keeps its language: en if the current block is the en one (the doctor accepts both), else es
-        lang = "en" if brandsheet.extract_block(old, path) == brandsheet.markdown(name, "en") else "es"
+        # the block keeps its language, read from its own heading (the doctor accepts both): en, else es
+        block = brandsheet.extract_block(old, path) or ""
+        head_en, head_es = ("### " + i18n.t("brandsheet.md.title", code) for code in ("en", "es"))
+        lang = "en" if head_en in block and head_es not in block else "es"
         text = brandsheet.replace_block(old, brandsheet.markdown(name, lang, overrides=overrides), path)
         writes.append((path, text.encode("utf-8")))
         files.append({"project": name, "path": rel, "kind": "markdown"})
@@ -290,8 +320,9 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
             changes.append({"path": path, "before": _peek(own, hops, path), "after": value})
         if new.get("extends"):
             root = schema.load_schema("brand-sheet")
-            _fill(new, root, root, brandsheet.resolve(new["extends"]), "", changes)
+            _fill(new, root, root, brandsheet.resolve(new["extends"]), "", changes, frozenset(unset), own)
         errors = schema.validate(new, schema.load_schema("brand-sheet"))
+        errors += _duplicate_groups(new)
         if errors:
             raise GimgError("brandsheet.invalid", errors=errors, path=str(sheet_path))
         overrides = {project: new}
