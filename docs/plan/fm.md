@@ -160,7 +160,7 @@ Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0
    las recomendaciones). Tres PR a `v/0.10.0`:
    - **6a. Escribir la hoja (backend):** `set` / `unset` por ruta sobre el `marca.json` propio, con versión de partida
      del archivo (409 `brandsheet.changed`), validación (422 `brandsheet.invalid`), copia en `brand-history/` (10) y
-     deshacer, cerrojo, todo o nada; clave `brand.markdown` y regenerar el bloque de `hoja.md` del proyecto y de sus
+     deshacer, cerrojo, todo o nada; con `brand.sheetMarkdown`, regenerar el bloque de `hoja.md` del proyecto y de sus
      hijos; `children` en la vista de la hoja. CLI `gimg brand edit <p> --set ruta=json --unset ruta` y
      `gimg brand undo <p>`; API; `docs/api.md`.
    - **6b. Recursos (backend):** la lista calculada (entregado, aprobado, taller, referencias, archivo, elegido sin

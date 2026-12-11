@@ -365,10 +365,10 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - **Fuera** (Q-53): `name`, `schemaVersion` y `extends` no se editan; «Pedir hoja inicial a la bandeja» va con la
     bandeja (0.11.0).
   - **Guardar** abre una confirmación con los campos cambiados (antes → después), los archivos que se escriben
-    (`marca.json` y, si el proyecto declara `brand.markdown`, el bloque generado de su `hoja.md`) y, si el proyecto es
+    (`marca.json` y, si el proyecto declara `brand.sheetMarkdown`, el bloque generado de su `hoja.md`) y, si el proyecto es
     padre, **los proyectos que heredan** (directos e indirectos) y que sus notas quedan desactualizadas (Q-52). Nada se
     recalcula solo: cada proyecto enseña después el aviso «La marca ha cambiado, ¿recalcular las notas?» (paso 4).
-    El bloque generado de la `hoja.md` de cada hijo con `brand.markdown` se regenera también (es de gimg, no de la
+    El bloque generado de la `hoja.md` de cada hijo con `brand.sheetMarkdown` se regenera también (es de gimg, no de la
     persona; la confirmación los lista).
   - **«Deshacer el último guardado»** en la ficha *Ficha*, con su fecha: vuelve a la copia anterior (Q-51).
 - **Reglas del guardado** (Q-50, Q-51):
@@ -379,8 +379,9 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
     últimas); deshacer restaura la más reciente y la quita (se puede deshacer varias veces).
   - `marca.json` lo escribe gimg con su formato (JSON con sangría de 2, el orden de claves que tenía): un formato
     hecho a mano se pierde la primera vez.
-  - **`brand.markdown`** (clave nueva de la configuración, ruta de `hoja.md` dentro de la raíz): sin ella no se
-    regenera nada y la confirmación lo dice, con la orden `gimg brand md --write`.
+  - **`brand.sheetMarkdown`** (la clave que ya usa `gimg doctor`, ruta de `hoja.md` dentro de la raíz; el bloque
+    conserva su idioma, `es` o `en`): sin ella no se regenera nada y la confirmación lo dice, con la orden
+    `gimg brand md --write`.
   - Escritura con el cerrojo de la hoja del proyecto; todo o nada (si un `hoja.md` no se puede escribir, no se guarda
     `marca.json`).
 - **Estados:** *sin hoja* (no hay «Editar»); *hoja con errores* (se edita igual y el guardado se niega mientras

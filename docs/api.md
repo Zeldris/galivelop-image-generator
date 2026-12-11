@@ -707,10 +707,10 @@ Se aplican primero todos los `unset` y luego los `set`; un `unset` de lo que la 
 Cuando la edición crea un objeto propio en un hijo (un papel de la paleta, un registro, un tipo de pieza, un grupo de vetos, un `label`, `promptWords`), los campos que el esquema exige y faltan
 se rellenan con lo que el proyecto hereda en esa misma ruta (solo esos); salen en `changes`.
 Antes de escribir se valida el esquema de la hoja nueva y su resolución (422 con sus códigos), y se calcula el bloque generado de la `hoja.md` del proyecto y de cada hijo (directo o indirecto) que declare
-`brand.markdown`; si algo falla, no se escribe nada. Todo con el cerrojo de la hoja del proyecto: si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
+`brand.sheetMarkdown`; si algo falla, no se escribe nada. Todo con el cerrojo de la hoja del proyecto: si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
 Se guarda una copia del `marca.json` anterior en los datos de gimg (`brand-history/`, las 10 últimas) y la escritura es todo o nada. `marca.json` se reescribe con sangría de 2 y el orden de claves que tenía: un formato hecho a mano se pierde.
 Devuelve `{"project", "fileVersion" (el nuevo), "version" (la resuelta nueva), "changes": [{"path", "before", "after"}] (valores de la hoja propia, `null` si no existían), "files": [{"project", "path", "kind": "sheet|markdown"}],
-"children": [{"name", "direct", "markdown"}], "noMarkdown": [proyectos sin `brand.markdown`], "dryRun"}`; con `dryRun: true` no se escribe nada y `fileVersion` es el actual.
+"children": [{"name", "direct", "markdown"}], "noMarkdown": [proyectos sin `brand.sheetMarkdown`], "dryRun"}`; con `dryRun: true` no se escribe nada y `fileVersion` es el actual.
 Errores: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed` (409), `brandsheet.invalid` y los de resolución (422), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
 
 ```sh
@@ -720,7 +720,7 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: applic
 
 ### POST /api/projects/{p}/brand/sheet/undo
 
-Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a ser `marca.json` (tal cual) y se regenera la `hoja.md` del proyecto y de sus hijos con `brand.markdown`; la copia se quita (se puede deshacer varias veces).
+Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a ser `marca.json` (tal cual) y se regenera la `hoja.md` del proyecto y de sus hijos con `brand.sheetMarkdown`; la copia se quita (se puede deshacer varias veces).
 Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
 Errores: `brandsheet.history_empty`, `brandsheet.changed` (409), los de resolución (422), `api.bad_param`, `project.unknown`.
 

@@ -1332,7 +1332,7 @@
   "cli.out.edit_change": "{path}: {before} -> {after}",
   "cli.out.edit_file": "written: {project}/{path}",
   "cli.out.edit_dry_file": "would write: {project}/{path}",
-  "cli.out.edit_no_markdown": "{project} has no brand.markdown: its hoja.md is not regenerated (gimg brand md --write)",
+  "cli.out.edit_no_markdown": "{project} has no brand.sheetMarkdown: its hoja.md is not regenerated (gimg brand md --write)",
   "cli.out.undo_done": "restored the copy of {restored} ({remaining} left)",
   "error.brandsheet.markdown_marker_in_data": "the value of {field} contains a gimg brand md marker; the block cannot be generated",
   "error.queue.batch_not_found": "there is no batch {id} in the queue",

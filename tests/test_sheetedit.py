@@ -21,7 +21,7 @@ class EditEnv(Env):
     def markdown(self, root, name="hoja.md", text="# Notes\n\nbefore\n"):
         cfg_path = root / "galivelop-images.json"
         cfg = json.loads(cfg_path.read_text())
-        cfg["brand"]["markdown"] = name
+        cfg["brand"]["sheetMarkdown"] = name
         cfg_path.write_text(json.dumps(cfg))
         (root / name).write_text(text)
         return root / name
@@ -181,6 +181,14 @@ class EditTests(EditEnv):
         self.assertEqual(B.extract_block(text), B.markdown("dev"))
         E.undo("portal")
         self.assertIn("Palette strictly limited", md_d.read_text())
+
+    def test_markdown_block_keeps_its_language(self):
+        md_p = self.markdown(self.portal, text="# Portal\n\n" + B.markdown("portal", "en"))
+        md_d = self.markdown(self.dev, text="# Dev\n\n" + B.markdown("dev", "es"))
+        E.edit("portal", None, set={"paletteSentence": "Only {ink} and {paper}"})
+        self.assertEqual(B.extract_block(md_p.read_text()), B.markdown("portal", "en"))
+        self.assertEqual(B.extract_block(md_d.read_text()), B.markdown("dev", "es"))
+        self.assertNotEqual(B.markdown("portal", "en"), B.markdown("portal", "es"))
 
     def test_broken_markers_in_a_child_abort_everything(self):
         md_p = self.markdown(self.portal)

@@ -29,9 +29,8 @@ def _sheet_path(proj: dict) -> tuple:
 
 
 def _markdown_rel(proj: dict):
-    """`hoja.md` of a project: `brand.markdown`, or the older `brand.sheetMarkdown` (same meaning)."""
-    brand = proj["config"].get("brand", {})
-    return brand.get("markdown") or brand.get("sheetMarkdown")
+    """`hoja.md` of a project (`brand.sheetMarkdown`), or None."""
+    return proj["config"].get("brand", {}).get("sheetMarkdown")
 
 
 def _read(path: Path):
@@ -233,9 +232,10 @@ def _plan_markdown(project: str, overrides: dict):
             none.append(name)
             continue
         path = paths.inside(proj["root"], rel)
-        old = _read(path)
-        text = brandsheet.replace_block((old or b"").decode("utf-8"),
-                                        brandsheet.markdown(name, "es", overrides=overrides), path)
+        old = (_read(path) or b"").decode("utf-8")
+        # the block keeps its language: en if the current block is the en one (the doctor accepts both), else es
+        lang = "en" if brandsheet.extract_block(old, path) == brandsheet.markdown(name, "en") else "es"
+        text = brandsheet.replace_block(old, brandsheet.markdown(name, lang, overrides=overrides), path)
         writes.append((path, text.encode("utf-8")))
         files.append({"project": name, "path": rel, "kind": "markdown"})
     return writes, files, kids, none

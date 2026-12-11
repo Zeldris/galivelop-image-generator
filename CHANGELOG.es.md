@@ -14,8 +14,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Edición de la hoja de marca: `gimg brand edit <proyecto> --set RUTA=JSON --unset RUTA [--base] [--dry-run]`,
   `gimg brand undo`, y `POST …/brand/sheet` y `…/brand/sheet/undo`. Ediciones por ruta con puntos de la `marca.json`
   propia con comprobación de la versión del archivo, unidades heredadas rellenadas en un hijo, historial de 10 copias,
-  escritura todo o nada y el bloque regenerado de la `hoja.md` del proyecto y de sus hijos (clave nueva de la
-  configuración `brand.markdown`). `GET …/brand/sheet` añade `fileVersion`, `children` y `undo`.
+  escritura todo o nada y el bloque regenerado de la `hoja.md` del proyecto y de sus hijos (`brand.sheetMarkdown`, en el
+  idioma que ya tenía). `GET …/brand/sheet` añade `fileVersion`, `children` y `undo`.
 
 - Interfaz web, taller enlazado: el pedido de una pieza de marca muestra una tira con sus pasos (Generar, Elegir, los
   pasos de taller de la pieza, Entregar) y un botón «Siguiente: …»; el taller se abre enlazado a esa pieza, muestra
