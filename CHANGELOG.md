@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `gimg/check/`: image check primitives (free zone, object box, horizon, safe crop, colour share) for the brand-rule bench (FC.1).
+
 ## [0.10.0] - 2026-12-11
 
 ### Added
