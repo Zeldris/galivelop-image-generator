@@ -716,7 +716,7 @@ class F4dUi(unittest.TestCase):
     def test_the_brand_tab_has_subtabs_and_the_sheet_calls(self):
         tab = self.comp("brand-tab.js")
         for needle in ("role: 'tablist'", "role: 'tab'", "'ArrowRight'", "'ArrowLeft'", "SUBTABS = ['hoja', 'probar', 'check', 'troubleshooting', 'taller', 'recursos']",
-                       "sheetView(host, project, cfg, info, changed)", "brandPrompt(host, project, now.pieceTypes"):
+                       "sheetView(host, project, cfg, info, ", "brandPrompt(host, project, now.pieceTypes"):
             self.assertIn(needle, tab)
         api = read(UI / "js" / "api.js")
         for needle in ("get(`${paths.brandSheet(p)}", "post(paths.brandPrompt(p), body)", "post(paths.brandLint(p), body)"):

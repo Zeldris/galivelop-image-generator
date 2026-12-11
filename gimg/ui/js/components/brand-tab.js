@@ -7,7 +7,7 @@
    - Troubleshooting: el registro de fallos del proyecto (troubleshoot.js), con enlaces a los intentos y filtro por pieza.
    - Taller: el sistema de logo de siempre (brand-workshop.js).
    Las subpestañas son un `role="tablist"` con ←/→; cada panel se construye al abrirlo y se conserva («Probar» se
-   rehace tras guardar o deshacer en Hoja). La subpestaña
+   rehace tras guardar o deshacer en Hoja, y «Recursos» vuelve a pedir su lista). La subpestaña
    activa vive en la consulta del hash (se cambia sin repintar la pantalla). Por defecto, Taller con `?src=` (el enlace
    de un intento), si no Hoja si el proyecto tiene hoja y, si no, Comprobación. */
 
@@ -40,6 +40,8 @@ export async function brandTab(panel, project, cfg, info = {}, query = {}) {
   const first = SUBTABS.includes(query.s) ? query.s : (query.src ? 'taller' : sheet.present ? 'hoja' : 'check'); // `?src=` es del taller
   const bodies = {};
   let stale = false; // guardar o deshacer en Hoja deja viejo lo que «Probar» saca de `info`: se vuelve a pedir
+  let unsaved = () => null; // la ficha de Hoja con algo sin guardar (sheet-view.js)
+  let reloadResources = () => {}; // «Recursos» se vuelve a pedir sin rehacer su panel (conserva filtro y ruta escrita)
   const changed = () => {
     stale = true;
     built.delete('probar');
@@ -47,7 +49,7 @@ export async function brandTab(panel, project, cfg, info = {}, query = {}) {
     if (!bodies.probar.hidden) select('probar');
   };
   const builders = {
-    hoja: (host) => (sheet.present ? sheetView(host, project, cfg, info, changed) : noSheet(host, project, cfg)),
+    hoja: (host) => (sheet.present ? sheetView(host, project, cfg, info, () => { changed(); reloadResources(); }, (f) => { unsaved = f; }) : noSheet(host, project, cfg)),
     probar: async (host) => {
       const now = stale ? await api.project(project) : info;
       const state = now.sheet || sheet;
@@ -58,7 +60,11 @@ export async function brandTab(panel, project, cfg, info = {}, query = {}) {
     troubleshooting: async (host) => { const tbl = troubleshootTable(project); host.append(tbl.node); await tbl.load(); },
     taller: (host) => host.append(brandWorkshop(project, cfg, info.pieceTypes || [])),
     // Recursos (0.10.0 §2.11, resources.js): cambiar las referencias es editar la hoja, así que «Hoja» se rehace
-    recursos: (host) => resourcesPanel(host, project, cfg, info, () => { built.delete('hoja'); replace(bodies.hoja); changed(); }),
+    recursos: (host) => resourcesPanel(host, project, cfg, info, {
+      onChanged: () => { unsaved = () => null; built.delete('hoja'); replace(bodies.hoja); changed(); },
+      unsaved: () => unsaved(),
+      expose: (f) => { reloadResources = f; },
+    }),
   };
   const built = new Set();
   const tabs = SUBTABS.map((s) => h('button', {

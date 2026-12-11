@@ -163,3 +163,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6c-2, leve de la revisión: `sheet-view.js:190`: un hijo con la hoja rota dice que no hereda de nadie.
 - 0.10.0 paso 6c-2, leve de la revisión: `brandsheet.py:707`: `?edit=1` da 200 con un padre inexistente y todo guardado falla.
 - 0.10.0 paso 6c-2, leve de la revisión: «Taller» usa los `pieceTypes` viejos tras guardar en Hoja.
+- 0.10.0 paso 6c-3, leve de la revisión: doble Intro en una acción de referencias apila dos confirmaciones.
+- 0.10.0 paso 6c-3, leve de la revisión: tras «Entregar» o cancelar «Volver a heredadas» el foco no vuelve a la tarjeta o botón.
+- 0.10.0 paso 6c-3, leve de la revisión: un `brandsheet.changed` desde «Añadir por ruta» sale como error del campo sin «Recargar».
+- 0.10.0 paso 6c-3, leve de la revisión: la rejilla de recursos no se recorre con flechas (§2.11; mando al final de la hoja de ruta).
+- 0.10.0 paso 6c-3, leve de la revisión: `referencias`, sin prueba de navegador el estado sin hoja ni «Usar como capa».

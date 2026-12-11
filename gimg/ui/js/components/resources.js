@@ -19,6 +19,7 @@ import { copyButton } from './copy-button.js';
 import { toastOk, toastError } from './toast.js';
 import { planBody } from './sheet-edit.js';
 import { askTemplate } from './layout-editor.js';
+import { withForce } from './delivery.js';
 
 const FIELD = 'acceptance.references';
 const MATCH = {
@@ -48,7 +49,7 @@ function imageOf(project, r) {
   return null;
 }
 
-export async function resourcesPanel(host, project, cfg, info = {}, onChanged = () => {}) {
+export async function resourcesPanel(host, project, cfg, info = {}, { onChanged = () => {}, unsaved = () => null, expose = () => {} } = {}) {
   const state = { filter: 'all', data: null };
   const hasParent = ((info.sheet || {}).extends || []).length > 0;
   const title = h('h2', { id: 'resources-h', tabindex: '-1' }, t('ui.resources.title'));
@@ -110,10 +111,12 @@ export async function resourcesPanel(host, project, cfg, info = {}, onChanged = 
     try { plan = await api.changeReference(project, { ...body_, dryRun: true }); } catch (e) { onError(e); return false; }
     const lost = data.resources.filter((r) => r.reference === 'inherited').length;
     const leaves = action !== 'inherit' && !data.references.own && lost > 0;
+    const card = unsaved(); // guardar la referencia repinta la Hoja
     const yes = await confirmAction({
       title: t(`ui.resources.confirm.${action}.title`), message: t(`ui.resources.confirm.${action}.message`, { path, project }),
       confirmLabel: t(`ui.resources.confirm.${action}.yes`), danger: action === 'remove', opener: () => refocus(focusKey),
       body: h('div.stack', {},
+        card ? h('p.notice.notice-warn', { data: { resources: 'unsaved' } }, t('ui.resources.unsaved', { card })) : null,
         leaves ? h('p.notice.notice-warn', { data: { resources: 'leaves' } }, t('ui.resources.leaves', { count: lost, project: data.references.project })) : null,
         planBody(plan, project, { inheritable: action === 'inherit' ? [FIELD] : [] })),
     });
@@ -141,9 +144,12 @@ export async function resourcesPanel(host, project, cfg, info = {}, onChanged = 
 
   /** «Entrégalo primero»: elegir el elegido vuelve a entregarlo; ya dentro del proyecto, se puede usar. */
   async function deliver(r) {
+    const back = () => refocus(resourceKey(r));
     const { profile, key, attempt } = r.order;
     replace(notice);
-    try { await api.choose(project, profile, key, attempt); } catch (e) { fail(e); refocus(resourceKey(r)); return; }
+    try {
+      if (!await withForce((force) => api.choose(project, profile, key, attempt, force), back)) return;
+    } catch (e) { fail(e); back(); return; }
     toastOk(t('ui.resources.delivered', { key }));
     await load(resourceKey(r));
   }
@@ -194,5 +200,6 @@ export async function resourcesPanel(host, project, cfg, info = {}, onChanged = 
         : h('p.empty', { data: { resources: 'empty' } }, t('ui.resources.empty')));
   }
 
+  expose(() => { replace(notice); return load(); });
   await load();
 }

@@ -2474,7 +2474,7 @@ class DeliveryList(OrderPages):
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 
-    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6")
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7")
     DIALOG = "document.querySelector('dialog.confirm[open]')"
 
     @classmethod
@@ -2590,6 +2590,26 @@ class DeliveryScreen(OrderPages):
         self.press("dialog.confirm[open]", "Guardar copia y seguir")
         self.waits_count("root", 1)
         self.assertEqual(self.data(key)["chosen"], one)
+        self.assertNotEqual(target.read_bytes(), b"mine")
+        self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
+
+    def test_delivering_from_resources_asks_before_replacing_a_foreign_file(self):
+        from gimg import orders
+        key = "portada/e7"
+        self.order(key)
+        one = self.ids(key)[0]
+        target = self.root_file(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"mine")
+        self.addCleanup(target.unlink, missing_ok=True)  # the folder is shared by every order of the class
+        orders._modify(PROJECT, key, PROFILE, lambda o: o.update(chosen=one))  # chosen, never delivered
+        card = '[data-resource="chosen:%s:%s"]' % (PROFILE, key)
+        self.open("/p/%s/marca?s=recursos" % PROJECT, q(card + " [data-act=deliver]"))
+        self.click(card + " [data-act=deliver]")
+        self.page.wait(self.DIALOG)
+        self.assertIn(target.name, self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Guardar copia y seguir")
+        self.page.wait("!" + q(card))
         self.assertNotEqual(target.read_bytes(), b"mine")
         self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
 
@@ -2711,6 +2731,43 @@ class BrandResources(UiBase):
         self.assertNotIn("references", self.own().get("acceptance", {}))
         self.assertTrue(self.js("document.activeElement.id === 'resources-path'"))  # its button is gone: the field
         self.no_problems()
+
+    def edit_closing(self, text):
+        """From «Recursos» (already built), opens the registers card of «Hoja» and types a closing."""
+        self.click("#sub-hoja")
+        self.page.wait(q("[data-edit=registers]"))
+        self.click("[data-edit=registers]")
+        self.page.wait(q("form[data-editing=registers]"))
+        self.js("%s.value = %s; true" % (q('[data-field="closing"] textarea'), json.dumps(text)))
+
+    def test_saving_in_the_sheet_leaves_the_references_usable(self):
+        self.open_resources(self.INHERITED)
+        self.add("marca/nope.png")  # what is typed by path survives the refresh
+        self.page.wait("!" + q("#resources-path-error") + ".hidden")
+        self.edit_closing("Edited in the browser.")
+        self.click("[data-sheet=save]")
+        self.confirm_open()
+        self.click("dialog.confirm .btn-primary")
+        self.page.wait(q("[data-sheet=done]"))
+        self.click("#sub-recursos")
+        self.page.wait(q(self.INHERITED))
+        self.assertEqual(self.js("document.getElementById('resources-path').value"), "marca/nope.png")
+        self.add("marca/ref.png")
+        self.page.wait(q("dialog.confirm[open]") + " || " + q("[data-resources=changed]"))
+        self.assertFalse(self.js("!!" + q("[data-resources=changed]")))
+
+    def test_a_reference_change_asks_before_losing_what_is_typed_in_the_sheet(self):
+        self.open_resources(self.INHERITED)
+        self.edit_closing("Not saved yet.")
+        self.click("#sub-recursos")
+        self.add("marca/ref.png")
+        self.confirm_open()
+        self.assertTrue(self.js("!!" + q("dialog [data-resources=unsaved]")))
+        self.click("dialog.confirm .btn:not(.btn-primary)")
+        self.page.wait("!" + q("dialog.confirm"))
+        self.assertEqual(self.own(), CHILD_SHEET)
+        self.click("#sub-hoja")
+        self.assertEqual(self.js(q('[data-field="closing"] textarea') + ".value"), "Not saved yet.")
 
     def test_a_path_that_is_not_there_or_leaves_the_root_says_why_next_to_the_field(self):
         self.open_resources(self.INHERITED)

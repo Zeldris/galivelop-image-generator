@@ -1687,6 +1687,7 @@
   "ui.resources.add.label": "Add by path",
   "ui.resources.add.hint": "Path of a PNG, JPEG or WebP inside the project root.",
   "ui.resources.add.empty": "Type the path of the file.",
+  "ui.resources.unsaved": "What you typed and did not save in the “{card}” card of Sheet is lost if you go on.",
   "ui.resources.use": "Use as reference",
   "ui.resources.remove": "Remove from references",
   "ui.resources.layer": "Use as layer",

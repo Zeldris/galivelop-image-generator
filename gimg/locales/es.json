@@ -1687,6 +1687,7 @@
   "ui.resources.add.label": "Añadir por ruta",
   "ui.resources.add.hint": "Ruta de un PNG, JPEG o WebP de dentro de la raíz del proyecto.",
   "ui.resources.add.empty": "Escribe la ruta del archivo.",
+  "ui.resources.unsaved": "Lo escrito sin guardar en la ficha «{card}» de Hoja se pierde si sigues.",
   "ui.resources.use": "Usar como referencia",
   "ui.resources.remove": "Quitar de referencias",
   "ui.resources.layer": "Usar como capa",
