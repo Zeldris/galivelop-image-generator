@@ -745,7 +745,7 @@ La imagen (`.png .jpg .jpeg .webp .svg`; el SVG con `Content-Security-Policy: sa
 
 Cambia la lista de referencias de la hoja; escribe con el mismo guardado que `POST …/brand/sheet` y devuelve su respuesta. Cuerpo: `{"action": "add"|"remove"|"inherit", "path"?: "<ruta>", "base"?: "<sha256>", "dryRun"?: false}`. `add` exige un archivo PNG, JPEG o WebP dentro de la raíz; en un hijo con la lista heredada, `add` deja la lista propia solo con la nueva y `remove` de una heredada la deja vacía (Q-47: las listas sustituyen al heredar); `inherit` borra la lista propia.
 
-Errores: `resources.not_found` (404), `resources.outside`, `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
+Errores: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
 
 CLI: `gimg brand resources <proyecto> [--json]` y `gimg brand ref add|remove|inherit <proyecto> [ruta] [--base HEX] [--dry-run] [--json]`.
 

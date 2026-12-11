@@ -562,6 +562,8 @@ def _brand_resources(args, out: _Out) -> int:
 
 
 def _brand_ref(args, out: _Out) -> int:
+    if args.action == "inherit" and args.path:
+        raise GimgError("cli.ref_inherit_path")
     res = resources.change_reference(args.project, args.action, args.path, args.base, args.dry_run, out.lang)
     if out.as_json:
         out.data(res)
@@ -572,6 +574,8 @@ def _brand_ref(args, out: _Out) -> int:
     for entry in res["files"]:
         out.line("cli.out.edit_dry_file" if res["dryRun"] else "cli.out.edit_file", project=entry["project"],
                  path=entry["path"])
+    for name in res["noMarkdown"]:
+        out.line("cli.out.edit_no_markdown", project=name)
     return 0
 
 
