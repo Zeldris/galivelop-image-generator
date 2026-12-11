@@ -9,7 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
 ### Added
+
+- `galivelop-product.json` (marketplace manifest, with `docs/icono.svg`) in the root, and the release workflow now
+  attaches the source archive, the manifest and `SHA256SUMS` to each release.
 
 - Project resources: `gimg brand resources <project> [--json]`, `gimg brand ref add|remove|inherit <project> [path]
   [--base] [--dry-run]`, `GET …/brand/resources`, `GET …/brand/resources/image?path=&from=` and

@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.9.1**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.10.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -23,7 +23,7 @@ flat-colour images) stays the default until `instalar.sh` selects the real one.
 | F2 Real engine | `sd-cli` wrapper driven by the machine profile, `instalar.sh`, model catalog, composition, brand measurement and `gimg doctor` (0.3.0) |
 | F3 API and startup | Local HTTP API (`gimg serve`), on-demand startup and `gimg ui` (0.3.0) |
 | F4 UI | Three browser screens, es/en, with selectable templates and an element editor (0.4.0) |
-| FM Brand process | Cropping (0.6.0), brand sheet as data (0.7.0) and brand piece (0.8.0) done; grade and discard, workshop and delivery and the agent tray, in 0.9.0-0.11.0 |
+| FM Brand process | Cropping (0.6.0), brand sheet as data (0.7.0) brand piece (0.8.0), grade and discard (0.9.0) and workshop, resources and delivery (0.10.0) done; the agent tray, in 0.11.0 |
 | F5 WMF pilot | Example config, integration guide and measurements |
 | F6 Local director | Optional: a local LLM (Ollama) drafts prompts and helps choose |
 | F7 Compatibility | Last phase: any machine, not only Vulkan (CPU, CUDA, ROCm, Metal), other Linux distros, Windows and maybe macOS |
