@@ -5,7 +5,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - **Leves de la interfaz del taller enlazado (0.10.0 paso 5, 2026-12-11):** (a) el mock nunca marca «Recortar» ni «Entregar» (usa `chosen.crop` y `deliveredTo`, `api-mock.js`); (b) con el foco en la tira, Alt+← no vuelve atrás (`next-step.js`); (c) la tira no bloquea un paso por herramienta que falta (`marca.md` §2.7; ningún paso de hoy usa una externa); (d) la ayuda del nombre del taller no cuadra con el nombre propuesto desde la clave; (e) en el taller filtrado, «Volver al pedido» va al de la URL aunque se elija otro origen; (f) un recorte a un perfil con composición va a otro pedido y no pregunta si elegirlo.
-- **Tests de navegador intermitentes (2026-12-11):** `BrandDiscards…comes_back` (foco tras `restore`) y `CropScreen.test_crop_moves_the_box…` (tiempo límite); fallan en tanda y pasan solos.
 - **Leves de la revisión del backend del taller enlazado (0.10.0 paso 5, 2026-12-10):** (a) un perfil con `compose` no puede recortar y deja croma/SVG bloqueados tras «recortar» (`next_steps.py`); (b) si `matte` falla a medias queda el `link.json` del intento anterior sobre el emblema nuevo; (c) un guardado parcial forzado deja en el destino lockups y contactos viejos del mismo slug; (d) faltan casos de ruta hostil de `link.profile`/`link.key` (D25); (e) un `background` mal formado da un error que habla de «palette» (`brand.py`).
 - **Renombrar `gimg` a `gvig` antes de la 1.0.0 (la persona, 2026-12-09; tarea de versión, sin fecha).** El nombre del producto es GVIG; la orden, el paquete (`gimg/`), `python3 -m gimg`, las variables `GIMG_*` y las carpetas `~/.config/gimg` y `~/.local/share/gimg` siguen con el nombre viejo. Por decidir con la persona: alcance (completo o solo el nombre visible), alias `gimg` temporal y migración de las carpetas de datos (cola, intentos, registro de proyectos). Hacerlo en una rama aparte, sin cola generando, con el check completo y aviso gvsd a los repos que llaman a la orden (Portal, `grun` P-9b9n0p, GVTerm).
 - **Peticiones gvsd aceptadas (2026-12-08, Q-31..Q-35); se entregan con `gvsd deliver <id>` y se apuntan en la bitácora:**
@@ -158,3 +157,15 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6b, leve de la revisión: `resources.listing` calla una referencia fuera de la raíz (`../x.png`, enlace que sale): debería salir con `inside: false, referable: false` para poder quitarla; el parámetro `project_root` de `_entry` no hace nada.
 - 0.10.0 paso 6b, leve de la revisión: faltan tests D25 de `\n`, `\x00` y `~` en el `path` del `POST …/brand/resources/references` y en `path` y `from` de `…/resources/image`.
 - 0.10.0 paso 6b, leve de la revisión: `change_reference add` compara la ruta sin normalizar: `refs/./n.png` o `refs//n.png` entran aunque `refs/n.png` ya sea referencia.
+- 0.10.0 paso 6c-1, leve de la revisión: tras editar `marca.json` a mano, «Deshacer el último guardado» da siempre 409 `brandsheet.changed` (`sheet-edit.js`): decirlo o no ofrecerlo.
+- 0.10.0 paso 6c-1, leve de la revisión: al quitar una excepción con el teclado el foco cae en `body` y Esc deja de cancelar; `inputs: []` deja sus errores sin foco ni `aria-invalid` (`sheet-edit.js`).
+- 0.10.0 paso 6c-2, leve de la revisión: `sheetedit.py:135`: un contenedor de tipo equivocado da `bad_path` al rellenar.
+- 0.10.0 paso 6c-2, leve de la revisión: `sheet-view.js:190`: un hijo con la hoja rota dice que no hereda de nadie.
+- 0.10.0 paso 6c-2, leve de la revisión: `brandsheet.py:707`: `?edit=1` da 200 con un padre inexistente y todo guardado falla.
+- 0.10.0 paso 6c-2, leve de la revisión: «Taller» usa los `pieceTypes` viejos tras guardar en Hoja.
+- Prueba intermitente con carga alta (2026-12-11): `DeliveryScreen::test_replacing_the_delivered_one_asks_with_both_images` no ve el diálogo en 15 s con carga ~30; sola y con carga baja pasa.
+- 0.10.0 paso 6c-3, leve de la revisión: doble Intro en una acción de referencias apila dos confirmaciones.
+- 0.10.0 paso 6c-3, leve de la revisión: tras «Entregar» o cancelar «Volver a heredadas» el foco no vuelve a la tarjeta o botón.
+- 0.10.0 paso 6c-3, leve de la revisión: un `brandsheet.changed` desde «Añadir por ruta» sale como error del campo sin «Recargar».
+- 0.10.0 paso 6c-3, leve de la revisión: la rejilla de recursos no se recorre con flechas (§2.11; mando al final de la hoja de ruta).
+- 0.10.0 paso 6c-3, leve de la revisión: `referencias`, sin prueba de navegador el estado sin hoja ni «Usar como capa».

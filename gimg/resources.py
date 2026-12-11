@@ -27,6 +27,14 @@ def _entry(root, rel, source, project_root=None) -> dict | None:
             "referable": inside and exists and real.suffix.lower() in RASTER, "reference": None, "_key": str(real)}
 
 
+def _real(root, rel) -> str:
+    """The file a reference of the sheet points to, however it is written; the string itself if it fails the guard."""
+    try:
+        return str(paths.inside(root, rel))
+    except GimgError:
+        return rel
+
+
 def _score(order: dict, attempt) -> float | None:
     for item in order.get("attempts", []):
         if isinstance(item, dict) and item.get("id") == attempt:
@@ -131,10 +139,9 @@ def listing(project: str) -> dict:
         item = _entry(owner_root, rel, "reference", owner_root)
         if item:
             item["reference"] = "own" if owner == project else "inherited"
-            if owner != project:
-                item["referenceProject"] = owner
-            else:
-                item["referenceProject"] = project
+            item["referenceProject"] = owner
+            if owner != project:  # a file of the parent: «add» would look for it in this root
+                item.update(inside=False, referable=False)
             found.append(item)
     delivered_orders = {(e["order"]["key"], e["order"]["profile"]) for e in found if e.get("order")
                         and e["source"] == "delivered"}
@@ -192,14 +199,16 @@ def change_reference(project: str, action: str, path=None, base=None, dry_run: b
             raise GimgError("resources.not_found", path=rel)
         if target.suffix.lower() not in RASTER:
             raise GimgError("resources.not_image", path=rel)
-        if own is not None and rel in own:
+        if own is not None and _real(proj["root"], rel) in [_real(proj["root"], r) for r in own]:
             raise GimgError("resources.already_reference", path=rel)
         # an inherited list is replaced by the own one (Q-47): the new file alone
         value = [rel] if own is None and proj and _inherited(project) else current + [rel]
     else:
-        if rel not in current:
+        target = _real(proj["root"], rel)
+        kept = [r for r in current if _real(proj["root"], r) != target]
+        if len(kept) == len(current):
             raise GimgError("resources.not_reference", path=rel)
-        value = [r for r in current if r != rel] if own is not None else []
+        value = kept if own is not None else []
     return sheetedit.edit(project, base, set={FIELD: value}, dry_run=dry_run, lang=lang)
 
 

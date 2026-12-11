@@ -169,7 +169,9 @@ Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0
      `gimg brand resources <p>` y `gimg brand ref add|remove|inherit <p> [ruta]`; API.
    - **6c. Interfaz:** «Editar» por ficha, «Volver a heredado», confirmación con hijos y archivos, deshacer;
      subpestaña Recursos con «Usar como referencia», «Quitar», «Usar como capa» y «Añadir por ruta».
-7. **Cierre:** CHANGELOG es/en, README, `releases.py bump 0.10.0`; «Pasa si»: una pieza del Portal entregada en su
+7. **Cierre:** CHANGELOG es/en, README, `releases.py bump 0.10.0`, `galivelop-product.json` en la raíz y `SHA256SUMS`
+   en la release (Petición P-5p8wmc: `gvsd show P-5p8wmc` trae el esquema y el manifiesto propuesto; se entrega con
+   `gvsd deliver P-5p8wmc --version <tag>`); «Pasa si»: una pieza del Portal entregada en su
    carpeta sin tocar archivos a mano (manual, persona).
 
 ### Barrido B de `gimg/brandsheet.py` en 0.8.0 (retro 2026-11-18, P2, aprobada)

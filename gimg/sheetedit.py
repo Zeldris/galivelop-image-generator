@@ -60,23 +60,39 @@ def own_sheet(project: str) -> tuple:
     return hashlib.sha256(data).hexdigest(), brandsheet.load_bytes(data, path)
 
 
+def own_raw(project: str) -> tuple:
+    """`(fileVersion, sheet)` of the own `marca.json`, parsed but not validated: what an edit starts from, so a sheet
+    with schema errors can be mended (the result of the edit is what gets validated)."""
+    path, data = _own_bytes(project)
+    try:
+        sheet = json.loads(data.decode("utf-8"))
+    except ValueError as exc:  # UnicodeDecodeError and JSONDecodeError are both ValueError
+        raise GimgError("brandsheet.unreadable", path=str(path), reason=str(exc))
+    if not isinstance(sheet, dict):
+        raise GimgError("brandsheet.unreadable", path=str(path), reason="not a JSON object")
+    return hashlib.sha256(data).hexdigest(), sheet
+
+
 def children(project: str) -> list:
     """Registered projects whose `extends` chain reaches `project`: `[{"name", "direct"}]` sorted by name. A project
-    whose sheet cannot be read is skipped."""
+    whose sheet (or one between it and `project`) cannot be read is skipped. The sheet of `project` itself is not
+    read: mending one with errors must still list, and rewrite the `hoja.md` of, who inherits it."""
     found = []
     for name in projects.list_projects():
         if name == project:
             continue
-        chain, current = [], name
+        seen, current = set(), name
         try:
-            while current is not None and current not in chain:
-                chain.append(current)
+            while current is not None and current not in seen:
+                seen.add(current)
                 _, path = _sheet_path(projects.get(current))
-                current = brandsheet.load(path).get("extends")
+                parent = brandsheet.load(path).get("extends")
+                if parent == project:
+                    found.append({"name": name, "direct": current == name})
+                    break
+                current = parent
         except GimgError:
             continue
-        if current is None and project in chain[1:]:
-            found.append({"name": name, "direct": chain[1] == project})
     return found
 
 
@@ -325,7 +341,7 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
     rel, sheet_path = _sheet_path(proj)
     with _lock():
         current = _check_base(project, base)
-        own = brandsheet.load(sheet_path)
+        own = own_raw(project)[1]  # not validated here: a sheet with errors is edited too, `new` is what must pass
         new, changes = copy.deepcopy(own), []
         for path in unset:
             hops = _hops(path)
@@ -336,7 +352,7 @@ def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=N
             hops = _hops(path)
             _set(new, hops, copy.deepcopy(value), path)
             changes.append({"path": path, "before": _peek(own, hops, path), "after": value})
-        if new.get("extends"):
+        if isinstance(new.get("extends"), str) and new["extends"]:
             root = schema.load_schema("brand-sheet")
             _fill(new, root, root, brandsheet.resolve(new["extends"]), "", changes, frozenset(unset), own)
         errors = schema.validate(new, schema.load_schema("brand-sheet"))
@@ -381,8 +397,14 @@ def undo(project: str, base=None) -> dict:
             raise GimgError("brandsheet.history_empty", project=project)
         newest = copies[-1]
         data = newest.read_bytes()
-        mds, md_files, _, _ = _plan_markdown(project, {project: json.loads(data.decode("utf-8"))})
-        resolved = brandsheet.resolve(project, overrides={project: json.loads(data.decode("utf-8"))})
+        # the copy is checked like a save before anything is written: one that does not pass (the sheet with errors
+        # that was mended) is refused, never restored silently
+        old = brandsheet.load_bytes(data, newest)
+        duplicates = _duplicate_groups(old)
+        if duplicates:
+            raise GimgError("brandsheet.invalid", errors=duplicates, path=str(newest))
+        resolved = brandsheet.resolve(project, overrides={project: old})
+        mds, md_files, _, _ = _plan_markdown(project, {project: old})
         version = hashlib.sha256(data).hexdigest()
         _write_all([(sheet_path, data), (_last_written(project), version.encode())] + mds)
         newest.unlink(missing_ok=True)

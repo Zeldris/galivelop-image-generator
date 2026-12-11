@@ -230,6 +230,20 @@ class EditApiTests(SheetApi):
     def base(self):
         return self.ok("GET", "/api/projects/portal/brand/sheet")["fileVersion"]
 
+    def test_the_edit_view_answers_for_a_sheet_with_errors(self):
+        url = "/api/projects/portal/brand/sheet"
+        plain = self.ok("GET", url)
+        self.assertEqual(self.ok("GET", url + "?edit=1"), {**plain, "valid": True, "errors": []})
+        path = self.tmp / "portal" / "marca.json"
+        path.write_text(json.dumps({**PORTAL, "promptWords": {"min": 0, "max": 200}}))
+        self.err(*self.get(url), 422, "brandsheet.invalid")
+        view = self.ok("GET", url + "?edit=1")
+        self.assertEqual((view["valid"], view["version"], view["chain"], view["inheritable"]), (False, None, ["portal"], []))
+        self.assertIn("/promptWords/min", " ".join(view["errors"]))
+        self.assertEqual(set(view), set(plain) | {"valid", "errors"})
+        path.unlink()
+        self.err(*self.get(url + "?edit=1"), 404, "brandsheet.missing")
+
     def test_edit_undo_and_view_fields(self):
         view = self.ok("GET", "/api/projects/portal/brand/sheet")
         self.assertEqual((view["children"], view["undo"]), ([{"name": "dev", "direct": True}], {"available": 0, "last": None}))

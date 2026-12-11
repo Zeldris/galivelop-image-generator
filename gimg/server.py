@@ -1285,7 +1285,10 @@ def start_thread(server: Server) -> threading.Thread:
 # --- brand sheet (D41, 0.7.0): read-only and fast, so none of it goes through `_heavy()` ---
 @route("GET", _BRAND + "/sheet")
 def brand_sheet(req):
-    return brandsheet.sheet_view(_brand_project(req))
+    project = _brand_project(req)
+    if (req.query.get("edit") or [None])[0] == "1":  # the view to edit from: a sheet with errors answers too (§2.12)
+        return brandsheet.edit_view(project, req.lang)
+    return brandsheet.sheet_view(project)
 
 
 @route("POST", _BRAND + "/sheet")

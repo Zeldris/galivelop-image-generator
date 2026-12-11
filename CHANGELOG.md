@@ -17,11 +17,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   inherited references and the chosen attempts not yet delivered; in a child, adding or removing a reference leaves the
   own list with only its own entries.
 
+- Project resources in the web UI: the brand tab has a "Resources" subtab with a grid of what was delivered, approved,
+  kept in the workshop and used as a reference, filtered by origin. A file becomes a grade reference or stops being
+  one from its card or by typing its path, with a confirmation that lists what is written and, in a child project,
+  warns that the inherited references are no longer used; "Back to inherited" removes the own list. A chosen attempt
+  that was not delivered can be delivered from there, and an attempt can be saved as a template ("Use as layer").
+
 - Brand sheet editing: `gimg brand edit <project> --set PATH=JSON --unset PATH [--base] [--dry-run]`, `gimg brand undo`,
   and `POST …/brand/sheet` and `…/brand/sheet/undo`. Edits by dotted path to the project's own `marca.json` with a file
   version check, inherited units filled in a child, a history of 10 copies, all-or-nothing writes and the regenerated
   `hoja.md` block of the project and its children (`brand.sheetMarkdown`, in the language it already has). `GET …/brand/sheet` adds
   `fileVersion`, `children` and `undo`.
+
+- Brand sheet editing in the web UI: the cards of the sheet (identity, palette, registers, vetoes, piece types and
+  acceptance) are edited and saved with a confirmation of the changes, and the last save can be undone.
+  `GET …/brand/sheet?edit=1` adds `valid` and `errors`, so a sheet with errors can still be edited and mended.
 
 - Web UI, linked workshop: the order of a brand piece shows a strip with its steps (Generate, Choose, the piece's
   workshop steps, Deliver) and a «Next: …» button; the workshop opens linked to that piece, shows only its steps and

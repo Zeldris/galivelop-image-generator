@@ -293,6 +293,22 @@ class EditTests(EditEnv):
         self.assertEqual(undo["available"], 1)
         self.assertRegex(undo["last"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 
+    def test_sheet_view_lists_what_the_parent_has(self):
+        self.assertEqual(B.sheet_view("portal")["inheritable"], [])  # no parent
+        paths_ = B.sheet_view("dev")["inheritable"]
+        self.assertEqual(paths_, sorted(B.resolve("portal")["origin"]))
+        self.assertIn("closing", paths_)
+        self.assertIn("palette.paper.$value", paths_)
+        E.edit("dev", None, set={"vetoes.groups.mine.terms": ["x"]})
+        self.assertFalse([p for p in B.sheet_view("dev")["inheritable"] if p.startswith("vetoes.groups.mine")])
+
+    def test_sheet_view_of_a_child_that_completes_its_parent(self):
+        self.project("bare", dict({k: v for k, v in PORTAL.items() if k != "closing"}, name="bare"))
+        self.project("kid", {"schemaVersion": 1, "name": "kid", "extends": "bare", "closing": "Mine."})
+        paths_ = B.sheet_view("kid")["inheritable"]
+        self.assertIn("palette.paper.$value", paths_)
+        self.assertNotIn("closing", paths_)
+
     def test_resolve_overrides_default_unchanged(self):
         new = copy.deepcopy(PORTAL)
         new["closing"] = "Over."
@@ -414,3 +430,110 @@ class ReviewFixesBTests(EditEnv):
         self.assert_refused("path.outside", E.edit, "portal", None, set={"closing": "x"})
         self.assert_refused("path.outside", E.undo, "portal")
         self.assertEqual(outside.read_text(), "keep\n")
+
+
+class EditViewTests(EditEnv):
+    """Step 6c (§2.12, «hoja con errores: se edita igual»): `GET .../brand/sheet?edit=1` and the save of a sheet
+    that does not pass the schema."""
+
+    def spoil(self, **more):
+        bad = copy.deepcopy(PORTAL)
+        bad["palette"]["paper"]["$value"] = "#12"
+        bad.update(more)
+        (self.portal / "marca.json").write_text(json.dumps(bad))
+        return bad
+
+    def refused(self, fn, *args, **kwargs):
+        from gimg.errors import GimgError
+        with self.assertRaises(GimgError) as ctx:
+            fn(*args, **kwargs)
+        return ctx.exception
+
+    def test_a_valid_sheet_is_the_resolved_view_marked_valid(self):
+        view = B.edit_view("dev")
+        self.assertEqual((view["valid"], view["errors"], view["chain"]), (True, [], ["dev", "portal"]))
+        self.assertEqual({k: v for k, v in view.items() if k not in ("valid", "errors")}, B.sheet_view("dev"))
+
+    def test_a_sheet_with_schema_errors_gives_its_own_sheet_unresolved(self):
+        self.spoil()
+        self.assertEqual(self.refused(B.sheet_view, "portal").code, "brandsheet.invalid")  # the plain GET still fails
+        view = B.edit_view("portal", "en")
+        self.assertFalse(view["valid"])
+        self.assertTrue(any("/palette/paper/$value" in line for line in view["errors"]), view["errors"])
+        self.assertEqual(view["roles"]["paper"]["hex"], "#12")
+        self.assertEqual((view["version"], view["chain"], view["inheritable"]), (None, ["portal"], []))
+        self.assertEqual(view["fileVersion"], E.file_version("portal"))
+        self.assertEqual(view["origin"]["palette.paper.$value"]["origin"], "own")
+        self.assertEqual([p["id"] for p in view["pieceTypes"]], list(PORTAL["pieceTypes"]))
+        self.assertEqual(view["closing"], PORTAL["closing"])
+
+    def test_values_of_the_wrong_kind_are_left_out_of_the_view(self):
+        self.spoil(registers=[], vetoes={"groups": "x", "exceptions": [3], "colorWords": {}},
+                   pieceTypes={"a": 5}, acceptance={"traits": [], "unmeasured": "x"}, closing=7)
+        view = B.edit_view("portal")
+        self.assertFalse(view["valid"])
+        self.assertEqual((view["registers"], view["pieceTypes"], view["closing"]), ({}, [], ""))
+        self.assertEqual(view["vetoes"], {"groups": [], "exceptions": [], "colorWords": []})
+        self.assertEqual(view["acceptance"], {"traits": {}, "unmeasured": []})
+
+    def test_mending_a_parent_with_schema_errors_lists_and_rewrites_its_heirs(self):
+        notes = self.markdown(self.dev)
+        self.spoil()
+        self.assertEqual([c["name"] for c in B.edit_view("portal")["children"]], ["dev", "grand"])
+        out = E.edit("portal", None, set={"palette.paper.$value": "#fafafa"})
+        self.assertEqual([c["name"] for c in out["children"]], ["dev", "grand"])
+        self.assertIn("#fafafa", notes.read_text())
+
+    def test_a_changed_seed_keeps_the_profile_of_the_parent_config(self):
+        cfg_path = self.portal / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["profiles"]["portada"] = {**cfg["profiles"]["banner"], "model": "zimage-turbo-q6"}
+        cfg_path.write_text(json.dumps(cfg))
+        E.edit("dev", None, set={"pieceTypes.cover.seed": 7})
+        self.assertEqual(self.read(self.dev)["pieceTypes"]["cover"]["profile"], "portada")  # still filled (6a)
+        sheet = B.resolve("dev")
+        self.assertEqual(B.profile_owner(sheet, "cover"), "portal")
+        self.assertEqual(B.piece_defaults(sheet, "cover")["model"], "zimage-turbo-q6")
+
+    def test_undo_does_not_restore_a_copy_that_does_not_pass(self):
+        bad = self.spoil()
+        E.edit("portal", None, set={"palette.paper.$value": "#fafafa"})
+        mended = (self.portal / "marca.json").read_bytes()
+        copy_path = self.history("portal")[-1]
+        no_register = copy.deepcopy(PORTAL)
+        del no_register["pieceTypes"]["cover"]["register"]
+        no_paper = copy.deepcopy(PORTAL)
+        del no_paper["palette"]["paper"]["$value"]
+        for sheet, code in ((bad, "brandsheet.invalid"), (no_paper, "brandsheet.invalid"),
+                            (no_register, "brandsheet.invalid")):
+            copy_path.write_text(json.dumps(sheet))
+            self.assertEqual(self.refused(E.undo, "portal").code, code)
+            self.assertEqual((self.portal / "marca.json").read_bytes(), mended)
+            self.assertEqual(self.history("portal"), [copy_path])
+
+    def test_wrong_kinds_inside_a_piece_type_are_left_out_of_the_view(self):
+        self.spoil(pieceTypes={"a": {"workshop": "crop", "label": "x", "seed": "7", "count": 2, "register": 3,
+                                     "chroma": None, "promptWords": []}})
+        self.assertEqual(B.edit_view("portal")["pieceTypes"], [
+            {"id": "a", "workshop": [], "label": {}, "count": 2, "chroma": None, "promptWords": {},
+             "profileProject": "portal"}])
+
+    def test_the_save_is_refused_while_schema_errors_remain_and_then_mends_the_sheet(self):
+        bad = self.spoil()
+        err = self.refused(E.edit, "portal", None, set={"closing": "Other."})
+        self.assertEqual(err.code, "brandsheet.invalid")
+        self.assertEqual([e.path for e in err.errors], ["/palette/paper/$value"])
+        self.assertEqual(self.read(self.portal), bad)
+        self.assertEqual(self.history("portal"), [])
+        E.edit("portal", None, set={"palette.paper.$value": "#fafafa", "closing": "Other."})
+        self.assertEqual(self.read(self.portal)["closing"], "Other.")
+        self.assertTrue(B.edit_view("portal")["valid"])
+
+    def test_no_parent_and_no_json_are_not_editable(self):
+        self.project("orphan", {"schemaVersion": 1, "name": "orphan", "extends": "ghost"})
+        self.assertEqual(self.refused(B.edit_view, "orphan").code, "brandsheet.extends_missing")
+        (self.dev / "marca.json").write_text("[1]")
+        self.assertEqual(self.refused(B.edit_view, "dev").code, "brandsheet.unreadable")  # JSON, but not an object
+        self.assertEqual(self.refused(E.edit, "dev", None, set={"closing": "x"}).code, "brandsheet.unreadable")
+        (self.dev / "marca.json").write_text("{not json")
+        self.assertEqual(self.refused(B.edit_view, "dev").code, "brandsheet.unreadable")

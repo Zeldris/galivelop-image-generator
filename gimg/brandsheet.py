@@ -187,10 +187,11 @@ def canonical(sheet: dict) -> bytes:
     return json.dumps(sheet, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def resolve(project_name: str, overrides: dict | None = None) -> dict:
+def resolve(project_name: str, overrides: dict | None = None, complete: bool = True) -> dict:
     """Resolved sheet of a registered project, following `extends` by registered project name.
 
     `overrides` is `{project: raw sheet}`: used instead of reading that project's file (an edit not written yet).
+    `complete=False` skips the checks of the merged result: a parent that only its children complete.
 
     Each sheet is read inside its own project root (D25). Returns the merged sheet (without `extends`) plus
     `chain` (project names, child first), `origin` (dotted field path -> {"origin": "own"|"inherited",
@@ -205,16 +206,32 @@ def resolve(project_name: str, overrides: dict | None = None) -> dict:
         sheets.append(sheet)
         child, name = name, sheet.get("extends")
     merged, origin, shift = {}, {}, 0
+    profiles = {}  # piece -> (profile, project whose config holds it)
     for owner, sheet in reversed(list(zip(chain, sheets))):
         merged = _merge_sheets(merged, sheet)
         for field in _owned(sheet, shift):
             origin[field] = {"origin": "own" if owner == project_name else "inherited", "project": owner}
         shift += len(sheet.get("vetoes", {}).get("exceptions", []))
+        for piece, spec in sheet.get("pieceTypes", {}).items():
+            name = spec.get("profile")
+            if name is None:
+                continue
+            # the parent's profile written again (an edit fills it in the child) keeps the parent's config unless
+            # the child declares it too
+            if (piece in profiles and profiles[piece][0] == name
+                    and name not in projects.get(owner)["config"].get("profiles", {})):
+                continue
+            profiles[piece] = (name, owner)
+    for piece, (_, holder) in profiles.items():
+        found = origin["pieceTypes.%s.profile" % piece]
+        if found["project"] != holder:
+            found["profileOwner"] = holder
     merged["schemaVersion"] = sheets[0]["schemaVersion"]
     merged["name"] = sheets[0]["name"]
     merged.pop("extends", None)
     merged.pop("$schema", None)
-    _check_resolved(merged, project_name)
+    if complete:
+        _check_resolved(merged, project_name)
     version = hashlib.sha256(canonical(merged)).hexdigest()[:12]
     merged.update(chain=chain, origin=dict(sorted(origin.items())), version=version)
     return merged
@@ -606,9 +623,10 @@ def declared(project: dict) -> str | None:
 
 def profile_owner(sheet: dict, piece: str) -> str:
     """Project whose config holds the profile of a piece type: the one that declared that `profile` (an inherited
-    piece type uses the profiles of the project that declared it, not the child's)."""
+    piece type uses the profiles of the project that declared it, not the child's; see `resolve`: `profileOwner`
+    when the child only repeats the parent's name)."""
     found = sheet.get("origin", {}).get("pieceTypes.%s.profile" % piece)
-    return found["project"] if found else sheet["chain"][0]
+    return found.get("profileOwner", found["project"]) if found else sheet["chain"][0]
 
 
 def piece_defaults(sheet: dict, piece: str) -> dict:
@@ -687,12 +705,111 @@ def status(project_name: str, lang=None) -> dict:
 
 
 def sheet_view(project_name: str) -> dict:
-    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children` and `undo`."""
+    """`GET .../brand/sheet`: `_view` plus what editing needs: `fileVersion`, `children`, `undo` and `inheritable`
+    (the `origin` paths of the parent's resolved sheet: where «back to inherited» has something to go back to)."""
     from . import sheetedit  # lazy: sheetedit imports this module
     # one read: the content shown and its `fileVersion` come from the same bytes of the own file
     version, own = sheetedit.own_sheet(project_name)
+    parent = own.get("extends")
     return {**_view(project_name, overrides={project_name: own}), "fileVersion": version,
-            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name)}
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name),
+            "inheritable": sorted(resolve(parent, complete=False)["origin"]) if parent else []}
+
+
+_NOT_EDITABLE = ("brandsheet.none", "brandsheet.missing", "brandsheet.unreadable", "brandsheet.extends_missing",
+                 "brandsheet.extends_broken", "brandsheet.extends_cycle")
+
+
+def edit_view(project_name: str, lang=None) -> dict:
+    """`GET .../brand/sheet?edit=1`: `sheet_view` plus `valid` and `errors`. A sheet with content errors (schema, or
+    the checks of the resolved sheet) still answers: its **own** file, not resolved (`valid: false`, `version: null`,
+    `chain` with only the project, `inheritable: []`, every value own) and the `errors` lines, so the UI can edit it;
+    the save is the one that refuses while schema errors remain. No file, no JSON object or a parent that cannot be
+    found (`brandsheet.extends_*`) raise as in `sheet_view`: there is nothing to edit from."""
+    from . import sheetedit  # lazy: sheetedit imports this module
+    try:
+        return {**sheet_view(project_name), "valid": True, "errors": []}
+    except GimgError as exc:
+        if not exc.code.startswith("brandsheet.") or exc.code in _NOT_EDITABLE:
+            raise
+        errors = _error_lines(exc, lang)
+    version, own = sheetedit.own_raw(project_name)
+    return {**_own_view(project_name, own), "valid": False, "errors": errors, "fileVersion": version,
+            "children": sheetedit.children(project_name), "undo": sheetedit.undo_info(project_name),
+            "inheritable": []}
+
+
+def _own_view(project_name: str, own: dict) -> dict:
+    """The shape of `_view` from a raw own sheet that may not follow the schema: a value of the wrong kind is left
+    out (object, list or text where the cards expect one), never guessed."""
+    def obj(value):
+        return value if isinstance(value, dict) else {}
+
+    def items(value, kind=dict):
+        return [x for x in value if isinstance(x, kind)] if isinstance(value, list) else []
+
+    def text(value, default=""):
+        return value if isinstance(value, str) else default
+
+    def objects(value):
+        return {k: v for k, v in obj(value).items() if isinstance(v, dict)}
+
+    def piece_type(spec):
+        out = {k: spec[k] for k in ("profile", "register", "closing", "paletteSentence", "cleanZone", "delivery")
+               if isinstance(spec.get(k), str)}
+        if "chroma" in spec and (spec["chroma"] is None or isinstance(spec["chroma"], str)):
+            out["chroma"] = spec["chroma"]
+        out.update({k: spec[k] for k in ("seed", "count") if type(spec.get(k)) is int})
+        if "workshop" in spec:
+            out["workshop"] = items(spec["workshop"], str)
+        if "label" in spec:
+            out["label"] = {k: v for k, v in obj(spec["label"]).items() if isinstance(v, str)}
+        if "promptWords" in spec:
+            out["promptWords"] = {k: v for k, v in obj(spec["promptWords"]).items() if type(v) is int}
+        return out
+
+    pal = objects(own.get("palette"))
+    roles = {r: {"hex": text(pal[r].get("$value")), "name": text(pal[r].get("promptName"), None)}
+             for r in ROLES if r in pal}
+    clean = {"palette": pal, "registers": objects(own.get("registers")), "closing": text(own.get("closing")),
+             "paletteSentence": text(own.get("paletteSentence")),
+             "pieceTypes": {k: piece_type(v) for k, v in objects(own.get("pieceTypes")).items()}}
+    if isinstance(own.get("vetoes"), dict):
+        raw = own["vetoes"]
+        vetoes = {k: v for k, v in raw.items() if k not in ("groups", "exceptions", "colorWords", "neverWrite")}
+        if "groups" in raw:
+            vetoes["groups"] = [{**g, "terms": items(g.get("terms"), str)} for g in items(raw["groups"])
+                                if isinstance(g.get("id"), str)]
+        if "exceptions" in raw:
+            vetoes["exceptions"] = [{"term": text(e.get("term")), "pieces": items(e.get("pieces"), str)}
+                                    for e in items(raw["exceptions"])]
+        for key in ("colorWords", "neverWrite"):
+            if key in raw:
+                vetoes[key] = items(raw[key], str)
+        clean["vetoes"] = vetoes
+    if isinstance(own.get("acceptance"), dict):
+        raw = own["acceptance"]
+        acceptance = {k: v for k, v in raw.items() if k not in ("traits", "references", "unmeasured")}
+        if "traits" in raw:
+            acceptance["traits"] = {k: v for k, v in obj(raw["traits"]).items()
+                                    if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        if "references" in raw:
+            acceptance["references"] = items(raw["references"], str)
+        if "unmeasured" in raw:
+            acceptance["unmeasured"] = items(raw["unmeasured"])
+        clean["acceptance"] = acceptance
+    if isinstance(own.get("promptWords"), dict):
+        clean["promptWords"] = own["promptWords"]
+    declared_here = {k: v for k, v in clean.items() if k in own}
+    file = declared(projects.get(project_name))
+    origin = {field: {"origin": "own", "project": project_name, "file": file} for field in sorted(_owned(declared_here))}
+    return {"name": text(own.get("name"), project_name), "version": None, "chain": [project_name], "roles": roles,
+            "palette": pal, "registers": clean["registers"], "closing": clean["closing"],
+            "paletteSentence": clean["paletteSentence"], "paletteSentenceText": clean["paletteSentence"],
+            "vetoes": clean.get("vetoes", {}),
+            "pieceTypes": piece_list(clean["pieceTypes"], None, project_name),
+            "acceptance": clean.get("acceptance", {}), "promptWords": clean.get("promptWords", DEFAULT_WORDS),
+            "origin": origin}
 
 
 def _view(project_name: str, overrides: dict | None = None) -> dict:

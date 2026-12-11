@@ -138,6 +138,7 @@ export const paths = {
   check: (p) => `/api/projects/${enc(p)}/check`,
   brand: (p) => `/api/projects/${enc(p)}/brand`,
   brandSheet: (p) => `/api/projects/${enc(p)}/brand/sheet`,
+  brandSheetUndo: (p) => `/api/projects/${enc(p)}/brand/sheet/undo`,
   brandPrompt: (p) => `/api/projects/${enc(p)}/brand/prompt`,
   brandLint: (p) => `/api/projects/${enc(p)}/brand/lint`,
   brandMatte: (p) => `/api/projects/${enc(p)}/brand/matte`,
@@ -145,6 +146,10 @@ export const paths = {
   brandWordmark: (p) => `/api/projects/${enc(p)}/brand/wordmark`,
   brandLockup: (p) => `/api/projects/${enc(p)}/brand/lockup`,
   brandSave: (p) => `/api/projects/${enc(p)}/brand/save`,
+  brandResources: (p) => `/api/projects/${enc(p)}/brand/resources`,
+  /** La imagen de un recurso por su ruta; `from`, el proyecto dueño de una referencia heredada. */
+  brandResourceImage: (p, path, from = '') => `/api/projects/${enc(p)}/brand/resources/image?path=${enc(path)}${from ? '&from=' + enc(from) : ''}`,
+  brandReferences: (p) => `/api/projects/${enc(p)}/brand/resources/references`,
   brandFile: (p, slug, file, v = '') => `/api/projects/${enc(p)}/brand/files/${enc(slug)}/${enc(file)}${v ? '?v=' + enc(v) : ''}`,
   preview: (id) => `/api/queue/${enc(id)}/preview?t=${Date.now()}`,
 };
@@ -205,7 +210,17 @@ export const api = {
   check: (p) => get(paths.check(p)),
   newOrder: (p, body) => post(paths.newOrder(p), body),
   brandList: (p) => get(paths.brand(p)),
-  brandSheet: (p) => get(paths.brandSheet(p)),
+  /** La hoja resuelta. `edit`: la vista de la que parte la edición (`valid`, `errors`); una hoja con errores de
+      contenido llega entonces como la hoja propia sin resolver (`valid: false`) en vez de un 422. */
+  brandSheet: (p, { edit = false } = {}) => get(`${paths.brandSheet(p)}${edit ? '?edit=1' : ''}`),
+  /** Edita la hoja propia: {base (el `fileVersion` leído), set: {ruta: valor}, unset: [ruta], dryRun?}; 409 `brandsheet.changed` si cambió en disco. */
+  editBrandSheet: (p, body) => post(paths.brandSheet(p), body),
+  /** Deshace el último guardado de la hoja; `base` es el `fileVersion` leído. */
+  undoBrandSheet: (p, base) => post(paths.brandSheetUndo(p), base ? { base } : {}),
+  /** Los recursos del proyecto, calculados: {sheet, fileVersion, references: {own, project}, resources: [...]}. */
+  brandResources: (p) => get(paths.brandResources(p)),
+  /** Cambia las referencias de la hoja: {action: add|remove|inherit, path?, base?, dryRun?}; responde como `editBrandSheet`. */
+  changeReference: (p, body) => post(paths.brandReferences(p), body),
   brandPrompt: (p, body) => post(paths.brandPrompt(p), body),
   brandLint: (p, body) => post(paths.brandLint(p), body),
   brandMatte: (p, body) => post(paths.brandMatte(p), body),

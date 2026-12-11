@@ -689,12 +689,15 @@ La hoja de marca resuelta (con la herencia de `extends` aplicada): `name`, `vers
 `roles` (`{papel: {"hex", "name"}}` de `paper`, `ink`, `accent`, `halo`, `grid`), `palette` (los tokens), `registers`,
 `closing`, `paletteSentence` y `paletteSentenceText` (con los colores puestos), `vetoes`, `pieceTypes` (lista, cada tipo con `profileProject` como en `GET /api/projects/{p}`), `acceptance`,
 `promptWords` y `origin`: por cada valor (ruta con puntos, p. ej. `palette.paper.$value`; las excepciones de vetos, por su
-posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Además: `fileVersion` (sha256 de los bytes de `marca.json`; es la `base` de la edición), `children` (`[{"name", "direct"}]`, los proyectos que heredan de este, directos e indirectos) y `undo` (`{"available", "last"}`: copias para deshacer y la fecha ISO de la última). Errores: `brandsheet.none` y
+posición en la lista fusionada) `{"origin": "own|inherited", "project", "file"}`. Además: `fileVersion` (sha256 de los bytes de `marca.json`; es la `base` de la edición), `children` (`[{"name", "direct"}]`, los proyectos que heredan de este, directos e indirectos), `undo` (`{"available", "last"}`: copias para deshacer y la fecha ISO de la última) e `inheritable` (las rutas de `origin` de la hoja resuelta del padre, ordenadas; `[]` sin `extends`: donde «Volver a heredado» tiene a qué volver). Errores: `brandsheet.none` y
 `brandsheet.missing` (404), `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`,
 `brandsheet.extends_cycle`, `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (sin tono del acento con contraste 4,5:1 sobre el papel), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` y cualquier otro `brandsheet.*` sin estado propio (422), `project.unknown`.
 
+**`?edit=1`** (la vista de la que parte la edición, §2.12 de `docs/interfaz/marca.md`): la misma respuesta más `valid` y `errors`. Con la hoja bien, `valid: true` y `errors: []`. **Una hoja con errores de contenido** (de esquema, `brandsheet.invalid`, o de la hoja resuelta: `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone`…) **ya no da 422: responde 200 con la hoja propia sin resolver** para que se pueda editar: `valid: false`, `errors` (las líneas del error, las mismas de `sheet.errors` en `GET /api/projects/{p}`), `version: null`, `chain` solo con el proyecto, `inheritable: []`, todo `origin` propio y `paletteSentenceText` sin los colores puestos; un valor que no es del tipo que pide el esquema (un objeto donde va una lista, un número donde va un texto) se omite. El guardado (`POST`) parte del archivo sin validar y valida el resultado: se niega con `brandsheet.invalid` mientras queden errores de esquema. Siguen dando error con `?edit=1`: `brandsheet.none`, `brandsheet.missing`, `brandsheet.unreadable` (no es un objeto JSON) y los de un padre que no se encuentra (`brandsheet.extends_*`): no se edita. Sin `?edit=1` la respuesta no cambia (422).
+
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
+curl -s "$B/api/projects/mi-proyecto/brand/sheet?edit=1"
 ```
 
 ### POST /api/projects/{p}/brand/sheet
@@ -724,6 +727,7 @@ Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a
 Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gimg (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
 Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
 Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), los de resolución (422), `path.*` (400), `api.bad_param`, `project.unknown`.
+La copia se comprueba como un guardado antes de escribir: una que no pasa el esquema (la hoja con errores que se arregló) no se restaura, da `brandsheet.invalid` (422, con `errors`) y no se escribe nada.
 
 ```sh
 curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
@@ -731,7 +735,7 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: a
 
 ### GET /api/projects/{p}/brand/resources
 
-Los recursos del proyecto, calculados (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` es el dueño de la lista de `acceptance.references` (el proyecto o uno del que hereda). Cada recurso: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. Una entrada por archivo (gana el primer origen de ese orden; `reference` se marca igualmente). `path` es relativa a la raíz del proyecto (o a la del dueño, en las referencias heredadas) y es `null` en los `chosen` (intento elegido sin entregar) y en los borradores del taller (`workshop`, su imagen sale por `GET …/brand/files/{name}/{file}`). `referable`: dentro de la raíz, existe y es PNG, JPEG o WebP. Una referencia que ya no existe sale con `exists: false`. Sin hoja: `sheet: false` y sin referencias. Registros ilegibles del manifiesto se saltan.
+Los recursos del proyecto, calculados (0.10.0): `{sheet, fileVersion, references: {own, project}, resources: [...]}`. `references.project` es el dueño de la lista de `acceptance.references` (el proyecto o uno del que hereda). Cada recurso: `{path, source: delivered|approved|workshop|reference|chosen, inside, exists, referable, reference: own|inherited|null, referenceProject?, order?: {profile, key, attempt}, score?, workshop?: {slug, file}}`. Una entrada por archivo (gana el primer origen de ese orden; `reference` se marca igualmente). `path` es relativa a la raíz del proyecto (o a la del dueño, en las referencias heredadas) y es `null` en los `chosen` (intento elegido sin entregar) y en los borradores del taller (`workshop`, su imagen sale por `GET …/brand/files/{name}/{file}`). `referable`: dentro de la raíz, existe y es PNG, JPEG o WebP; una referencia heredada (de otro proyecto) sale siempre con `inside: false` y `referable: false`. Al quitar (y al añadir) las rutas se comparan por el archivo al que apuntan, no por cómo están escritas (`./a.png` es `a.png`). Una referencia que ya no existe sale con `exists: false`. Sin hoja: `sheet: false` y sin referencias. Registros ilegibles del manifiesto se saltan.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/resources
