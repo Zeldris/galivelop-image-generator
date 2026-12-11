@@ -215,3 +215,43 @@ class CheckRowsTests(SheetApi):
         self.project("gone", None)
         rows = self.rows("gone")
         self.assertEqual(rows["sheet.present"]["status"], "fail")
+
+
+class EditApiTests(SheetApi):
+    def setUp(self):
+        super().setUp()
+        self.project("portal", PORTAL)
+        self.project("dev", {"schemaVersion": 1, "name": "dev", "extends": "portal"})
+
+    def post(self, path, body):
+        return self.call("POST", "/api/projects/portal/brand/sheet" + path,
+                         headers={"Content-Type": "application/json"}, body=body)
+
+    def base(self):
+        return self.ok("GET", "/api/projects/portal/brand/sheet")["fileVersion"]
+
+    def test_edit_undo_and_view_fields(self):
+        view = self.ok("GET", "/api/projects/portal/brand/sheet")
+        self.assertEqual((view["children"], view["undo"]), ([{"name": "dev", "direct": True}], {"available": 0, "last": None}))
+        data = self.ok("POST", "/api/projects/portal/brand/sheet",
+                       {"base": view["fileVersion"], "set": {"closing": "New."}, "dryRun": False})
+        self.assertEqual(data["changes"][0]["after"], "New.")
+        self.assertEqual(self.ok("GET", "/api/projects/portal/brand/sheet")["closing"], "New.")
+        back = self.ok("POST", "/api/projects/portal/brand/sheet/undo", {})
+        self.assertEqual(back["remaining"], 0)
+        self.assertEqual(self.ok("GET", "/api/projects/portal/brand/sheet")["closing"], PORTAL["closing"])
+
+    def test_status_codes(self):
+        base = self.base()
+        self.err(*self.post("", {"base": base, "set": {"name": "x"}}), 400, "brandsheet.field_locked")
+        self.err(*self.post("", {"base": base, "set": {"a..b": 1}}), 400, "brandsheet.bad_path")
+        self.err(*self.post("", {"base": base, "unset": ["closing2"]}), 400, "brandsheet.not_own")
+        self.err(*self.post("", {"base": base}), 400, "brandsheet.nothing_to_edit")
+        self.err(*self.post("", {"set": {"closing": "x"}}), 400, "api.bad_param")
+        self.err(*self.post("", {"base": base, "set": [], "x": 1}), 400, "api.bad_param")
+        self.err(*self.post("", {"base": base, "set": {"closing": "x"}, "dryRun": "yes"}), 400, "api.bad_param")
+        self.err(*self.post("", {"base": "0" * 64, "set": {"closing": "x"}}), 409, "brandsheet.changed")
+        self.err(*self.post("", {"base": base, "set": {"palette.accent.$value": "#1"}}), 422, "brandsheet.invalid")
+        self.err(*self.post("", {"base": base, "set": {"pieceTypes.icon.register": "zz"}}), 422,
+                 "brandsheet.unknown_register")
+        self.err(*self.post("/undo", {}), 409, "brandsheet.history_empty")

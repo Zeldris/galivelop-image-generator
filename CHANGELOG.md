@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Brand sheet editing: `gimg brand edit <project> --set PATH=JSON --unset PATH [--base] [--dry-run]`, `gimg brand undo`,
+  and `POST …/brand/sheet` and `…/brand/sheet/undo`. Edits by dotted path to the project's own `marca.json` with a file
+  version check, inherited units filled in a child, a history of 10 copies, all-or-nothing writes and the regenerated
+  `hoja.md` block of the project and its children (new config key `brand.markdown`). `GET …/brand/sheet` adds
+  `fileVersion`, `children` and `undo`.
+
 - Web UI, linked workshop: the order of a brand piece shows a strip with its steps (Generate, Choose, the piece's
   workshop steps, Deliver) and a «Next: …» button; the workshop opens linked to that piece, shows only its steps and
   saves only its files.

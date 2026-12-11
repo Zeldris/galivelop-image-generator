@@ -1,0 +1,234 @@
+"""Editing the brand sheet (0.10.0 step 6a): paths, inherited units, validation, history, hoja.md, all or nothing."""
+import copy
+import hashlib
+import json
+from unittest import mock
+
+from gimg import brandsheet as B, fsutil, sheetedit as E
+from tests.test_brandsheet import PORTAL, Env
+
+CHILD = {"schemaVersion": 1, "name": "dev", "extends": "portal", "closing": "Child closing."}
+GRAND = {"schemaVersion": 1, "name": "grand", "extends": "dev"}
+
+
+class EditEnv(Env):
+    def setUp(self):
+        super().setUp()
+        self.portal = self.project("portal", PORTAL)
+        self.dev = self.project("dev", CHILD)
+        self.grand = self.project("grand", GRAND)
+
+    def markdown(self, root, name="hoja.md", text="# Notes\n\nbefore\n"):
+        cfg_path = root / "galivelop-images.json"
+        cfg = json.loads(cfg_path.read_text())
+        cfg["brand"]["markdown"] = name
+        cfg_path.write_text(json.dumps(cfg))
+        (root / name).write_text(text)
+        return root / name
+
+    def read(self, root):
+        return json.loads((root / "marca.json").read_text())
+
+    def history(self, project):
+        return E._history(project)
+
+
+class EditTests(EditEnv):
+    def test_set_rewrites_with_indent_2_and_keeps_key_order(self):
+        before = list(PORTAL)
+        res = E.edit("portal", None, set={"closing": "New."})
+        text = (self.portal / "marca.json").read_text()
+        self.assertEqual(list(json.loads(text)), before)
+        self.assertEqual(text, json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n")
+        self.assertEqual(res["changes"], [{"path": "closing", "before": PORTAL["closing"], "after": "New."}])
+        self.assertEqual(res["fileVersion"], hashlib.sha256(text.encode()).hexdigest())
+        self.assertEqual(res["version"], B.resolve("portal")["version"])
+        self.assertEqual(res["files"], [{"project": "portal", "path": "marca.json", "kind": "sheet"}])
+        self.assertEqual(sorted(res["noMarkdown"]), ["dev", "grand", "portal"])
+        self.assertFalse(res["dryRun"])
+
+    def test_inherited_piece_type_fills_only_the_required_fields(self):
+        res = E.edit("dev", None, set={"pieceTypes.icon.seed": 99})
+        own = self.read(self.dev)["pieceTypes"]["icon"]
+        self.assertEqual(own, {"seed": 99, "label": PORTAL["pieceTypes"]["icon"]["label"], "profile": "icono",
+                               "register": "line"})
+        self.assertEqual([c["path"] for c in res["changes"]],
+                         ["pieceTypes.icon.seed", "pieceTypes.icon.label", "pieceTypes.icon.profile",
+                          "pieceTypes.icon.register"])
+        origin = B.resolve("dev")["origin"]
+        self.assertEqual(origin["pieceTypes.icon.seed"]["origin"], "own")
+        self.assertEqual(origin["pieceTypes.icon.count"]["origin"], "inherited")
+
+    def test_palette_token_and_label_fill_from_parent(self):
+        E.edit("dev", None, set={"palette.accent.promptName": "bright", "registers.line.label.en": "Plain"})
+        own = self.read(self.dev)
+        self.assertEqual(own["palette"]["accent"], {"promptName": "bright", "$value": "#5d7a6a", "$type": "color"})
+        self.assertEqual(own["registers"]["line"]["label"], {"en": "Plain", "es": "Línea simple"})
+        self.assertEqual(own["registers"]["line"]["block"], PORTAL["registers"]["line"]["block"])
+
+    def test_unset_goes_back_to_inherited_and_prunes_empty_dicts(self):
+        E.edit("dev", None, set={"pieceTypes.icon.seed": 99})
+        res = E.edit("dev", None, unset=["pieceTypes.icon.seed", "pieceTypes.icon.label", "pieceTypes.icon.profile",
+                                         "pieceTypes.icon.register"])
+        own = self.read(self.dev)
+        self.assertNotIn("pieceTypes", own)
+        self.assertEqual(res["changes"][0], {"path": "pieceTypes.icon.seed", "before": 99, "after": None})
+        self.assertEqual(B.resolve("dev")["origin"]["pieceTypes.icon.seed"]["origin"], "inherited")
+
+    def test_unset_of_a_key_that_is_not_own(self):
+        err = self.code(E.edit, "dev", None, unset=["palette.paper"])
+        self.assertEqual((err.code, err.params["path"]), ("brandsheet.not_own", "palette.paper"))
+
+    def test_locked_and_bad_paths(self):
+        for field in ("name", "schemaVersion", "extends", "$schema"):
+            err = self.code(E.edit, "dev", None, set={field + ".x": 1} if field != "name" else {field: "x"})
+            self.assertEqual((err.code, err.params["field"]), ("brandsheet.field_locked", field))
+        for path in ("", "a..b", ".a", "a.", "vetoes.exceptions.0", "closing.x", "vetoes.neverWrite.0"):
+            self.assertEqual(self.code(E.edit, "portal", None, set={path: 1}).code, "brandsheet.bad_path", path)
+        self.assertEqual(self.code(E.edit, "portal", None, unset=["closing.x"]).code, "brandsheet.bad_path")
+        self.assertEqual(self.code(E.edit, "portal", None).code, "brandsheet.nothing_to_edit")
+
+    def test_veto_groups_by_id(self):
+        E.edit("portal", None, set={"vetoes.groups.nautical.terms": ["boat"]})
+        groups = self.read(self.portal)["vetoes"]["groups"]
+        self.assertEqual([g["terms"] for g in groups if g["id"] == "nautical"], [["boat"]])
+        E.edit("portal", None, set={"vetoes.groups.new.terms": ["x"]})
+        self.assertEqual(self.read(self.portal)["vetoes"]["groups"][-1], {"id": "new", "terms": ["x"]})
+        E.edit("portal", None, unset=["vetoes.groups.new"])
+        self.assertEqual([g["id"] for g in self.read(self.portal)["vetoes"]["groups"]], ["ethics", "nautical"])
+
+    def test_veto_group_in_child_takes_terms_from_parent(self):
+        E.edit("dev", None, set={"vetoes.groups.ethics.reason.en": "other"})
+        group = self.read(self.dev)["vetoes"]["groups"][0]
+        self.assertEqual(group["terms"], ["robot", "hands"])
+        self.assertEqual(group["reason"], {"en": "other", "es": "biblia"})
+
+    def test_exceptions_whole_list_own_only(self):
+        E.edit("dev", None, set={"vetoes.exceptions": [{"term": "boat", "pieces": ["icon"]}]})
+        merged = B.resolve("dev")["vetoes"]["exceptions"]
+        self.assertEqual([e["term"] for e in merged], ["lighthouse", "boat"])
+
+    def test_invalid_sheet_writes_nothing(self):
+        before = (self.portal / "marca.json").read_bytes()
+        err = self.code(E.edit, "portal", None, set={"palette.accent.$value": "#12"})
+        self.assertEqual(err.code, "brandsheet.invalid")
+        self.assertTrue(err.errors)
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+        self.assertEqual(self.history("portal"), [])
+
+    def test_resolution_error_writes_nothing(self):
+        before = (self.portal / "marca.json").read_bytes()
+        err = self.code(E.edit, "portal", None, set={"pieceTypes.icon.register": "nope"})
+        self.assertEqual(err.code, "brandsheet.unknown_register")
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+        self.assertEqual(self.history("portal"), [])
+
+    def test_base_mismatch_is_changed_and_writes_nothing(self):
+        current = E.file_version("portal")
+        err = self.code(E.edit, "portal", "0" * 64, set={"closing": "x"})
+        self.assertEqual((err.code, err.params["current"]), ("brandsheet.changed", current))
+        self.assertEqual(E.file_version("portal"), current)
+        E.edit("portal", current, set={"closing": "x"})
+        self.assertNotEqual(E.file_version("portal"), current)
+
+    def test_dry_run_writes_nothing_and_reports_the_same(self):
+        self.markdown(self.portal)
+        before = (self.portal / "marca.json").read_bytes()
+        md = (self.portal / "hoja.md").read_bytes()
+        dry = E.edit("portal", None, set={"closing": "x"}, dry_run=True)
+        self.assertTrue(dry["dryRun"])
+        self.assertEqual(dry["fileVersion"], E.file_version("portal"))
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+        self.assertEqual((self.portal / "hoja.md").read_bytes(), md)
+        self.assertEqual(self.history("portal"), [])
+        real = E.edit("portal", None, set={"closing": "x"})
+        for key in ("changes", "files", "children", "noMarkdown", "version"):
+            self.assertEqual(dry[key], real[key])
+
+    def test_history_keeps_the_ten_newest(self):
+        for i in range(12):
+            E.edit("portal", None, set={"closing": "v%d" % i})
+        self.assertEqual(len(self.history("portal")), 10)
+        self.assertEqual(E.undo_info("portal")["available"], 10)
+
+    def test_undo_twice_restores_in_order_and_empty_fails(self):
+        original = (self.portal / "marca.json").read_bytes()
+        E.edit("portal", None, set={"closing": "one"})
+        one = (self.portal / "marca.json").read_bytes()
+        E.edit("portal", None, set={"closing": "two"})
+        res = E.undo("portal")
+        self.assertEqual((self.portal / "marca.json").read_bytes(), one)
+        self.assertEqual(res["remaining"], 1)
+        self.assertEqual(res["fileVersion"], hashlib.sha256(one).hexdigest())
+        E.undo("portal", base=E.file_version("portal"))
+        self.assertEqual((self.portal / "marca.json").read_bytes(), original)
+        self.assertEqual(self.code(E.undo, "portal").code, "brandsheet.history_empty")
+        E.edit("portal", None, set={"closing": "three"})
+        self.assertEqual(self.code(E.undo, "portal", "f" * 64).code, "brandsheet.changed")
+
+    def test_markdown_of_project_and_children_regenerated(self):
+        md_p = self.markdown(self.portal, text="# Portal\n\nhand\n")
+        md_d = self.markdown(self.dev, text="intro\n" + B.MD_START + "\nold\n" + B.MD_END + "\n\nrest\n")
+        res = E.edit("portal", None, set={"paletteSentence": "Only {ink} and {paper}"})
+        self.assertEqual([c["name"] for c in res["children"]], ["dev", "grand"])
+        self.assertEqual(res["children"][0], {"name": "dev", "direct": True, "markdown": "hoja.md"})
+        self.assertEqual(res["noMarkdown"], ["grand"])
+        self.assertEqual([(f["project"], f["kind"]) for f in res["files"]],
+                         [("portal", "sheet"), ("portal", "markdown"), ("dev", "markdown")])
+        self.assertEqual(md_p.read_text(), "# Portal\n\nhand\n\n" + B.markdown("portal"))
+        text = md_d.read_text()
+        self.assertTrue(text.startswith("intro\n") and text.endswith("\n\nrest\n"))
+        self.assertEqual(B.extract_block(text), B.markdown("dev"))
+        E.undo("portal")
+        self.assertIn("Palette strictly limited", md_d.read_text())
+
+    def test_broken_markers_in_a_child_abort_everything(self):
+        md_p = self.markdown(self.portal)
+        self.markdown(self.dev, text=B.MD_START + "\nno end\n")
+        before = (self.portal / "marca.json").read_bytes()
+        err = self.code(E.edit, "portal", None, set={"closing": "x"})
+        self.assertEqual(err.code, "brandsheet.markdown_markers")
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+        self.assertEqual(md_p.read_text(), "# Notes\n\nbefore\n")
+        self.assertEqual(self.history("portal"), [])
+
+    def test_write_failure_restores_everything(self):
+        md_p = self.markdown(self.portal)
+        before = (self.portal / "marca.json").read_bytes()
+        real = fsutil.write_bytes_atomic
+
+        def failing(path, data, prefix=None):
+            if str(path).endswith("hoja.md"):
+                raise OSError("disk full")
+            return real(path, data, prefix)
+
+        with mock.patch.object(fsutil, "write_bytes_atomic", failing):
+            with self.assertRaises(OSError):
+                E.edit("portal", None, set={"closing": "x"})
+        self.assertEqual((self.portal / "marca.json").read_bytes(), before)
+        self.assertEqual(md_p.read_text(), "# Notes\n\nbefore\n")
+        self.assertEqual(self.history("portal"), [])
+
+    def test_children_direct_and_indirect(self):
+        self.assertEqual(E.children("portal"), [{"name": "dev", "direct": True}, {"name": "grand", "direct": False}])
+        self.assertEqual(E.children("dev"), [{"name": "grand", "direct": True}])
+        self.assertEqual(E.children("grand"), [])
+        (self.grand / "marca.json").write_text("{broken")
+        self.assertEqual(E.children("portal"), [{"name": "dev", "direct": True}])
+
+    def test_sheet_view_has_the_edit_fields(self):
+        view = B.sheet_view("portal")
+        self.assertEqual(view["fileVersion"], E.file_version("portal"))
+        self.assertEqual(len(view["children"]), 2)
+        self.assertEqual(view["undo"], {"available": 0, "last": None})
+        E.edit("portal", None, set={"closing": "x"})
+        undo = B.sheet_view("portal")["undo"]
+        self.assertEqual(undo["available"], 1)
+        self.assertRegex(undo["last"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+
+    def test_resolve_overrides_default_unchanged(self):
+        new = copy.deepcopy(PORTAL)
+        new["closing"] = "Over."
+        self.assertEqual(B.resolve("portal", overrides={"portal": new})["closing"], "Over.")
+        self.assertEqual(B.resolve("portal")["closing"], PORTAL["closing"])
+        self.assertEqual(B.resolve("dev", overrides={"portal": new})["closing"], "Child closing.")

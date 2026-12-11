@@ -694,12 +694,43 @@ The resolved brand sheet (`extends` applied): `name`, `version`, `chain` (projec
 (`{role: {"hex", "name"}}` for `paper`, `ink`, `accent`, `halo`, `grid`), `palette` (the tokens), `registers`, `closing`,
 `paletteSentence` and `paletteSentenceText` (colours filled in), `vetoes`, `pieceTypes` (a list, each type with `profileProject` as in `GET /api/projects/{p}`), `acceptance`,
 `promptWords` and `origin`: for every value (dotted path, e.g. `palette.paper.$value`; veto exceptions by position in the
-merged list) `{"origin": "own|inherited", "project", "file"}`. Errors: `brandsheet.none` and `brandsheet.missing` (404),
+merged list) `{"origin": "own|inherited", "project", "file"}`. Also: `fileVersion` (sha256 of the bytes of `marca.json`; it is the `base` of an edit), `children` (`[{"name", "direct"}]`, the projects that inherit from this one, direct and indirect) and `undo` (`{"available", "last"}`: copies to undo and the ISO date of the newest). Errors: `brandsheet.none` and `brandsheet.missing` (404),
 `brandsheet.invalid`, `brandsheet.unreadable`, `brandsheet.extends_missing`, `brandsheet.extends_broken`, `brandsheet.extends_cycle`,
 `brandsheet.incomplete`, `brandsheet.unknown_register`, `brandsheet.no_tone` (no accent tone reaches 4.5:1 on the paper), `brandsheet.markdown_marker_in_data`, `brandsheet.bad_placeholder`, `brandsheet.bad_hex` and any other `brandsheet.*` without its own status (422), `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/brand/sheet
+```
+
+### POST /api/projects/{p}/brand/sheet
+
+Edits the project's **own** sheet (its `marca.json`, never the parent's). Body: `{"base": "<sha256>", "set": {path: value}, "unset": [path], "dryRun": false}`;
+`base` is required and is the `fileVersion` of `GET .../brand/sheet` (unknown fields and bad types give `api.bad_param`); at least one of `set` and `unset`.
+Paths are dotted, the same as in `origin`: object keys by name; `vetoes.groups.<id>[.field…]` addresses the group with that `id` (a missing one is appended as `{"id": id}`);
+`vetoes.exceptions` only as a whole list (the parent's exceptions are never touched); lists are set whole. `name`, `schemaVersion`, `extends` and `$schema` cannot be edited.
+All `unset` run first, then all `set`; unsetting what the own sheet does not have is `brandsheet.not_own`, and objects left empty are pruned.
+When the edit creates an own object in a child (a palette role, a register, a piece type, a veto group, a `label`, `promptWords`), the fields the schema requires and that are missing
+are filled from what the project inherits at the same path (only those); they appear in `changes`.
+Before writing, the new sheet is validated (schema and resolution, 422 with their codes) and the generated block of the `hoja.md` of the project and of each child (direct or indirect) that declares
+`brand.markdown` is computed; if anything fails, nothing is written. All under the project's sheet lock: if `base` is not the current `fileVersion`, `brandsheet.changed` (409, with `current`).
+A copy of the previous `marca.json` is kept in gimg's data (`brand-history/`, the 10 newest) and the write is all or nothing. `marca.json` is rewritten with indent 2 and the key order it had: hand formatting is lost.
+Returns `{"project", "fileVersion" (the new one), "version" (the new resolved one), "changes": [{"path", "before", "after"}] (own-sheet values, `null` when absent), "files": [{"project", "path", "kind": "sheet|markdown"}],
+"children": [{"name", "direct", "markdown"}], "noMarkdown": [projects without `brand.markdown`], "dryRun"}`; with `dryRun: true` nothing is written and `fileVersion` is the current one.
+Errors: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed` (409), `brandsheet.invalid` and the resolution ones (422), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: application/json' \
+  -d '{"base": "<fileVersion>", "set": {"pieceTypes.icon.seed": 99}, "unset": ["closing"], "dryRun": true}'
+```
+
+### POST /api/projects/{p}/brand/sheet/undo
+
+Undoes the last save: the newest copy in `brand-history/` becomes `marca.json` again (as stored) and the `hoja.md` of the project and of its children with `brand.markdown` is regenerated; the copy is removed (it can be undone several times).
+Body: `{"base"?: "<sha256>"}` (if given and not the current `fileVersion`, `brandsheet.changed`). Returns `{"project", "fileVersion", "version", "restored" (ISO UTC date of the copy), "remaining", "files"}`.
+Errors: `brandsheet.history_empty`, `brandsheet.changed` (409), the resolution ones (422), `api.bad_param`, `project.unknown`.
+
+```sh
+curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet/undo -H 'Content-Type: application/json' -d '{}'
 ```
 
 ### POST /api/projects/{p}/brand/prompt

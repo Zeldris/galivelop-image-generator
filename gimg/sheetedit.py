@@ -1,0 +1,336 @@
+"""Editing the brand sheet (0.10.0, step 6a): dotted-path edits of a project's own `marca.json`, validated before
+anything is written, with a file version, a history of copies to undo, and the generated block of the `hoja.md`
+of the project and of the projects that inherit from it.
+
+Every write goes through `_write_all`: all or nothing, the files are put back if one of them fails."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import brandsheet, fsutil, paths, projects, schema
+from .errors import GimgError
+
+LOCKED = ("name", "schemaVersion", "extends", "$schema")
+KEEP = 10
+_STAMP = "%Y%m%dT%H%M%S%fZ"
+
+
+# --- the project's files ----------------------------------------------------------------------------------------
+
+def _sheet_path(proj: dict) -> tuple:
+    rel = brandsheet.declared(proj)
+    if rel is None:
+        raise GimgError("brandsheet.none", project=proj["name"])
+    return rel, paths.inside(proj["root"], rel)
+
+
+def _markdown_rel(proj: dict):
+    """`hoja.md` of a project: `brand.markdown`, or the older `brand.sheetMarkdown` (same meaning)."""
+    brand = proj["config"].get("brand", {})
+    return brand.get("markdown") or brand.get("sheetMarkdown")
+
+
+def _read(path: Path):
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def file_version(project: str) -> str:
+    """sha256 (hex) of the bytes of the project's own `marca.json`; not the resolved version."""
+    _, path = _sheet_path(projects.get(project))
+    data = _read(path)
+    if data is None:
+        raise GimgError("brandsheet.missing", path=str(path))
+    return hashlib.sha256(data).hexdigest()
+
+
+def children(project: str) -> list:
+    """Registered projects whose `extends` chain reaches `project`: `[{"name", "direct"}]` sorted by name. A project
+    whose sheet cannot be read is skipped."""
+    found = []
+    for name in projects.list_projects():
+        if name == project:
+            continue
+        chain, current = [], name
+        try:
+            while current is not None and current not in chain:
+                chain.append(current)
+                _, path = _sheet_path(projects.get(current))
+                current = brandsheet.load(path).get("extends")
+        except GimgError:
+            continue
+        if current is None and project in chain[1:]:
+            found.append({"name": name, "direct": chain[1] == project})
+    return found
+
+
+def _history_dir(project: str) -> Path:
+    return paths.project_data_dir(project) / "brand-history"
+
+
+def _history(project: str) -> list:
+    folder = _history_dir(project)
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def _stamp_iso(path: Path) -> str:
+    return datetime.strptime(path.stem, _STAMP).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def undo_info(project: str) -> dict:
+    copies = _history(project)
+    return {"available": len(copies), "last": _stamp_iso(copies[-1]) if copies else None}
+
+
+# --- paths ------------------------------------------------------------------------------------------------------
+
+def _hops(path) -> list:
+    """`[("key", name) | ("group", id)]` of a dotted path; groups of `vetoes.groups` are addressed by their id."""
+    if not isinstance(path, str) or not path:
+        raise GimgError("brandsheet.bad_path", path=str(path))
+    parts = path.split(".")
+    if any(not p for p in parts):
+        raise GimgError("brandsheet.bad_path", path=path)
+    if parts[0] in LOCKED:
+        raise GimgError("brandsheet.field_locked", field=parts[0])
+    if parts[:2] == ["vetoes", "groups"] and len(parts) > 2:
+        return [("key", "vetoes"), ("key", "groups"), ("group", parts[2])] + [("key", p) for p in parts[3:]]
+    return [("key", p) for p in parts]
+
+
+def _child(node, hop, path):
+    """(found, value) of one hop; a node of the wrong kind is a bad path."""
+    kind, name = hop
+    if kind == "group":
+        if not isinstance(node, list):
+            raise GimgError("brandsheet.bad_path", path=path)
+        for item in node:
+            if isinstance(item, dict) and item.get("id") == name:
+                return True, item
+        return False, None
+    if not isinstance(node, dict):
+        raise GimgError("brandsheet.bad_path", path=path)
+    return (name in node), node.get(name)
+
+
+def _peek(sheet, hops, path):
+    node = sheet
+    for hop in hops:
+        found, node = _child(node, hop, path)
+        if not found:
+            return None
+    return node
+
+
+def _set(sheet, hops, value, path):
+    node = sheet
+    for i, hop in enumerate(hops):
+        last = i == len(hops) - 1
+        found, item = _child(node, hop, path)
+        if hop[0] == "group":
+            if last:
+                if found:
+                    node[node.index(item)] = value
+                else:
+                    node.append(value)
+                return
+            if not found:
+                item = {"id": hop[1]}
+                node.append(item)
+        else:
+            if last:
+                node[hop[1]] = value
+                return
+            if not found:
+                item = [] if hops[i + 1][0] == "group" else {}
+                node[hop[1]] = item
+        node = item
+
+
+def _unset(sheet, hops, path):
+    chain, node = [], sheet
+    for i, hop in enumerate(hops):
+        found, item = _child(node, hop, path)
+        if not found:
+            raise GimgError("brandsheet.not_own", path=path)
+        chain.append((node, hop))
+        if i < len(hops) - 1:
+            node = item
+    parent, (kind, name) = chain[-1]
+    if kind == "group":
+        parent.remove(item)
+        return
+    del parent[name]
+    for parent, (kind, name) in reversed(chain[:-1]):  # prune the dicts left empty (never the root)
+        if kind == "key" and parent.get(name) == {}:
+            del parent[name]
+        else:
+            break
+
+
+# --- units inherited into a child -------------------------------------------------------------------------------
+
+def _deref(sch, root):
+    while isinstance(sch, dict) and "$ref" in sch:
+        sch = schema._resolve(root, sch["$ref"])
+    return sch
+
+
+def _fill(node, sch, root, parent, path, rows):
+    """Fill, from the resolved sheet of the parent, the required fields an object created in the own sheet lacks."""
+    sch = _deref(sch, root)
+    if not isinstance(sch, dict):
+        return
+    if isinstance(node, list):
+        items = sch.get("items")
+        if path == "vetoes.groups" and items is not None and isinstance(parent, list):
+            for item in node:
+                twin = next((g for g in parent if isinstance(g, dict) and g.get("id") == item.get("id")), None)
+                _fill(item, items, root, twin, "%s.%s" % (path, item.get("id")), rows)
+        return
+    if not isinstance(node, dict):
+        return
+    if not isinstance(parent, dict):
+        parent = {}
+    for field in sch.get("required", []):
+        if field not in node and field in parent:
+            node[field] = copy.deepcopy(parent[field])
+            rows.append({"path": "%s.%s" % (path, field) if path else field, "before": None, "after": node[field]})
+    props = sch.get("properties", {})
+    extra = sch.get("additionalProperties")
+    for key in list(node):
+        sub = props.get(key, extra if isinstance(extra, dict) else None)
+        if sub is not None:
+            _fill(node[key], sub, root, parent.get(key), "%s.%s" % (path, key) if path else key, rows)
+
+
+# --- the edit ---------------------------------------------------------------------------------------------------
+
+def _check_base(project: str, base) -> str:
+    current = file_version(project)
+    if base is not None and base != current:
+        raise GimgError("brandsheet.changed", project=project, current=current)
+    return current
+
+
+def _plan_markdown(project: str, overrides: dict):
+    """`(writes, files, kids, no_markdown)`: the new `hoja.md` of the project and of its children that declare one."""
+    writes, files, kids, none = [], [], [], []
+    kid_rows = children(project)
+    for name in [project] + [k["name"] for k in kid_rows]:
+        proj = projects.get(name)
+        rel = _markdown_rel(proj)
+        if name != project:
+            kids.append({"name": name, "direct": next(k["direct"] for k in kid_rows if k["name"] == name),
+                         "markdown": rel})
+        if rel is None:
+            none.append(name)
+            continue
+        path = paths.inside(proj["root"], rel)
+        old = _read(path)
+        text = brandsheet.replace_block((old or b"").decode("utf-8"),
+                                        brandsheet.markdown(name, "es", overrides=overrides), path)
+        writes.append((path, text.encode("utf-8")))
+        files.append({"project": name, "path": rel, "kind": "markdown"})
+    return writes, files, kids, none
+
+
+def _write_all(writes: list) -> None:
+    """Write `[(path, bytes)]` in order; if one fails, put every file back (delete the ones that did not exist)."""
+    done = []
+    try:
+        for path, data in writes:
+            done.append((path, _read(path)))
+            fsutil.write_bytes_atomic(path, data)
+    except BaseException:
+        for path, old in reversed(done):
+            try:
+                if old is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    fsutil.write_bytes_atomic(path, old)
+            except Exception:
+                pass
+        raise
+
+
+def _lock(project: str):
+    return fsutil.lock(paths.project_data_dir(project) / "brandsheet")
+
+
+def _sheet_bytes(sheet: dict) -> bytes:
+    return (json.dumps(sheet, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def edit(project: str, base, set=None, unset=None, dry_run: bool = False, lang=None) -> dict:
+    """Apply `unset` then `set` (dotted paths) to the project's own sheet; see the module and docs/api.md."""
+    set, unset = dict(set or {}), list(unset or [])
+    if not set and not unset:
+        raise GimgError("brandsheet.nothing_to_edit", project=project)
+    proj = projects.get(project)
+    rel, sheet_path = _sheet_path(proj)
+    with _lock(project):
+        current = _check_base(project, base)
+        own = brandsheet.load(sheet_path)
+        new, changes = copy.deepcopy(own), []
+        for path in unset:
+            hops = _hops(path)
+            before = _peek(own, hops, path)
+            _unset(new, hops, path)
+            changes.append({"path": path, "before": before, "after": None})
+        for path, value in set.items():
+            hops = _hops(path)
+            _set(new, hops, copy.deepcopy(value), path)
+            changes.append({"path": path, "before": _peek(own, hops, path), "after": value})
+        if new.get("extends"):
+            root = schema.load_schema("brand-sheet")
+            _fill(new, root, root, brandsheet.resolve(new["extends"]), "", changes)
+        errors = schema.validate(new, schema.load_schema("brand-sheet"))
+        if errors:
+            raise GimgError("brandsheet.invalid", errors=errors, path=str(sheet_path))
+        overrides = {project: new}
+        resolved = brandsheet.resolve(project, overrides=overrides)
+        mds, md_files, kids, none = _plan_markdown(project, overrides)
+        data = _sheet_bytes(new)
+        out = {"project": project, "fileVersion": current if dry_run else hashlib.sha256(data).hexdigest(),
+               "version": resolved["version"], "changes": changes,
+               "files": [{"project": project, "path": rel, "kind": "sheet"}] + md_files,
+               "children": kids, "noMarkdown": none, "dryRun": bool(dry_run)}
+        if dry_run:
+            return out
+        stamp = datetime.now(timezone.utc)
+        copy_path = _history_dir(project) / (stamp.strftime(_STAMP) + ".json")
+        while copy_path.exists():  # two saves in the same microsecond
+            stamp += timedelta(microseconds=1)
+            copy_path = _history_dir(project) / (stamp.strftime(_STAMP) + ".json")
+        old = _read(sheet_path)
+        _write_all([(copy_path, old), (sheet_path, data)] + mds)
+        for stale in _history(project)[:-KEEP]:
+            stale.unlink(missing_ok=True)
+        return out
+
+
+def undo(project: str, base=None) -> dict:
+    """Restore the newest history copy as `marca.json` and regenerate the `hoja.md` files."""
+    proj = projects.get(project)
+    rel, sheet_path = _sheet_path(proj)
+    with _lock(project):
+        _check_base(project, base)
+        copies = _history(project)
+        if not copies:
+            raise GimgError("brandsheet.history_empty", project=project)
+        newest = copies[-1]
+        data = newest.read_bytes()
+        mds, md_files, _, _ = _plan_markdown(project, {project: json.loads(data.decode("utf-8"))})
+        resolved = brandsheet.resolve(project, overrides={project: json.loads(data.decode("utf-8"))})
+        _write_all([(sheet_path, data)] + mds)
+        newest.unlink(missing_ok=True)
+        return {"project": project, "fileVersion": hashlib.sha256(data).hexdigest(), "version": resolved["version"],
+                "restored": _stamp_iso(newest), "remaining": len(copies) - 1,
+                "files": [{"project": project, "path": rel, "kind": "sheet"}] + md_files}
