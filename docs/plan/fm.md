@@ -163,8 +163,9 @@ Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0
      deshacer, cerrojo, todo o nada; con `brand.sheetMarkdown`, regenerar el bloque de `hoja.md` del proyecto y de sus
      hijos; `children` en la vista de la hoja. CLI `gimg brand edit <p> --set ruta=json --unset ruta` y
      `gimg brand undo <p>`; API; `docs/api.md`.
-   - **6b. Recursos (backend):** la lista calculada (entregado, aprobado, taller, referencias, archivo, elegido sin
-     entregar) y su imagen, guardada por `paths.inside`; referencias propias del hijo (Q-47) sobre 6a. CLI
+   - **6b. Recursos (backend):** la lista calculada (entregado, aprobado, taller —guardado en `brand.dir` y
+     borradores—, referencias, elegido sin entregar; «archivo» por ruta es solo la acción «Añadir por ruta», que va a
+     referencias) y su imagen, guardada por `paths.inside`; referencias propias del hijo (Q-47) sobre 6a. CLI
      `gimg brand resources <p>` y `gimg brand ref add|remove|inherit <p> [ruta]`; API.
    - **6c. Interfaz:** «Editar» por ficha, «Volver a heredado», confirmación con hijos y archivos, deshacer;
      subpestaña Recursos con «Usar como referencia», «Quitar», «Usar como capa» y «Añadir por ruta».

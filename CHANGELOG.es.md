@@ -11,6 +11,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- Recursos del proyecto: `gimg brand resources <proyecto> [--json]`, `gimg brand ref add|remove|inherit <proyecto>
+  [ruta] [--base] [--dry-run]`, `GET …/brand/resources`, `GET …/brand/resources/image?path=&from=` y
+  `POST …/brand/resources/references`. La lista muestra lo entregado, lo aprobado, lo guardado en el taller, las
+  referencias propias o heredadas y los intentos elegidos sin entregar; en un hijo, añadir o quitar una referencia deja
+  la lista propia solo con las suyas.
+
 - Edición de la hoja de marca: `gimg brand edit <proyecto> --set RUTA=JSON --unset RUTA [--base] [--dry-run]`,
   `gimg brand undo`, y `POST …/brand/sheet` y `…/brand/sheet/undo`. Ediciones por ruta con puntos de la `marca.json`
   propia con comprobación de la versión del archivo, unidades heredadas rellenadas en un hijo, historial de 10 copias,
