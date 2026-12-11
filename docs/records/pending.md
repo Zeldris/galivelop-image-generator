@@ -155,3 +155,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6a, leve de la revisión: un `.json` ajeno en `brand-history/` rompe `GET …/brand/sheet` y el deshacer (500 por `strptime` en `_stamp_iso`).
 - 0.10.0 paso 6a, leve de la revisión: `sheetedit.edit(lang=…)` no se usa (CLI y servidor lo pasan).
 - 0.10.0 paso 6a, leve de la revisión: `tests/test_cli_sheet.py`: `EditCliTests` va después de `if __name__ == "__main__"` (no corre con el archivo suelto).
+- 0.10.0 paso 6b, leve de la revisión: `resources.listing` calla una referencia fuera de la raíz (`../x.png`, enlace que sale): debería salir con `inside: false, referable: false` para poder quitarla; el parámetro `project_root` de `_entry` no hace nada.
+- 0.10.0 paso 6b, leve de la revisión: faltan tests D25 de `\n`, `\x00` y `~` en el `path` del `POST …/brand/resources/references` y en `path` y `from` de `…/resources/image`.
+- 0.10.0 paso 6b, leve de la revisión: `change_reference add` compara la ruta sin normalizar: `refs/./n.png` o `refs//n.png` entran aunque `refs/n.png` ya sea referencia.
