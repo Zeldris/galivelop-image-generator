@@ -737,13 +737,22 @@ Los recursos del proyecto, calculados (0.10.0): `{sheet, fileVersion, references
 curl -s $B/api/projects/mi-proyecto/brand/resources
 ```
 
-### GET /api/projects/{p}/brand/resources/image?path=&from=
+### GET /api/projects/{p}/brand/resources/image
 
-La imagen (`.png .jpg .jpeg .webp .svg`; el SVG con `Content-Security-Policy: sandbox`) de `path` dentro de la raíz del proyecto, o de la raíz de `from`, que tiene que estar en la cadena `extends` del proyecto (las referencias heredadas). Una ruta que sale de la raíz, un `from` fuera de la cadena o un sufijo no admitido dan `api.not_found` (404).
+Parámetros `?path=<ruta>&from=<proyecto>` (`from` opcional). La imagen (`.png .jpg .jpeg .webp .svg`; el SVG con `Content-Security-Policy: sandbox`) de `path` dentro de la raíz del proyecto, o de la raíz de `from`, que tiene que estar en la cadena `extends` del proyecto (las referencias heredadas). Una ruta que sale de la raíz, un `from` fuera de la cadena o un sufijo no admitido dan `api.not_found` (404).
+
+```sh
+curl -s -o ref.png "$B/api/projects/mi-proyecto/brand/resources/image?path=marca/logo.png"
+```
 
 ### POST /api/projects/{p}/brand/resources/references
 
 Cambia la lista de referencias de la hoja; escribe con el mismo guardado que `POST …/brand/sheet` y devuelve su respuesta. Cuerpo: `{"action": "add"|"remove"|"inherit", "path"?: "<ruta>", "base"?: "<sha256>", "dryRun"?: false}`. `add` exige un archivo PNG, JPEG o WebP dentro de la raíz; en un hijo con la lista heredada, `add` deja la lista propia solo con la nueva y `remove` de una heredada la deja vacía (Q-47: las listas sustituyen al heredar); `inherit` borra la lista propia.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"marca/logo.png"}' \
+  $B/api/projects/mi-proyecto/brand/resources/references
+```
 
 Errores: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
 
