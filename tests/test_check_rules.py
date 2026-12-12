@@ -50,6 +50,17 @@ class ValidateTest(Base):
             self.assertEqual(e.code, "check.bad_rule")
             self.assertIn(why, e.params["reason"])
 
+    def test_param_types_are_bad_rule_not_typeerror(self):
+        cs = {"prim": "color_share", "metric": "share", "min": 1}
+        for bad, why in [(rule(**cs, params={"families": 5, "family": "A"}), "params.families"),
+                         (rule(**cs, params={"families": ["A=#fff"], "family": ["A"]}), "params.family"),
+                         (rule(params={"zone": [0, 0, 1, 1], "bg": 5}), "params.bg"),
+                         (rule(params={"zone": "abc"}), "params.zone"),
+                         (rule(prim="safe_crop", metric="object_inside_pct", params={"ratio": "2"}), "params.ratio")]:
+            e = self.code(check.validate, [bad])
+            self.assertEqual(e.code, "check.bad_rule")
+            self.assertIn(why, e.params["reason"])
+
     def test_duplicate_id(self):
         e = self.code(check.validate, [rule(), rule()])
         self.assertIn("duplicate", e.params["reason"])
@@ -103,6 +114,15 @@ class RunTest(Base):
         self.assertEqual((w, h), (200, 200))
         g = check.load(out)
         self.assertIn((0, 200, 0, 255), [p for row in g.rows for p in row])
+
+
+class NoObjectTest(Base):
+    def test_position_metric_without_object_fails(self):
+        blank = self.tmp / "blank.png"
+        blank.write_bytes(png.rgba_bytes(100, 100, bytes(W) * 10000))
+        r = check.run(blank, [rule(prim="object_box", params={}, metric="x", min=0, severity="soft")])["rules"][0]
+        self.assertIsNone(r["value"])
+        self.assertFalse(r["ok"])
 
 
 class CliTest(Base):

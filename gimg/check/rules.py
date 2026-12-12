@@ -29,6 +29,31 @@ def _bad(rule, reason):
     return GimgError("check.bad_rule", id=rid, reason=reason)
 
 
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _check_params(rule, params):
+    """Type of each param, so a wrong one is `check.bad_rule` and not a TypeError in the primitive."""
+    if "zone" in params:
+        z = params["zone"]
+        if not (isinstance(z, list) and len(z) == 4 and all(_num(v) for v in z)):
+            raise _bad(rule, "params.zone (list of 4 numbers)")
+    if "ratio" in params and not _num(params["ratio"]):
+        raise _bad(rule, "params.ratio (number)")
+    if "families" in params:
+        f = params["families"]
+        if not (isinstance(f, list) and f and all(isinstance(v, str) for v in f)):
+            raise _bad(rule, "params.families (list of strings)")
+    if "family" in params and not isinstance(params["family"], str):
+        raise _bad(rule, "params.family (string)")
+    if "bg" in params:
+        b = params["bg"]
+        if not (isinstance(b, str) or (isinstance(b, list) and len(b) == 3
+                                       and all(isinstance(v, int) and not isinstance(v, bool) for v in b))):
+            raise _bad(rule, "params.bg (string or 3 integers)")
+
+
 def validate_rule(rule) -> dict:
     """The rule itself or ``GimgError("check.bad_rule")`` naming what is wrong."""
     if not isinstance(rule, dict):
@@ -55,6 +80,7 @@ def validate_rule(rule) -> dict:
     for k in params:
         if k not in needs + allows:
             raise _bad(rule, "unknown param " + k)
+    _check_params(rule, params)
     if rule.get("severity") not in SEVERITIES:
         raise _bad(rule, "severity (hard, soft)")
     if "min" not in rule and "max" not in rule:
@@ -101,7 +127,10 @@ def _evaluate(grid, rule) -> tuple:
     if prim == "object_box":
         r = prims.object_box(grid, bg)
         rel = r["box"]["rel"] if r["box"] else None
-        value = r["area_pct"] if metric == "area_pct" else (rel[("x", "y", "w", "h").index(metric)] if rel else 0.0)
+        if metric == "area_pct":
+            value = r["area_pct"]
+        else:
+            value = rel[("x", "y", "w", "h").index(metric)] if rel else None
         return value, {"kind": "box", "rel": rel}
     if prim == "horizon":
         r = prims.horizon(grid)
@@ -130,7 +159,7 @@ def run(image, rules, piece=None) -> dict:
     for rule in chosen:
         value, evidence = _evaluate(grid, rule)
         lo, hi = rule.get("min"), rule.get("max")
-        ok = (lo is None or value >= lo) and (hi is None or value <= hi)
+        ok = value is not None and (lo is None or value >= lo) and (hi is None or value <= hi)
         out.append({"id": rule["id"], "piece": rule.get("piece"), "severity": rule["severity"], "ok": ok,
                     "value": value, "min": lo, "max": hi, "evidence": evidence})
     hard_failed = [r["id"] for r in out if r["severity"] == "hard" and not r["ok"]]
