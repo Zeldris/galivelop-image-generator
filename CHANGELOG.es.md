@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 
 - `gimg/check/`: primitivas de comprobación de imagen (zona libre, caja del objeto, horizonte, recorte seguro, proporción de color) para el banco de reglas de marca (FC.1).
+- `gimg check IMAGEN --rules ARCHIVO|--project P [--piece T] [--evidence PNG]`: informe por regla de aceptación (valor, cumple o no, dura o blanda) e imagen de evidencia con las regiones medidas; el esquema de la hoja acepta `acceptance.rules`; sale con 1 si una regla falla (FC.2).
 
 ## [0.10.0] - 2026-12-11
 

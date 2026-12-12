@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `gimg/check/`: image check primitives (free zone, object box, horizon, safe crop, colour share) for the brand-rule bench (FC.1).
+- `gimg check IMAGE --rules FILE|--project P [--piece T] [--evidence PNG]`: report per acceptance rule (value, met or not, hard or soft) and an evidence image with the measured regions; the sheet schema accepts `acceptance.rules`; exit 1 if a rule fails (FC.2).
 
 ## [0.10.0] - 2026-12-11
 

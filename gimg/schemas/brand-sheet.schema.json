@@ -342,6 +342,67 @@
             ]
           },
           "description": "Traits only a person judges."
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "piece": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "prim": {
+                "enum": [
+                  "free_zone",
+                  "object_box",
+                  "horizon",
+                  "safe_crop",
+                  "color_share"
+                ]
+              },
+              "params": {
+                "type": "object"
+              },
+              "metric": {
+                "enum": [
+                  "free_pct",
+                  "area_pct",
+                  "x",
+                  "y",
+                  "w",
+                  "h",
+                  "strength",
+                  "object_inside_pct",
+                  "share"
+                ]
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "severity": {
+                "enum": [
+                  "hard",
+                  "soft"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "prim",
+              "metric",
+              "severity"
+            ]
+          },
+          "description": "Checkable rules for `gimg check`: primitive, metric, accepted range and whether a failure blocks (hard) or only subtracts (soft)."
         }
       },
       "description": "What an attempt must have to pass."
