@@ -1720,5 +1720,19 @@
   "ui.resources.changed.inherit": "Inherited references again.",
   "error.check.unreadable": "cannot read the image \"{path}\" (it does not exist or ffmpeg does not understand it)",
   "error.check.bad_zone": "\"{value}\" is not a zone x,y,w,h of relative numbers (0-1) with positive width and height inside the image",
-  "error.check.bad_ratio": "\"{value}\" is not a positive crop ratio (for example 2.3)"
+  "error.check.bad_ratio": "\"{value}\" is not a positive crop ratio (for example 2.3)",
+  "cli.cmd.check": "check an image against the brand's acceptance rules (report per rule and an evidence image); exit 1 if a rule fails",
+  "cli.arg.check_image": "image to check",
+  "cli.arg.check_rules": "JSON file with the rules (a list, or an object with \"rules\")",
+  "cli.arg.check_project": "project whose sheet's acceptance.rules apply",
+  "cli.arg.check_piece": "piece type: only the rules of that type (and those without type)",
+  "cli.arg.check_evidence": "write here the image with the measured regions drawn",
+  "cli.out.check_head": "{image}: {score}% of the rules met",
+  "cli.out.check_no_score": "{image}: no score, hard rules failed: {failed}",
+  "cli.out.check_rule": "  [{mark}] {id} ({severity}) = {value}, expected {expected}",
+  "cli.out.check_evidence": "evidence: {path}",
+  "error.cli.check_no_source": "give --rules FILE or --project PROJECT",
+  "error.check.bad_rule": "rule \"{id}\" is wrong: {reason}",
+  "error.check.no_rules": "no rule applies to the piece \"{piece}\"",
+  "error.check.bad_rules_file": "cannot read the rules from \"{path}\" (JSON list of rules, or an object with \"rules\")"
 }

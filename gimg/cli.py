@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, worker
+from . import __version__, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -143,6 +143,12 @@ def _build(lang: str) -> argparse.ArgumentParser:
          opt("--project", "cli.arg.measure_project", metavar="PROJECT"),
          opt("--refs", "cli.arg.refs", nargs="+", default=[], metavar="IMAGE"),
          opt("--zone", "cli.arg.zone", metavar="X,Y,W,H"), opt("--text", "cli.arg.text_color", metavar="#RRGGBB"))
+
+    leaf(top, "check", "cli.cmd.check", arg("image", "cli.arg.check_image"),
+         opt("--rules", "cli.arg.check_rules", metavar="FILE"),
+         opt("--project", "cli.arg.check_project", metavar="PROJECT"),
+         opt("--piece", "cli.arg.check_piece", metavar="TYPE"),
+         opt("--evidence", "cli.arg.check_evidence", metavar="PNG"))
 
     leaf(top, "grade", "cli.cmd.grade", arg("images", "cli.arg.grade_images", nargs="*", default=[], metavar="IMAGE"),
          opt("--palette", "cli.arg.palette"),
@@ -769,6 +775,8 @@ def _run(args, out: _Out) -> int:
         _measure(args, out)
     elif cmd == "grade":
         _grade(args, out)
+    elif cmd == "check":
+        return _check(args, out)
     elif cmd == "brand":
         return _brand(args, sub, out) or 0
     elif cmd == "sheet":
@@ -976,6 +984,33 @@ def _measure(args, out: _Out) -> None:
         c = res["contrast"]
         out.line("cli.out.measure_contrast", text=c["text"], zone=",".join(str(v) for v in c["zone"]),
                  mean=c["mean"], p10=c["p10"], p90=c["p90"], worst=c["worst"])
+
+
+def _check(args, out: _Out) -> int:
+    if args.rules:
+        rules = check.load_rules(args.rules)
+    elif args.project:
+        rules = (brandsheet.resolve(args.project).get("acceptance") or {}).get("rules") or []
+    else:
+        raise GimgError("cli.check_no_source")
+    res = check.run(args.image, rules, args.piece)
+    if args.evidence:
+        res["evidence"] = check.evidence_png(args.image, res, args.evidence)
+    if out.as_json:
+        out.data(res)
+    else:
+        if res["score"] is None:
+            out.line("cli.out.check_no_score", image=res["image"], failed=", ".join(res["hard_failed"]))
+        else:
+            out.line("cli.out.check_head", image=res["image"], score=res["score"])
+        for r in res["rules"]:
+            lo, hi = r["min"], r["max"]
+            expected = "%s..%s" % ("" if lo is None else lo, "" if hi is None else hi)
+            out.line("cli.out.check_rule", mark="ok" if r["ok"] else "NO", id=r["id"], severity=r["severity"],
+                     value=r["value"], expected=expected)
+        if res.get("evidence"):
+            out.line("cli.out.check_evidence", path=res["evidence"])
+    return 0 if res["ok"] else 1
 
 
 def _grade_inputs(args, lang=None) -> tuple:

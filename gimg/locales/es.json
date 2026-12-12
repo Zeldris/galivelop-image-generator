@@ -1720,5 +1720,19 @@
   "ui.resources.changed.inherit": "Referencias heredadas de nuevo.",
   "error.check.unreadable": "no se puede leer la imagen «{path}» (no existe o no es una imagen que ffmpeg entienda)",
   "error.check.bad_zone": "«{value}» no es una zona x,y,w,h de números relativos (0-1) con ancho y alto positivos dentro de la imagen",
-  "error.check.bad_ratio": "«{value}» no es una proporción de recorte positiva (por ejemplo 2.3)"
+  "error.check.bad_ratio": "«{value}» no es una proporción de recorte positiva (por ejemplo 2.3)",
+  "cli.cmd.check": "comprobar una imagen con las reglas de aceptación de la marca (informe por regla e imagen de evidencia); sale con 1 si una regla falla",
+  "cli.arg.check_image": "imagen a comprobar",
+  "cli.arg.check_rules": "archivo JSON con las reglas (una lista, o un objeto con \"rules\")",
+  "cli.arg.check_project": "proyecto cuya hoja aporta acceptance.rules",
+  "cli.arg.check_piece": "tipo de pieza: solo las reglas de ese tipo (y las sin tipo)",
+  "cli.arg.check_evidence": "escribe aquí la imagen con las regiones medidas dibujadas",
+  "cli.out.check_head": "{image}: {score} % de las reglas cumplidas",
+  "cli.out.check_no_score": "{image}: sin nota, fallan reglas duras: {failed}",
+  "cli.out.check_rule": "  [{mark}] {id} ({severity}) = {value}, se espera {expected}",
+  "cli.out.check_evidence": "evidencia: {path}",
+  "error.cli.check_no_source": "da --rules ARCHIVO o --project PROYECTO",
+  "error.check.bad_rule": "la regla «{id}» está mal: {reason}",
+  "error.check.no_rules": "ninguna regla vale para la pieza «{piece}»",
+  "error.check.bad_rules_file": "no se pueden leer las reglas de «{path}» (lista JSON de reglas, o un objeto con \"rules\")"
 }
