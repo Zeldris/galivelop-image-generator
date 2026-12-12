@@ -171,3 +171,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6c-3, leve de la revisión: `referencias`, sin prueba de navegador el estado sin hoja ni «Usar como capa».
 - FC.1, leve de la revisión: `check.load` cae a ffmpeg ante cualquier `GimgError` de PNG, también datos cortados (`png.invalid`); solo debería caer ante formato no admitido.
 - FC.1, leve de la revisión: `check.horizon` promedia la luminancia de celdas transparentes sin mirar el alfa (las demás primitivas las tratan como fondo).
+- FC.2, leve de la revisión: `load_rules` lanza `AttributeError` si `acceptance` no es un objeto y, sin `rules`, da «not a list» con `id: "?"`; debe ser `check.bad_rules_file`.
+- FC.2, leve de la revisión: `gimg check --project` con una hoja sin `acceptance.rules` da `check.no_rules` con `piece="None"`; falta un error propio para la hoja sin reglas.
+- FC.2, leve de la revisión: `validate_rule` acepta `min`/`max` con `NaN` o `Infinity` (regla que nunca se cumple); rechazar con `math.isfinite`.
+- FC.2, leve de la revisión: `horizon` en imagen plana da `y: 0.0` y `strength: 0.0`, y la evidencia dibuja una línea en la fila 0; no dibujarla si `strength == 0`.
+- FC.2, observación: el guardado de la hoja (`brand/sheet`) no llama a `rules.validate`; una hoja puede guardarse con reglas que luego fallan en `check`.
