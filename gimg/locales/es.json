@@ -1717,5 +1717,8 @@
   "ui.resources.confirm.inherit.yes": "Volver a heredadas",
   "ui.resources.changed.add": "Referencia añadida: {path}",
   "ui.resources.changed.remove": "Referencia quitada: {path}",
-  "ui.resources.changed.inherit": "Referencias heredadas de nuevo."
+  "ui.resources.changed.inherit": "Referencias heredadas de nuevo.",
+  "error.check.unreadable": "no se puede leer la imagen «{path}» (no existe o no es una imagen que ffmpeg entienda)",
+  "error.check.bad_zone": "«{value}» no es una zona x,y,w,h de números relativos (0-1) con ancho y alto positivos dentro de la imagen",
+  "error.check.bad_ratio": "«{value}» no es una proporción de recorte positiva (por ejemplo 2.3)"
 }

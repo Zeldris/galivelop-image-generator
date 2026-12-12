@@ -169,3 +169,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 6c-3, leve de la revisión: un `brandsheet.changed` desde «Añadir por ruta» sale como error del campo sin «Recargar».
 - 0.10.0 paso 6c-3, leve de la revisión: la rejilla de recursos no se recorre con flechas (§2.11; mando al final de la hoja de ruta).
 - 0.10.0 paso 6c-3, leve de la revisión: `referencias`, sin prueba de navegador el estado sin hoja ni «Usar como capa».
+- FC.1, leve de la revisión: `check.load` cae a ffmpeg ante cualquier `GimgError` de PNG, también datos cortados (`png.invalid`); solo debería caer ante formato no admitido.
+- FC.1, leve de la revisión: `check.horizon` promedia la luminancia de celdas transparentes sin mirar el alfa (las demás primitivas las tratan como fondo).
