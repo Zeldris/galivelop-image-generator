@@ -3109,3 +3109,49 @@ class BrandSheetEdit(UiBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+class TrayScreen(UiBase):
+    """0.11.0 step 4a: the Bandeja tab, its filters, Aplicar and Responder yo, and the header pill."""
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("fondos/uno", count=1)
+        run_cli("agent", "ask", "--project", PROJECT, "--type", "choice", "--order", "%s/fondos/uno" % PROFILE)
+        run_cli("agent", "answer", "1", "--project", PROJECT, "--by", "claude", "--answer", '{"attempt": 1, "reason": "la mas limpia"}')
+        run_cli("agent", "ask", "--project", PROJECT, "--type", "judgment", "--order", "%s/fondos/uno" % PROFILE)
+
+    def test_the_pill_counts_the_pending_and_links_to_the_tray_and_b_goes_there(self):
+        self.open("/", "document.querySelector('[data-slot=tray-pill]')")
+        self.assertIn("1", self.js("document.querySelector('[data-slot=tray-pill]').textContent"))
+        self.assertEqual(self.js("document.querySelector('[data-slot=tray-pill]').getAttribute('href')"), "#/p/tarkor/bandeja")
+        self.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'B', bubbles: true}))")
+        self.page.wait("location.hash === '#/p/tarkor/bandeja'")
+        self.no_problems()
+
+    def test_filters_show_pending_then_answered_and_apply_closes_the_task(self):
+        self.open("/p/tarkor/bandeja", "document.querySelector('.tray-card')")
+        self.assertEqual(self.js("document.querySelectorAll('.tray-card').length"), 1)
+        self.assertEqual(self.js("document.querySelector('.tray-card').dataset.type"), "judgment")
+        self.assertTrue(self.js("document.querySelector('[data-slot=last-read]').textContent.includes('gimg agent todo')"))
+        self.click("[data-filter=answered]")
+        self.page.wait("document.querySelector('.tray-card[data-state=answered]')")
+        self.assertTrue(self.js("document.querySelector('.tray-card [data-act=apply]') !== null"))
+        self.click(".tray-card [data-act=apply]")
+        self.page.wait("!document.querySelector('.tray-card') && document.querySelector('.empty')")
+        self.click("[data-filter=closed]")
+        self.page.wait("document.querySelector('.tray-card[data-state=applied]')")
+        self.assertFalse(self.js("document.querySelector('.tray-card [data-act=apply]') !== null"))
+        self.no_problems()
+
+    def test_answer_myself_sends_the_json_as_the_person_and_shows_a_server_error(self):
+        self.open("/p/tarkor/bandeja", "document.querySelector('.tray-card[data-state=pending] [data-act=answer]')")
+        self.click(".tray-card [data-act=answer]")
+        self.page.wait("document.querySelector('[data-slot=editor] textarea')")
+        self.js("(() => { const a = document.querySelector('[data-slot=editor] textarea'); a.value = '{\"nope\": 1}'; })()")
+        self.click("[data-act=send]")
+        self.page.wait("document.querySelector('.toast-bad')")  # tray.invalid_answer: the editor stays open
+        self.assertTrue(self.js("document.querySelector('[data-slot=editor]') !== null"))
+        self.page.pump(0.3)
+        self.browser.take_problems()  # the 400 is expected: it is the console line of the failed request

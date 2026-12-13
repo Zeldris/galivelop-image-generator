@@ -4,6 +4,7 @@
 const state = {
   queue: [],            // entradas de GET /api/queue, tal cual
   queueAt: null,        // Date.now() del último sondeo bueno
+  tray: { total: 0, projects: {} }, // GET /api/tray/count (bandeja del agente, mismo sondeo)
   queuePaused: false,   // cabecera `X-Queue-Paused` de GET /api/queue (gimg queue pause)
   showRaw: false,       // galería: ver el fondo crudo en vez de la compuesta
   filters: {},          // por proyecto: {profile, state}

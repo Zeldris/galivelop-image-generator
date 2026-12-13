@@ -9,6 +9,7 @@ import * as router from './router.js';
 import { to } from './router.js';
 import * as poll from './queue-poll.js';
 import { initQueueBar, toggleQueue, isQueueOpen } from './components/queue-bar.js';
+import { initTrayPill, trayTarget } from './components/tray-pill.js';
 import { initTheme } from './components/theme.js';
 import { initLightbox } from './components/lightbox.js';
 import { initShortcuts } from './components/shortcuts.js';
@@ -27,14 +28,15 @@ async function boot() {
   applyStatic();
   const langSel = el('lang');
   langSel.value = i18n.lang();
-  langSel.addEventListener('change', async () => { await i18n.load(langSel.value); applyStatic(); render(router.parse()); });
+  langSel.addEventListener('change', async () => { await i18n.load(langSel.value); applyStatic(); paintTray(); render(router.parse()); });
   // «Saltar al contenido»: sin pasar por el router de hash (#main no es una ruta); la CSP prohíbe onclick en el HTML
   const skip = document.querySelector('a.skip');
   if (skip) skip.addEventListener('click', (e) => { e.preventDefault(); el('main').focus(); });
   initTheme(el('theme'));
   initLightbox();
   initQueueBar(el('queue-pill'), el('queue-drawer'));
-  initShortcuts({ toggleQueue, closeAll });
+  const paintTray = initTrayPill(el('tray-pill'));
+  initShortcuts({ toggleQueue, closeAll, goTray: () => router.navigate(trayTarget()) });
 
   onOffline((off) => {
     const banner = el('banner');

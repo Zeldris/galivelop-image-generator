@@ -1454,3 +1454,53 @@ class DiscardsUi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrayTab(unittest.TestCase):
+    """0.11.0 step 4a: the Bandeja tab, the header pill and the B key (docs/interfaz/marca.md 2.9)."""
+
+    def test_the_router_and_the_project_view_know_the_fourth_tab(self):
+        self.assertIn("'bandeja'", read(UI / "js" / "router.js").split("const tab = ")[1].split("\n")[0])
+        view = read(UI / "js" / "components" / "project-view.js")
+        self.assertIn("const TABS = ['pedidos', 'piezas', 'marca', 'bandeja'];", view)
+        self.assertIn("trayTab(panel, project", view)
+
+    def test_the_tab_calls_the_tray_routes_with_the_person_as_answerer(self):
+        api = read(UI / "js" / "api.js")
+        self.assertIn("post(paths.trayAnswer(p, id), { answer, by: 'person' })", api)
+        self.assertIn("post(paths.trayReject(p, id), { reason })", api)
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        for call in ("api.tray(", "api.trayApply(", "api.trayReject(", "api.trayAnswer("):
+            self.assertIn(call, tab)
+
+    def test_an_expired_task_has_no_apply_button_and_every_filter_has_a_text(self):
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        self.assertIn("if (answered) {", tab)  # Aplicar / Editar / Rechazar only for an answered task, never an expired one
+        self.assertNotIn("expired) {\n    buttons", tab)
+        for f in re.search(r"FILTERS = \[(.*?)\]", tab).group(1).replace("'", "").split(", "):
+            for lang in ("es", "en"):
+                self.assertIn("ui.tray.filter." + f, json.loads(read(LOCALES / (lang + ".json"))))
+
+    def test_the_count_comes_with_the_queue_poll_and_the_pill_hides_at_zero(self):
+        poll = read(UI / "js" / "queue-poll.js")
+        self.assertIn("api.trayCount()", poll)
+        pill = read(UI / "js" / "components" / "tray-pill.js")
+        self.assertIn("host.hidden = !(tray && tray.total > 0)", pill)
+        self.assertIn('id="tray-pill"', read(UI / "index.html"))
+        self.assertIn("initTrayPill(el('tray-pill'))", read(UI / "js" / "app.js"))
+
+    def test_the_b_key_goes_to_the_tray_and_is_listed_in_the_help(self):
+        keys = read(UI / "js" / "components" / "shortcuts.js")
+        self.assertIn("e.key === 'b' || e.key === 'B'", keys)
+        self.assertIn("[['B'], 'ui.shortcuts.tray']", keys)
+        self.assertIn("goTray: () => router.navigate(trayTarget())", read(UI / "js" / "app.js"))
+
+    def test_the_tray_paths_exist_in_the_server(self):
+        routes = {(r.method, tuple("{}" if p.startswith("{") else p for p in r.parts)) for r in server.ROUTES}
+        self.assertIn(("GET", ("api", "tray", "count")), routes)
+        self.assertIn(("POST", ("api", "projects", "{}", "tray", "{}", "answer")), routes)
+
+    def test_the_mock_serves_the_tray(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("r0 === 'tray' && r1 === 'count'", mock)
+        self.assertIn("r2 === 'tray'", mock)

@@ -151,6 +151,7 @@ quedan en `pending.md`.
 3. **Crear tareas:** los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) y la caducidad
    si el pedido cambia. **Hecho (2026-12-13):** `POST …/tray`, `gimg agent ask`, `context.stamp` (intentos, fallos, estado de troubleshooting) y `tray.refresh`; los botones, en el paso 4.
 4. **Interfaz:** `tray-tab.js`, pastilla «Bandeja n», Aplicar / Editar y aplicar / Rechazar / Responder yo.
+   **4a hecho (2026-12-13):** pestaña `bandeja` (`tray-tab.js`: filtros, tarjetas, Aplicar, Rechazar con motivo, «Responder yo» y «Editar y aplicar» con un JSON a mano), pastilla «Bandeja n» (`tray-pill.js`, sondeo de 3 s con `GET /api/tray/count`) y tecla `B`. **Falta (4b):** los botones «Pedir … a la bandeja» con el chip «en la bandeja», y los formularios de respuesta por tipo en lugar del JSON a mano (sujeto con `brand-prompt.js`, veredicto por rasgo…).
 5. **Barrido de entrega** (`worker.py` ~L557 y `delivery_folders.py` ~L255 de `pending.md`, `delivery.py` ~L71 y ~L226),
    `docs/api.md`, CHANGELOG es/en, README y release.
 

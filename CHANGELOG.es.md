@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Bandeja del agente (0.11.0): `gimg agent todo|answer|ask`, la API de la bandeja y la pestaña Bandeja con su pastilla en la cabecera y la tecla `B`.
+
 ## [0.10.3] - 2026-12-13
 
 ### Añadido

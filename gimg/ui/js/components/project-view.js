@@ -1,5 +1,5 @@
 /* Pantalla de un proyecto: pestañas Pedidos (lista con filtros por perfil y estado y el botón «Nuevo pedido»), Piezas
-   (los perfiles: pieces-tab.js) y Marca (solo lectura y comprobación: brand-tab.js). Usa GET /api/projects/{p} (config:
+   (los perfiles: pieces-tab.js), Marca (solo lectura y comprobación: brand-tab.js) y Bandeja (lo que espera criterio: tray-tab.js). Usa GET /api/projects/{p} (config:
    perfiles, marca) y GET /api/projects/{p}/orders?profile=&chosen=. Con hoja de marca, cada fila dice su entrega (`delivery`) y hay dos
    filtros más, que se aplican aquí: pendientes de juicio y en troubleshooting. */
 
@@ -12,9 +12,10 @@ import { newOrderButton } from './slots.js';
 import { piecesTab } from './pieces-tab.js';
 import { regradeNotice } from './score-chip.js';
 import { brandTab } from './brand-tab.js';
+import { trayTab } from './tray-tab.js';
 import { modeBadge, failureMarker, failuresOf, isBrand } from './brand-order.js';
 
-const TABS = ['pedidos', 'piezas', 'marca'];
+const TABS = ['pedidos', 'piezas', 'marca', 'bandeja'];
 
 export async function projectView(host, route) {
   const { project, tab } = route;
@@ -34,6 +35,7 @@ export async function projectView(host, route) {
   const panel = host.querySelector('#tab-panel');
   if (tab === 'pedidos') await ordersTab(panel, project, profiles, cfg);
   else if (tab === 'piezas') await piecesTab(panel, project, cfg, info);
+  else if (tab === 'bandeja') await trayTab(panel, project, route.query || {});
   else await brandTab(panel, project, cfg, info, route.query || {});
 }
 

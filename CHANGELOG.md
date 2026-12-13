@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Agent tray (0.11.0): `gimg agent todo|answer|ask`, the tray API and the Tray tab with its header pill and the `B` key.
+
 ## [0.10.3] - 2026-12-13
 
 ### Added

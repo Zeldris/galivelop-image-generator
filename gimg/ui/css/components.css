@@ -305,3 +305,10 @@ details.discards > .row { display: flex; flex-wrap: wrap; align-items: stretch; 
 .resource-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .resource-thumb.is-missing { color: var(--bad); font: 500 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
 .resource-actions { margin-top: auto; }
+
+/* pestaña Bandeja (tray-tab.js) */
+.tray-list { display: grid; gap: 12px; }
+.tray-card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18em; overflow: auto; }
+.tray-card textarea { width: 100%; }
+.tray-thumbs { list-style: none; margin: 0; padding: 0; align-items: flex-start; }
+.tray-thumbs .thumb { width: 120px; height: auto; display: block; }
