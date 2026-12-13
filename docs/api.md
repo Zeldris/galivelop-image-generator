@@ -869,7 +869,7 @@ curl -s $B/api/projects/mi-proyecto/brand/files/mi-marca/emblema.svg
 ## Tarea de bandeja (contrato, 0.11.0)
 
 `gimg/schemas/agent-task.schema.json` fija desde 0.8.0 la forma de una tarea de la bandeja del agente; la bandeja
-(`gimg agent todo/answer`, API, pestaña) llega en 0.11.0. Una tarea lleva `schemaVersion`, `id`, `type`, `state`
+(`gimg agent todo/answer` y esta API; la pestaña llega en 0.11.0). Una tarea lleva `schemaVersion`, `id`, `type`, `state`
 (`pending`, `answered`, `applied`, `rejected`, `expired`), `question`, `order` (`{key, profile}`; ausente en `sheet`),
 `context`, `answer`, `answeredBy` (`claude`, `ollama`, `person`), `rejection`, `createdAt` y `answeredAt`.
 
@@ -886,6 +886,67 @@ Cada `answer` es **el cuerpo de una ruta que ya existe**, para que formulario y 
 
 `tests/test_agent_task.py` comprueba que lo que el esquema da por válido lo acepta la función de la API y que lo que
 esta rechaza, el esquema también.
+
+### GET /api/projects/{p}/tray
+
+Las tareas de la bandeja del proyecto por id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`,
+`answered`, `applied`, `expired`) filtra; `lastRead` es quién y cuándo leyó la bandeja con `gimg agent todo`. Errores:
+`project.unknown` (404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]`
+imprime en JSON las tareas (`pending` por omisión) de uno o de todos los proyectos, con `project` en cada una, y apunta la lectura.
+
+```sh
+curl -s "$B/api/projects/mi-proyecto/tray?state=pending"
+```
+
+### GET /api/tray/count
+
+Las tareas pendientes de todos los proyectos: `{"total": 3, "projects": {"mi-proyecto": 3}}` (solo los proyectos con
+alguna). Es lo que lee la pastilla de la cabecera.
+
+```sh
+curl -s $B/api/tray/count
+```
+
+### POST /api/projects/{p}/tray/{id}/answer
+
+Contesta una tarea `pending`. Cuerpo: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (la persona usa `person`);
+`answer` se valida contra la definición de su `type` (tabla de arriba). Respuesta: la tarea, ya `answered`. Errores:
+`tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` y `tray.bad_answerer` (400), `api.bad_param` (400).
+CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; sin `--project` busca el
+id en todos los proyectos y, si está en varios, da `tray.ambiguous_task` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/answer \
+  -d '{"answer":{"attempt":3,"reason":"la composición más limpia"},"by":"person"}'
+```
+
+### POST /api/projects/{p}/tray/{id}/reject
+
+La persona rechaza una tarea `answered`: vuelve a `pending` con `rejection` y se descarta la respuesta. Cuerpo:
+`{"reason": "texto"}` (1 a 500 caracteres). Errores: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/reject \
+  -d '{"reason":"el lobo no encaja"}'
+```
+
+### POST /api/projects/{p}/tray/{id}/apply
+
+**Solo marca** como `applied` una tarea `answered`; no aplica nada: aplicar la respuesta lo hace la persona con los
+formularios y rutas de siempre. Cuerpo: `{}`. Errores: `tray.unknown_task` (404), `tray.not_answered` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/apply -d '{}'
+```
+
+### POST /api/projects/{p}/tray/{id}/expire
+
+Cierra como `expired` una tarea `pending` o `answered` cuyo pedido cambió. Cuerpo: `{}`. Errores: `tray.unknown_task` (404),
+`tray.closed` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/expire -d '{}'
+```
 
 ## Interfaz
 

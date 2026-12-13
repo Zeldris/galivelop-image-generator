@@ -1,0 +1,115 @@
+"""0.11.0 step 2: `gimg agent todo` and `gimg agent answer`."""
+import contextlib
+import io
+import json
+import unittest
+
+from gimg import cli, tray
+from tests.test_brandsheet import Env, SUBJECT, ZONE
+
+ORDER = {"key": "portada/uno", "profile": "banner"}
+ANSWER = {"subject": SUBJECT, "cleanZone": ZONE}
+
+
+class AgentCli(Env):
+    def setUp(self):
+        super().setUp()
+        self.project("one")
+        self.project("two")
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(list(argv) + ["--lang", "en"])
+        return code, out.getvalue(), err.getvalue()
+
+    def todo(self, *argv):
+        code, out, err = self.run_cli("agent", "todo", *argv)
+        self.assertEqual((code, err), (0, ""))
+        return json.loads(out)
+
+
+class Todo(AgentCli):
+    def test_lists_pending_of_all_projects_with_the_project(self):
+        tray.add("one", "subject", "q1", order=ORDER)
+        tray.add("two", "choice", "q2", order=ORDER)
+        got = self.todo()
+        self.assertEqual([(t["project"], t["id"], t["state"]) for t in got], [("one", 1, "pending"), ("two", 1, "pending")])
+
+    def test_project_and_state_filter(self):
+        tray.add("one", "subject", "q1", order=ORDER)
+        tray.add("two", "subject", "q2", order=ORDER)
+        tray.answer("two", 1, ANSWER, "person")
+        self.assertEqual([t["project"] for t in self.todo("--project", "one")], ["one"])
+        self.assertEqual(self.todo("--project", "two"), [])
+        self.assertEqual([t["state"] for t in self.todo("--project", "two", "--state", "answered")], ["answered"])
+
+    def test_reading_records_who_and_when(self):
+        self.assertIsNone(tray.last_read("one"))
+        self.todo("--project", "one", "--by", "ollama")
+        mark = tray.last_read("one")
+        self.assertEqual(mark["by"], "ollama")
+        self.assertTrue(mark["at"].endswith("Z"))
+        self.assertIsNone(tray.last_read("two"))
+
+
+class Answer(AgentCli):
+    def test_answer_by_inline_json_finds_the_project(self):
+        tray.add("two", "subject", "q", order=ORDER)
+        code, out, err = self.run_cli("--json", "agent", "answer", "1", "--by", "claude", "--answer", json.dumps(ANSWER))
+        self.assertEqual((code, err), (0, ""))
+        got = json.loads(out)
+        self.assertEqual((got["project"], got["state"], got["answeredBy"]), ("two", "answered", "claude"))
+        self.assertEqual(tray.get("two", 1)["answer"], ANSWER)
+
+    def test_answer_from_a_file(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        f = self.tmp / "a.json"
+        f.write_text(json.dumps(ANSWER))
+        code, out, _ = self.run_cli("agent", "answer", "1", "--project", "one", "--by", "person", "--file", str(f))
+        self.assertEqual(code, 0)
+        self.assertIn("answered by person", out)
+        self.assertEqual(tray.get("one", 1)["state"], "answered")
+
+    def test_ambiguous_id_without_project_is_an_error(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        tray.add("two", "subject", "q", order=ORDER)
+        code, _, err = self.run_cli("agent", "answer", "1", "--by", "claude", "--answer", json.dumps(ANSWER))
+        self.assertEqual(code, 1)
+        self.assertIn("several projects (one, two)", err)
+        self.assertEqual(tray.get("one", 1)["state"], "pending")
+
+    def test_unknown_id(self):
+        code, _, err = self.run_cli("agent", "answer", "9", "--by", "claude", "--answer", "{}")
+        self.assertEqual(code, 1)
+        self.assertIn("task 9 is not in the tray", err)
+
+    def test_invalid_answer_shows_the_reason(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        code, _, err = self.run_cli("agent", "answer", "1", "--by", "claude", "--answer", '{"subject": 3}')
+        self.assertEqual(code, 1)
+        self.assertIn("the answer is not valid for this task:", err)
+        self.assertEqual(tray.get("one", 1)["state"], "pending")
+
+    def test_second_answer_says_not_pending(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        tray.answer("one", 1, ANSWER, "person")
+        code, _, err = self.run_cli("agent", "answer", "1", "--by", "claude", "--answer", json.dumps(ANSWER))
+        self.assertEqual(code, 1)
+        self.assertIn("is answered, not pending", err)
+
+    def test_file_or_answer_is_required_but_not_both(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        code, _, err = self.run_cli("agent", "answer", "1", "--by", "claude")
+        self.assertEqual(code, 1)
+        self.assertIn("--file/--answer", err)
+
+    def test_bad_json_is_unreadable(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        code, _, err = self.run_cli("agent", "answer", "1", "--by", "claude", "--answer", "{nope")
+        self.assertEqual(code, 1)
+        self.assertIn("--answer", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

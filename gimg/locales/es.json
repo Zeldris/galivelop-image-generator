@@ -1742,5 +1742,16 @@
   "error.tray.bad_answerer": "quien responde no vale: {by} (claude, ollama o person)",
   "error.tray.not_pending": "la tarea {id} no se puede contestar: está en estado {state}, no pending",
   "error.tray.not_answered": "la tarea {id} no está contestada (estado {state})",
-  "error.tray.closed": "la tarea {id} ya está cerrada (estado {state})"
+  "error.tray.closed": "la tarea {id} ya está cerrada (estado {state})",
+  "error.tray.ambiguous_task": "la tarea {id} existe en varios proyectos ({projects}): indica --project",
+  "cli.cmd.agent": "bandeja del agente: tareas que esperan a quien las conteste",
+  "cli.cmd.agent_todo": "listar las tareas de la bandeja (JSON, para que un agente las lea)",
+  "cli.cmd.agent_answer": "contestar una tarea pendiente de la bandeja",
+  "cli.arg.agent_project": "proyecto (por omisión, todos; en answer, el que tenga el id)",
+  "cli.arg.agent_state": "estado de las tareas (por omisión, pending)",
+  "cli.arg.agent_id": "id de la tarea",
+  "cli.arg.agent_by": "quién contesta, o quién lee: claude, ollama o person",
+  "cli.arg.agent_file": "archivo JSON con la respuesta",
+  "cli.arg.agent_answer": "la respuesta como JSON en la línea de órdenes",
+  "cli.out.agent_answered": "tarea {id} de {project} contestada por {by}"
 }

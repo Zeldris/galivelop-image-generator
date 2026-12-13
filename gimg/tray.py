@@ -164,3 +164,46 @@ def expire(project: str, task_id) -> dict:
 
 def count_pending(project: str) -> int:
     return sum(1 for t in _read(tray_path(project)) if t["state"] == "pending")
+
+
+def _read_path(project: str):
+    return tray_path(project).with_name("tray-read.json")
+
+
+def mark_read(project: str, by: str) -> dict:
+    """Note that `by` read the pending tasks of the project now (``gimg agent todo``); the tray itself is not touched."""
+    if by not in ANSWERERS:
+        raise GimgError("tray.bad_answerer", by=str(by))
+    path = _read_path(project)
+    mark = {"by": by, "at": orders._now()}
+    with fsutil.lock(path):
+        fsutil.write_json(path, mark)
+    return dict(mark)
+
+
+def last_read(project: str) -> dict | None:
+    """``{by, at}`` of the last `mark_read`, or None if the tray was never read."""
+    data = fsutil.read_json(_read_path(project), None)
+    if isinstance(data, dict) and data.get("by") in ANSWERERS and isinstance(data.get("at"), str):
+        return {"by": data["by"], "at": data["at"]}
+    return None
+
+
+def count_all() -> dict:
+    """``{"total": n, "projects": {name: n}}``: pending tasks of every project (only projects with some are listed)."""
+    per = {}
+    for name in projects.list_projects():
+        n = count_pending(name)
+        if n:
+            per[name] = n
+    return {"total": sum(per.values()), "projects": per}
+
+
+def locate(task_id) -> str:
+    """The project that has task `task_id`: ``tray.unknown_task`` if none, ``tray.ambiguous_task`` if several."""
+    found = [name for name in projects.list_projects() if any(t["id"] == task_id for t in _read(tray_path(name)))]
+    if not found:
+        raise GimgError("tray.unknown_task", id=str(task_id))
+    if len(found) > 1:
+        raise GimgError("tray.ambiguous_task", id=str(task_id), projects=", ".join(sorted(found)))
+    return found[0]

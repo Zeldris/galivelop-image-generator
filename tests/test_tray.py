@@ -174,5 +174,38 @@ class Reading(TrayBase):
         self.assertEqual(tray.get(P, 1)["question"], "Which one?")
 
 
+class ReadMark(TrayBase):
+    def test_never_read_is_none_and_a_read_is_kept_per_project(self):
+        self.project("other")
+        self.assertIsNone(tray.last_read(P))
+        mark = tray.mark_read(P, "claude")
+        self.assertEqual(tray.last_read(P), mark)
+        self.assertEqual(mark["by"], "claude")
+        self.assertIsNone(tray.last_read("other"))
+        self.assertEqual(tray.mark_read(P, "person")["by"], tray.last_read(P)["by"])
+
+    def test_reading_does_not_touch_the_tasks_and_the_reader_must_be_valid(self):
+        self.add()
+        before = tray.list_tasks(P)
+        tray.mark_read(P, "ollama")
+        self.assertEqual(tray.list_tasks(P), before)
+        self.fails("tray.bad_answerer", tray.mark_read, P, "robot")
+        self.assertEqual(tray.last_read(P)["by"], "ollama")
+
+
+class AcrossProjects(TrayBase):
+    def test_count_all_and_locate(self):
+        self.project("other")
+        self.add()
+        tray.add("other", "choice", "q", order=ORDER)
+        tray.add("other", "subject", "q", order=ORDER)
+        self.assertEqual(tray.count_all(), {"total": 3, "projects": {"other": 2, P: 1}})
+        tray.answer(P, 1, SUBJ, "person")
+        self.assertEqual(tray.count_all(), {"total": 2, "projects": {"other": 2}})
+        self.assertEqual(tray.locate(2), "other")
+        self.fails("tray.ambiguous_task", tray.locate, 1)
+        self.fails("tray.unknown_task", tray.locate, 7)
+
+
 if __name__ == "__main__":
     unittest.main()

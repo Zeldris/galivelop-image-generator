@@ -1742,5 +1742,16 @@
   "error.tray.bad_answerer": "the answerer is not valid: {by} (claude, ollama or person)",
   "error.tray.not_pending": "task {id} cannot be answered: it is {state}, not pending",
   "error.tray.not_answered": "task {id} is not answered (it is {state})",
-  "error.tray.closed": "task {id} is already closed (it is {state})"
+  "error.tray.closed": "task {id} is already closed (it is {state})",
+  "error.tray.ambiguous_task": "task {id} exists in several projects ({projects}): give --project",
+  "cli.cmd.agent": "agent tray: tasks waiting for someone to answer them",
+  "cli.cmd.agent_todo": "list the tray tasks (JSON, for an agent to read)",
+  "cli.cmd.agent_answer": "answer a pending tray task",
+  "cli.arg.agent_project": "project (default: all; for answer, the one that has the id)",
+  "cli.arg.agent_state": "state of the tasks (default: pending)",
+  "cli.arg.agent_id": "task id",
+  "cli.arg.agent_by": "who answers, or reads: claude, ollama or person",
+  "cli.arg.agent_file": "JSON file with the answer",
+  "cli.arg.agent_answer": "the answer as JSON on the command line",
+  "cli.out.agent_answered": "task {id} of {project} answered by {by}"
 }
