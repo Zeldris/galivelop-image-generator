@@ -898,7 +898,7 @@ the schema rejects too.
 The project's tray tasks by id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`, `answered`,
 `applied`, `expired`) filters; `lastRead` is who read the tray with `gimg agent todo`, and when. Errors: `project.unknown`
 (404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]` prints as JSON
-the tasks (`pending` by default) of one or all projects, with `project` on each, and records the read.
+the tasks (`pending` by default) of one or all projects, with `project` on each. It records the read (`lastRead`) only with `--state pending` **and** `--by`: `--by` has no default, so a person's manual read is not logged as anybody's. Without `--project`, a damaged tray of one project is reported on stderr and the others are still read; with `--project` the error stands (`tray.bad_file`).
 
 ```sh
 curl -s "$B/api/projects/my-project/tray?state=pending"

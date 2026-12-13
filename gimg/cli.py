@@ -304,7 +304,7 @@ def _build(lang: str) -> argparse.ArgumentParser:
     g = group(top, "agent", "cli.cmd.agent")
     leaf(g, "todo", "cli.cmd.agent_todo", opt("--project", "cli.arg.agent_project", metavar="P"),
          opt("--state", "cli.arg.agent_state", default="pending", choices=("pending", "answered", "applied", "expired")),
-         opt("--by", "cli.arg.agent_by", default="claude", choices=tray.ANSWERERS))
+         opt("--by", "cli.arg.agent_read_by", choices=tray.ANSWERERS))
     leaf(g, "ask", "cli.cmd.agent_ask", opt("--project", "cli.arg.agent_project", required=True, metavar="P"),
          opt("--type", "cli.arg.agent_type", required=True, choices=tuple(tray.TYPES)),
          opt("--order", "cli.arg.agent_order", metavar="PROFILE/KEY"), opt("--question", "cli.arg.agent_question", metavar="TEXT"))
@@ -1353,9 +1353,17 @@ def _agent(args, sub, out: _Out) -> None:
         names = [args.project] if args.project else list(projects.list_projects())
         res = []
         for name in names:
-            tray.refresh(name)
-            res += [dict(t, project=name) for t in tray.list_tasks(name, args.state)]
-            tray.mark_read(name, args.by)
+            try:
+                tray.refresh(name)
+                found = tray.list_tasks(name, args.state)
+            except GimgError as exc:  # a damaged tray of one project does not hide the others: say it and go on
+                if args.project:
+                    raise
+                print(i18n.t("cli.out.agent_tray_failed", out.lang, project=name, reason=exc.message(out.lang)), file=sys.stderr)
+                continue
+            res += [dict(t, project=name) for t in found]
+            if args.state == "pending" and args.by:  # only a read of the pending tasks, and only by who says so
+                tray.mark_read(name, args.by)
         out.data(res)  # always JSON: an agent reads this
         return
     if sub == "ask":

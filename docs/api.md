@@ -892,7 +892,7 @@ esta rechaza, el esquema también.
 Las tareas de la bandeja del proyecto por id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`,
 `answered`, `applied`, `expired`) filtra; `lastRead` es quién y cuándo leyó la bandeja con `gimg agent todo`. Errores:
 `project.unknown` (404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]`
-imprime en JSON las tareas (`pending` por omisión) de uno o de todos los proyectos, con `project` en cada una, y apunta la lectura.
+imprime en JSON las tareas (`pending` por omisión) de uno o de todos los proyectos, con `project` en cada una. Apunta la lectura (`lastRead`) solo con `--state pending` **y** `--by`: sin `--by` no hay valor por omisión y la lectura a mano de la persona no queda como de nadie. Sin `--project`, la bandeja dañada de un proyecto se avisa por la salida de error y se sigue con los demás; con `--project` el error se mantiene (`tray.bad_file`).
 
 ```sh
 curl -s "$B/api/projects/mi-proyecto/tray?state=pending"
