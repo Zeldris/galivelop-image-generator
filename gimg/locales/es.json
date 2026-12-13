@@ -1734,5 +1734,13 @@
   "error.cli.check_no_source": "da --rules ARCHIVO o --project PROYECTO",
   "error.check.bad_rule": "la regla «{id}» está mal: {reason}",
   "error.check.no_rules": "ninguna regla vale para la pieza «{piece}»",
-  "error.check.bad_rules_file": "no se pueden leer las reglas de «{path}» (lista JSON de reglas, o un objeto con \"rules\")"
+  "error.check.bad_rules_file": "no se pueden leer las reglas de «{path}» (lista JSON de reglas, o un objeto con \"rules\")",
+  "error.tray.unknown_task": "la tarea {id} no existe en la bandeja",
+  "error.tray.bad_type": "tipo de tarea desconocido: {type}",
+  "error.tray.bad_task": "la tarea no cumple el esquema: {reason}",
+  "error.tray.invalid_answer": "la respuesta no vale para esta tarea: {reason}",
+  "error.tray.bad_answerer": "quien responde no vale: {by} (claude, ollama o person)",
+  "error.tray.not_pending": "la tarea {id} no se puede contestar: está en estado {state}, no pending",
+  "error.tray.not_answered": "la tarea {id} no está contestada (estado {state})",
+  "error.tray.closed": "la tarea {id} ya está cerrada (estado {state})"
 }

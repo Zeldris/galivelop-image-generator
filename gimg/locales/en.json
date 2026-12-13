@@ -1734,5 +1734,13 @@
   "error.cli.check_no_source": "give --rules FILE or --project PROJECT",
   "error.check.bad_rule": "rule \"{id}\" is wrong: {reason}",
   "error.check.no_rules": "no rule applies to the piece \"{piece}\"",
-  "error.check.bad_rules_file": "cannot read the rules from \"{path}\" (JSON list of rules, or an object with \"rules\")"
+  "error.check.bad_rules_file": "cannot read the rules from \"{path}\" (JSON list of rules, or an object with \"rules\")",
+  "error.tray.unknown_task": "task {id} is not in the tray",
+  "error.tray.bad_type": "unknown task type: {type}",
+  "error.tray.bad_task": "the task does not fit the schema: {reason}",
+  "error.tray.invalid_answer": "the answer is not valid for this task: {reason}",
+  "error.tray.bad_answerer": "the answerer is not valid: {by} (claude, ollama or person)",
+  "error.tray.not_pending": "task {id} cannot be answered: it is {state}, not pending",
+  "error.tray.not_answered": "task {id} is not answered (it is {state})",
+  "error.tray.closed": "task {id} is already closed (it is {state})"
 }
