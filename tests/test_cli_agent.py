@@ -111,10 +111,6 @@ class Answer(AgentCli):
         self.assertIn("--answer", err)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Ask(AgentCli):
     def setUp(self):
         super().setUp()
@@ -154,3 +150,7 @@ class Ask(AgentCli):
         self.orders._modify("one", "portada/dos", "banner", lambda o: o["attempts"].append({"id": 1, "state": "new"}))
         self.assertEqual(self.todo(), [])
         self.assertEqual(self.todo("--state", "expired")[0]["state"], "expired")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -116,7 +116,7 @@ function card(project, task, reload, first = false) {
       h('button.btn', { type: 'button', data: { act: 'edit' }, onclick: () => openEditor(body, project, task, task.answer, reload) }, t('ui.tray.editApply')),
       h('button.btn.btn-danger', { type: 'button', data: { act: 'reject' }, onclick: (ev) => reject(project, task, ev.currentTarget, reload) }, t('ui.tray.reject')));
   }
-  if (expired) {
+  if (expired && task.type !== 'sheet') { // una hoja que ya existe no se vuelve a pedir (`tray.sheet_exists`)
     buttons.push(h('button.btn.btn-primary', { type: 'button', data: { act: 'ask-again' }, onclick: () => run(() => api.trayAsk(project, task.order ? { type: task.type, order: { key: task.order.key, profile: task.order.profile } } : { type: task.type }), t('ui.tray.askedAgain')) }, t('ui.tray.askAgain')));
   }
   if (pending) {
@@ -210,15 +210,27 @@ function openEditor(host, project, task, answer, reload) {
     let parsed;
     try { parsed = JSON.parse(area.value); } catch { toastError(t('ui.tray.badJson')); return; }
     if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) { toastError(t('ui.tray.badJson')); return; }
+    const edited = task.state === 'answered';
+    // una tarea contestada ya no admite otra respuesta (`tray.not_pending`): editar la devuelve a pendiente (rechazo con
+    // motivo fijo), contesta la persona y, en «Editar y aplicar», se marca aplicada. La respuesta nueva se valida antes
+    // de rechazar; si contestar falla tras rechazar, la propuesta no se pierde: vuelve al editor con el error.
+    if (edited) {
+      try { await api.trayReject(project, task.id, t('ui.tray.editedReason')); } catch (e) { toastError(describeError(e, t)); return; }
+    }
     try {
-      // una tarea contestada ya no admite otra respuesta (`tray.not_pending`): editar la devuelve a pendiente (rechazo con
-      // motivo fijo), contesta la persona y, en «Editar y aplicar», se marca aplicada
-      if (task.state === 'answered') await api.trayReject(project, task.id, t('ui.tray.editedReason'));
       await api.trayAnswer(project, task.id, parsed);
-      if (task.state === 'answered') await api.trayApply(project, task.id);
-      toastOk(task.state === 'answered' ? t('ui.tray.applied') : t('ui.tray.answeredDone'));
+      if (edited) await api.trayApply(project, task.id);
+      toastOk(edited ? t('ui.tray.applied') : t('ui.tray.answeredDone'));
       await reload();
-    } catch (e) { toastError(describeError(e, t)); if (task.state === 'answered') await reload(); } // varios pasos: puede haber quedado a medias
+    } catch (e) {
+      toastError(describeError(e, t));
+      if (!edited) return;
+      await reload(); // la tarea quedó pendiente (o contestada sin aplicar): la tarjeta nueva trae el editor con la propuesta
+      const card = document.querySelector(`[data-task="${task.id}"] [data-act="answer"], [data-task="${task.id}"] [data-act="edit"]`);
+      if (card) card.click();
+      const again = document.getElementById(`tray-answer-${task.id}`);
+      if (again) again.value = area.value;
+    }
   };
   replace(host, h('div.stack', { data: { slot: 'editor' } },
     h('label', { for: area.id }, t('ui.tray.answerLabel')), area,

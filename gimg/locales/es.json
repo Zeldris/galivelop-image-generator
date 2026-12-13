@@ -1829,5 +1829,6 @@
   "tray.question.choice": "¿Cuál de estos intentos hay que elegir y por qué?",
   "tray.question.sheet": "Este proyecto aún no tiene hoja de marca: ¿qué debe decir?",
   "error.tray.order_required": "la tarea necesita un pedido: el tipo {type} se pregunta sobre un pedido",
-  "error.tray.expired": "la tarea {id} caducó: su pedido cambió después de preguntarla"
+  "error.tray.expired": "la tarea {id} caducó: su pedido cambió después de preguntarla",
+  "error.tray.sheet_exists": "este proyecto ya tiene una hoja de marca usable: no hay nada que pedir"
 }

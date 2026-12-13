@@ -79,10 +79,6 @@ class TrayRoutes(WriteBase):
         self.fails(URL + "/7/expire", {}, 404, "tray.unknown_task")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TrayCreate(TrayRoutes):
     def setUp(self):
         super().setUp()
@@ -95,6 +91,11 @@ class TrayCreate(TrayRoutes):
         self.assertEqual(task["context"]["stamp"]["attempts"], 2)
         self.assertTrue(task["question"])
         self.assertEqual(self.ok("POST", URL, {"type": "choice", "order": self.order}, 201)["id"], task["id"])
+
+    def test_asking_a_sheet_that_exists_is_409(self):
+        from unittest import mock
+        with mock.patch("gimg.brandsheet.resolve", return_value={}):
+            self.err(*self.send("POST", URL, {"type": "sheet"}), 409, "tray.sheet_exists")
 
     def test_errors_carry_their_reason(self):
         self.err(*self.send("POST", URL, {"type": "judgment"}), 400, "tray.order_required")
@@ -116,3 +117,7 @@ class TrayCreate(TrayRoutes):
         from gimg import orders
         orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
         self.fails(URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"}, 409, "tray.expired")
+
+
+if __name__ == "__main__":
+    unittest.main()

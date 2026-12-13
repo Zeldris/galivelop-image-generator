@@ -914,12 +914,13 @@ omisión del tipo (en el idioma de la petición). `subject`, `judgment`, `redesi
 servidor rellena `context` con lo que el pedido y la hoja tienen, sin inventar: `subject`, `brief`/`subject`/`prompt`/`cleanZone`
 del pedido y `sheet` (pieza y grupos vetados); `judgment`, los intentos con rasgos `unmeasured` y su nota; `redesign`,
 `failures` (cuenta, límite y motivos); `choice`, los intentos con nota >= 7 y su nota. `sheet` no lleva pedido. Todo
-`context` lleva `stamp` (`{attempts, failures, troubleshooting}`: el estado del pedido al preguntar). Si ya hay una tarea
+`context` lleva `stamp` (`{attempts, failures, troubleshooting, ids, chosen, subject, prompt}`: el estado del pedido al preguntar; una tarea cuyo `stamp` no trae una clave la ignora). Si ya hay una tarea
 `pending` del mismo tipo y pedido, devuelve esa. Respuesta 201: la tarea. Errores: `tray.order_required`, `tray.bad_type`
-y `api.bad_param` (400), `order.unknown` y `project.unknown` (404).
+y `api.bad_param` (400), `tray.sheet_exists` (409: pedir `sheet` con una hoja ya usable), `order.unknown` y `project.unknown` (404).
+Antes de crear, se caducan las tareas obsoletas, así que una `pending` vieja del mismo tipo y pedido no se devuelve: se crea una nueva.
 
 **Caducidad.** Una tarea `pending` o `answered` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
-pedido ya no existe, y una `sheet` cuando la hoja ya existe; lo comprueban `GET …/tray`, `GET /api/tray/count`, `gimg agent
+pedido ya no existe, y una `sheet` cuando la hoja ya existe y se resuelve (una hoja ilegible o inválida no la caduca); lo comprueban `GET …/tray`, `GET /api/tray/count`, `gimg agent
 todo` y `answer`, así que nadie ve como válida una tarea caducada. Contestar una tarea cuyo pedido cambió da
 `tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido.
 CLI: `gimg agent ask --project P --type T [--order PERFIL/CLAVE] [--question TEXTO]` imprime la tarea en JSON.

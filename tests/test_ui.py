@@ -1452,10 +1452,6 @@ class DiscardsUi(unittest.TestCase):
         self.assertIn("!sec.attempts.every((a) => a.draft)", can_fail)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TrayTab(unittest.TestCase):
     """0.11.0 step 4a: the Bandeja tab, the header pill and the B key (docs/interfaz/marca.md 2.9)."""
 
@@ -1473,10 +1469,17 @@ class TrayTab(unittest.TestCase):
         for call in ("api.tray(", "api.trayApply(", "api.trayReject(", "api.trayAnswer("):
             self.assertIn(call, tab)
 
+    def test_an_expired_sheet_task_is_not_asked_again_and_an_edit_keeps_the_proposal(self):
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        self.assertIn("if (expired && task.type !== 'sheet') {", tab)
+        send = tab.split("const send = async () => {")[1]
+        self.assertLess(send.index("JSON.parse"), send.index("api.trayReject"))  # the answer is read before the reject
+        self.assertIn("again.value = area.value", send)  # a failed answer after the reject puts the proposal back in the editor
+
     def test_an_expired_task_has_no_apply_button_and_every_filter_has_a_text(self):
         tab = read(UI / "js" / "components" / "tray-tab.js")
         self.assertIn("if (answered) {", tab)  # Aplicar / Editar / Rechazar only for an answered task, never an expired one
-        expired = tab.split("if (expired) {")[1].split("if (pending) {")[0]  # the only button of an expired task is «Volver a pedir»
+        expired = tab.split("if (expired && task.type !== 'sheet') {")[1].split("if (pending) {")[0]  # the only button of an expired task is «Volver a pedir»
         self.assertNotIn("act: 'apply'", expired)
         self.assertIn("act: 'ask-again'", expired)
         for f in re.search(r"FILTERS = \[(.*?)\]", tab).group(1).replace("'", "").split(", "):
@@ -1532,7 +1535,7 @@ class TrayAskButtons(unittest.TestCase):
 
     def test_the_tray_tab_asks_again_on_expired_and_blocks_a_vetoed_subject(self):
         tab = read(self.COMP / "tray-tab.js")
-        self.assertIn("if (expired) {", tab)
+        self.assertIn("if (expired && task.type !== 'sheet') {", tab)
         self.assertIn("data: { act: 'ask-again' }", tab)
         self.assertIn("api.brandPrompt(project,", tab)
         self.assertIn("applyBtn.disabled = true", tab)
@@ -1556,3 +1559,7 @@ class TrayAskButtons(unittest.TestCase):
         mock = read(UI / "mock" / "api-mock.js")
         self.assertIn("if (!r3 && method === 'POST')", mock)
         self.assertIn("tray.order_required", mock)
+
+
+if __name__ == "__main__":
+    unittest.main()

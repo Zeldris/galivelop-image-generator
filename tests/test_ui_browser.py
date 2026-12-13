@@ -3107,10 +3107,6 @@ class BrandSheetEdit(UiBase):
         self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
 class TrayScreen(UiBase):
     """0.11.0 step 4a: the Bandeja tab, its filters, Aplicar and Responder yo, and the header pill."""
@@ -3269,3 +3265,7 @@ class TrayAskSheet(UiBase):
         self.open("/p/tarkor/marca?s=hoja", "document.querySelector('[data-card=no-sheet] [data-slot=in-tray]')")
         self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask]')"))
         self.no_problems()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -206,10 +206,6 @@ class AcrossProjects(TrayBase):
         self.fails("tray.unknown_task", tray.locate, 7)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # --- 0.11.0 step 3: create from the order, expire when it changes ---
 O = {"key": "portada/dos", "profile": "banner"}
 
@@ -255,7 +251,8 @@ class Ask(OrderBase):
     def test_subject_context_has_the_prompt_and_the_sheet_summary(self):
         ctx = self.ask("subject")["context"]
         self.assertEqual(ctx["prompt"], "x")
-        self.assertEqual(ctx["stamp"], {"attempts": 0, "failures": 0, "troubleshooting": "open"})
+        self.assertEqual(ctx["stamp"], {"attempts": 0, "failures": 0, "troubleshooting": "open", "ids": [], "chosen": None,
+                                        "subject": None, "prompt": "x"})
         self.assertEqual(ctx["sheet"], {})  # no usable sheet: nothing invented
         self.project("shd", PORTAL)
         self.orders.submit("shd", dict(O, prompt="y"))
@@ -319,7 +316,7 @@ class Refresh(OrderBase):
         task = tray.ask("bare", "sheet")
         self.assertEqual(tray.refresh("bare"), [])
         self.project("shd", PORTAL)
-        sheet_task = tray.ask("shd", "sheet")
+        sheet_task = tray.add("shd", "sheet", "q")  # `ask` refuses a sheet the project already has
         tray.refresh("shd")
         self.assertEqual(tray.get("shd", sheet_task["id"])["state"], "expired")
         self.assertEqual(tray.get("bare", task["id"])["state"], "pending")
@@ -335,3 +332,51 @@ class Refresh(OrderBase):
         self.ask("subject")
         self.attempt()
         self.assertEqual(tray.count_all(), {"total": 0, "projects": {}})
+
+
+class ReviewFixes(OrderBase):
+    def test_ask_again_after_a_change_makes_a_fresh_task_with_the_new_context(self):
+        old = self.ask("choice")
+        self.attempt({"value": 9, "traits": [], "unmeasured": []})
+        new = self.ask("choice")
+        self.assertNotEqual(new["id"], old["id"])
+        self.assertEqual(tray.get(P, old["id"])["state"], "expired")
+        self.assertEqual([a["id"] for a in new["context"]["attempts"]], [1])
+
+    def test_asking_a_sheet_the_project_already_has_is_refused(self):
+        self.project("shd", PORTAL)
+        self.fails("tray.sheet_exists", tray.ask, "shd", "sheet")
+        self.project("bare", rel=None)
+        self.assertEqual(tray.ask("bare", "sheet")["type"], "sheet")
+
+    def test_an_unreadable_sheet_does_not_expire_the_sheet_task(self):
+        self.project("shd", PORTAL)
+        task = tray.add("shd", "sheet", "q")
+        (self.tmp / "shd" / "marca.json").write_text("{not json")
+        self.assertEqual(tray.refresh("shd"), [])
+        self.assertEqual(tray.get("shd", task["id"])["state"], "pending")
+
+    def test_discarding_choosing_and_editing_expire_a_choice_task(self):
+        self.attempt({"value": 9, "traits": [], "unmeasured": []})
+        self.attempt({"value": 9, "traits": [], "unmeasured": []})
+        for change in (lambda o: o["attempts"][0].update(state="discarded"),
+                       lambda o: o.update(chosen=2),
+                       lambda o: o.update(subject="other"),
+                       lambda o: o.update(prompt="changed")):
+            task = self.ask("choice")
+            self.orders._modify(P, O["key"], O["profile"], change)
+            tray.refresh(P)
+            self.assertEqual(tray.get(P, task["id"])["state"], "expired")
+
+    def test_an_old_stamp_without_the_new_keys_does_not_expire(self):
+        task = self.ask("choice")
+        def change(tasks):
+            for k in ("ids", "chosen", "subject", "prompt"):
+                tasks[0]["context"]["stamp"].pop(k)
+        tray._modify(P, change)
+        self.assertEqual(tray.refresh(P), [])
+        self.assertEqual(tray.get(P, task["id"])["state"], "pending")
+
+
+if __name__ == "__main__":
+    unittest.main()

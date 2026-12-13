@@ -54,7 +54,7 @@ _EXACT = {
           "brandsheet.markdown_marker_in_data"),
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
-    409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
+    409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.sheet_exists", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
           # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
           "brandsheet.markdown_markers",

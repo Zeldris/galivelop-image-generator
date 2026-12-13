@@ -13,7 +13,8 @@ task whose order changed. ``applied`` and ``expired`` are final; an ``answered``
 Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_task`` (the task does not fit the schema),
 ``tray.invalid_answer`` (``reason``: what the type's answer definition refuses), ``tray.not_pending`` (answering a task
 that is not pending), ``tray.not_answered`` (reject or apply a task that is not answered), ``tray.closed`` (expire a final one),
-``tray.order_required`` (a type with an order asked without one), ``tray.expired`` (answering a task whose order changed).
+``tray.order_required`` (a type with an order asked without one), ``tray.expired`` (answering a task whose order changed),
+``tray.sheet_exists`` (asking for a first sheet when the project already has a usable one).
 
 Creating and expiring (step 3): `ask` builds a task from the order (question and `context` are filled in, `context.stamp`
 is the order's state when it was asked); `refresh` expires the pending or answered tasks whose order changed (its stamp
@@ -177,10 +178,13 @@ _GOOD = 7  # the grade from which an attempt is worth choosing
 
 
 def order_stamp(project: str, order: dict) -> dict:
-    """What changes when the order does: attempts, failures counted and the troubleshooting state."""
+    """What changes when the order does: attempts (count and ids of the non-discarded ones), the chosen one, subject and
+    prompt, failures counted and the troubleshooting state. A task whose stamp lacks a key ignores it (see `_stale`)."""
     shown = failures.view(project, order)
     return {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
-            "troubleshooting": shown["troubleshooting"]["state"]}
+            "troubleshooting": shown["troubleshooting"]["state"],
+            "ids": [a["id"] for a in order["attempts"] if a.get("state") != "discarded"],
+            "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
 
 
 def _sheet_summary(project: str, order: dict) -> dict:
@@ -233,9 +237,16 @@ def ask(project: str, type: str, question: str | None = None, order: dict | None
     if question is not None and (not isinstance(question, str) or not question.strip()):
         raise GimgError("api.bad_param", name="question")
     question = question.strip() if question else i18n.t("tray.question." + type, lang)
+    refresh(project)  # a stale pending task of the same type and order is expired first: `add` makes a fresh one
     if type == "sheet":
         if order is not None:
             raise GimgError("api.bad_param", name="order")
+        try:
+            brandsheet.resolve(project)
+        except GimgError:
+            pass
+        else:
+            raise GimgError("tray.sheet_exists", project=project)
         return add(project, type, question, None, context)
     if not isinstance(order, dict) or not isinstance(order.get("key"), str) or not isinstance(order.get("profile"), str):
         raise GimgError("tray.order_required", type=type)
@@ -248,8 +259,8 @@ def _stale(project: str, task: dict) -> bool:
     if task["type"] == "sheet":
         try:
             brandsheet.resolve(project)
-        except GimgError as exc:
-            return exc.code not in ("brandsheet.none", "brandsheet.missing")
+        except GimgError:
+            return False  # unreadable, invalid or a broken `extends`: the sheet is not usable, the task stays
         return True
     stamp = (task.get("context") or {}).get("stamp")
     if stamp is None or "order" not in task:
@@ -258,7 +269,8 @@ def _stale(project: str, task: dict) -> bool:
         record = orders.get(project, task["order"]["key"], task["order"]["profile"])
     except GimgError as exc:
         return exc.code == "order.unknown"
-    return order_stamp(project, record) != stamp
+    now = order_stamp(project, record)
+    return any(now[k] != v for k, v in stamp.items() if k in now)  # a key the old stamp lacks is ignored
 
 
 def refresh(project: str) -> list:

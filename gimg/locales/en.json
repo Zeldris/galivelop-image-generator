@@ -1829,5 +1829,6 @@
   "tray.question.choice": "Which of these attempts should be chosen, and why?",
   "tray.question.sheet": "This project has no brand sheet yet: what should it say?",
   "error.tray.order_required": "the task needs an order: type {type} is asked about one order",
-  "error.tray.expired": "task {id} expired: its order changed after it was asked"
+  "error.tray.expired": "task {id} expired: its order changed after it was asked",
+  "error.tray.sheet_exists": "this project already has a usable brand sheet: there is nothing to ask for"
 }

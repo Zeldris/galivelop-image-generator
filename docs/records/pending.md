@@ -186,3 +186,11 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 paso 4b: falta una ruta del servidor para sustituir la respuesta de una tarea contestada; hoy «Editar y aplicar» hace rechazar → contestar → aplicar y deja una nota `rejection` («Editada por la persona») en la tarea.
 - 0.11.0 paso 4b: el filtro de la bandeja no se escribe en la URL (`?f=` solo se lee); al recargar o volver atrás vuelve a «Pendientes».
 - 0.11.0 paso 4b: los formularios de respuesta por tipo (sujeto con `brand-prompt.js`, veredicto por rasgo, fila de troubleshooting, elección) siguen siendo un JSON a mano en «Responder yo» y «Editar y aplicar»; y «Pedir sujeto» no está en el diálogo de «Nuevo pedido» (la API exige un pedido ya creado).
+- 0.11.0 revisión pasos 3-4 (a): `order-view.js`, el botón «Pedir elección» debería usar la misma condición de nota >= 7 que el contexto de `choice`.
+- 0.11.0 revisión pasos 3-4 (b): `tray._GOOD = 7` duplica `grade.PASS_SCORE` / `brand.discardBelow`; leerlo de un solo sitio.
+- 0.11.0 revisión pasos 3-4 (c): `TYPES` y `REASON_MAX` están copiados en `tray-tab.js` y en `api-mock.js`.
+- 0.11.0 revisión pasos 3-4 (d): «Volver a pedir» pierde una pregunta o un `context` personalizados de la tarea caducada.
+- 0.11.0 revisión pasos 3-4 (e): el sondeo de la cola llama a `refreshTray` sin número de secuencia; una respuesta lenta puede pisar a una nueva.
+- 0.11.0 revisión pasos 3-4 (f): `score-chip` monta un botón de veredicto por cada tarjeta de intento.
+- 0.11.0 revisión pasos 3-4 (g): `TrayCreate` hereda de `TrayRoutes` y repite sus 8 tests.
+- 0.11.0 revisión pasos 3-4 (h): la pastilla lleva a la bandeja vacía del proyecto actual cuando hay pendientes en 2 o más otros proyectos; y `POST …/tray` devuelve 201 también para una tarea ya existente.
