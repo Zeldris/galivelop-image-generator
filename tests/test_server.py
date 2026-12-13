@@ -20,7 +20,7 @@ INTENDED_500 = {
     "order.corrupt", "machine.config_unreadable", "machine.missing", "machine.unreadable",
     "engine.binary_missing", "engine.binary_not_executable", "engine.low_memory",
     "engine.ollama_loaded", "engine.ollama_url", "engine.watch_memory", "engine.driver_no_memory",
-    "engine.timeout", "engine.failed",
+    "engine.timeout", "engine.failed", "check.unreadable",
     "queue.corrupt", "queue.not_running",
     "compose.svg_too_big", "compose.svg_unreadable", "compose.no_logo", "compose.tool_missing", "compose.timeout",
     "compose.tool_failed", "compose.write_failed", "compose.pending", "compose.unexpected",

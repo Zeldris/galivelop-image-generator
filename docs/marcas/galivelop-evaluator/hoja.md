@@ -553,7 +553,7 @@ del proyecto `portal` no lleva `#b4c424` ni `#6b7509` (para medir el toque hace 
 #### Ficha
 
 - Nombre: `galivelop-evaluator`
-- Versión: `8bf1725d8847`
+- Versión: `857d38917c56`
 - Herencia: galivelop-evaluator ← portal
 
 #### Paleta por papeles

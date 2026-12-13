@@ -580,7 +580,7 @@ frases son propuesta, como en image-generator.
 #### Ficha
 
 - Nombre: `galivelop-developer`
-- Versión: `8ab6e3d05636`
+- Versión: `81dc57144276`
 - Herencia: galivelop-developer ← portal
 
 #### Paleta por papeles

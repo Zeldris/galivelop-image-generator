@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.10.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.10.3**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -40,6 +40,7 @@ los arreglos de lo publicado salen antes, como parche:
 |---|---|
 | 0.9.0 | **Nota y descarte**: nota del trabajador, descarte propuesto y recuperable |
 | 0.10.0 | **Taller, recursos y entrega**: pasos al taller por tipo de pieza, recursos del proyecto, editar la hoja y entrega por carpetas |
+| 0.10.3 | **Comprobación de reglas de marca**: `gimg check` con informe por regla y evidencia, regla blanda de portada del Portal; aún sin enganchar al trabajador (FC.5 aplazada) |
 | 0.11.0 | **Bandeja**: la bandeja del agente (`todo`/`answer`), API y pestaña Bandeja |
 | después | F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
 
