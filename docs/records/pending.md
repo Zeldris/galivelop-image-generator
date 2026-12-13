@@ -183,3 +183,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1348: `agent todo` sin `--project` aborta entero si la bandeja de un proyecto está corrupta; mejor informar de ese y seguir con los demás.
 - 0.11.0 paso 3: `context.stamp` no cambia con la nota de un intento, así que una tarea `judgment` o `choice` sigue válida aunque cambien las notas; añadir el campo es una línea en `tray.order_stamp`.
 - 0.11.0 paso 3: `tray.refresh` corre en `count_all` (la pastilla de la cabecera, sondeo de 3 s) y lee un pedido por tarea viva; medirlo cuando haya muchas.
+- 0.11.0 paso 4b: falta una ruta del servidor para sustituir la respuesta de una tarea contestada; hoy «Editar y aplicar» hace rechazar → contestar → aplicar y deja una nota `rejection` («Editada por la persona») en la tarea.
+- 0.11.0 paso 4b: el filtro de la bandeja no se escribe en la URL (`?f=` solo se lee); al recargar o volver atrás vuelve a «Pendientes».
+- 0.11.0 paso 4b: los formularios de respuesta por tipo (sujeto con `brand-prompt.js`, veredicto por rasgo, fila de troubleshooting, elección) siguen siendo un JSON a mano en «Responder yo» y «Editar y aplicar»; y «Pedir sujeto» no está en el diálogo de «Nuevo pedido» (la API exige un pedido ya creado).
