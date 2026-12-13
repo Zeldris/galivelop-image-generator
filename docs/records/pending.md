@@ -190,3 +190,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 revisión pasos 3-4 (f): `score-chip` monta un botón de veredicto por cada tarjeta de intento.
 - 0.11.0 revisión pasos 3-4 (g): `TrayCreate` hereda de `TrayRoutes` y repite sus 8 tests.
 - 0.11.0 revisión pasos 3-4 (h): la pastilla lleva a la bandeja vacía del proyecto actual cuando hay pendientes en 2 o más otros proyectos; y `POST …/tray` devuelve 201 también para una tarea ya existente.
+- 0.11.0 revisión paso 5 (a): `gimg/worker.py` ~L555: `_sync_delivery` no tiene prueba (nota automática que llena `pendiente/`; `try_sync` que falla o lanza y deja `worker.delivery_sync_failed`).
+- 0.11.0 revisión paso 5 (b): `gimg/delivery_folders.py` ~L283: `qualifies` borra la copia de `pendiente/` cuando el intento deja de cumplir; sin prueba por cada forma (baja la nota, sube `discardBelow`, se juzga un rasgo).
+- 0.11.0 revisión paso 5 (c): `gimg/delivery.py` ~L229: la rama nueva de `delivered_file` (gana el `file` del manifiesto si existe) no tiene prueba; y tras un `redeliver` con la carpeta de la pieza cambiada, `deliveredTo` podría apuntar al archivo viejo (sin confirmar).
+- 0.11.0 revisión paso 5 (d): `gimg/worker.py` ~L499: `_sync_delivery` corre aunque `orders.graded` no se cumpla; inocuo, solo coste.
