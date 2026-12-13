@@ -147,7 +147,7 @@ quedan en `pending.md`.
 
 1. **Almacén** (`gimg/tray.py`, `<datos>/projects/<p>/tray.json`): crear, listar, contestar, rechazar, aplicar y caducar,
    validando la respuesta con el esquema. **Hecho (2026-12-13).**
-2. **CLI y API:** `gimg agent todo` (JSON) y `gimg agent answer`; rutas de la bandeja, aplicar y rechazar, contador global.
+2. **CLI y API:** `gimg agent todo` (JSON) y `gimg agent answer`; rutas de la bandeja, aplicar y rechazar, contador global. **Hecho (2026-12-13):** `agent answer` recibe la respuesta con `--file` o `--answer` (`--json` ya es la salida); `apply` solo marca `applied`.
 3. **Crear tareas:** los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) y la caducidad
    si el pedido cambia.
 4. **Interfaz:** `tray-tab.js`, pastilla «Bandeja n», Aplicar / Editar y aplicar / Rechazar / Responder yo.
