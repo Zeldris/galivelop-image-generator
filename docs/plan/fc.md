@@ -45,8 +45,8 @@ las demás piezas y Tarkor.
 | FC.1 | Primitivas y su conjunto de pruebas | `tests/test_check_*.py`: cada primitiva falla sin su arreglo y coincide con las marcas |
 | FC.2 | Ejecutor `gimg check` con informe y evidencia; esquema de `acceptance` | CLI = informe; el esquema valida los ejemplos |
 | FC.3 | Reglas de la portada del Portal con objeto + conjunto de pruebas marcado por la persona | acuerdo con la persona ≥ el umbral que ella fije |
-| FC.4 | Pasar `piloto/` (Portal y Tarkor) y proponer descartes a final | hoja de contacto para la persona |
-| FC.5 | Enganchar al worker (informe en cada intento) y a la regla de autoaprobación | decisión de la persona |
+| FC.4 | Pasar `piloto/` (Portal y Tarkor) y proponer descartes a final | hoja de contacto para la persona. **Cerrado sin hoja** (2026-12-13): `docs/records/fc4-pasada-piloto.md` |
+| FC.5 | Enganchar al worker (informe en cada intento) y a la regla de autoaprobación | decisión de la persona. **Aplazado** (2026-12-13) hasta tener reglas duras medibles |
 
 ## Orden de trabajo (la persona, 2026-12-10)
 
