@@ -13,3 +13,10 @@ proporción de 5 familias de color (azul marino, azul, claro, crema, verde).
 
 Conclusión: FC.3 **no llega** al umbral con las primitivas de FC.1. No se escriben reglas que pasen por azar.
 Opciones para la persona: ver la bitácora.
+
+## Cierre (2026-12-13, la persona confirma la opción 1)
+
+Regla blanda `cover-sea-light` (`examples/portal/marca.json`, pieza `06-portada`): proporción de azul claro de 20 a 45 %.
+Con las 5 familias de la búsqueda deja pasar los 8 `si` y marca 4 de los 12 `no` (6, 10, 13, 15). Es un filtro, no una
+decisión: sobre las 20 marcas el acuerdo es 12/20. Los umbrales salen de 20 imágenes: revisar en FC.4 con `piloto/` entero.
+Lo visual (objeto bien formado, coherencia, marca) → cola de revisión humana con hoja de contacto.

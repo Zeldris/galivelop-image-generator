@@ -21,3 +21,8 @@ for k in F[0]:
             a=sum(((f[k]>=t) if sg>0 else (f[k]<=t))==l for f,l in zip(F,lab))
             best.append((a,k,t,sg))
 best.sort(reverse=True);print(best[:8])
+print('--- rango de los si; no fuera del rango')
+for k in F[0]:
+    s=[f[k] for f,l in zip(F,lab) if l]; lo,hi=min(s),max(s)
+    out=[i+1 for i,(f,l) in enumerate(zip(F,lab)) if not l and not lo<=f[k]<=hi]
+    if len(out)>=3: print(k,round(lo,1),round(hi,1),out)
