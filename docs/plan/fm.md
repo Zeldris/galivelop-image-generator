@@ -149,7 +149,7 @@ quedan en `pending.md`.
    validando la respuesta con el esquema. **Hecho (2026-12-13).**
 2. **CLI y API:** `gimg agent todo` (JSON) y `gimg agent answer`; rutas de la bandeja, aplicar y rechazar, contador global. **Hecho (2026-12-13):** `agent answer` recibe la respuesta con `--file` o `--answer` (`--json` ya es la salida); `apply` solo marca `applied`.
 3. **Crear tareas:** los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) y la caducidad
-   si el pedido cambia.
+   si el pedido cambia. **Hecho (2026-12-13):** `POST …/tray`, `gimg agent ask`, `context.stamp` (intentos, fallos, estado de troubleshooting) y `tray.refresh`; los botones, en el paso 4.
 4. **Interfaz:** `tray-tab.js`, pastilla «Bandeja n», Aplicar / Editar y aplicar / Rechazar / Responder yo.
 5. **Barrido de entrega** (`worker.py` ~L557 y `delivery_folders.py` ~L255 de `pending.md`, `delivery.py` ~L71 y ~L226),
    `docs/api.md`, CHANGELOG es/en, README y release.

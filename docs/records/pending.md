@@ -181,3 +181,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L69: `add` reescribe `tray.json` aunque devuelva el duplicado pendiente sin cambios.
 - 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L41: `_read`/`_find` dan `KeyError` si una entrada de `tray.json` (editado a mano) no trae `id` o `state`; debería ser un `GimgError`.
 - 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1348: `agent todo` sin `--project` aborta entero si la bandeja de un proyecto está corrupta; mejor informar de ese y seguir con los demás.
+- 0.11.0 paso 3: `context.stamp` no cambia con la nota de un intento, así que una tarea `judgment` o `choice` sigue válida aunque cambien las notas; añadir el campo es una línea en `tray.order_stamp`.
+- 0.11.0 paso 3: `tray.refresh` corre en `count_all` (la pastilla de la cabecera, sondeo de 3 s) y lee un pedido por tarea viva; medirlo cuando haya muchas.
