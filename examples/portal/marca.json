@@ -499,6 +499,27 @@
           "en": "Invented glyphs or letters"
         }
       }
+    ],
+    "rules": [
+      {
+        "id": "cover-sea-light",
+        "piece": "06-portada",
+        "prim": "color_share",
+        "params": {
+          "families": [
+            "NAVY=#0f2a4d,#1b3a66",
+            "BLUE=#2f6fa8,#4a86b8,#6a9cc4",
+            "LIGHT=#cfe0ec,#a9c6dc",
+            "CREAM=#f2ecda,#ffffff,#e8e2cf",
+            "GREEN=#3f8f4a"
+          ],
+          "family": "LIGHT"
+        },
+        "metric": "share",
+        "min": 20,
+        "max": 45,
+        "severity": "soft"
+      }
     ]
   }
 }

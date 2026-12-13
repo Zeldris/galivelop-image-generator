@@ -832,7 +832,7 @@ estricta que lo publicado.
 #### Ficha
 
 - Nombre: `portal`
-- Versión: `0d06a5a9625c`
+- Versión: `0bba61cb9869`
 - Herencia: portal
 
 #### Paleta por papeles

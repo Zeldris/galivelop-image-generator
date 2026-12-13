@@ -615,7 +615,7 @@ que nadie ha alineado con la biblia.
 #### Ficha
 
 - Nombre: `galivelop-workflow`
-- Versión: `0307b7fdd731`
+- Versión: `79167989f0c0`
 - Herencia: galivelop-workflow ← portal
 
 #### Paleta por papeles

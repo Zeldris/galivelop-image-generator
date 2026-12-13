@@ -582,7 +582,7 @@ propuesta tiene que decir en cada fila qué hay hoy, o quien la lea aplicará lo
 #### Ficha
 
 - Nombre: `galivelop-image-generator`
-- Versión: `b346cb805ff6`
+- Versión: `322fc5fd1f45`
 - Herencia: galivelop-image-generator ← portal
 
 #### Paleta por papeles

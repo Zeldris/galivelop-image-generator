@@ -551,7 +551,7 @@ habrá en cuanto el repo actualice el flujo, y la hoja ya deja escrita la nota `
 #### Ficha
 
 - Nombre: `galivelop-voice-generator`
-- Versión: `4723d592f415`
+- Versión: `bc73f3ed366b`
 - Herencia: galivelop-voice-generator ← portal
 
 #### Paleta por papeles
