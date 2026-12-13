@@ -80,6 +80,17 @@ class Todo(AgentCli):
         self.assertEqual(code, 1)
         self.assertIn("tray.json", err)
 
+    def test_a_tray_with_an_entry_of_the_wrong_shape_is_skipped_too(self):
+        tray.add("two", "subject", "q2", order=ORDER)
+        path = tray.tray_path("one")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        for broken in ({"id": 1, "state": "pending"}, {"id": 1, "state": "pending", "type": "subject", "order": "x"}):
+            path.write_text(json.dumps({"schemaVersion": 1, "tasks": [broken]}))
+            code, out, err = self.run_cli("agent", "todo")
+            self.assertEqual(code, 0)
+            self.assertEqual([t["project"] for t in json.loads(out)], ["two"])
+            self.assertIn("tray of project one cannot be read", err)
+
 
 class Answer(AgentCli):
     def test_answer_by_inline_json_finds_the_project(self):

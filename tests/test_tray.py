@@ -252,7 +252,7 @@ class Ask(OrderBase):
     def test_subject_context_has_the_prompt_and_the_sheet_summary(self):
         ctx = self.ask("subject")["context"]
         self.assertEqual(ctx["prompt"], "x")
-        self.assertEqual(ctx["stamp"], {"attempts": 0, "failures": 0, "troubleshooting": "open", "ids": [], "notes": [], "chosen": None,
+        self.assertEqual(ctx["stamp"], {"attempts": 0, "failures": 0, "troubleshooting": "open", "ids": [], "chosen": None,
                                         "subject": None, "prompt": "x"})
         self.assertEqual(ctx["sheet"], {})  # no usable sheet: nothing invented
         self.project("shd", PORTAL)
@@ -413,13 +413,34 @@ class Sweep(OrderBase):
 
     def test_an_entry_without_id_or_state_is_a_tray_error_not_a_keyerror(self):
         self.add()
-        for broken in ({"state": "pending"}, {"id": 2}, "x", {"id": True, "state": "pending"}):
+        for broken in ({"state": "pending"}, {"id": 2}, "x", {"id": True, "state": "pending"},
+                       {"id": 1, "state": "pending"}, {"id": 1, "state": "pending", "type": "nope"},
+                       {"id": 1, "state": "pending", "type": "subject", "order": "x"},
+                       {"id": 1, "state": "pending", "type": "subject", "order": {"key": "a"}}):
             path = tray.tray_path(P)
             path.write_text(json.dumps({"schemaVersion": 1, "tasks": [broken]}))
             for fn, args in ((tray.list_tasks, (P,)), (tray.get, (P, 1)), (tray.add, (P, "choice", "q")),
                              (tray.count_pending, (P,))):
                 error = self.fails("tray.bad_file", fn, *args)
                 self.assertIn("tray.json", error.params["path"])
+
+    def test_a_damaged_tray_does_not_stop_count_all_or_locate_of_the_others(self):
+        self.project("other")
+        tray.add("other", "subject", "q", order=ORDER)
+        path = tray.tray_path(P)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schemaVersion": 1, "tasks": [{"state": "pending"}]}))
+        self.assertEqual(tray.count_all(), {"total": 1, "projects": {"other": 1}})
+        self.assertEqual(tray.locate(1), "other")
+
+    def test_a_changed_note_does_not_expire_a_subject_or_redesign_task_but_does_a_judgment_one(self):
+        self.attempt(note="old", score={"value": 5, "unmeasured": ["x"]})
+        subject, judgment = self.ask("subject"), self.ask("judgment")
+        self.assertNotIn("notes", subject["context"]["stamp"])
+        self.assertIn("notes", judgment["context"]["stamp"])
+        self.orders._modify(P, O["key"], O["profile"], lambda o: o["attempts"][0].update(note="new"))
+        self.assertEqual([t["id"] for t in tray.refresh(P)], [judgment["id"]])
+        self.assertEqual(tray.get(P, subject["id"])["state"], "pending")
 
     def test_a_changed_note_makes_a_choice_task_stale(self):
         self.attempt(score={"value": 8}, note="old")

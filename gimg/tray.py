@@ -41,11 +41,18 @@ def tray_path(project: str):
     return paths.project_data_dir(project) / "tray.json"
 
 
+def _usable_order(order) -> bool:
+    """No ``order`` at all, or a ``{key, profile}`` of strings."""
+    return order is ... or (isinstance(order, dict) and isinstance(order.get("key"), str)
+                            and isinstance(order.get("profile"), str))
+
+
 def _read(path) -> list:
     data = fsutil.read_json(path, {"schemaVersion": _VERSION, "tasks": []})
     tasks = data["tasks"] if isinstance(data, dict) and isinstance(data.get("tasks"), list) else []
     for task in tasks:  # a hand-edited file: an entry without a usable id or state is a clear error, not a KeyError
-        if not (isinstance(task, dict) and type(task.get("id")) is int and isinstance(task.get("state"), str)):
+        if not (isinstance(task, dict) and type(task.get("id")) is int and isinstance(task.get("state"), str)
+                and task.get("type") in TYPES and _usable_order(task.get("order", ...))):
             raise GimgError("tray.bad_file", path=str(path))
     return tasks
 
@@ -196,15 +203,18 @@ def expire(project: str, task_id) -> dict:
 _WITH_ORDER = ("subject", "judgment", "redesign", "choice")
 
 
-def order_stamp(project: str, order: dict) -> dict:
+def order_stamp(project: str, order: dict, kind: str | None = None) -> dict:
     """What changes when the order does: attempts (count and ids of the non-discarded ones), the chosen one, subject and
-    prompt, the attempts' notes, failures counted and the troubleshooting state. A task whose stamp lacks a key ignores it (see `_stale`)."""
+    prompt, failures counted and the troubleshooting state; the attempts' notes only for `kind` ``judgment``/``choice``
+    (what those answerers read) or no kind. A task whose stamp lacks a key ignores it (see `_stale`)."""
     shown = failures.view(project, order)
-    return {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
-            "troubleshooting": shown["troubleshooting"]["state"],
-            "ids": [a["id"] for a in order["attempts"] if a.get("state") != "discarded"],
-            "notes": [a.get("note", "") for a in order["attempts"] if a.get("state") != "discarded"],
-            "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
+    live = [a for a in order["attempts"] if a.get("state") != "discarded"]
+    stamp = {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
+             "troubleshooting": shown["troubleshooting"]["state"], "ids": [a["id"] for a in live],
+             "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
+    if kind is None or kind in ("judgment", "choice"):
+        stamp["notes"] = [a.get("note", "") for a in live]
+    return stamp
 
 
 def _sheet_summary(project: str, order: dict) -> dict:
@@ -244,7 +254,7 @@ def _context(project: str, kind: str, order: dict) -> dict:
     else:
         got = {"attempts": _attempts_view(order, lambda a: isinstance(a.get("score"), dict)
                                           and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= grade.PASS_SCORE)}  # one place for "good"
-    got["stamp"] = order_stamp(project, order)
+    got["stamp"] = order_stamp(project, order, kind)
     return got
 
 
@@ -338,8 +348,13 @@ def count_all() -> dict:
     """``{"total": n, "projects": {name: n}}``: pending tasks of every project (only projects with some are listed)."""
     per = {}
     for name in projects.list_projects():
-        refresh(name)
-        n = count_pending(name)
+        try:
+            refresh(name)
+            n = count_pending(name)
+        except GimgError as exc:
+            if exc.code != "tray.bad_file":  # a damaged tray of one project does not hide the others
+                raise
+            continue
         if n:
             per[name] = n
     return {"total": sum(per.values()), "projects": per}
@@ -347,7 +362,16 @@ def count_all() -> dict:
 
 def locate(task_id) -> str:
     """The project that has task `task_id`: ``tray.unknown_task`` if none, ``tray.ambiguous_task`` if several."""
-    found = [name for name in projects.list_projects() if any(t["id"] == task_id for t in _read(tray_path(name)))]
+    found = []
+    for name in projects.list_projects():
+        try:
+            tasks = _read(tray_path(name))
+        except GimgError as exc:
+            if exc.code != "tray.bad_file":  # a damaged tray of one project does not hide the others
+                raise
+            continue
+        if any(t["id"] == task_id for t in tasks):
+            found.append(name)
     if not found:
         raise GimgError("tray.unknown_task", id=str(task_id))
     if len(found) > 1:

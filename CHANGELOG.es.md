@@ -11,7 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
-- Barrido de la Bandeja (FM.T): `tray.json` no se reescribe cuando `add` devuelve el duplicado pendiente, una entrada sin `id` o `state` es un error `tray.bad_file`, el sello del pedido lleva las notas de los intentos, y `agent todo` marca la lectura solo con `--state pending` y `--by` (sin valor por omisión) y salta la bandeja dañada de un proyecto en vez de abortar.
+- Barrido de la Bandeja (FM.T): `tray.json` no se reescribe cuando `add` devuelve el duplicado pendiente, una entrada sin `id` o `state` es un error `tray.bad_file`, el sello del pedido lleva las notas de los intentos (solo en las tareas `judgment` y `choice`), una entrada con `type` desconocido o `order` mal formado es un error `tray.bad_file` (HTTP 500, no 400), el recuento de la bandeja y `agent answer` saltan la bandeja dañada, y `agent todo` marca la lectura solo con `--state pending` y `--by` (sin valor por omisión) y salta la bandeja dañada de un proyecto en vez de abortar.
 
 ## [0.11.0] - 2026-12-13
 

@@ -891,7 +891,7 @@ esta rechaza, el esquema también.
 
 Las tareas de la bandeja del proyecto por id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`,
 `answered`, `applied`, `expired`) filtra; `lastRead` es quién y cuándo leyó la bandeja con `gimg agent todo`. Errores:
-`project.unknown` (404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]`
+`project.unknown` (404), `api.bad_param` (400), `tray.bad_file` (500: el `tray.json` del proyecto está dañado; esta ruta, `count`, `ask`, `answer`, `reject`, `apply` y `expire` lo dan con ese estado, salvo que `count` salta el proyecto dañado). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]`
 imprime en JSON las tareas (`pending` por omisión) de uno o de todos los proyectos, con `project` en cada una. Apunta la lectura (`lastRead`) solo con `--state pending` **y** `--by`: sin `--by` no hay valor por omisión y la lectura a mano de la persona no queda como de nadie. Sin `--project`, la bandeja dañada de un proyecto se avisa por la salida de error y se sigue con los demás; con `--project` el error se mantiene (`tray.bad_file`).
 
 ```sh
@@ -914,9 +914,9 @@ omisión del tipo (en el idioma de la petición). `subject`, `judgment`, `redesi
 servidor rellena `context` con lo que el pedido y la hoja tienen, sin inventar: `subject`, `brief`/`subject`/`prompt`/`cleanZone`
 del pedido y `sheet` (pieza y grupos vetados); `judgment`, los intentos con rasgos `unmeasured` y su nota; `redesign`,
 `failures` (cuenta, límite y motivos); `choice`, los intentos con nota >= 7 y su nota. `sheet` no lleva pedido. Todo
-`context` lleva `stamp` (`{attempts, failures, troubleshooting, ids, chosen, subject, prompt}`: el estado del pedido al preguntar; una tarea cuyo `stamp` no trae una clave la ignora). Si ya hay una tarea
+`context` lleva `stamp` (`{attempts, failures, troubleshooting, ids, chosen, subject, prompt}` y, solo en `judgment` y `choice`, `notes` (las notas de los intentos); es el estado del pedido al preguntar, y una tarea cuyo `stamp` no trae una clave la ignora, así que cambiar una nota no caduca una tarea `subject` ni `redesign`). Si ya hay una tarea
 `pending` del mismo tipo y pedido, devuelve esa. Respuesta 201: la tarea. Errores: `tray.order_required`, `tray.bad_type`
-y `api.bad_param` (400), `tray.sheet_exists` (409: pedir `sheet` con una hoja ya usable), `order.unknown` y `project.unknown` (404).
+y `api.bad_param` (400), `tray.bad_file` (500), `tray.sheet_exists` (409: pedir `sheet` con una hoja ya usable), `order.unknown` y `project.unknown` (404).
 Antes de crear, se caducan las tareas obsoletas, así que una `pending` vieja del mismo tipo y pedido no se devuelve: se crea una nueva.
 
 **Caducidad.** Una tarea `pending` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
@@ -934,7 +934,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 Contesta una tarea `pending`. Cuerpo: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (la persona usa `person`);
 `answer` se valida contra la definición de su `type` (tabla de arriba). Respuesta: la tarea, ya `answered`. Errores:
-`tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` y `tray.bad_answerer` (400), `api.bad_param` (400).
+`tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` y `tray.bad_answerer` (400), `api.bad_param` (400), `tray.bad_file` (500).
 CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; sin `--project` busca el
 id en todos los proyectos y, si está en varios, da `tray.ambiguous_task` (409).
 
@@ -946,7 +946,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 ### POST /api/projects/{p}/tray/{id}/reject
 
 La persona rechaza una tarea `answered`: vuelve a `pending` con `rejection` y se descarta la respuesta. Cuerpo:
-`{"reason": "texto"}` (1 a 500 caracteres). Errores: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400).
+`{"reason": "texto"}` (1 a 500 caracteres). Errores: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/reject \
@@ -956,7 +956,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 ### POST /api/projects/{p}/tray/{id}/apply
 
 **Solo marca** como `applied` una tarea `answered`; no aplica nada: aplicar la respuesta lo hace la persona con los
-formularios y rutas de siempre. Cuerpo: `{}`. Errores: `tray.unknown_task` (404), `tray.not_answered` (409).
+formularios y rutas de siempre. Cuerpo: `{}`. Errores: `tray.unknown_task` (404), `tray.not_answered` (409), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/apply -d '{}'
@@ -965,7 +965,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 ### POST /api/projects/{p}/tray/{id}/expire
 
 Cierra como `expired` una tarea `pending` o `answered` (a mano; la caducidad automática solo toca las `pending`). Cuerpo: `{}`. Errores: `tray.unknown_task` (404),
-`tray.closed` (409).
+`tray.closed` (409), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/expire -d '{}'

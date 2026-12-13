@@ -186,3 +186,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 revisión paso 5 (c): `gimg/delivery.py` `delivered_file`: tras un `redeliver` con la carpeta de la pieza cambiada, `deliveredTo` podría apuntar al archivo viejo (sin confirmar; la rama del manifiesto ya tiene prueba, FM.T).
 - 0.11.0 revisión paso 5 (d): `gimg/worker.py` ~L499: `_sync_delivery` corre aunque `orders.graded` no se cumpla; inocuo, solo coste.
 - FM.T, punto 6: `gimg agent todo --by` ya no tiene valor por omisión (sin él no se marca la lectura), pero el botón «Copiar la orden» de `tray-tab.js` (L72) copia `gimg agent todo` sin `--by`; ponerle `--by claude` (y su texto en el mock) cuando se toque el JS.
+- FM.T leve 5: `choice` usa `grade.PASS_SCORE` global, pero `pendiente/` y el descarte usan `brand.discardBelow` del proyecto (`orders._discard_config(project)[1]`); unificar.
+- FM.T leve 8: `cli.arg.agent_by` en `en.json`/`es.json` (~L1823) aún dice «quién contesta, o quién lee», y solo lo usa `agent answer` en lo que contesta; ajustar el texto.
+- FM.T leve 9: `docs/interfaz/marca.md` L287 y L487 muestran `gimg agent todo` sin `--by` junto a «Última lectura (Claude)»; añadir `--by claude`.
