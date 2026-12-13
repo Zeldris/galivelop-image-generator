@@ -1998,3 +1998,5 @@
 {"agent":"main","branch":"claude/fm-bandeja-1","cacheRead":100974,"cacheWrite":582,"date":"2026-12-13","input":4,"model":"claude-sonnet-5-5","output":156,"recorded":"2026-12-13T17:00:42Z","refs":["0.11.0"],"session":"37c87ca0"}
 {"agent":"gw-worker","branch":"claude/fm-bandeja-1","cacheRead":211996,"cacheWrite":779,"date":"2026-12-13","input":6,"model":"claude-sonnet-5-5","output":539,"recorded":"2026-12-13T17:01:54Z","refs":["0.11.0"],"session":"37c87ca0"}
 {"agent":"main","branch":"claude/fm-bandeja-1","cacheRead":203284,"cacheWrite":689,"date":"2026-12-13","input":6,"model":"claude-sonnet-5-5","output":417,"recorded":"2026-12-13T17:01:54Z","refs":["0.11.0"],"session":"37c87ca0"}
+{"agent":"gw-worker","branch":"claude/fm-bandeja-1","cacheRead":621433,"cacheWrite":93877,"date":"2026-12-13","input":22,"model":"claude-sonnet-5-5","output":5573,"recorded":"2026-12-13T17:19:11Z","refs":[],"session":"37c87ca0"}
+{"agent":"main","branch":"claude/fm-bandeja-1","cacheRead":206384,"cacheWrite":3908,"date":"2026-12-13","input":6,"model":"claude-sonnet-5-5","output":1618,"recorded":"2026-12-13T17:19:11Z","refs":[],"session":"37c87ca0"}

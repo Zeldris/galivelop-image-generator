@@ -614,6 +614,7 @@
   "ui.tray.proposal": "Respuesta propuesta",
   "ui.tray.rejected": "Rechazada antes: {reason}",
   "ui.tray.expiredWhy": "Caducada: el pedido cambió desde que se pidió (o la hoja ya existe). La respuesta no se puede aplicar; vuelve a pedirla.",
+  "ui.tray.changedWarn": "El pedido cambió desde que se pidió esta tarea: comprueba la respuesta antes de aplicarla.",
   "ui.tray.apply": "Aplicar",
   "ui.tray.applied": "Marcada como aplicada",
   "ui.tray.editApply": "Editar y aplicar",

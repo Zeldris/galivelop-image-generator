@@ -328,6 +328,22 @@ class Refresh(OrderBase):
         self.assertEqual(error.params["id"], task["id"])
         self.assertEqual(tray.get(P, task["id"])["state"], "expired")
 
+    def test_an_answered_task_survives_an_order_change_marked_changed(self):
+        task = self.ask("subject")
+        tray.answer(P, task["id"], SUBJ, "claude")
+        self.assertNotIn("changed", tray.list_tasks(P)[0])
+        self.attempt()
+        self.assertEqual(tray.refresh(P), [])
+        self.assertEqual(tray.get(P, task["id"])["state"], "answered")
+        self.assertNotIn("changed", tray.get(P, task["id"]))  # computed in the listing, never stored
+        self.assertIs(tray.list_tasks(P)[0]["changed"], True)
+
+    def test_mark_applied_works_after_the_order_changed(self):
+        task = self.ask("subject")
+        tray.answer(P, task["id"], SUBJ, "claude")
+        self.attempt()
+        self.assertEqual(tray.mark_applied(P, task["id"])["state"], "applied")
+
     def test_count_all_refreshes(self):
         self.ask("subject")
         self.attempt()

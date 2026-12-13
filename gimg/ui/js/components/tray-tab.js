@@ -3,7 +3,7 @@
    contestó) y la línea de la última lectura (`lastRead`) con la orden `gimg agent todo`. Botones: Aplicar (solo marca
    `applied`: aplicar la respuesta lo hace la persona con los formularios de siempre), Rechazar… (con motivo de 1 a 500
    caracteres; vuelve a pendiente), «Responder yo» y «Editar y aplicar» (en este paso, un JSON a mano: POST …/answer con
-   by:"person"). Una tarea caducada (`expired`) dice por qué, no se aplica y ofrece «Volver a pedir» (la misma tarea, otra vez
+   by:"person"). Una tarea contestada con `changed` (el pedido cambió) avisa y sigue pudiéndose aplicar. Una tarea caducada (`expired`, solo las pendientes) dice por qué, no se aplica y ofrece «Volver a pedir» (la misma tarea, otra vez
    pendiente). Paso 4b: un sujeto contestado se comprueba con la hoja (POST …/brand/prompt, como brand-prompt.js); si no
    pasa, «Aplicar» queda bloqueado con el motivo y «Editar y aplicar» sigue abierto. Mando: ↑/↓ entre tarjetas, Intro
    abre la tarjeta (su respuesta y su primer botón), ←/→ entre los botones de la tarjeta. */
@@ -136,6 +136,7 @@ function card(project, task, reload, first = false) {
     task.rejection ? h('p.notice', { data: { slot: 'rejection' } }, t('ui.tray.rejected', { reason: task.rejection })) : null,
     answer && task.answer ? h('details', { open: answered, data: { slot: 'answer' } }, h('summary', {}, t('ui.tray.proposal')), h('pre.mono', {}, JSON.stringify(task.answer, null, 2))) : null,
     expired ? h('p.notice.notice-bad', { data: { slot: 'expired' }, role: 'status' }, t('ui.tray.expiredWhy')) : null,
+    answered && task.changed ? h('p.notice.notice-warn', { data: { slot: 'changed' }, role: 'status' }, t('ui.tray.changedWarn')) : null,
     verdict,
     h('div.row', { data: { slot: 'actions' } }, buttons), body);
 }

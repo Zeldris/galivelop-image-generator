@@ -614,6 +614,7 @@
   "ui.tray.proposal": "Proposed answer",
   "ui.tray.rejected": "Rejected before: {reason}",
   "ui.tray.expiredWhy": "Expired: the order changed since it was asked (or the sheet now exists). The answer cannot be applied; ask again.",
+  "ui.tray.changedWarn": "The order changed since this task was asked: check the answer before applying it.",
   "ui.tray.apply": "Apply",
   "ui.tray.applied": "Marked as applied",
   "ui.tray.editApply": "Edit and apply",

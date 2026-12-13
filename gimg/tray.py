@@ -17,8 +17,9 @@ that is not pending), ``tray.not_answered`` (reject or apply a task that is not 
 ``tray.sheet_exists`` (asking for a first sheet when the project already has a usable one).
 
 Creating and expiring (step 3): `ask` builds a task from the order (question and `context` are filled in, `context.stamp`
-is the order's state when it was asked); `refresh` expires the pending or answered tasks whose order changed (its stamp
-differs, or it is gone) and the ``sheet`` ones once the sheet exists. A task without ``context.stamp`` (added with `add`)
+is the order's state when it was asked); `refresh` expires the ``pending`` tasks whose order changed (its stamp
+differs, or it is gone) and the ``sheet`` ones once the sheet exists. An ``answered`` task is never expired by it: `list_tasks`
+marks it ``changed: true`` (computed, not stored) and the person decides. A task without ``context.stamp`` (added with `add`)
 is never expired by an order change.
 """
 from __future__ import annotations
@@ -101,9 +102,13 @@ def add(project: str, type: str, question: str, order: dict | None = None, conte
 
 
 def list_tasks(project: str, state: str | None = None) -> list:
-    """The tasks of the project by id, only those in `state` if given."""
-    tasks = _read(tray_path(project))
-    return copy.deepcopy([t for t in tasks if state is None or t["state"] == state])
+    """The tasks of the project by id, only those in `state` if given. An ``answered`` task whose order changed since it
+    was asked carries ``changed: true`` (computed here, never stored): it is warned about, not expired."""
+    tasks = copy.deepcopy([t for t in _read(tray_path(project)) if state is None or t["state"] == state])
+    for task in tasks:
+        if task["state"] == "answered" and _stale(project, task):
+            task["changed"] = True
+    return tasks
 
 
 def get(project: str, task_id) -> dict:
@@ -274,11 +279,11 @@ def _stale(project: str, task: dict) -> bool:
 
 
 def refresh(project: str) -> list:
-    """Expire the pending or answered tasks whose order changed or is gone (a ``sheet`` one once the sheet exists);
-    returns the tasks it expired. Call it before listing or answering."""
+    """Expire the pending tasks whose order changed or is gone (a ``sheet`` one once the sheet exists); an ``answered``
+    one is never expired here (see `list_tasks`, ``changed``). Returns the tasks it expired. Call it before listing or answering."""
     gone = []
     for task in _read(tray_path(project)):
-        if task["state"] in ("pending", "answered") and _stale(project, task):
+        if task["state"] == "pending" and _stale(project, task):
             try:
                 gone.append(expire(project, task["id"]))
             except GimgError as exc:

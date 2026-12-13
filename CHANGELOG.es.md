@@ -11,7 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
-- Bandeja del agente (0.11.0): `gimg agent todo|answer|ask`, la API de la bandeja y la pestaña Bandeja con su pastilla en la cabecera y la tecla `B`, los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) con su chip «en la bandeja», «Volver a pedir» en las tareas caducadas, un sujeto contestado comprobado con la hoja antes de Aplicar y las flechas entre tarjetas.
+- Bandeja del agente (0.11.0): `gimg agent todo|answer|ask`, la API de la bandeja y la pestaña Bandeja con su pastilla en la cabecera y la tecla `B`, los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) con su chip «en la bandeja», «Volver a pedir» en las tareas pendientes caducadas (una contestada avisa «el pedido cambió» y sigue pudiéndose aplicar), un sujeto contestado comprobado con la hoja antes de Aplicar y las flechas entre tarjetas.
 
 ## [0.10.3] - 2026-12-13
 

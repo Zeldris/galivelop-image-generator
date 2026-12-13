@@ -112,6 +112,15 @@ class TrayCreate(TrayRoutes):
         self.assertEqual(self.ok("GET", "/api/tray/count"), {"total": 0, "projects": {}})
         self.fails(URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"}, 409, "tray.expired")
 
+    def test_an_answered_task_is_listed_changed_not_expired(self):
+        task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
+        self.ok("POST", URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"})
+        from gimg import orders
+        orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
+        listed = self.ok("GET", URL)["tasks"][0]
+        self.assertEqual((listed["state"], listed.get("changed")), ("answered", True))
+        self.assertEqual(self.ok("POST", URL + "/%d/apply" % task["id"])["state"], "applied")
+
     def test_answer_of_a_stale_pending_task_is_tray_expired(self):
         task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
         from gimg import orders

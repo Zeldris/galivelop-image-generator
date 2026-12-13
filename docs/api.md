@@ -871,7 +871,7 @@ curl -s $B/api/projects/mi-proyecto/brand/files/mi-marca/emblema.svg
 `gimg/schemas/agent-task.schema.json` fija desde 0.8.0 la forma de una tarea de la bandeja del agente; la bandeja
 (`gimg agent todo/answer` y esta API; la pestaña llega en 0.11.0). Una tarea lleva `schemaVersion`, `id`, `type`, `state`
 (`pending`, `answered`, `applied`, `rejected`, `expired`), `question`, `order` (`{key, profile}`; ausente en `sheet`),
-`context`, `answer`, `answeredBy` (`claude`, `ollama`, `person`), `rejection`, `createdAt` y `answeredAt`.
+`context`, `answer`, `answeredBy` (`claude`, `ollama`, `person`), `rejection`, `createdAt` y `answeredAt`; en el listado, una `answered` cuyo pedido cambió lleva además `changed: true`.
 
 Cada `answer` es **el cuerpo de una ruta que ya existe**, para que formulario y `gimg agent answer` compartan forma
 (el validador de gimg no tiene palabras condicionales: `answer` se valida contra la definición que nombra `type`):
@@ -919,10 +919,10 @@ del pedido y `sheet` (pieza y grupos vetados); `judgment`, los intentos con rasg
 y `api.bad_param` (400), `tray.sheet_exists` (409: pedir `sheet` con una hoja ya usable), `order.unknown` y `project.unknown` (404).
 Antes de crear, se caducan las tareas obsoletas, así que una `pending` vieja del mismo tipo y pedido no se devuelve: se crea una nueva.
 
-**Caducidad.** Una tarea `pending` o `answered` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
+**Caducidad.** Una tarea `pending` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
 pedido ya no existe, y una `sheet` cuando la hoja ya existe y se resuelve (una hoja ilegible o inválida no la caduca); lo comprueban `GET …/tray`, `GET /api/tray/count`, `gimg agent
 todo` y `answer`, así que nadie ve como válida una tarea caducada. Contestar una tarea cuyo pedido cambió da
-`tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido.
+`tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido. Una tarea `answered` **no caduca** por un cambio del pedido: `GET …/tray` y `gimg agent todo` le añaden `changed: true` (calculado, no guardado) y la persona decide; `apply` sigue funcionando.
 CLI: `gimg agent ask --project P --type T [--order PERFIL/CLAVE] [--question TEXTO]` imprime la tarea en JSON.
 
 ```sh
@@ -964,7 +964,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 ### POST /api/projects/{p}/tray/{id}/expire
 
-Cierra como `expired` una tarea `pending` o `answered` cuyo pedido cambió. Cuerpo: `{}`. Errores: `tray.unknown_task` (404),
+Cierra como `expired` una tarea `pending` o `answered` (a mano; la caducidad automática solo toca las `pending`). Cuerpo: `{}`. Errores: `tray.unknown_task` (404),
 `tray.closed` (409).
 
 ```sh
