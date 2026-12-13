@@ -3,7 +3,10 @@
    contestó) y la línea de la última lectura (`lastRead`) con la orden `gimg agent todo`. Botones: Aplicar (solo marca
    `applied`: aplicar la respuesta lo hace la persona con los formularios de siempre), Rechazar… (con motivo de 1 a 500
    caracteres; vuelve a pendiente), «Responder yo» y «Editar y aplicar» (en este paso, un JSON a mano: POST …/answer con
-   by:"person"). Una tarea caducada (`expired`) dice por qué y no se aplica. */
+   by:"person"). Una tarea caducada (`expired`) dice por qué, no se aplica y ofrece «Volver a pedir» (la misma tarea, otra vez
+   pendiente). Paso 4b: un sujeto contestado se comprueba con la hoja (POST …/brand/prompt, como brand-prompt.js); si no
+   pasa, «Aplicar» queda bloqueado con el motivo y «Editar y aplicar» sigue abierto. Mando: ↑/↓ entre tarjetas, Intro
+   abre la tarjeta (su respuesta y su primer botón), ←/→ entre los botones de la tarjeta. */
 
 import { h, replace, when } from '../dom.js';
 import { t } from '../i18n.js';
@@ -12,6 +15,7 @@ import { to } from '../router.js';
 import { toastError, toastOk } from './toast.js';
 import { confirmAction } from './confirm.js';
 import { copyButton } from './copy-button.js';
+import { checkList } from './check-list.js';
 
 export const FILTERS = ['pending', 'answered', 'closed', 'all'];
 const CLOSED = ['applied', 'expired'];
@@ -47,13 +51,18 @@ export async function trayTab(panel, project, query = {}) {
       if (mine !== seq) return;
       const tasks = ((res && res.tasks) || []).filter((x) => keep(filter, x)).sort((a, b) => b.id - a.id);
       replace(status, lastRead(res && res.lastRead));
-      replace(list, tasks.length ? tasks.map((x) => card(project, x, load)) : h('div.empty', {}, h('p', {}, t('ui.tray.empty'))));
+      replace(list, tasks.length ? tasks.map((x, i) => card(project, x, load, i === 0)) : h('div.empty', {}, h('p', {}, t('ui.tray.empty'))));
     } catch (e) {
       if (mine !== seq) return;
       list.replaceChildren(h('p.notice.notice-bad', { role: 'alert' }, describeError(e, t)));
     }
     list.setAttribute('aria-busy', 'false');
   };
+  list.addEventListener('keydown', cardKeys);
+  list.addEventListener('focusin', (e) => {
+    const card = e.target.closest && e.target.closest('.tray-card');
+    if (card) list.querySelectorAll('.tray-card').forEach((c) => { c.tabIndex = c === card ? 0 : -1; });
+  });
   paintTabs();
   panel.append(h('p.hint', {}, t('ui.tray.hint')), status, tabs, list);
   await load();
@@ -91,7 +100,7 @@ function stateChip(task) {
   return h('span.chip', { class: kind, data: { slot: 'state' } }, t(`ui.tray.state.${task.state}`));
 }
 
-function card(project, task, reload) {
+function card(project, task, reload, first = false) {
   const expired = task.state === 'expired';
   const answered = task.state === 'answered';
   const pending = task.state === 'pending';
@@ -107,10 +116,15 @@ function card(project, task, reload) {
       h('button.btn', { type: 'button', data: { act: 'edit' }, onclick: () => openEditor(body, project, task, task.answer, reload) }, t('ui.tray.editApply')),
       h('button.btn.btn-danger', { type: 'button', data: { act: 'reject' }, onclick: (ev) => reject(project, task, ev.currentTarget, reload) }, t('ui.tray.reject')));
   }
+  if (expired) {
+    buttons.push(h('button.btn.btn-primary', { type: 'button', data: { act: 'ask-again' }, onclick: () => run(() => api.trayAsk(project, task.order ? { type: task.type, order: { key: task.order.key, profile: task.order.profile } } : { type: task.type }), t('ui.tray.askedAgain')) }, t('ui.tray.askAgain')));
+  }
   if (pending) {
     buttons.push(h('button.btn', { type: 'button', data: { act: 'answer' }, onclick: () => openEditor(body, project, task, null, reload) }, t('ui.tray.answerMyself')));
   }
-  return h('article.card.tray-card', { data: { task: task.id, state: task.state, type: task.type }, aria: { label: t('ui.tray.cardAria', { id: task.id }) } },
+  const verdict = h('div.stack', { data: { slot: 'apply-check' }, aria: { live: 'polite' } });
+  if (answered && task.type === 'subject') checkSubject(project, task, buttons[0], verdict);
+  return h('article.card.tray-card', { tabindex: first ? 0 : -1, data: { task: task.id, state: task.state, type: task.type }, aria: { label: t('ui.tray.cardAria', { id: task.id }) } },
     h('div.row-between', {},
       h('h2', {}, `#${task.id} · `, TYPES.includes(task.type) ? t(`ui.tray.type.${task.type}`) : task.type),
       h('span.row', {}, stateChip(task), answer && task.answeredBy ? h('span.chip', { data: { slot: 'by' } }, t('ui.tray.answeredBy', { by: byLabel(task.answeredBy) }), task.answeredAt ? ` · ${when(task.answeredAt)}` : '') : null)),
@@ -122,7 +136,62 @@ function card(project, task, reload) {
     task.rejection ? h('p.notice', { data: { slot: 'rejection' } }, t('ui.tray.rejected', { reason: task.rejection })) : null,
     answer && task.answer ? h('details', { open: answered, data: { slot: 'answer' } }, h('summary', {}, t('ui.tray.proposal')), h('pre.mono', {}, JSON.stringify(task.answer, null, 2))) : null,
     expired ? h('p.notice.notice-bad', { data: { slot: 'expired' }, role: 'status' }, t('ui.tray.expiredWhy')) : null,
-    h('div.row', {}, buttons), body);
+    verdict,
+    h('div.row', { data: { slot: 'actions' } }, buttons), body);
+}
+
+/** Un sujeto contestado se monta y se comprueba con la hoja (la misma API que brand-prompt.js): si falla, Aplicar se bloquea
+    con el motivo y las comprobaciones que fallan; si no se puede comprobar (sin pieza, sin servicio), se avisa y Aplicar sigue. */
+async function checkSubject(project, task, applyBtn, host) {
+  const piece = task.context && task.context.sheet && task.context.sheet.piece;
+  const ans = task.answer || {};
+  if (!piece || typeof ans.subject !== 'string' || !ans.subject.trim()) return;
+  applyBtn.disabled = true; // hasta saber si pasa
+  replace(host, h('p.hint', {}, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.tray.applyChecking')));
+  let r;
+  try {
+    r = await api.brandPrompt(project, { piece, subject: ans.subject.trim(), ...(ans.cleanZone && ans.cleanZone.trim() ? { cleanZone: ans.cleanZone.trim() } : {}) });
+  } catch (e) {
+    applyBtn.disabled = false;
+    replace(host, h('p.notice.notice-warn', { role: 'status', data: { slot: 'check-failed' } }, t('ui.tray.applyCheckFailed'), ': ', describeError(e, t)));
+    return;
+  }
+  const errors = (r.checks || []).filter((c) => c.status === 'error');
+  if (!r.blocked && !errors.length) { applyBtn.disabled = false; replace(host); return; }
+  const m = (errors[0] && errors[0].message) || {};
+  const why = t('ui.tray.applyVetoed', { n: errors.length, first: errors[0] ? t(m.key || errors[0].id, m.params) : '' });
+  const id = `tray-block-${task.id}`;
+  applyBtn.title = why;
+  applyBtn.setAttribute('aria-describedby', id);
+  replace(host, h('div.notice.notice-bad', { id, role: 'status', data: { slot: 'apply-blocked' } }, t('ui.tray.applyBlocked', { reason: why })), checkList(errors));
+}
+
+/** ↑/↓ entre tarjetas, Intro en una tarjeta la abre (su respuesta y su primer botón), ←/→ entre los botones de la tarjeta. */
+function cardKeys(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const target = e.target;
+  if (!(target instanceof Element) || target.closest('input, textarea, select, summary, a, dialog, [data-slot=editor]')) return;
+  const card = target.closest('.tray-card');
+  if (!card) return;
+  const cards = [...card.parentElement.querySelectorAll('.tray-card')];
+  const buttons = () => [...card.querySelectorAll('[data-slot=actions] button:not([disabled])')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const next = cards[Math.max(0, Math.min(cards.length - 1, cards.indexOf(card) + (e.key === 'ArrowDown' ? 1 : -1)))];
+    e.preventDefault();
+    next.focus();
+  } else if (e.key === 'Enter' && target === card) {
+    e.preventDefault();
+    const details = card.querySelector('details[data-slot=answer]');
+    if (details) details.open = true;
+    const first = buttons()[0];
+    if (first) first.focus();
+  } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (target === card || target.closest('[data-slot=actions]'))) {
+    const all = buttons();
+    if (!all.length) return;
+    e.preventDefault();
+    const i = all.indexOf(target);
+    all[i < 0 ? (e.key === 'ArrowRight' ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))].focus();
+  }
 }
 
 async function reject(project, task, opener, reload) {

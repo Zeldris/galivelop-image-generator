@@ -12,6 +12,7 @@ import { bannedWord, stripStyle } from './attempt-util.js';
 import { promptBuilder } from './brand-prompt.js';
 import { confirmAction } from './confirm.js';
 import { batchSpecOf } from './brand-order.js';
+import { trayAsk } from './tray-ask.js';
 
 const MAX_PROMPT = 2000; // tope orientativo; la API responde order.prompt_too_long con el real
 
@@ -142,7 +143,8 @@ export function retouchPanel(ctx, { onSubmit }) {
       negative.value = order.negative || '';
       if (builder) builder.setValues({ subject: order.subject || '', cleanZone: order.cleanZone || '' });
       checkPrompt();
-    } }, t('ui.retouch.restore')), toFree),
+    } }, t('ui.retouch.restore')), toFree,
+      builder ? trayAsk(ctx.project, 'subject', { order: { key: order.key, profile: order.profile } }) : null),
     h('h3', {}, t('ui.retouch.params')),
     modelSel
       ? h('div.field', {}, h('label', { for: 'retouch-model' }, t('ui.retouch.model')), modelSel)

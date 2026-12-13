@@ -1476,7 +1476,9 @@ class TrayTab(unittest.TestCase):
     def test_an_expired_task_has_no_apply_button_and_every_filter_has_a_text(self):
         tab = read(UI / "js" / "components" / "tray-tab.js")
         self.assertIn("if (answered) {", tab)  # Aplicar / Editar / Rechazar only for an answered task, never an expired one
-        self.assertNotIn("expired) {\n    buttons", tab)
+        expired = tab.split("if (expired) {")[1].split("if (pending) {")[0]  # the only button of an expired task is «Volver a pedir»
+        self.assertNotIn("act: 'apply'", expired)
+        self.assertIn("act: 'ask-again'", expired)
         for f in re.search(r"FILTERS = \[(.*?)\]", tab).group(1).replace("'", "").split(", "):
             for lang in ("es", "en"):
                 self.assertIn("ui.tray.filter." + f, json.loads(read(LOCALES / (lang + ".json"))))
@@ -1504,3 +1506,53 @@ class TrayTab(unittest.TestCase):
         mock = read(UI / "mock" / "api-mock.js")
         self.assertIn("r0 === 'tray' && r1 === 'count'", mock)
         self.assertIn("r2 === 'tray'", mock)
+
+
+class TrayAskButtons(unittest.TestCase):
+    """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
+
+    COMP = UI / "js" / "components"
+
+    def test_the_ask_posts_the_task_and_swaps_the_button_for_the_chip(self):
+        self.assertIn("post(paths.tray(p), body)", read(UI / "js" / "api.js"))
+        ask = read(self.COMP / "tray-ask.js")
+        self.assertIn("api.trayAsk(project,", ask)
+        self.assertIn("api.tray(project, 'pending')", ask)  # a pending task of the same type and order: the chip
+        self.assertIn("to.project(project, 'bandeja')", ask)
+        self.assertIn("data: { slot: 'in-tray', type }", ask)
+
+    def test_every_host_screen_that_exists_mounts_its_button(self):
+        hosts = {"retouch-panel.js": "trayAsk(ctx.project, 'subject'", "score-chip.js": "trayAsk(ctx.project, 'judgment'",
+                 "troubleshoot.js": "trayAsk(ctx.project, 'redesign'", "order-view.js": "trayAsk(ctx.project, 'choice'",
+                 "brand-tab.js": "trayAsk(project, 'sheet')"}
+        for name, call in hosts.items():
+            src = read(self.COMP / name)
+            self.assertIn("import { trayAsk } from './tray-ask.js';", src, name)
+            self.assertIn(call, src, name)
+
+    def test_the_tray_tab_asks_again_on_expired_and_blocks_a_vetoed_subject(self):
+        tab = read(self.COMP / "tray-tab.js")
+        self.assertIn("if (expired) {", tab)
+        self.assertIn("data: { act: 'ask-again' }", tab)
+        self.assertIn("api.brandPrompt(project,", tab)
+        self.assertIn("applyBtn.disabled = true", tab)
+        self.assertIn("data: { slot: 'apply-blocked' }", tab)
+
+    def test_the_cards_have_the_keys_of_the_design(self):
+        tab = read(self.COMP / "tray-tab.js")
+        for key in ("'ArrowDown'", "'ArrowUp'", "'ArrowRight'", "'ArrowLeft'", "'Enter'"):
+            self.assertIn(key, tab)
+        self.assertIn("list.addEventListener('keydown', cardKeys)", tab)
+
+    def test_the_new_texts_exist_in_both_languages(self):
+        keys = ["ui.tray.ask." + k for k in ("subject", "judgment", "redesign", "choice", "sheet", "inTray", "inTrayHint", "done")] + [
+            "ui.tray." + k for k in ("askAgain", "askedAgain", "applyBlocked", "applyChecking", "applyCheckFailed", "applyVetoed")]
+        for lang in ("es", "en"):
+            loc = json.loads(read(LOCALES / (lang + ".json")))
+            for k in keys:
+                self.assertIn(k, loc, lang)
+
+    def test_the_mock_creates_tasks(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("if (!r3 && method === 'POST')", mock)
+        self.assertIn("tray.order_required", mock)

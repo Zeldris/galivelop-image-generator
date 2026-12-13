@@ -24,6 +24,7 @@ import { regradeNotice } from './score-chip.js';
 import { batchHead } from './batch-head.js';
 import { askReason } from './reason-picker.js';
 import { troubleshootForm } from './troubleshoot.js';
+import { trayAsk } from './tray-ask.js';
 import { discardsSection, proposedIds, proposalActions, markProposed } from './discards.js';
 import { deliveryCard, confirmReplace, withForce } from './delivery.js';
 import { batchSpecOf, modeBadge, isBrand, isBlocked, blockedReason, failureMarker, failureNotice, modeChangeNotice } from './brand-order.js';
@@ -373,8 +374,10 @@ export async function orderView(host, route) {
 
     // barra de la galería
     const counts = { n: attempts.length, c: attempts.filter((a) => a.state === 'candidate').length, p: loose.filter((e) => PENDING.includes(e.state)).length };
-    section(galleryBar, JSON.stringify([counts, ctx.showRaw, Boolean(compose.template)]), () => [
+    const askChoice = isBrand(order) && !order.chosen && attempts.filter((a) => a.state !== 'discarded').length >= 2; // elegir entre candidatos: a la bandeja
+    section(galleryBar, JSON.stringify([counts, ctx.showRaw, Boolean(compose.template), askChoice]), () => [
       h('span.hint', {}, t('ui.order.counts', counts)),
+      askChoice ? trayAsk(ctx.project, 'choice', { order: { key: order.key, profile: order.profile } }) : null,
       h('span.grow'),
       compose.template ? h('button.btn.btn-toggle', { type: 'button', aria: { pressed: ctx.showRaw }, onclick: () => { ctx.showRaw = !ctx.showRaw; store.set('showRaw', ctx.showRaw); paint(); } }, t(ctx.showRaw ? 'ui.order.showingRaw' : 'ui.order.showingComposed'), h('kbd.kbd', { aria: { hidden: true } }, 'F')) : null,
       h('button.btn.btn-ghost', { type: 'button', onclick: reload }, '⟳ ', t('ui.order.refresh'))]);

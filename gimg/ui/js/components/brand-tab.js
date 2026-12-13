@@ -17,6 +17,7 @@ import { api, describeError } from '../api.js';
 import { brandWorkshop } from './brand-workshop.js';
 import { brandFacts } from './brand-facts.js';
 import { sheetView } from './sheet-view.js';
+import { trayAsk } from './tray-ask.js';
 import { brandPrompt } from './brand-prompt.js';
 import { troubleshootTable } from './troubleshoot.js';
 import { resourcesPanel } from './resources.js';
@@ -118,7 +119,8 @@ async function noSheet(host, project, cfg) {
   const facts = brandFacts(project, cfg);
   host.append(
     h('div.card', { data: { card: 'no-sheet' } }, h('h2', {}, t('ui.brand.noSheet.title')),
-      h('p', {}, t('ui.brand.noSheet.how')), h('code.mono', {}, `gimg brand init --project ${shellQuote(project)}`)),
+      h('p', {}, t('ui.brand.noSheet.how')), h('code.mono', {}, `gimg brand init --project ${shellQuote(project)}`),
+      h('div.row', {}, trayAsk(project, 'sheet'))),
     facts.node);
   await facts.load();
 }

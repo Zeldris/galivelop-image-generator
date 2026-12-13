@@ -427,6 +427,16 @@ export async function transport(method, url, body) {
         const st = u.searchParams.get('state');
         return ok({ tasks: p.name === PROJECT ? trayTasks.filter((x) => !st || x.state === st).map((x) => ({ ...x })) : [], lastRead: null });
       }
+      if (!r3 && method === 'POST') {   // «Pedir … a la bandeja»: una pendiente igual se devuelve tal cual
+        const types = ['subject', 'judgment', 'redesign', 'choice', 'sheet'];
+        if (!body || !types.includes(body.type)) return err(400, 'tray.bad_type', `tipo de tarea desconocido: ${body && body.type}`, { type: body && body.type });
+        if (body.type !== 'sheet' && !(body.order && body.order.key && body.order.profile)) return err(400, 'tray.order_required', `la tarea necesita un pedido: el tipo ${body.type} se pregunta sobre un pedido`, { type: body.type });
+        const same = trayTasks.find((x) => x.state === 'pending' && x.type === body.type && JSON.stringify(x.order || null) === JSON.stringify(body.type === 'sheet' ? null : body.order));
+        if (same) return ok({ ...same });
+        const made = { schemaVersion: 1, id: trayTasks.reduce((n, x) => Math.max(n, x.id), 0) + 1, type: body.type, state: 'pending', question: body.question || `(${body.type})`, createdAt: new Date().toISOString(), ...(body.type === 'sheet' ? {} : { order: body.order }) };
+        trayTasks.push(made);
+        return ok({ ...made }, 201);
+      }
       const task = trayTasks.find((x) => x.id === Number(r3));
       if (!task || p.name !== PROJECT) return err(404, 'tray.unknown_task', `La tarea ${r3} no existe en la bandeja`, { id: r3 });
       if (r4 === 'answer') {

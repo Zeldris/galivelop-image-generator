@@ -213,6 +213,8 @@ export const api = {
   trayAnswer: (p, id, answer) => post(paths.trayAnswer(p, id), { answer, by: 'person' }),
   trayReject: (p, id, reason) => post(paths.trayReject(p, id), { reason }),
   trayApply: (p, id) => post(paths.trayApply(p, id), {}),
+  /** Pide una tarea a la bandeja: {type, order?: {key, profile}}; con una `pending` igual, devuelve esa. */
+  trayAsk: (p, body) => post(paths.tray(p), body),
   cancel: (id) => post(paths.cancel(id), {}),
   move: (id, to) => post(paths.move(id), { to }),
   moveBatch: (id, to) => post(paths.batchMove(id), { to }),
