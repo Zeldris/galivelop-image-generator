@@ -176,3 +176,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - FC.2, leve de la revisión: `validate_rule` acepta `min`/`max` con `NaN` o `Infinity` (regla que nunca se cumple); rechazar con `math.isfinite`.
 - FC.2, leve de la revisión: `horizon` en imagen plana da `y: 0.0` y `strength: 0.0`, y la evidencia dibuja una línea en la fila 0; no dibujarla si `strength == 0`.
 - FC.2, observación: el guardado de la hoja (`brand/sheet`) no llama a `rules.validate`; una hoja puede guardarse con reglas que luego fallan en `check`.
+- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1353: `agent todo` marca la lectura aunque `--state` no sea `pending` (`--state applied` da por vista una bandeja que no se ha visto).
+- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L307: `agent todo --by` vale `claude` por omisión, así que una lectura a mano de la persona queda como de Claude.
+- 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L69: `add` reescribe `tray.json` aunque devuelva el duplicado pendiente sin cambios.
+- 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L41: `_read`/`_find` dan `KeyError` si una entrada de `tray.json` (editado a mano) no trae `id` o `state`; debería ser un `GimgError`.
+- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1348: `agent todo` sin `--project` aborta entero si la bandeja de un proyecto está corrupta; mejor informar de ese y seguir con los demás.
