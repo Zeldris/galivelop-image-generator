@@ -189,3 +189,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - FM.T leve 5: `choice` usa `grade.PASS_SCORE` global, pero `pendiente/` y el descarte usan `brand.discardBelow` del proyecto (`orders._discard_config(project)[1]`); unificar.
 - FM.T leve 8: `cli.arg.agent_by` en `en.json`/`es.json` (~L1823) aún dice «quién contesta, o quién lee», y solo lo usa `agent answer` en lo que contesta; ajustar el texto.
 - FM.T leve 9: `docs/interfaz/marca.md` L287 y L487 muestran `gimg agent todo` sin `--by` junto a «Última lectura (Claude)»; añadir `--by claude`.
+- FM.T revisión: `tests/test_worker_grade.py` `test_a_low_grade_leaves_pendiente_empty` pasa también sin la llamada a `_sync_delivery` (worker.py ~L499), así que no la prueba; rellenar `pendiente/` antes de bajar la nota o comprobar `try_sync` con un mock.
