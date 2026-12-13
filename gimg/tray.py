@@ -10,7 +10,7 @@ States: ``pending`` -> `answer` -> ``answered`` -> `mark_applied` -> ``applied``
 ``pending`` (the reason is kept in ``rejection``, the old answer is dropped); `expire` ends a ``pending`` or ``answered``
 task whose order changed. ``applied`` and ``expired`` are final; an ``answered`` one is not answered again until rejected.
 
-Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_task`` (the task does not fit the schema),
+Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_file`` (a hand-edited ``tray.json`` with an entry lacking ``id`` or ``state``), ``tray.bad_task`` (the task does not fit the schema),
 ``tray.invalid_answer`` (``reason``: what the type's answer definition refuses), ``tray.not_pending`` (answering a task
 that is not pending), ``tray.not_answered`` (reject or apply a task that is not answered), ``tray.closed`` (expire a final one),
 ``tray.order_required`` (a type with an order asked without one), ``tray.expired`` (answering a task whose order changed),
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import copy
 
-from . import brandsheet, failures, fsutil, i18n, orders, paths, projects, schema
+from . import brandsheet, failures, fsutil, grade, i18n, orders, paths, projects, schema
 from .errors import GimgError
 
 TYPES = {"subject": "answerSubject", "judgment": "answerJudgment", "redesign": "answerRedesign",
@@ -43,7 +43,11 @@ def tray_path(project: str):
 
 def _read(path) -> list:
     data = fsutil.read_json(path, {"schemaVersion": _VERSION, "tasks": []})
-    return data["tasks"] if isinstance(data, dict) and isinstance(data.get("tasks"), list) else []
+    tasks = data["tasks"] if isinstance(data, dict) and isinstance(data.get("tasks"), list) else []
+    for task in tasks:  # a hand-edited file: an entry without a usable id or state is a clear error, not a KeyError
+        if not (isinstance(task, dict) and type(task.get("id")) is int and isinstance(task.get("state"), str)):
+            raise GimgError("tray.bad_file", path=str(path))
+    return tasks
 
 
 def _write(path, tasks: list) -> None:
@@ -58,6 +62,14 @@ def _modify(project: str, change):
         result = change(tasks)
         _write(path, tasks)
         return copy.deepcopy(result)
+
+
+class _Unchanged(Exception):
+    """Raised by a `_modify` change that leaves the tasks as they were: nothing is written."""
+
+    def __init__(self, task):
+        super().__init__()
+        self.task = task
 
 
 def _find(tasks: list, task_id) -> dict:
@@ -85,7 +97,7 @@ def add(project: str, type: str, question: str, order: dict | None = None, conte
     def change(tasks):
         for task in tasks:
             if task["state"] == "pending" and task["type"] == type and task.get("order") == order:
-                return task
+                raise _Unchanged(task)
         task = {"schemaVersion": _VERSION, "id": max((t["id"] for t in tasks), default=0) + 1, "type": type,
                 "state": "pending", "question": question, "createdAt": orders._now()}
         if order is not None:
@@ -98,7 +110,10 @@ def add(project: str, type: str, question: str, order: dict | None = None, conte
         tasks.append(task)
         return task
 
-    return _modify(project, change)
+    try:
+        return _modify(project, change)
+    except _Unchanged as same:  # the pending duplicate: returned as it is, `tray.json` is not rewritten
+        return copy.deepcopy(same.task)
 
 
 def list_tasks(project: str, state: str | None = None) -> list:
@@ -179,16 +194,16 @@ def expire(project: str, task_id) -> dict:
 
 
 _WITH_ORDER = ("subject", "judgment", "redesign", "choice")
-_GOOD = 7  # the grade from which an attempt is worth choosing
 
 
 def order_stamp(project: str, order: dict) -> dict:
     """What changes when the order does: attempts (count and ids of the non-discarded ones), the chosen one, subject and
-    prompt, failures counted and the troubleshooting state. A task whose stamp lacks a key ignores it (see `_stale`)."""
+    prompt, the attempts' notes, failures counted and the troubleshooting state. A task whose stamp lacks a key ignores it (see `_stale`)."""
     shown = failures.view(project, order)
     return {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
             "troubleshooting": shown["troubleshooting"]["state"],
             "ids": [a["id"] for a in order["attempts"] if a.get("state") != "discarded"],
+            "notes": [a.get("note", "") for a in order["attempts"] if a.get("state") != "discarded"],
             "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
 
 
@@ -228,7 +243,7 @@ def _context(project: str, kind: str, order: dict) -> dict:
         got = {"failures": failures.view(project, order)["failures"]}
     else:
         got = {"attempts": _attempts_view(order, lambda a: isinstance(a.get("score"), dict)
-                                          and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= _GOOD)}
+                                          and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= grade.PASS_SCORE)}  # one place for "good"
     got["stamp"] = order_stamp(project, order)
     return got
 
