@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.10.3] - 2026-12-13
+
 ### Añadido
 
 - `gimg/check/`: primitivas de comprobación de imagen (zona libre, caja del objeto, horizonte, recorte seguro, proporción de color) para el banco de reglas de marca (FC.1).
