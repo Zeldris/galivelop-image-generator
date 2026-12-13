@@ -1,6 +1,6 @@
 /* Rutas por #hash (sin servidor de rutas, D6).
    #/                              proyectos
-   #/p/<proyecto>[/pedidos|piezas|marca]   un proyecto
+   #/p/<proyecto>[/pedidos|piezas|marca|bandeja]   un proyecto
    #/p/<proyecto>/o/<perfil>/<clave codificada>   un pedido (la clave puede llevar «/»: va con encodeURIComponent)
    Opcional: ...?a=<id> enfoca ese intento al abrir el pedido. */
 
@@ -16,7 +16,7 @@ export function parse(hash = location.hash) {
     if (seg[2] === 'o' && seg[3] && seg[4]) {
       return { name: 'order', project: seg[1], profile: seg[3], key: seg[4], query };
     }
-    const tab = ['pedidos', 'piezas', 'marca'].includes(seg[2]) ? seg[2] : 'pedidos';
+    const tab = ['pedidos', 'piezas', 'marca', 'bandeja'].includes(seg[2]) ? seg[2] : 'pedidos';
     return { name: 'project', project: seg[1], tab, query };
   }
   return { name: 'notfound', query };

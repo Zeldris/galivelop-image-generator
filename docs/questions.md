@@ -480,3 +480,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Fuera: name, schemaVersion y extends no se editan desde la interfaz; «Pedir hoja inicial a la bandeja» va con la bandeja en la 0.11.0
 - Answer: ok (recomendación)
 - Answered: 2026-12-11
+
+## Q-54
+- Refs:
+- Status: answered
+- Asked: 2026-12-13
+- Question: Hallazgo 6 de la revisión: si la persona aplica la respuesta con los formularios de siempre y luego pulsa «Aplicar», la tarea ya ha caducado porque el pedido cambió. ¿Una tarea respondida debe caducar por cambio del pedido, o solo avisar?
+- Recommendation: Que una tarea ya respondida no caduque por cambiar el pedido (solo avisa 'el pedido cambió'); caduca solo la pendiente. Sin ejecutar la respuesta en el servidor (eso queda para después).
+- Answer: ok
+- Answered: 2026-12-13

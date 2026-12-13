@@ -286,8 +286,9 @@ nota, `U` recuperar un descarte, `[` y `]` tanda anterior/siguiente, `B` bandeja
   - Línea de estado de quien atiende: «Última lectura de la bandeja: hace 12 min (Claude)» o «Nadie ha leído la
     bandeja desde ayer», con la orden `gimg agent todo`.
   - Los botones «Pedir … a la bandeja» de §2.1, §2.3, §2.5 crean la tarea y dejan un chip «en la bandeja» en el sitio.
-- **Estados:** *vacía* («Nada espera criterio»); *cargando*; *error*; *tarea caducada* (el pedido cambió desde que
-  se pidió: la respuesta no se puede aplicar, se dice por qué y se ofrece «Volver a pedir»); *respuesta que no pasa
+- **Estados:** *vacía* («Nada espera criterio»); *cargando*; *error*; *tarea caducada* (solo las `pending`: el pedido cambió desde que
+  se pidió; se dice por qué y se ofrece «Volver a pedir»); *respuesta con el pedido cambiado* (una tarea `answered` no caduca:
+  aviso «el pedido cambió», «Aplicar» sigue disponible y no hay «Volver a pedir»); *respuesta que no pasa
   la comprobación* (un sujeto del agente con una palabra vetada): «Aplicar» bloqueado con el motivo, «Editar y
   aplicar» abierto.
 - **Mando:** lista vertical; ↑/↓ entre tareas, Intro abre, ←/→ entre sus botones; `B` desde cualquier pantalla.

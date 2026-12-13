@@ -875,7 +875,7 @@ curl -s $B/api/projects/mi-proyecto/brand/files/mi-marca/emblema.svg
 ## Tray task (contract, 0.11.0)
 
 `gimg/schemas/agent-task.schema.json` fixes since 0.8.0 the shape of an agent tray task; the tray
-(`gimg agent todo/answer`, API, tab) arrives in 0.11.0. A task has `schemaVersion`, `id`, `type`, `state`
+(`gimg agent todo/answer` and this API; the tab arrives in 0.11.0). A task has `schemaVersion`, `id`, `type`, `state`
 (`pending`, `answered`, `applied`, `rejected`, `expired`), `question`, `order` (`{key, profile}`; absent for `sheet`),
 `context`, `answer`, `answeredBy` (`claude`, `ollama`, `person`), `rejection`, `createdAt` and `answeredAt`.
 
@@ -892,6 +892,89 @@ gimg validator has no conditional keywords: `answer` is checked against the defi
 
 `tests/test_agent_task.py` checks that what the schema accepts is accepted by the API function and what that rejects,
 the schema rejects too.
+
+### GET /api/projects/{p}/tray
+
+The project's tray tasks by id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`, `answered`,
+`applied`, `expired`) filters; `lastRead` is who read the tray with `gimg agent todo`, and when. Errors: `project.unknown`
+(404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]` prints as JSON
+the tasks (`pending` by default) of one or all projects, with `project` on each, and records the read.
+
+```sh
+curl -s "$B/api/projects/my-project/tray?state=pending"
+```
+
+### GET /api/tray/count
+
+The pending tasks of every project: `{"total": 3, "projects": {"my-project": 3}}` (only projects with some). The header
+pill reads it.
+
+```sh
+curl -s $B/api/tray/count
+```
+
+### POST /api/projects/{p}/tray
+
+Creates a task. Body: `{"type", "question"?, "order"?: {"key", "profile"}, "context"?}`. Without `question`, a default
+sentence of the type (in the request's language). `subject`, `judgment`, `redesign` and `choice` need `order` and that it
+exists; the server fills `context` with what the order and the sheet hold, inventing nothing: `subject`, the order's
+`brief`/`subject`/`prompt`/`cleanZone` and `sheet` (piece and vetoed groups); `judgment`, the attempts with `unmeasured`
+traits and their note; `redesign`, `failures` (count, limit and reasons); `choice`, the attempts graded 7 or more and their
+note. `sheet` takes no order. Every `context` carries `stamp` (`{attempts, failures, troubleshooting}`: the order's state
+when asked). If a `pending` task of the same type and order exists, it is returned. Response 201: the task. Errors:
+`tray.order_required`, `tray.bad_type` and `api.bad_param` (400), `order.unknown` and `project.unknown` (404).
+
+**Expiry.** A `pending` or `answered` task with a `stamp` expires (`expired`) when its order's `stamp` changes or the order
+is gone, and a `sheet` one when the sheet exists; `GET …/tray`, `GET /api/tray/count`, `gimg agent todo` and `answer` check
+it, so nobody sees an expired task as valid. Answering a task whose order changed gives `tray.expired` (409). A task
+without `stamp` (made with the Python API) does not expire by its order.
+CLI: `gimg agent ask --project P --type T [--order PROFILE/KEY] [--question TEXT]` prints the task as JSON.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray \
+  -d '{"type":"choice","order":{"key":"fauna/lobo","profile":"banner"}}'
+```
+
+### POST /api/projects/{p}/tray/{id}/answer
+
+Answers a `pending` task. Body: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (the person uses `person`); `answer`
+is checked against the definition of its `type` (table above). Response: the task, now `answered`. Errors:
+`tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` and `tray.bad_answerer` (400), `api.bad_param`
+(400). CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; without
+`--project` it looks for the id in every project and, if several have it, gives `tray.ambiguous_task` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/answer \
+  -d '{"answer":{"attempt":3,"reason":"the cleanest composition"},"by":"person"}'
+```
+
+### POST /api/projects/{p}/tray/{id}/reject
+
+The person refuses an `answered` task: it goes back to `pending` with `rejection` and the answer is dropped. Body:
+`{"reason": "text"}` (1 to 500 characters). Errors: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/reject \
+  -d '{"reason":"the wolf does not fit"}'
+```
+
+### POST /api/projects/{p}/tray/{id}/apply
+
+**Only marks** an `answered` task as `applied`; it applies nothing: the person applies the answer with the usual forms and
+routes. Body: `{}`. Errors: `tray.unknown_task` (404), `tray.not_answered` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/apply -d '{}'
+```
+
+### POST /api/projects/{p}/tray/{id}/expire
+
+Ends a `pending` or `answered` task as `expired` because its order changed. Body: `{}`. Errors: `tray.unknown_task` (404),
+`tray.closed` (409).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/expire -d '{}'
+```
 
 ## Interface
 

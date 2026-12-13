@@ -3107,5 +3107,165 @@ class BrandSheetEdit(UiBase):
         self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+class TrayScreen(UiBase):
+    """0.11.0 step 4a: the Bandeja tab, its filters, Aplicar and Responder yo, and the header pill."""
+
+    @classmethod
+    def prepare(cls):
+        cls.submit("fondos/uno", count=1)
+        run_cli("agent", "ask", "--project", PROJECT, "--type", "choice", "--order", "%s/fondos/uno" % PROFILE)
+        run_cli("agent", "answer", "1", "--project", PROJECT, "--by", "claude", "--answer", '{"attempt": 1, "reason": "la mas limpia"}')
+        run_cli("agent", "ask", "--project", PROJECT, "--type", "judgment", "--order", "%s/fondos/uno" % PROFILE)
+
+    def test_the_pill_counts_the_pending_and_links_to_the_tray_and_b_goes_there(self):
+        self.open("/", "document.querySelector('[data-slot=tray-pill]')")
+        self.assertIn("1", self.js("document.querySelector('[data-slot=tray-pill]').textContent"))
+        self.assertEqual(self.js("document.querySelector('[data-slot=tray-pill]').getAttribute('href')"), "#/p/tarkor/bandeja")
+        self.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'B', bubbles: true}))")
+        self.page.wait("location.hash === '#/p/tarkor/bandeja'")
+        self.no_problems()
+
+    def test_filters_show_pending_then_answered_and_apply_closes_the_task(self):
+        self.open("/p/tarkor/bandeja", "document.querySelector('.tray-card')")
+        self.assertEqual(self.js("document.querySelectorAll('.tray-card').length"), 1)
+        self.assertEqual(self.js("document.querySelector('.tray-card').dataset.type"), "judgment")
+        self.assertTrue(self.js("document.querySelector('[data-slot=last-read]').textContent.includes('gimg agent todo')"))
+        self.click("[data-filter=answered]")
+        self.page.wait("document.querySelector('.tray-card[data-state=answered]')")
+        self.assertTrue(self.js("document.querySelector('.tray-card [data-act=apply]') !== null"))
+        self.click(".tray-card [data-act=apply]")
+        self.page.wait("!document.querySelector('.tray-card') && document.querySelector('.empty')")
+        self.click("[data-filter=closed]")
+        self.page.wait("document.querySelector('.tray-card[data-state=applied]')")
+        self.assertFalse(self.js("document.querySelector('.tray-card [data-act=apply]') !== null"))
+        self.no_problems()
+
+    def test_answer_myself_sends_the_json_as_the_person_and_shows_a_server_error(self):
+        self.open("/p/tarkor/bandeja", "document.querySelector('.tray-card[data-state=pending] [data-act=answer]')")
+        self.click(".tray-card [data-act=answer]")
+        self.page.wait("document.querySelector('[data-slot=editor] textarea')")
+        self.js("(() => { const a = document.querySelector('[data-slot=editor] textarea'); a.value = '{\"nope\": 1}'; })()")
+        self.click("[data-act=send]")
+        self.page.wait("document.querySelector('.toast-bad')")  # tray.invalid_answer: the editor stays open
+        self.assertTrue(self.js("document.querySelector('[data-slot=editor]') !== null"))
+        self.page.pump(0.3)
+        self.browser.take_problems()  # the 400 is expected: it is the console line of the failed request
+
+
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+class TrayAskButtons(OrderPages):
+    """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
+
+    @classmethod
+    def customize_project(cls):
+        super().customize_project()
+        add_brand_sheet(cls.root)
+
+    @classmethod
+    def brand(cls, key):
+        cls.submit(key, count=2, seed=500, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
+
+    @classmethod
+    def ask(cls, key, kind):
+        run_cli("agent", "ask", "--project", PROJECT, "--type", kind, "--order", "%s/%s" % (PROFILE, key))
+
+    @classmethod
+    def prepare(cls):
+        for key in ("portada/ask-choice", "portada/ask-subject", "portada/ask-vetoed", "portada/ask-clean", "portada/ask-expire"):
+            cls.brand(key)
+        cls.ask("portada/ask-subject", "subject")  # pending: the button turns into the chip
+        cls.ask("portada/ask-vetoed", "subject")
+        cls.ask("portada/ask-clean", "subject")
+        cls.ask("portada/ask-expire", "judgment")
+        for n, key in ((2, "vetoed"), (3, "clean")):
+            body = {"subject": SUBJECT + (" golden" if key == "vetoed" else "")}
+            run_cli("agent", "answer", str(n), "--project", PROJECT, "--by", "claude", "--answer", json.dumps(body))
+        run_cli("attempt", "new", PROJECT, "portada/ask-expire", PROFILE, "--count", "1", "--seed", "9")  # the order changes: task 4 expires
+        run_cli("work")
+
+    def task(self, n):
+        return ".tray-card[data-task='%d']" % n
+
+    def test_the_choice_button_creates_the_task_and_leaves_the_chip_in_its_place(self):
+        self.order("portada/ask-choice")
+        btn = "[data-slot=tray-ask][data-type=choice] [data-act=tray-ask]"
+        self.page.wait("document.querySelector(%s)" % json.dumps(btn))
+        self.click(btn)
+        self.page.wait("document.querySelector('[data-slot=tray-ask][data-type=choice] [data-slot=in-tray]')")
+        self.assertEqual(self.js("document.querySelector('[data-slot=in-tray]').getAttribute('href')"), "#/p/tarkor/bandeja")
+        self.assertFalse(self.js("!!document.querySelector(%s)" % json.dumps(btn)))
+        got = self.api("GET", "/api/projects/%s/tray?state=pending" % PROJECT)["tasks"]
+        self.assertEqual([x["type"] for x in got if x["order"]["key"] == "portada/ask-choice"], ["choice"])
+        self.open(order_route("portada/ask-choice"), "document.querySelector('[data-slot=tray-ask][data-type=choice] [data-slot=in-tray]')")
+        self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask][data-type=choice]')"))  # a pending task: chip, not button
+        self.no_problems()
+
+    def test_a_pending_subject_shows_the_chip_in_the_retouch_panel_and_a_new_order_the_button(self):
+        self.order("portada/ask-subject")
+        self.page.wait("document.querySelector('[data-slot=tray-ask][data-type=subject] [data-slot=in-tray]')")
+        self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask][data-type=subject]')"))
+        self.order("portada/ask-choice")
+        self.page.wait("document.querySelector('[data-slot=tray-ask][data-type=subject] [data-act=tray-ask]')")
+        self.no_problems()
+
+    def test_a_vetoed_subject_blocks_apply_with_the_reason_and_keeps_edit_open(self):
+        self.open("/p/tarkor/bandeja?f=answered", "document.querySelector('.tray-card[data-state=answered]')")
+        card = self.task(2)
+        self.page.wait("document.querySelector(%s + ' [data-slot=apply-blocked]')" % json.dumps(card))
+        self.assertTrue(self.js("document.querySelector(%s + ' [data-act=apply]').disabled" % json.dumps(card)))
+        self.assertIn("golden", self.js("document.querySelector(%s + ' [data-slot=apply-blocked]').parentNode.textContent" % json.dumps(card)))
+        self.assertFalse(self.js("document.querySelector(%s + ' [data-act=edit]').disabled" % json.dumps(card)))
+        self.page.wait("!document.querySelector(%s + ' [data-slot=apply-check] .spin')" % json.dumps(card))
+        # the clean subject passes: Aplicar opens once the check ends
+        self.page.wait("document.querySelector(%s + ' [data-act=apply]') && !document.querySelector(%s + ' [data-act=apply]').disabled" % (json.dumps(self.task(3)), json.dumps(self.task(3))))
+        self.assertFalse(self.js("!!document.querySelector(%s + ' [data-slot=apply-blocked]')" % json.dumps(self.task(3))))
+        self.no_problems()
+
+    def test_an_expired_task_is_asked_again(self):
+        self.open("/p/tarkor/bandeja?f=closed", "document.querySelector('.tray-card[data-state=expired]')")
+        self.assertFalse(self.js("!!document.querySelector('.tray-card[data-state=expired] [data-act=apply]')"))
+        self.click(".tray-card[data-state=expired] [data-act=ask-again]")
+        self.page.wait("document.querySelector('.toast-ok')")
+        pend = [x for x in self.api("GET", "/api/projects/%s/tray?state=pending" % PROJECT)["tasks"] if x["order"]["key"] == "portada/ask-expire"]
+        self.assertEqual([x["type"] for x in pend], ["judgment"])
+        self.no_problems()
+
+    def test_the_arrows_move_between_cards_and_between_their_buttons_and_enter_opens(self):
+        self.open("/p/tarkor/bandeja?f=answered", "document.querySelectorAll('.tray-card').length >= 2")
+        self.page.wait("!document.querySelector('.tray-card [data-slot=apply-check] .spin')")
+        cards = self.js("[...document.querySelectorAll('.tray-card')].map(c => c.dataset.task)")
+        self.js("document.querySelector('.tray-card').focus()")
+        self.page.key("ArrowDown")
+        self.assertEqual(self.js("document.activeElement.dataset.task"), cards[1])
+        self.page.key("ArrowUp")
+        self.assertEqual(self.js("document.activeElement.dataset.task"), cards[0])
+        self.page.key("Enter")  # opens the card: its first button (task 3 is the clean subject, so Aplicar is open)
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "apply")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "edit")
+        self.page.key("ArrowRight")
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "reject")
+        self.assertEqual(self.js("document.activeElement.closest('.tray-card').dataset.task"), cards[0])
+        self.page.key("ArrowLeft")
+        self.assertEqual(self.js("document.activeElement.dataset.act"), "edit")
+        self.no_problems()
+
+
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+class TrayAskSheet(UiBase):
+    """0.11.0 step 4b: «Pedir hoja inicial a la bandeja» in the Marca tab of a project without a sheet."""
+
+    def test_the_sheet_button_creates_the_task_and_leaves_the_chip(self):
+        self.open("/p/tarkor/marca?s=hoja", "document.querySelector('[data-card=no-sheet] [data-act=tray-ask]')")
+        self.click("[data-card=no-sheet] [data-act=tray-ask]")
+        self.page.wait("document.querySelector('[data-card=no-sheet] [data-slot=in-tray]')")
+        got = self.api("GET", "/api/projects/%s/tray?state=pending" % PROJECT)["tasks"]
+        self.assertEqual([x["type"] for x in got], ["sheet"])
+        self.open("/p/tarkor/marca?s=hoja", "document.querySelector('[data-card=no-sheet] [data-slot=in-tray]')")
+        self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask]')"))
+        self.no_problems()
+
+
 if __name__ == "__main__":
     unittest.main()

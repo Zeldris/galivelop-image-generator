@@ -13,6 +13,7 @@ import { api, describeError } from '../api.js';
 import { to } from '../router.js';
 import { confirmAction } from './confirm.js';
 import { failuresOf, reasonsText } from './brand-order.js';
+import { trayAsk } from './tray-ask.js';
 
 /** Los ids de los intentos de las tandas que cuentan en el ciclo actual (`failures.reasons`; las de ciclos ya apuntados siguen marcadas `failed`). */
 export function failedAttemptIds(order) {
@@ -70,7 +71,7 @@ export function troubleshootForm(ctx, { onSave, onExtend }) {
     h('div.field', {}, h('label', { for: 'ts-redesign' }, t('ui.ts.redesign')), redesign),
     h('div.field', {}, h('label', { for: 'ts-terms' }, t('ui.ts.terms')), terms, h('div.hint', { id: 'ts-terms-hint' }, t('ui.ts.termsHint'))),
     errorHost,
-    h('div.row', {}, save, more),
+    h('div.row', {}, save, trayAsk(ctx.project, 'redesign', { order: { key: order.key, profile: order.profile } }), more),
     used ? h('p.hint', { data: { slot: 'ts-extend-used' } }, t('ui.ts.extendUsed')) : null);
   return { node, focus: () => title.focus() };
 }

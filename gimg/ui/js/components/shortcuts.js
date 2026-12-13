@@ -9,6 +9,7 @@ export const SHORTCUTS = [
   ['ui.shortcuts.group.global', [
     [['?'], 'ui.shortcuts.help'],
     [['Q'], 'ui.shortcuts.queue'],
+    [['B'], 'ui.shortcuts.tray'],
     [['Esc'], 'ui.shortcuts.escape'],
     [['Tab'], 'ui.shortcuts.tab'],
   ]],
@@ -43,7 +44,7 @@ export function isTyping(target) {
   return target instanceof Element && (target.closest('input, textarea, select, [contenteditable="true"]') !== null);
 }
 
-export function initShortcuts({ toggleQueue, closeAll }) {
+export function initShortcuts({ toggleQueue, closeAll, goTray }) {
   const dlg = el('shortcuts');
   el('shortcuts-close').addEventListener('click', () => dlg.close());
   el('help').addEventListener('click', () => openHelp());
@@ -53,6 +54,7 @@ export function initShortcuts({ toggleQueue, closeAll }) {
     if (!oneKeyEnabled()) return;
     if (e.key === '?') { e.preventDefault(); openHelp(); }
     else if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); toggleQueue(); }
+    else if ((e.key === 'b' || e.key === 'B') && goTray) { e.preventDefault(); goTray(); }
   });
 }
 

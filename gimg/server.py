@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit
+from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit, tray
 from .errors import GimgError
 
 API_VERSION = 1
@@ -45,7 +45,7 @@ BASE_HEADERS = {
 _EXACT = {
     403: ("api.bad_host", "api.bad_origin"),
     404: ("project.unknown", "order.unknown", "order.profile_unknown", "order.attempt_unknown", "queue.unknown", "queue.batch_not_found", "order.batch_unknown",
-          "api.not_found", "resources.not_found", "compose.template_missing", "compose.logo_missing", "brandsheet.none", "brandsheet.missing"),
+          "api.not_found", "tray.unknown_task", "resources.not_found", "compose.template_missing", "compose.logo_missing", "brandsheet.none", "brandsheet.missing"),
     # the project's sheet exists but its content (or its parents) cannot be used; listed for reference:
     # the `brandsheet.` prefix below already gives 422 to these and to any new content code
     422: ("brand.blocked", "brand.no_sheet", "brandsheet.invalid", "brandsheet.unreadable", "brandsheet.extends_missing", "brandsheet.extends_broken",
@@ -54,12 +54,12 @@ _EXACT = {
           "brandsheet.markdown_marker_in_data"),
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
-    409: ("compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
+    409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.sheet_exists", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
           # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
           "brandsheet.markdown_markers",
           "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
-    400: ("measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
+    400: ("tray.invalid_answer", "tray.order_required", "tray.bad_type", "tray.bad_task", "tray.bad_answerer", "measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
           "export.size_not_for_ico", "export.icon_sizes_only_ico", "export.upscale", "export.too_big",
@@ -814,6 +814,61 @@ def troubleshooting_add(req):
     row = failures.add_row(req.params["p"], req.body)
     _after_enqueue()  # the row releases what the order held
     return Reply(201, row, json=True)
+
+
+_TRAY = "/api/projects/{p}/tray"
+
+
+@route("GET", _TRAY)
+def tray_list(req):
+    p = req.params["p"]
+    state = (req.query.get("state") or [None])[0] or None
+    if state is not None and state not in ("pending", "answered", "applied", "expired"):
+        raise GimgError("api.bad_param", name="state")
+    tray.refresh(p)
+    return {"tasks": tray.list_tasks(p, state), "lastRead": tray.last_read(p)}
+
+
+@route("POST", _TRAY)
+def tray_ask(req):
+    body = _fields(req.body, ("type", "question", "order", "context"))
+    if body.get("context") is not None and not isinstance(body["context"], dict):
+        raise GimgError("api.bad_param", name="context")
+    task = tray.ask(req.params["p"], _str_field(body, "type"), body.get("question"), body.get("order"),
+                    body.get("context"), req.lang)
+    return Reply(201, task, json=True)
+
+
+@route("GET", "/api/tray/count")
+def tray_count(req):
+    return tray.count_all()
+
+
+@route("POST", _TRAY + "/{id}/answer")
+def tray_answer(req):
+    body = _fields(req.body, ("answer", "by"))
+    if "answer" not in body:
+        raise GimgError("api.bad_param", name="answer")
+    return tray.answer(req.params["p"], _int_param("id", req.params["id"]), body["answer"], _str_field(body, "by"))
+
+
+@route("POST", _TRAY + "/{id}/reject")
+def tray_reject(req):
+    body = _fields(req.body, ("reason",))
+    return tray.reject(req.params["p"], _int_param("id", req.params["id"]), body.get("reason"))
+
+
+@route("POST", _TRAY + "/{id}/apply")
+def tray_apply(req):
+    """Only marks the answer as applied: the forms of the interface apply it with the routes that already exist."""
+    _fields(req.body, ())
+    return tray.mark_applied(req.params["p"], _int_param("id", req.params["id"]))
+
+
+@route("POST", _TRAY + "/{id}/expire")
+def tray_expire(req):
+    _fields(req.body, ())
+    return tray.expire(req.params["p"], _int_param("id", req.params["id"]))
 
 
 @route("POST", _ATT + "/note")

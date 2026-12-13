@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, worker
+from . import __version__, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -300,6 +300,18 @@ def _build(lang: str) -> argparse.ArgumentParser:
     leaf(g, "pause", "cli.cmd.queue_pause")
     leaf(g, "resume", "cli.cmd.queue_resume")
     leaf(g, "clear", "cli.cmd.queue_clear", opt("--project", "cli.arg.queue_project", metavar="P"))
+
+    g = group(top, "agent", "cli.cmd.agent")
+    leaf(g, "todo", "cli.cmd.agent_todo", opt("--project", "cli.arg.agent_project", metavar="P"),
+         opt("--state", "cli.arg.agent_state", default="pending", choices=("pending", "answered", "applied", "expired")),
+         opt("--by", "cli.arg.agent_by", default="claude", choices=tray.ANSWERERS))
+    leaf(g, "ask", "cli.cmd.agent_ask", opt("--project", "cli.arg.agent_project", required=True, metavar="P"),
+         opt("--type", "cli.arg.agent_type", required=True, choices=tuple(tray.TYPES)),
+         opt("--order", "cli.arg.agent_order", metavar="PROFILE/KEY"), opt("--question", "cli.arg.agent_question", metavar="TEXT"))
+    leaf(g, "answer", "cli.cmd.agent_answer", arg("id", "cli.arg.agent_id", type=int),
+         opt("--project", "cli.arg.agent_project", metavar="P"),
+         opt("--by", "cli.arg.agent_by", required=True, choices=tray.ANSWERERS),
+         opt("--file", "cli.arg.agent_file", metavar="F"), opt("--answer", "cli.arg.agent_answer", metavar="JSON"))
 
     leaf(top, "work", "cli.cmd.work", opt("--once", "cli.arg.once", action="store_true"))
     serve = leaf(top, "serve", "cli.cmd.serve", opt("--port", "cli.arg.serve_port", type=int),
@@ -813,6 +825,8 @@ def _run(args, out: _Out) -> int:
                 out.line("cli.out.export_crop", crop=",".join(str(v) for v in res["crop"]))
     elif cmd == "queue":
         _queue(args, sub, out)
+    elif cmd == "agent":
+        _agent(args, sub, out)
     elif cmd == "serve":
         return _serve(args, out)
     elif cmd == "ui":
@@ -1332,6 +1346,43 @@ def _queue(args, sub, out: _Out) -> None:
             out.line("cli.out.cancel_requested", id=entry["id"])
         else:
             out.line("cli.out.cancelled", id=entry["id"])
+
+
+def _agent(args, sub, out: _Out) -> None:
+    if sub == "todo":
+        names = [args.project] if args.project else list(projects.list_projects())
+        res = []
+        for name in names:
+            tray.refresh(name)
+            res += [dict(t, project=name) for t in tray.list_tasks(name, args.state)]
+            tray.mark_read(name, args.by)
+        out.data(res)  # always JSON: an agent reads this
+        return
+    if sub == "ask":
+        order = None
+        if args.order is not None:
+            profile, _, key = args.order.partition("/")
+            if not profile or not key:
+                raise GimgError("api.bad_param", name="--order")
+            order = {"key": key, "profile": profile}
+        task = tray.ask(args.project, args.type, args.question, order, lang=out.lang)
+        out.data(dict(task, project=args.project))  # always JSON: an agent reads this
+        return
+    if (args.file is None) == (args.answer is None):
+        raise GimgError("api.bad_param", name="--file/--answer")
+    if args.file is not None:
+        body = _read_order(args.file)
+    else:
+        try:
+            body = json.loads(args.answer)
+        except ValueError as exc:
+            raise GimgError("cli.order_unreadable", path="--answer", reason=str(exc))
+    project = args.project or tray.locate(args.id)
+    task = tray.answer(project, args.id, body, args.by)
+    if out.as_json:
+        out.data(dict(task, project=project))
+    else:
+        out.line("cli.out.agent_answered", id=task["id"], project=project, by=args.by)
 
 
 def main(argv=None) -> int:

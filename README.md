@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.10.3**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.11.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -86,7 +86,7 @@ Schemas:
 [order](gimg/schemas/order.schema.json),
 [brand sheet](gimg/schemas/brand-sheet.schema.json),
 [machine profile](gimg/schemas/machine-profile.schema.json) and
-[tray task](gimg/schemas/agent-task.schema.json) (the contract only; the tray arrives in 0.11.0).
+[tray task](gimg/schemas/agent-task.schema.json) (the tray in 0.11.0: `gimg agent todo|answer|ask`, see [`docs/api.md`](docs/api.md)).
 The Steam Deck preset is [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json) (D15).
 
 ## Brand piece

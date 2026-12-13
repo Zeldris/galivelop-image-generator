@@ -20,7 +20,20 @@ export function on(event, fn) { listeners[event].add(fn); return () => listeners
 
 function emit(event, entry) { for (const fn of listeners[event]) fn(entry); }
 
+/** El contador de la bandeja (GET /api/tray/count) va con el mismo sondeo; si falla, se queda lo último sabido. */
+async function refreshTray() {
+  try {
+    const res = await api.trayCount();
+    if (res && Number.isFinite(res.total) && (res.total !== store.get('tray').total || JSON.stringify(res.projects) !== JSON.stringify(store.get('tray').projects))) {
+      store.set('tray', { total: res.total, projects: res.projects || {} });
+    }
+  } catch (e) {
+    if (!(e instanceof OfflineError)) console.warn('tray', e);
+  }
+}
+
 export async function refreshNow() {
+  refreshTray();
   let entries;
   // la pausa viene en la cabecera X-Queue-Paused de la misma respuesta de la cola; si falta, se queda lo último sabido
   const gen = pauseGen;
