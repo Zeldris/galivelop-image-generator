@@ -239,7 +239,7 @@ class Ask(OrderBase):
     def test_default_question_follows_the_language_and_the_type(self):
         self.assertIn("subject", self.ask("subject")["question"])
         self.assertIn("elegir", tray.ask(P, "choice", order=O, lang="es")["question"])
-        self.assertEqual(self.ask("choice", question="  Mine?  ")["question"], "Mine?")
+        self.assertEqual(self.ask("redesign", question="  Mine?  ")["question"], "Mine?")
 
     def test_order_is_required_and_must_exist(self):
         self.assertEqual(self.fails("tray.order_required", tray.ask, P, "judgment").params["type"], "judgment")
