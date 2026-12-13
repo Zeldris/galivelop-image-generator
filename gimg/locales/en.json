@@ -1753,5 +1753,16 @@
   "cli.arg.agent_by": "who answers, or reads: claude, ollama or person",
   "cli.arg.agent_file": "JSON file with the answer",
   "cli.arg.agent_answer": "the answer as JSON on the command line",
-  "cli.out.agent_answered": "task {id} of {project} answered by {by}"
+  "cli.out.agent_answered": "task {id} of {project} answered by {by}",
+  "cli.cmd.agent_ask": "create a tray task for an order or a sheet (JSON)",
+  "cli.arg.agent_type": "the type of the task",
+  "cli.arg.agent_order": "the order, as PROFILE/KEY (not for sheet)",
+  "cli.arg.agent_question": "the question (default: one sentence of the type)",
+  "tray.question.subject": "What is the subject of this piece, and where does the text zone go?",
+  "tray.question.judgment": "Which traits of these attempts that the machine cannot measure are ok or bad?",
+  "tray.question.redesign": "The order keeps failing: how should it be redesigned?",
+  "tray.question.choice": "Which of these attempts should be chosen, and why?",
+  "tray.question.sheet": "This project has no brand sheet yet: what should it say?",
+  "error.tray.order_required": "the task needs an order: type {type} is asked about one order",
+  "error.tray.expired": "task {id} expired: its order changed after it was asked"
 }

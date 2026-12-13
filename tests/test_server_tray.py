@@ -81,3 +81,38 @@ class TrayRoutes(WriteBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrayCreate(TrayRoutes):
+    def setUp(self):
+        super().setUp()
+        self.key, self.profile = self.make_order()
+        self.order = {"key": self.key, "profile": self.profile}
+
+    def test_creates_with_context_and_default_question(self):
+        task = self.ok("POST", URL, {"type": "choice", "order": self.order}, 201)
+        self.assertEqual((task["state"], task["order"], task["context"]["attempts"]), ("pending", self.order, []))
+        self.assertEqual(task["context"]["stamp"]["attempts"], 2)
+        self.assertTrue(task["question"])
+        self.assertEqual(self.ok("POST", URL, {"type": "choice", "order": self.order}, 201)["id"], task["id"])
+
+    def test_errors_carry_their_reason(self):
+        self.err(*self.send("POST", URL, {"type": "judgment"}), 400, "tray.order_required")
+        self.err(*self.send("POST", URL, {"type": "judgment", "order": {"key": "no", "profile": self.profile}}), 404, "order.unknown")
+        self.err(*self.send("POST", URL, {"type": "nope"}), 400, "tray.bad_type")
+        self.err(*self.send("POST", URL, {"type": "sheet", "order": self.order}), 400, "api.bad_param")
+        self.err(*self.send("POST", URL, {"type": "sheet", "context": 3}), 400, "api.bad_param")
+
+    def test_a_changed_order_expires_the_task_in_the_list_and_for_answer(self):
+        task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
+        from gimg import orders
+        orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
+        self.assertEqual(self.ok("GET", URL)["tasks"][0]["state"], "expired")
+        self.assertEqual(self.ok("GET", "/api/tray/count"), {"total": 0, "projects": {}})
+        self.fails(URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"}, 409, "tray.expired")
+
+    def test_answer_of_a_stale_pending_task_is_tray_expired(self):
+        task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
+        from gimg import orders
+        orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
+        self.fails(URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"}, 409, "tray.expired")

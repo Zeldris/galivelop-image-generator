@@ -1753,5 +1753,16 @@
   "cli.arg.agent_by": "quién contesta, o quién lee: claude, ollama o person",
   "cli.arg.agent_file": "archivo JSON con la respuesta",
   "cli.arg.agent_answer": "la respuesta como JSON en la línea de órdenes",
-  "cli.out.agent_answered": "tarea {id} de {project} contestada por {by}"
+  "cli.out.agent_answered": "tarea {id} de {project} contestada por {by}",
+  "cli.cmd.agent_ask": "crear una tarea de la bandeja para un pedido o una hoja (JSON)",
+  "cli.arg.agent_type": "el tipo de la tarea",
+  "cli.arg.agent_order": "el pedido, como PERFIL/CLAVE (no en sheet)",
+  "cli.arg.agent_question": "la pregunta (por omisión, una frase del tipo)",
+  "tray.question.subject": "¿Cuál es el sujeto de esta pieza y dónde va la zona de texto?",
+  "tray.question.judgment": "¿Qué rasgos de estos intentos que la máquina no puede medir están bien o mal?",
+  "tray.question.redesign": "El pedido sigue fallando: ¿cómo se rediseña?",
+  "tray.question.choice": "¿Cuál de estos intentos hay que elegir y por qué?",
+  "tray.question.sheet": "Este proyecto aún no tiene hoja de marca: ¿qué debe decir?",
+  "error.tray.order_required": "la tarea necesita un pedido: el tipo {type} se pregunta sobre un pedido",
+  "error.tray.expired": "la tarea {id} caducó: su pedido cambió después de preguntarla"
 }

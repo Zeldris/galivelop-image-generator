@@ -907,6 +907,28 @@ alguna). Es lo que lee la pastilla de la cabecera.
 curl -s $B/api/tray/count
 ```
 
+### POST /api/projects/{p}/tray
+
+Crea una tarea. Cuerpo: `{"type", "question"?, "order"?: {"key", "profile"}, "context"?}`. Sin `question`, una frase por
+omisión del tipo (en el idioma de la petición). `subject`, `judgment`, `redesign` y `choice` piden `order` y que exista; el
+servidor rellena `context` con lo que el pedido y la hoja tienen, sin inventar: `subject`, `brief`/`subject`/`prompt`/`cleanZone`
+del pedido y `sheet` (pieza y grupos vetados); `judgment`, los intentos con rasgos `unmeasured` y su nota; `redesign`,
+`failures` (cuenta, límite y motivos); `choice`, los intentos con nota >= 7 y su nota. `sheet` no lleva pedido. Todo
+`context` lleva `stamp` (`{attempts, failures, troubleshooting}`: el estado del pedido al preguntar). Si ya hay una tarea
+`pending` del mismo tipo y pedido, devuelve esa. Respuesta 201: la tarea. Errores: `tray.order_required`, `tray.bad_type`
+y `api.bad_param` (400), `order.unknown` y `project.unknown` (404).
+
+**Caducidad.** Una tarea `pending` o `answered` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
+pedido ya no existe, y una `sheet` cuando la hoja ya existe; lo comprueban `GET …/tray`, `GET /api/tray/count`, `gimg agent
+todo` y `answer`, así que nadie ve como válida una tarea caducada. Contestar una tarea cuyo pedido cambió da
+`tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido.
+CLI: `gimg agent ask --project P --type T [--order PERFIL/CLAVE] [--question TEXTO]` imprime la tarea en JSON.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray \
+  -d '{"type":"choice","order":{"key":"fauna/lobo","profile":"banner"}}'
+```
+
 ### POST /api/projects/{p}/tray/{id}/answer
 
 Contesta una tarea `pending`. Cuerpo: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (la persona usa `person`);

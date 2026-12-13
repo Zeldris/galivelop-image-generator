@@ -113,3 +113,44 @@ class Answer(AgentCli):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Ask(AgentCli):
+    def setUp(self):
+        super().setUp()
+        from gimg import orders
+        self.orders = orders
+        orders.submit("one", {"key": "portada/dos", "profile": "banner", "prompt": "x"})
+
+    def ask(self, *argv):
+        return self.run_cli("agent", "ask", "--project", "one", *argv)
+
+    def test_creates_a_task_with_context_and_the_default_question(self):
+        code, out, _ = self.ask("--type", "subject", "--order", "banner/portada/dos")
+        self.assertEqual(code, 0)
+        task = json.loads(out)
+        self.assertEqual((task["project"], task["order"], task["state"]), ("one", {"key": "portada/dos", "profile": "banner"}, "pending"))
+        self.assertIn("subject", task["question"])
+        self.assertEqual(task["context"]["stamp"]["attempts"], 0)
+        self.assertEqual(tray.list_tasks("one")[0]["id"], task["id"])
+
+    def test_sheet_needs_no_order_and_takes_a_question(self):
+        code, out, _ = self.ask("--type", "sheet", "--question", "Sheet please")
+        self.assertEqual((code, json.loads(out)["question"]), (0, "Sheet please"))
+
+    def test_missing_order_is_refused_for_its_reason(self):
+        code, _, err = self.ask("--type", "choice")
+        self.assertNotEqual(code, 0)
+        self.assertIn("needs an order", err)
+
+    def test_bad_order_text_and_unknown_order(self):
+        _, _, err = self.ask("--type", "choice", "--order", "nokey")
+        self.assertIn("--order", err)
+        _, _, err = self.ask("--type", "choice", "--order", "banner/no/pe")
+        self.assertIn("no/pe", err)
+
+    def test_todo_hides_a_task_whose_order_changed(self):
+        self.ask("--type", "subject", "--order", "banner/portada/dos")
+        self.orders._modify("one", "portada/dos", "banner", lambda o: o["attempts"].append({"id": 1, "state": "new"}))
+        self.assertEqual(self.todo(), [])
+        self.assertEqual(self.todo("--state", "expired")[0]["state"], "expired")

@@ -3,7 +3,7 @@ import unittest
 
 from gimg import fsutil, tray
 from gimg.errors import GimgError
-from tests.test_brandsheet import Env, SUBJECT, ZONE
+from tests.test_brandsheet import Env, PORTAL, SUBJECT, ZONE
 
 P = "proj"
 ORDER = {"key": "portada/uno", "profile": "banner"}
@@ -112,8 +112,7 @@ class Answer(TrayBase):
         self.assertEqual(self.fails("tray.not_pending", tray.answer, P, 1, SUBJ, "person").params["state"], "applied")
         self.add("choice")
         tray.expire(P, 2)
-        self.assertEqual(self.fails("tray.not_pending", tray.answer, P, 2, {"attempt": 1, "reason": "r"}, "person")
-                         .params["state"], "expired")
+        self.fails("tray.expired", tray.answer, P, 2, {"attempt": 1, "reason": "r"}, "person")  # an expired one says so
 
 
 class Lifecycle(TrayBase):
@@ -209,3 +208,130 @@ class AcrossProjects(TrayBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- 0.11.0 step 3: create from the order, expire when it changes ---
+O = {"key": "portada/dos", "profile": "banner"}
+
+
+class OrderBase(TrayBase):
+    def setUp(self):
+        super().setUp()
+        from gimg import orders
+        self.orders = orders
+        orders.submit(P, dict(O, prompt="x"))
+
+    def attempt(self, score=None, state="new", note=""):
+        def change(order):
+            order["attempts"].append({"id": len(order["attempts"]) + 1, "state": state, "note": note})
+        self.orders._modify(P, O["key"], O["profile"], change)
+        if score:
+            self.orders.set_score(P, O["key"], O["profile"], self.orders.get(P, O["key"], O["profile"])["attempts"][-1]["id"], score)
+
+    def fail_batch(self):
+        self.orders._modify(P, O["key"], O["profile"], lambda order: self.orders.add_failure(order, P, batch=1))
+
+    def ask(self, kind, **kw):
+        return tray.ask(P, kind, order=O, lang="en", **kw)
+
+
+class Ask(OrderBase):
+    def test_default_question_follows_the_language_and_the_type(self):
+        self.assertIn("subject", self.ask("subject")["question"])
+        self.assertIn("elegir", tray.ask(P, "choice", order=O, lang="es")["question"])
+        self.assertEqual(self.ask("choice", question="  Mine?  ")["question"], "Mine?")
+
+    def test_order_is_required_and_must_exist(self):
+        self.assertEqual(self.fails("tray.order_required", tray.ask, P, "judgment").params["type"], "judgment")
+        error = self.fails("order.unknown", tray.ask, P, "judgment", None, {"key": "no", "profile": "banner"})
+        self.assertEqual(error.params["order"], "no")
+
+    def test_sheet_takes_no_order_and_no_stamp(self):
+        task = tray.ask(P, "sheet")
+        self.assertNotIn("order", task)
+        self.assertNotIn("context", task)
+        self.fails("api.bad_param", tray.ask, P, "sheet", None, O)
+
+    def test_subject_context_has_the_prompt_and_the_sheet_summary(self):
+        ctx = self.ask("subject")["context"]
+        self.assertEqual(ctx["prompt"], "x")
+        self.assertEqual(ctx["stamp"], {"attempts": 0, "failures": 0, "troubleshooting": "open"})
+        self.assertEqual(ctx["sheet"], {})  # no usable sheet: nothing invented
+        self.project("shd", PORTAL)
+        self.orders.submit("shd", dict(O, prompt="y"))
+        groups = tray.ask("shd", "subject", order=O)["context"]["sheet"]["vetoes"]
+        self.assertEqual(groups, sorted(g["id"] if isinstance(g, dict) else g for g in PORTAL["vetoes"]["groups"]))
+
+    def test_judgment_context_lists_only_attempts_with_unmeasured_traits(self):
+        self.attempt({"value": 8, "traits": [], "unmeasured": ["horizon"]}, note="calm")
+        self.attempt({"value": 8, "traits": [], "unmeasured": []})
+        self.attempt()
+        self.assertEqual(self.ask("judgment")["context"]["attempts"],
+                         [{"id": 1, "note": "calm", "unmeasured": ["horizon"]}])
+
+    def test_choice_context_keeps_grades_of_seven_or_more_not_discarded(self):
+        self.attempt({"value": 9, "traits": [], "unmeasured": []}, note="a")
+        self.attempt({"value": 6.9, "traits": [], "unmeasured": []})
+        self.attempt({"value": 9, "traits": [], "unmeasured": []}, state="discarded")
+        self.assertEqual([a["id"] for a in self.ask("choice")["context"]["attempts"]], [1])
+
+    def test_redesign_context_has_the_failed_batches_with_reasons(self):
+        self.fail_batch()
+        ctx = self.ask("redesign")["context"]
+        self.assertEqual(ctx["failures"]["count"], 1)
+        self.assertEqual(ctx["failures"]["reasons"][0]["batch"], 1)
+        self.assertEqual(ctx["stamp"]["failures"], 1)
+
+    def test_caller_context_is_kept_next_to_the_server_one(self):
+        ctx = self.ask("subject", context={"hint": "h"})["context"]
+        self.assertEqual((ctx["hint"], ctx["prompt"]), ("h", "x"))
+
+
+class Refresh(OrderBase):
+    def test_a_new_attempt_expires_the_pending_task(self):
+        task = self.ask("choice")
+        self.assertEqual(tray.refresh(P), [])
+        self.attempt()
+        self.assertEqual([t["id"] for t in tray.refresh(P)], [task["id"]])
+        self.assertEqual(tray.get(P, task["id"])["state"], "expired")
+
+    def test_a_failure_expires_the_pending_task(self):
+        task = self.ask("redesign")
+        self.fail_batch()
+        tray.refresh(P)
+        self.assertEqual(tray.get(P, task["id"])["state"], "expired")
+
+    def test_a_gone_order_expires_the_task(self):
+        import shutil
+        task = self.ask("subject")
+        shutil.rmtree(self.orders._order_dir(P, O["key"], O["profile"]))
+        tray.refresh(P)
+        self.assertEqual(tray.get(P, task["id"])["state"], "expired")
+
+    def test_an_unchanged_order_and_a_stampless_task_stay(self):
+        kept = self.ask("subject")
+        loose = tray.add(P, "choice", "q", order={"key": "nope", "profile": "banner"})
+        tray.refresh(P)
+        self.assertEqual([tray.get(P, t["id"])["state"] for t in (kept, loose)], ["pending", "pending"])
+
+    def test_sheet_task_expires_once_the_sheet_exists(self):
+        self.project("bare", rel=None)
+        task = tray.ask("bare", "sheet")
+        self.assertEqual(tray.refresh("bare"), [])
+        self.project("shd", PORTAL)
+        sheet_task = tray.ask("shd", "sheet")
+        tray.refresh("shd")
+        self.assertEqual(tray.get("shd", sheet_task["id"])["state"], "expired")
+        self.assertEqual(tray.get("bare", task["id"])["state"], "pending")
+
+    def test_answering_a_stale_task_says_expired_not_pending(self):
+        task = self.ask("subject")
+        self.attempt()
+        error = self.fails("tray.expired", tray.answer, P, task["id"], SUBJ, "claude")
+        self.assertEqual(error.params["id"], task["id"])
+        self.assertEqual(tray.get(P, task["id"])["state"], "expired")
+
+    def test_count_all_refreshes(self):
+        self.ask("subject")
+        self.attempt()
+        self.assertEqual(tray.count_all(), {"total": 0, "projects": {}})

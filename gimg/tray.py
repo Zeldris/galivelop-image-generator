@@ -12,13 +12,19 @@ task whose order changed. ``applied`` and ``expired`` are final; an ``answered``
 
 Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_task`` (the task does not fit the schema),
 ``tray.invalid_answer`` (``reason``: what the type's answer definition refuses), ``tray.not_pending`` (answering a task
-that is not pending), ``tray.not_answered`` (reject or apply a task that is not answered), ``tray.closed`` (expire a final one).
+that is not pending), ``tray.not_answered`` (reject or apply a task that is not answered), ``tray.closed`` (expire a final one),
+``tray.order_required`` (a type with an order asked without one), ``tray.expired`` (answering a task whose order changed).
+
+Creating and expiring (step 3): `ask` builds a task from the order (question and `context` are filled in, `context.stamp`
+is the order's state when it was asked); `refresh` expires the pending or answered tasks whose order changed (its stamp
+differs, or it is gone) and the ``sheet`` ones once the sheet exists. A task without ``context.stamp`` (added with `add`)
+is never expired by an order change.
 """
 from __future__ import annotations
 
 import copy
 
-from . import fsutil, orders, paths, projects, schema
+from . import brandsheet, failures, fsutil, i18n, orders, paths, projects, schema
 from .errors import GimgError
 
 TYPES = {"subject": "answerSubject", "judgment": "answerJudgment", "redesign": "answerRedesign",
@@ -108,8 +114,12 @@ def answer(project: str, task_id, answer, by: str) -> dict:
     if by not in ANSWERERS:
         raise GimgError("tray.bad_answerer", by=str(by))
 
+    refresh(project)  # an answer about an order that changed is refused
+
     def change(tasks):
         task = _find(tasks, task_id)
+        if task["state"] == "expired":
+            raise GimgError("tray.expired", id=task["id"])
         if task["state"] != "pending":
             raise GimgError("tray.not_pending", id=task["id"], state=task["state"])
         check_answer(task["type"], answer)
@@ -162,6 +172,109 @@ def expire(project: str, task_id) -> dict:
     return _modify(project, change)
 
 
+_WITH_ORDER = ("subject", "judgment", "redesign", "choice")
+_GOOD = 7  # the grade from which an attempt is worth choosing
+
+
+def order_stamp(project: str, order: dict) -> dict:
+    """What changes when the order does: attempts, failures counted and the troubleshooting state."""
+    shown = failures.view(project, order)
+    return {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
+            "troubleshooting": shown["troubleshooting"]["state"]}
+
+
+def _sheet_summary(project: str, order: dict) -> dict:
+    """The piece of the order and the vetoed groups of its sheet (empty without a usable sheet)."""
+    try:
+        sheet = brandsheet.resolve(project)
+    except GimgError:
+        return {}
+    piece = order.get("piece")
+    groups = (sheet.get("vetoes") or {}).get("groups") or []
+    summary = {"vetoes": sorted(g["id"] for g in (groups.values() if isinstance(groups, dict) else groups))}
+    if piece is not None:
+        summary["piece"] = piece
+        spec = (sheet.get("pieceTypes") or {}).get(piece)
+        if spec:
+            summary["pieceType"] = {k: spec[k] for k in ("label", "profile", "register") if k in spec}
+    return summary
+
+
+def _attempts_view(order: dict, keep) -> list:
+    return [{"id": a["id"], "note": a.get("note", ""), "score": a.get("score")}
+            for a in order["attempts"] if a.get("state") != "discarded" and keep(a)]
+
+
+def _context(project: str, kind: str, order: dict) -> dict:
+    """What the answerer needs to see for a task of `kind` about `order` (only what the order and the sheet hold)."""
+    if kind == "subject":
+        got = {k: order[k] for k in ("brief", "subject", "prompt", "cleanZone") if order.get(k) is not None}
+        got["sheet"] = _sheet_summary(project, order)
+    elif kind == "judgment":
+        got = {"attempts": [dict(a, unmeasured=a["score"]["unmeasured"]) for a in _attempts_view(
+            order, lambda a: isinstance(a.get("score"), dict) and a["score"].get("unmeasured"))]}
+        for a in got["attempts"]:
+            a.pop("score")
+    elif kind == "redesign":
+        got = {"failures": failures.view(project, order)["failures"]}
+    else:
+        got = {"attempts": _attempts_view(order, lambda a: isinstance(a.get("score"), dict)
+                                          and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= _GOOD)}
+    got["stamp"] = order_stamp(project, order)
+    return got
+
+
+def ask(project: str, type: str, question: str | None = None, order: dict | None = None, context: dict | None = None,
+        lang: str | None = None) -> dict:
+    """Queue a task the way the interface and `gimg agent ask` do: a type with an order needs it to exist, the question
+    defaults to a sentence of the type and `context` is what `_context` reads from the order (the caller's extra keys stay)."""
+    if type not in TYPES:
+        raise GimgError("tray.bad_type", type=str(type))
+    if question is not None and (not isinstance(question, str) or not question.strip()):
+        raise GimgError("api.bad_param", name="question")
+    question = question.strip() if question else i18n.t("tray.question." + type, lang)
+    if type == "sheet":
+        if order is not None:
+            raise GimgError("api.bad_param", name="order")
+        return add(project, type, question, None, context)
+    if not isinstance(order, dict) or not isinstance(order.get("key"), str) or not isinstance(order.get("profile"), str):
+        raise GimgError("tray.order_required", type=type)
+    order = {"key": order["key"], "profile": order["profile"]}
+    record = orders.get(project, order["key"], order["profile"])  # order.unknown if it does not exist
+    return add(project, type, question, order, dict(context or {}, **_context(project, type, record)))
+
+
+def _stale(project: str, task: dict) -> bool:
+    if task["type"] == "sheet":
+        try:
+            brandsheet.resolve(project)
+        except GimgError as exc:
+            return exc.code not in ("brandsheet.none", "brandsheet.missing")
+        return True
+    stamp = (task.get("context") or {}).get("stamp")
+    if stamp is None or "order" not in task:
+        return False
+    try:
+        record = orders.get(project, task["order"]["key"], task["order"]["profile"])
+    except GimgError as exc:
+        return exc.code == "order.unknown"
+    return order_stamp(project, record) != stamp
+
+
+def refresh(project: str) -> list:
+    """Expire the pending or answered tasks whose order changed or is gone (a ``sheet`` one once the sheet exists);
+    returns the tasks it expired. Call it before listing or answering."""
+    gone = []
+    for task in _read(tray_path(project)):
+        if task["state"] in ("pending", "answered") and _stale(project, task):
+            try:
+                gone.append(expire(project, task["id"]))
+            except GimgError as exc:
+                if exc.code != "tray.closed":  # closed by someone else meanwhile
+                    raise
+    return gone
+
+
 def count_pending(project: str) -> int:
     return sum(1 for t in _read(tray_path(project)) if t["state"] == "pending")
 
@@ -193,6 +306,7 @@ def count_all() -> dict:
     """``{"total": n, "projects": {name: n}}``: pending tasks of every project (only projects with some are listed)."""
     per = {}
     for name in projects.list_projects():
+        refresh(name)
         n = count_pending(name)
         if n:
             per[name] = n

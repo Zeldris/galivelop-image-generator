@@ -913,6 +913,28 @@ pill reads it.
 curl -s $B/api/tray/count
 ```
 
+### POST /api/projects/{p}/tray
+
+Creates a task. Body: `{"type", "question"?, "order"?: {"key", "profile"}, "context"?}`. Without `question`, a default
+sentence of the type (in the request's language). `subject`, `judgment`, `redesign` and `choice` need `order` and that it
+exists; the server fills `context` with what the order and the sheet hold, inventing nothing: `subject`, the order's
+`brief`/`subject`/`prompt`/`cleanZone` and `sheet` (piece and vetoed groups); `judgment`, the attempts with `unmeasured`
+traits and their note; `redesign`, `failures` (count, limit and reasons); `choice`, the attempts graded 7 or more and their
+note. `sheet` takes no order. Every `context` carries `stamp` (`{attempts, failures, troubleshooting}`: the order's state
+when asked). If a `pending` task of the same type and order exists, it is returned. Response 201: the task. Errors:
+`tray.order_required`, `tray.bad_type` and `api.bad_param` (400), `order.unknown` and `project.unknown` (404).
+
+**Expiry.** A `pending` or `answered` task with a `stamp` expires (`expired`) when its order's `stamp` changes or the order
+is gone, and a `sheet` one when the sheet exists; `GET …/tray`, `GET /api/tray/count`, `gimg agent todo` and `answer` check
+it, so nobody sees an expired task as valid. Answering a task whose order changed gives `tray.expired` (409). A task
+without `stamp` (made with the Python API) does not expire by its order.
+CLI: `gimg agent ask --project P --type T [--order PROFILE/KEY] [--question TEXT]` prints the task as JSON.
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray \
+  -d '{"type":"choice","order":{"key":"fauna/lobo","profile":"banner"}}'
+```
+
 ### POST /api/projects/{p}/tray/{id}/answer
 
 Answers a `pending` task. Body: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (the person uses `person`); `answer`
