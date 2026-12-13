@@ -245,7 +245,8 @@ class DeliveryFailureTests(DeliveryBase):
     def test_corrupt_manifest(self):
         one, _ = self.attempts()
         manifest = self.projects["proj"] / "galivelop-images.manifest.json"
-        for bad in ("{not json", "[]", '{"version": 2, "images": {}}', '{"version": 1, "images": {"a": 3}}'):
+        for bad in ("{not json", "[]", '{"version": 2, "images": {}}', '{"version": 1, "images": {"a": 3}}',
+                    '{"version": 1, "images": {}, "files": 3}', '{"version": 1, "images": {}, "files": {"x": 1}}'):
             manifest.write_text(bad)
             self.assertEqual(self.code(delivery.choose, "proj", "a", "banner", one),
                              "delivery.manifest_corrupt")

@@ -123,6 +123,11 @@ export const paths = {
   autoDiscard: (p) => `/api/projects/${enc(p)}/auto-discard`,
   asset: (p, profile, kind, id) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/assets/${enc(kind)}${id ? '?id=' + enc(id) : ''}`,
   templates: (p, profile) => `/api/projects/${enc(p)}/profiles/${enc(profile)}/templates`,
+  tray: (p, state) => `/api/projects/${enc(p)}/tray${state ? '?state=' + enc(state) : ''}`,
+  trayCount: () => '/api/tray/count',
+  trayAnswer: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/answer`,
+  trayReject: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/reject`,
+  trayApply: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/apply`,
   queue: (state) => `/api/queue${state ? '?state=' + enc(state) : ''}`,
   cancel: (id) => `/api/queue/${enc(id)}/cancel`,
   move: (id) => `/api/queue/${enc(id)}/move`,
@@ -200,6 +205,16 @@ export const api = {
     const flag = header('X-Queue-Paused');
     return { entries: json, paused: flag === '1' ? true : flag === '0' ? false : null };
   },
+  /** La bandeja del agente: {tasks, lastRead}; `state`: pending|answered|applied|expired. */
+  tray: (p, state) => get(paths.tray(p, state)),
+  /** Pendientes de todos los proyectos: {total, projects: {nombre: n}}. */
+  trayCount: () => get(paths.trayCount()),
+  /** Contesta una tarea pending como persona; `answer` según el tipo (docs/api.md). */
+  trayAnswer: (p, id, answer) => post(paths.trayAnswer(p, id), { answer, by: 'person' }),
+  trayReject: (p, id, reason) => post(paths.trayReject(p, id), { reason }),
+  trayApply: (p, id) => post(paths.trayApply(p, id), {}),
+  /** Pide una tarea a la bandeja: {type, order?: {key, profile}}; con una `pending` igual, devuelve esa. */
+  trayAsk: (p, body) => post(paths.tray(p), body),
   cancel: (id) => post(paths.cancel(id), {}),
   move: (id, to) => post(paths.move(id), { to }),
   moveBatch: (id, to) => post(paths.batchMove(id), { to }),

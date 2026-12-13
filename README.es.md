@@ -87,7 +87,7 @@ Esquemas:
 [pedido](gimg/schemas/order.schema.json),
 [hoja de marca](gimg/schemas/brand-sheet.schema.json),
 [perfil de máquina](gimg/schemas/machine-profile.schema.json) y
-[tarea de bandeja](gimg/schemas/agent-task.schema.json) (solo el contrato; la bandeja llega en 0.11.0).
+[tarea de bandeja](gimg/schemas/agent-task.schema.json) (la bandeja, en 0.11.0: `gimg agent todo|answer|ask`, véase [`docs/api.md`](docs/api.md)).
 El preajuste de la Steam Deck está en [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json)
 (D15).
 

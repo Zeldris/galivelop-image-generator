@@ -139,6 +139,22 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 
+### 0.11.0 en pasos (2026-12-13)
+
+Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.11.0` (fase 1 por PR; revisión de bloque
+tras los pasos 2 y 4). Leves de entrega del barrido (elegidos por la persona, 2026-12-13): a, b, c y d; e, f y g se
+quedan en `pending.md`.
+
+1. **Almacén** (`gimg/tray.py`, `<datos>/projects/<p>/tray.json`): crear, listar, contestar, rechazar, aplicar y caducar,
+   validando la respuesta con el esquema. **Hecho (2026-12-13).**
+2. **CLI y API:** `gimg agent todo` (JSON) y `gimg agent answer`; rutas de la bandeja, aplicar y rechazar, contador global. **Hecho (2026-12-13):** `agent answer` recibe la respuesta con `--file` o `--answer` (`--json` ya es la salida); `apply` solo marca `applied`.
+3. **Crear tareas:** los botones «Pedir … a la bandeja» (sujeto, juicio, rediseño, elección, hoja inicial) y la caducidad
+   si el pedido cambia. **Hecho (2026-12-13):** `POST …/tray`, `gimg agent ask`, `context.stamp` (intentos, fallos, estado de troubleshooting) y `tray.refresh`; los botones, en el paso 4.
+4. **Interfaz:** `tray-tab.js`, pastilla «Bandeja n», Aplicar / Editar y aplicar / Rechazar / Responder yo.
+   **4a hecho (2026-12-13):** pestaña `bandeja` (`tray-tab.js`: filtros, tarjetas, Aplicar, Rechazar con motivo, «Responder yo» y «Editar y aplicar» con un JSON a mano), pastilla «Bandeja n» (`tray-pill.js`, sondeo de 3 s con `GET /api/tray/count`) y tecla `B`. **4b hecho (2026-12-13):** `components/tray-ask.js` (botón que hace `POST …/tray` y chip «en la bandeja» si ya hay una pendiente del mismo tipo y pedido) en el panel de retoque (sujeto), el desglose de la nota (juicio), el formulario de troubleshooting (rediseño), la barra de la galería de un pedido de marca sin elegida y con 2 intentos o más (elección) y la pestaña Marca sin hoja (hoja inicial); «Volver a pedir» en las caducadas; un sujeto contestado se comprueba con `POST …/brand/prompt` y, si falla, «Aplicar» queda bloqueado con el motivo (Editar y aplicar sigue abierto); ↑/↓ entre tarjetas, Intro abre, ←/→ entre botones. Sin botón en el diálogo de «Nuevo pedido» (el pedido aún no existe: la API exige `order`). Los formularios de respuesta por tipo en lugar del JSON a mano quedan en `pending.md`.
+5. **Barrido de entrega** (`worker.py` ~L557 y `delivery_folders.py` ~L255 de `pending.md`, `delivery.py` ~L71 y ~L226),
+   `docs/api.md`, CHANGELOG es/en, README y release. **Hecho (2026-12-13):** barrido, `docs/api.md`, CHANGELOG es/en y README; falta el PR a `v/0.11.0`, la revisión de bloque del paso 5 y la release.
+
 ### 0.10.0 en pasos (2026-12-10)
 
 Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.10.0` (fase 1 por PR).

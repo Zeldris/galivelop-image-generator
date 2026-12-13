@@ -266,6 +266,10 @@ const orders = [
 nextAttempt = 13;
 const ordersOf = { [PROJECT]: orders, tarkor: [{ key: 'og', profile: 'og', prompt: 'desert fortress at dusk', params: { steps: 6, cfg: 1, sampler: 'euler' }, seed: 1, draft: false, text: {}, attempts: [], chosen: null, chosenHistory: [], createdAt: ago(100), updatedAt: ago(100) }] };
 
+const trayTasks = [   // bandeja del agente de ejemplo (GET /api/projects/{p}/tray)
+  { schemaVersion: 1, id: 1, type: 'subject', state: 'pending', question: '¿Cuál es el sujeto de esta pieza y dónde va la zona de texto?', createdAt: '2026-12-13T10:00:00Z' },
+  { schemaVersion: 1, id: 2, type: 'sheet', state: 'answered', question: 'Este proyecto aún no tiene hoja de marca: ¿qué debe decir?', answer: { sheet: {} }, answeredBy: 'claude', answeredAt: '2026-12-13T10:05:00Z', createdAt: '2026-12-13T10:00:00Z' },
+];
 const queue = [
   { id: 10, project: PROJECT, key: 'portada/cuadrado', profile: 'cuadrado', seed: 41, params: { steps: 6, width: 1024, height: 1024 }, draft: false, state: 'running', startedAt: ago(4), finishedAt: null, error: null, attemptId: null, progress: { step: 2, steps: 6, etaS: 8 }, estimateMs: 12000 },
   { id: 11, project: PROJECT, key: 'portada/cuadrado', profile: 'cuadrado', seed: 42, params: { steps: 6, width: 1024, height: 1024 }, draft: false, state: 'queued', startedAt: null, finishedAt: null, error: null, attemptId: null, estimateMs: 12000 },
@@ -343,6 +347,7 @@ export async function transport(method, url, body) {
   const lang = u.searchParams.get('lang') || 'es';
   const [, r0, r1, r2, r3, r4, r5, r6, r7] = seg;
   if (r0 === 'health') return ok({ ok: true, version: '0.0.0-mock', worker: true, paused, queue: { running: queue.filter((e) => e.state === 'running').length, queued: queue.filter((e) => e.state === 'queued').length } });
+  if (r0 === 'tray' && r1 === 'count') return ok({ total: trayTasks.filter((x) => x.state === 'pending').length, projects: trayTasks.some((x) => x.state === 'pending') ? { [PROJECT]: trayTasks.filter((x) => x.state === 'pending').length } : {} });
   if (r0 === 'locales') return ok(await loadLocale(r1));
   if (r0 === 'queue') {
     if (r1 && r2 === 'cancel') {
@@ -416,6 +421,36 @@ export async function transport(method, url, body) {
       if (p.name !== PROJECT) return err(404, 'brandsheet.none', `El proyecto «${p.name}» no tiene hoja de marca`, { project: p.name });
       if (!body || typeof body.prompt !== 'string') return err(400, 'api.bad_param', 'Falta «prompt»', { field: 'prompt' });
       return ok({ checks: lintChecks(body.prompt) });
+    }
+    if (r2 === 'tray') {   // la bandeja del agente: un par de tareas para ver las tarjetas (sin esquemas: el servidor real valida)
+      if (!r3 && method === 'GET') {
+        const st = u.searchParams.get('state');
+        return ok({ tasks: p.name === PROJECT ? trayTasks.filter((x) => !st || x.state === st).map((x) => ({ ...x })) : [], lastRead: null });
+      }
+      if (!r3 && method === 'POST') {   // «Pedir … a la bandeja»: una pendiente igual se devuelve tal cual
+        const types = ['subject', 'judgment', 'redesign', 'choice', 'sheet'];
+        if (!body || !types.includes(body.type)) return err(400, 'tray.bad_type', `tipo de tarea desconocido: ${body && body.type}`, { type: body && body.type });
+        if (body.type !== 'sheet' && !(body.order && body.order.key && body.order.profile)) return err(400, 'tray.order_required', `la tarea necesita un pedido: el tipo ${body.type} se pregunta sobre un pedido`, { type: body.type });
+        const same = trayTasks.find((x) => x.state === 'pending' && x.type === body.type && JSON.stringify(x.order || null) === JSON.stringify(body.type === 'sheet' ? null : body.order));
+        if (same) return ok({ ...same });
+        const made = { schemaVersion: 1, id: trayTasks.reduce((n, x) => Math.max(n, x.id), 0) + 1, type: body.type, state: 'pending', question: body.question || `(${body.type})`, createdAt: new Date().toISOString(), ...(body.type === 'sheet' ? {} : { order: body.order }) };
+        trayTasks.push(made);
+        return ok({ ...made }, 201);
+      }
+      const task = trayTasks.find((x) => x.id === Number(r3));
+      if (!task || p.name !== PROJECT) return err(404, 'tray.unknown_task', `La tarea ${r3} no existe en la bandeja`, { id: r3 });
+      if (r4 === 'answer') {
+        if (task.state !== 'pending') return err(409, 'tray.not_pending', `La tarea ${r3} no está pendiente`, { id: r3, state: task.state });
+        Object.assign(task, { state: 'answered', answer: body.answer, answeredBy: body.by, answeredAt: new Date().toISOString() });
+      } else if (r4 === 'reject') {
+        if (task.state !== 'answered') return err(409, 'tray.not_answered', `La tarea ${r3} no está contestada`, { id: r3, state: task.state });
+        delete task.answer; delete task.answeredBy; delete task.answeredAt;
+        Object.assign(task, { state: 'pending', rejection: body.reason });
+      } else if (r4 === 'apply') {
+        if (task.state !== 'answered') return err(409, 'tray.not_answered', `La tarea ${r3} no está contestada`, { id: r3, state: task.state });
+        task.state = 'applied';
+      } else return err(404, 'api.not_found', 'Ruta desconocida', {});
+      return ok({ ...task });
     }
     if (r2 === 'scores' && method === 'GET') return ok({ stale: staleGrades(p.name, ordersOf[p.name] || []) });
     if (r2 === 'scores' && method === 'POST') return ok(regradeStale(p.name, ordersOf[p.name] || []));

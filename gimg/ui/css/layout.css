@@ -124,3 +124,9 @@
 @media (max-width: 400px) {
   .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* pastilla de la bandeja del agente (tray-pill.js): hermana de la de la cola */
+#tray-pill[hidden] { display: none; }
+a.queue-pill { text-decoration: none; }
+a.queue-pill .dot { background: var(--accent); }
+@media (max-width: 640px) { #tray-pill { order: 2; flex: 1 0 100%; } #tray-pill:empty { display: none; } }

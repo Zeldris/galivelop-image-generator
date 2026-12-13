@@ -45,7 +45,8 @@ def _score(order: dict, attempt) -> float | None:
 
 def _manifest(proj: dict) -> dict:
     try:
-        data = delivery._read_manifest(delivery._manifest_path(Path(proj["root"]), proj["config"]))
+        data = delivery._read_manifest(delivery._manifest_path(Path(proj["root"]), proj["config"]),
+                                       check_files=False)
     except _SKIP:
         return {"images": {}, "files": {}}
     return data

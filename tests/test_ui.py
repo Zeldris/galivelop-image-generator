@@ -1452,5 +1452,114 @@ class DiscardsUi(unittest.TestCase):
         self.assertIn("!sec.attempts.every((a) => a.draft)", can_fail)
 
 
+class TrayTab(unittest.TestCase):
+    """0.11.0 step 4a: the Bandeja tab, the header pill and the B key (docs/interfaz/marca.md 2.9)."""
+
+    def test_the_router_and_the_project_view_know_the_fourth_tab(self):
+        self.assertIn("'bandeja'", read(UI / "js" / "router.js").split("const tab = ")[1].split("\n")[0])
+        view = read(UI / "js" / "components" / "project-view.js")
+        self.assertIn("const TABS = ['pedidos', 'piezas', 'marca', 'bandeja'];", view)
+        self.assertIn("trayTab(panel, project", view)
+
+    def test_the_tab_calls_the_tray_routes_with_the_person_as_answerer(self):
+        api = read(UI / "js" / "api.js")
+        self.assertIn("post(paths.trayAnswer(p, id), { answer, by: 'person' })", api)
+        self.assertIn("post(paths.trayReject(p, id), { reason })", api)
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        for call in ("api.tray(", "api.trayApply(", "api.trayReject(", "api.trayAnswer("):
+            self.assertIn(call, tab)
+
+    def test_an_expired_sheet_task_is_not_asked_again_and_an_edit_keeps_the_proposal(self):
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        self.assertIn("if (expired && task.type !== 'sheet') {", tab)
+        send = tab.split("const send = async () => {")[1]
+        self.assertLess(send.index("JSON.parse"), send.index("api.trayReject"))  # the answer is read before the reject
+        self.assertIn("again.value = area.value", send)  # a failed answer after the reject puts the proposal back in the editor
+
+    def test_an_expired_task_has_no_apply_button_and_every_filter_has_a_text(self):
+        tab = read(UI / "js" / "components" / "tray-tab.js")
+        self.assertIn("if (answered) {", tab)  # Aplicar / Editar / Rechazar only for an answered task, never an expired one
+        expired = tab.split("if (expired && task.type !== 'sheet') {")[1].split("if (pending) {")[0]  # the only button of an expired task is «Volver a pedir»
+        self.assertNotIn("act: 'apply'", expired)
+        self.assertIn("act: 'ask-again'", expired)
+        for f in re.search(r"FILTERS = \[(.*?)\]", tab).group(1).replace("'", "").split(", "):
+            for lang in ("es", "en"):
+                self.assertIn("ui.tray.filter." + f, json.loads(read(LOCALES / (lang + ".json"))))
+
+    def test_the_count_comes_with_the_queue_poll_and_the_pill_hides_at_zero(self):
+        poll = read(UI / "js" / "queue-poll.js")
+        self.assertIn("api.trayCount()", poll)
+        pill = read(UI / "js" / "components" / "tray-pill.js")
+        self.assertIn("host.hidden = !(tray && tray.total > 0)", pill)
+        self.assertIn('id="tray-pill"', read(UI / "index.html"))
+        self.assertIn("initTrayPill(el('tray-pill'))", read(UI / "js" / "app.js"))
+
+    def test_the_b_key_goes_to_the_tray_and_is_listed_in_the_help(self):
+        keys = read(UI / "js" / "components" / "shortcuts.js")
+        self.assertIn("e.key === 'b' || e.key === 'B'", keys)
+        self.assertIn("[['B'], 'ui.shortcuts.tray']", keys)
+        self.assertIn("goTray: () => router.navigate(trayTarget())", read(UI / "js" / "app.js"))
+
+    def test_the_tray_paths_exist_in_the_server(self):
+        routes = {(r.method, tuple("{}" if p.startswith("{") else p for p in r.parts)) for r in server.ROUTES}
+        self.assertIn(("GET", ("api", "tray", "count")), routes)
+        self.assertIn(("POST", ("api", "projects", "{}", "tray", "{}", "answer")), routes)
+
+    def test_the_mock_serves_the_tray(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("r0 === 'tray' && r1 === 'count'", mock)
+        self.assertIn("r2 === 'tray'", mock)
+
+
+class TrayAskButtons(unittest.TestCase):
+    """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
+
+    COMP = UI / "js" / "components"
+
+    def test_the_ask_posts_the_task_and_swaps_the_button_for_the_chip(self):
+        self.assertIn("post(paths.tray(p), body)", read(UI / "js" / "api.js"))
+        ask = read(self.COMP / "tray-ask.js")
+        self.assertIn("api.trayAsk(project,", ask)
+        self.assertIn("api.tray(project, 'pending')", ask)  # a pending task of the same type and order: the chip
+        self.assertIn("to.project(project, 'bandeja')", ask)
+        self.assertIn("data: { slot: 'in-tray', type }", ask)
+
+    def test_every_host_screen_that_exists_mounts_its_button(self):
+        hosts = {"retouch-panel.js": "trayAsk(ctx.project, 'subject'", "score-chip.js": "trayAsk(ctx.project, 'judgment'",
+                 "troubleshoot.js": "trayAsk(ctx.project, 'redesign'", "order-view.js": "trayAsk(ctx.project, 'choice'",
+                 "brand-tab.js": "trayAsk(project, 'sheet')"}
+        for name, call in hosts.items():
+            src = read(self.COMP / name)
+            self.assertIn("import { trayAsk } from './tray-ask.js';", src, name)
+            self.assertIn(call, src, name)
+
+    def test_the_tray_tab_asks_again_on_expired_and_blocks_a_vetoed_subject(self):
+        tab = read(self.COMP / "tray-tab.js")
+        self.assertIn("if (expired && task.type !== 'sheet') {", tab)
+        self.assertIn("data: { act: 'ask-again' }", tab)
+        self.assertIn("api.brandPrompt(project,", tab)
+        self.assertIn("applyBtn.disabled = true", tab)
+        self.assertIn("data: { slot: 'apply-blocked' }", tab)
+
+    def test_the_cards_have_the_keys_of_the_design(self):
+        tab = read(self.COMP / "tray-tab.js")
+        for key in ("'ArrowDown'", "'ArrowUp'", "'ArrowRight'", "'ArrowLeft'", "'Enter'"):
+            self.assertIn(key, tab)
+        self.assertIn("list.addEventListener('keydown', cardKeys)", tab)
+
+    def test_the_new_texts_exist_in_both_languages(self):
+        keys = ["ui.tray.ask." + k for k in ("subject", "judgment", "redesign", "choice", "sheet", "inTray", "inTrayHint", "done")] + [
+            "ui.tray." + k for k in ("askAgain", "askedAgain", "applyBlocked", "applyChecking", "applyCheckFailed", "applyVetoed")]
+        for lang in ("es", "en"):
+            loc = json.loads(read(LOCALES / (lang + ".json")))
+            for k in keys:
+                self.assertIn(k, loc, lang)
+
+    def test_the_mock_creates_tasks(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("if (!r3 && method === 'POST')", mock)
+        self.assertIn("tray.order_required", mock)
+
+
 if __name__ == "__main__":
     unittest.main()

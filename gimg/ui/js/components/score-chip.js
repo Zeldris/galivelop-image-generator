@@ -11,6 +11,7 @@ import { t, lang } from '../i18n.js';
 import { api, describeError, ApiError } from '../api.js';
 import { loc } from './sheet-view.js';
 import { oneKeyEnabled } from './shortcuts.js';
+import { trayAsk } from './tray-ask.js';
 
 const thresholds = new Map(); // 'proyecto/perfil/clave' -> Promise<número | null>
 
@@ -172,7 +173,8 @@ export function scoreBreakdown(ctx, attempt) {
     missing.length ? h('p.hint', { data: { slot: 'score-partial' } }, t('ui.score.partial', { traits: missing.join(', ') })) : null,
     byEye.length ? h('div', { data: { slot: 'score-unmeasured' } },
       h('b.small', {}, t('ui.score.unmeasured')), h('ul.small', {}, byEye.map((u) => h('li', {}, loc(u.label) || u.id))),
-      h('p.hint', {}, t('ui.score.byEye'))) : null);
+      h('p.hint', {}, t('ui.score.byEye')),
+      ctx.project && ctx.profile && ctx.key ? trayAsk(ctx.project, 'judgment', { order: { key: ctx.key, profile: ctx.profile } }) : null) : null);
   details.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !details.open) return;
     e.preventDefault();
