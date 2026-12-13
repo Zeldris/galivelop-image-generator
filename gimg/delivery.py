@@ -63,7 +63,7 @@ def _manifest_path(root: Path, config: dict) -> Path:
     return paths.inside(root, config["manifest"])
 
 
-def _read_manifest(path: Path) -> dict:
+def _read_manifest(path: Path, *, check_files: bool = True) -> dict:
     try:
         data = fsutil.read_json(path, default={"version": MANIFEST_VERSION, "images": {}})
     except (OSError, ValueError):
@@ -72,6 +72,9 @@ def _read_manifest(path: Path) -> dict:
           and isinstance(data.get("images"), dict)
           and all(isinstance(v, dict) and all(isinstance(e, dict) for e in v.values())
                   for v in data["images"].values()))
+    files = data.get("files", {}) if ok else {}
+    if ok and check_files and not (isinstance(files, dict) and all(isinstance(r, dict) for r in files.values())):
+        ok = False
     if not ok:
         raise GimgError("delivery.manifest_corrupt", path=str(path))
     return data
@@ -223,6 +226,13 @@ def delivered_file(project: str, key: str, profile: str) -> str:
     proj = projects.get(project)
     root = Path(proj["root"])
     if folders.enabled(proj):  # the folder depends on the order's piece
+        try:  # what the manifest recorded wins: the folder of the piece may have changed since
+            data = _read_manifest(_manifest_path(root, proj["config"]))
+            recorded = data["images"].get(key, {}).get(profile, {}).get("file")
+            if isinstance(recorded, str) and recorded and paths.inside(root, recorded).is_file():
+                return paths.inside(root, recorded).relative_to(root.resolve()).as_posix()
+        except (GimgError, OSError, ValueError):
+            pass
         proj["config"]["delivery"]["dir"] = folders.base_dir(proj, orders.get(project, key, profile))
     return _target(root, proj["config"], key, profile).relative_to(root.resolve()).as_posix()
 

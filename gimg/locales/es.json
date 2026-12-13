@@ -72,6 +72,7 @@
   "worker.log_failed": "gimg: no se pudo escribir la línea del registro de la entrada {id}: {reason}",
   "worker.grade_failed": "gimg: no se pudo calcular la nota de la entrada {id}: {reason}",
   "worker.auto_discard_failed": "gimg: no se pudo aplicar el descarte automático a la entrada {id}: {reason}",
+  "worker.delivery_sync_failed": "gimg: no se pudo sincronizar la entrega de la entrada {id}: {reason}",
   "worker.compose_failed": "gimg: la entrada {id} se generó pero no se pudo componer (se guarda la imagen cruda; arréglalo con «gimg compose»): {reason}",
   "error.order.note_invalid": "la nota debe ser texto",
   "error.machine.missing": "no existe el perfil de máquina \"{path}\"",

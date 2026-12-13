@@ -80,7 +80,7 @@ from pathlib import Path
 
 from . import engine as engine_mod
 from . import compose as compose_mod
-from . import failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
+from . import delivery, failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
 from .errors import GimgError
 
 
@@ -496,6 +496,7 @@ def _process(entry: dict, eng, lang=None) -> None:
         _stop_on_score(entry, attempt_id)
         _count_score(entry)
         _discard_on_score(entry, attempt_id, lang)
+        _sync_delivery(entry, lang)
     _finish(entry_id, "done", lang, attempt_id=attempt_id)
 
 
@@ -549,6 +550,20 @@ def _discard_on_score(entry: dict, attempt_id, lang=None) -> None:
     except Exception as exc:
         with contextlib.suppress(Exception):
             print(i18n.t("worker.auto_discard_failed", lang, id=entry["id"], reason=exc), file=sys.stderr)
+
+
+def _sync_delivery(entry: dict, lang=None) -> None:
+    """Brings the delivery folders (``pendiente/``, ``descartes/``) up to date with the grade and the automatic discard of a
+    finished brand attempt, best effort like the discard: a failure is printed and never fails the entry."""
+    if entry.get("mode") != "brand":
+        return
+    try:
+        problem = delivery.try_sync(entry["project"], entry["key"], entry["profile"])
+    except Exception as exc:
+        problem = exc
+    if problem is not None:
+        with contextlib.suppress(Exception):
+            print(i18n.t("worker.delivery_sync_failed", lang, id=entry["id"], reason=problem), file=sys.stderr)
 
 
 def _terminate(signum, frame):

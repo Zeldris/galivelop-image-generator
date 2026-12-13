@@ -72,6 +72,7 @@
   "worker.log_failed": "gimg: could not write the log line of entry {id}: {reason}",
   "worker.grade_failed": "gimg: could not grade entry {id}: {reason}",
   "worker.auto_discard_failed": "gimg: could not apply the automatic discard to entry {id}: {reason}",
+  "worker.delivery_sync_failed": "gimg: could not sync the delivery of entry {id}: {reason}",
   "worker.compose_failed": "gimg: entry {id} was generated but could not be composed (the raw image is kept; fix it with \"gimg compose\"): {reason}",
   "error.order.note_invalid": "the note must be text",
   "error.machine.missing": "machine profile \"{path}\" does not exist",
