@@ -402,7 +402,7 @@ que se cambió a mano es `delivery.foreign_file` (409) y no se toca nada; con é
 (`LEEME.md`, a su lado como `.bak`) y se sigue. El manifiesto apunta en `files` la huella de cada archivo entregado. El
 `GET` del pedido añade `delivery: {root, approved, pending, discards, svg, paths}` (rutas desde la raíz del proyecto).
 Marcar, descartar y «Ninguno vale» ponen al día las carpetas; si eso falla, el cambio queda y la respuesta lleva
-`deliveryError`.
+`deliveryError`. Una nota o un descarte automáticos del trabajador también ponen al día las carpetas (y `pendiente/` se limpia si la pieza deja de cumplir). Un `files` del manifiesto que no es un objeto de huellas da `delivery.manifest_corrupt`; `deliveredTo` sigue al manifiesto.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \

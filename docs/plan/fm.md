@@ -153,7 +153,7 @@ quedan en `pending.md`.
 4. **Interfaz:** `tray-tab.js`, pastilla «Bandeja n», Aplicar / Editar y aplicar / Rechazar / Responder yo.
    **4a hecho (2026-12-13):** pestaña `bandeja` (`tray-tab.js`: filtros, tarjetas, Aplicar, Rechazar con motivo, «Responder yo» y «Editar y aplicar» con un JSON a mano), pastilla «Bandeja n» (`tray-pill.js`, sondeo de 3 s con `GET /api/tray/count`) y tecla `B`. **4b hecho (2026-12-13):** `components/tray-ask.js` (botón que hace `POST …/tray` y chip «en la bandeja» si ya hay una pendiente del mismo tipo y pedido) en el panel de retoque (sujeto), el desglose de la nota (juicio), el formulario de troubleshooting (rediseño), la barra de la galería de un pedido de marca sin elegida y con 2 intentos o más (elección) y la pestaña Marca sin hoja (hoja inicial); «Volver a pedir» en las caducadas; un sujeto contestado se comprueba con `POST …/brand/prompt` y, si falla, «Aplicar» queda bloqueado con el motivo (Editar y aplicar sigue abierto); ↑/↓ entre tarjetas, Intro abre, ←/→ entre botones. Sin botón en el diálogo de «Nuevo pedido» (el pedido aún no existe: la API exige `order`). Los formularios de respuesta por tipo en lugar del JSON a mano quedan en `pending.md`.
 5. **Barrido de entrega** (`worker.py` ~L557 y `delivery_folders.py` ~L255 de `pending.md`, `delivery.py` ~L71 y ~L226),
-   `docs/api.md`, CHANGELOG es/en, README y release.
+   `docs/api.md`, CHANGELOG es/en, README y release. **Hecho (2026-12-13):** barrido, `docs/api.md`, CHANGELOG es/en y README; falta el PR a `v/0.11.0`, la revisión de bloque del paso 5 y la release.
 
 ### 0.10.0 en pasos (2026-12-10)
 

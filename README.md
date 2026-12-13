@@ -86,7 +86,7 @@ Schemas:
 [order](gimg/schemas/order.schema.json),
 [brand sheet](gimg/schemas/brand-sheet.schema.json),
 [machine profile](gimg/schemas/machine-profile.schema.json) and
-[tray task](gimg/schemas/agent-task.schema.json) (the contract only; the tray arrives in 0.11.0).
+[tray task](gimg/schemas/agent-task.schema.json) (the tray in 0.11.0: `gimg agent todo|answer|ask`, see [`docs/api.md`](docs/api.md)).
 The Steam Deck preset is [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json) (D15).
 
 ## Brand piece

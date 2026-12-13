@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Agent tray (0.11.0): `gimg agent todo|answer|ask`, the tray API and the Tray tab with its header pill and the `B` key, the «Ask the tray» buttons (subject, judgement, redesign, choice, first sheet) with their «in the tray» chip, «Ask again» on expired pending tasks (an answered one warns that the order changed and can still be applied), an answered subject checked against the sheet before Apply, and arrow keys between cards.
 
+### Fixed
+
+- Delivery sweep (0.11.0): approval folders follow an automatic grade or discard, `pendiente/` is cleaned when a piece stops qualifying, a malformed `files` list in the manifest reports `delivery.manifest_corrupt` instead of crashing, and `deliveredTo` follows the manifest.
+
 ## [0.10.3] - 2026-12-13
 
 ### Added
