@@ -5,7 +5,8 @@ import json
 import os
 from unittest import mock
 
-from gimg import failures, grade, orders, queue, worker
+from gimg import delivery, failures, grade, orders, queue, worker
+from gimg.errors import GimgError
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase, brand_order
 
@@ -123,3 +124,42 @@ class WorkerGrade(CoreBase):
         seen, _ = self.run_worker(9.5)
         self.assertEqual(len(seen), 1)
         self.assertEqual(self.attempts("libre")[0]["score"]["value"], 9.5)
+
+
+class WorkerSyncDelivery(CoreBase):
+    """FM.T: `_sync_delivery`, after the grade and the automatic discard of a brand attempt."""
+    run_worker = WorkerGrade.run_worker
+
+    def pending(self):
+        return delivery.status("proj", "portada/uno", "banner")["pending"]
+
+    def test_a_good_grade_fills_pendiente(self):
+        self.submit(brand_order(count=1))
+        self.run_worker(8.0)
+        self.assertEqual(len(self.pending()), 1)
+
+    def test_a_low_grade_leaves_pendiente_empty(self):
+        self.submit(brand_order(count=1))
+        self.run_worker(3.0)
+        self.assertEqual(self.pending(), [])
+
+    def test_a_free_order_does_not_sync(self):
+        self.submit(free(key="libre"))
+        with mock.patch.object(delivery, "try_sync") as sync:
+            self.run_worker(8.0)
+        sync.assert_not_called()
+
+    def test_a_sync_problem_is_printed_and_the_entry_is_done(self):
+        self.submit(brand_order(count=1))
+        problem = GimgError("delivery.foreign_file", path="x")
+        with mock.patch.object(delivery, "try_sync", return_value=problem):
+            _, err = self.run_worker(8.0)
+        self.assertEqual(queue.get(1)["state"], "done")
+        self.assertIn("could not sync the delivery of entry 1: delivery.foreign_file", err)
+
+    def test_a_sync_that_raises_is_printed_and_the_entry_is_done(self):
+        self.submit(brand_order(count=1))
+        with mock.patch.object(delivery, "try_sync", side_effect=RuntimeError("boom")):
+            _, err = self.run_worker(8.0)
+        self.assertEqual(queue.get(1)["state"], "done")
+        self.assertIn("could not sync the delivery of entry 1: boom", err)
