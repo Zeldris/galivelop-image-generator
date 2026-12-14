@@ -52,6 +52,45 @@ class Todo(AgentCli):
         self.assertTrue(mark["at"].endswith("Z"))
         self.assertIsNone(tray.last_read("two"))
 
+    def test_only_a_read_of_the_pending_tasks_is_marked(self):
+        tray.add("one", "subject", "q", order=ORDER)
+        tray.answer("one", 1, ANSWER, "person")
+        self.todo("--project", "one", "--state", "answered", "--by", "claude")
+        self.assertIsNone(tray.last_read("one"))
+        self.todo("--project", "one", "--state", "pending", "--by", "claude")
+        self.assertEqual(tray.last_read("one")["by"], "claude")
+
+    def test_a_read_without_by_is_not_marked_as_anybody(self):
+        self.todo("--project", "one")
+        self.assertIsNone(tray.last_read("one"))
+
+    def test_a_damaged_tray_is_reported_and_the_other_projects_are_read(self):
+        tray.add("two", "subject", "q2", order=ORDER)
+        path = tray.tray_path("one")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schemaVersion": 1, "tasks": [{"state": "pending"}]}))
+        code, out, err = self.run_cli("agent", "todo", "--by", "claude")
+        self.assertEqual(code, 0)
+        self.assertEqual([t["project"] for t in json.loads(out)], ["two"])
+        self.assertIn("tray of project one cannot be read", err)
+        self.assertIn("tray.json", err)
+        self.assertIsNone(tray.last_read("one"))
+        self.assertEqual(tray.last_read("two")["by"], "claude")
+        code, _, err = self.run_cli("agent", "todo", "--project", "one")  # asked for by name: the error stands
+        self.assertEqual(code, 1)
+        self.assertIn("tray.json", err)
+
+    def test_a_tray_with_an_entry_of_the_wrong_shape_is_skipped_too(self):
+        tray.add("two", "subject", "q2", order=ORDER)
+        path = tray.tray_path("one")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        for broken in ({"id": 1, "state": "pending"}, {"id": 1, "state": "pending", "type": "subject", "order": "x"}):
+            path.write_text(json.dumps({"schemaVersion": 1, "tasks": [broken]}))
+            code, out, err = self.run_cli("agent", "todo")
+            self.assertEqual(code, 0)
+            self.assertEqual([t["project"] for t in json.loads(out)], ["two"])
+            self.assertIn("tray of project one cannot be read", err)
+
 
 class Answer(AgentCli):
     def test_answer_by_inline_json_finds_the_project(self):

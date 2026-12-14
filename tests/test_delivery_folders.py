@@ -301,6 +301,49 @@ class Folders(DeliveryBase):
         order.update(mode="brand", piece="cover")
         self.assertEqual(delivery.folders.base_dir(delivery.projects.get("proj"), order), "web/covers")
 
+    # FM.T: `qualifies` takes the copy out of pendiente/ in every way an attempt stops qualifying
+    def pending_copy(self):
+        return self.file(self.rel("pendiente", self.ids[0]))
+
+    def test_the_copy_leaves_pending_when_the_grade_drops(self):
+        self.score(self.ids[0], 8)
+        delivery.sync("proj", "a", "banner")
+        self.assertTrue(self.pending_copy().is_file())
+        self.score(self.ids[0], 5)
+        self.assertEqual(delivery.sync("proj", "a", "banner")["pending"], [])
+        self.assertFalse(self.pending_copy().exists())
+
+    def test_the_copy_leaves_pending_when_the_threshold_rises(self):
+        self.score(self.ids[0], 8)
+        delivery.sync("proj", "a", "banner")
+        self.assertTrue(self.pending_copy().is_file())
+        cfg = json.loads(self.config().read_text())
+        cfg["brand"]["discardBelow"] = 9
+        self.config().write_text(json.dumps(cfg))
+        self.assertEqual(delivery.sync("proj", "a", "banner")["pending"], [])
+        self.assertFalse(self.pending_copy().exists())
+
+    def test_the_copy_leaves_pending_when_the_unmeasured_traits_are_judged(self):
+        self.score(self.ids[0], 8)
+        delivery.sync("proj", "a", "banner")
+        self.assertTrue(self.pending_copy().is_file())
+        orders._modify("proj", "a", "banner", lambda order: orders._attempt(order, self.ids[0]).update(
+            human={"glyphs": {"value": 8}, "horizon": {"value": 8}}))
+        self.assertEqual(delivery.sync("proj", "a", "banner")["pending"], [])
+        self.assertFalse(self.pending_copy().exists())
+
+    # FM.T: `delivered_file` believes the manifest while the file is there
+    def test_delivered_file_follows_the_manifest_when_the_folder_changes(self):
+        self.choose(self.ids[0])
+        self.assertEqual(delivery.delivered_file("proj", "a", "banner"), ROOT)
+        sheet = json.loads((self.projects["proj"] / "marca.json").read_text())
+        sheet["pieceTypes"]["cover"]["delivery"] = "web/covers"
+        (self.projects["proj"] / "marca.json").write_text(json.dumps(sheet))
+        orders._modify("proj", "a", "banner", lambda order: order.update(mode="brand", piece="cover"))
+        self.assertEqual(delivery.delivered_file("proj", "a", "banner"), ROOT)  # the recorded file still exists
+        self.file(ROOT).unlink()
+        self.assertEqual(delivery.delivered_file("proj", "a", "banner"), "web/covers/a-banner.png")
+
 
 from tests.test_server_write import NAME, WriteBase  # noqa: E402
 

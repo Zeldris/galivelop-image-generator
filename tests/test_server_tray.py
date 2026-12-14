@@ -29,6 +29,15 @@ class TrayRoutes(WriteBase):
         resp, payload = self.send("GET", URL + "?state=bogus")
         self.err(resp, payload, 400, "api.bad_param")
 
+    def test_a_damaged_tray_file_is_a_500_not_a_400(self):
+        import json
+        path = tray.tray_path(NAME)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schemaVersion": 1, "tasks": [{"state": "pending"}]}))
+        resp, payload = self.send("GET", URL)
+        self.err(resp, payload, 500, "tray.bad_file")
+        self.assertEqual(self.ok("GET", "/api/tray/count"), {"total": 0, "projects": {}})  # skipped, not an error
+
     def test_unknown_project_is_404(self):
         resp, payload = self.send("GET", "/api/projects/nope/tray")
         self.err(resp, payload, 404, "project.unknown")

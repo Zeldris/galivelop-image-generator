@@ -10,7 +10,7 @@ States: ``pending`` -> `answer` -> ``answered`` -> `mark_applied` -> ``applied``
 ``pending`` (the reason is kept in ``rejection``, the old answer is dropped); `expire` ends a ``pending`` or ``answered``
 task whose order changed. ``applied`` and ``expired`` are final; an ``answered`` one is not answered again until rejected.
 
-Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_task`` (the task does not fit the schema),
+Errors: ``tray.unknown_task``, ``tray.bad_type``, ``tray.bad_file`` (a hand-edited ``tray.json`` with an entry lacking ``id`` or ``state``), ``tray.bad_task`` (the task does not fit the schema),
 ``tray.invalid_answer`` (``reason``: what the type's answer definition refuses), ``tray.not_pending`` (answering a task
 that is not pending), ``tray.not_answered`` (reject or apply a task that is not answered), ``tray.closed`` (expire a final one),
 ``tray.order_required`` (a type with an order asked without one), ``tray.expired`` (answering a task whose order changed),
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import copy
 
-from . import brandsheet, failures, fsutil, i18n, orders, paths, projects, schema
+from . import brandsheet, failures, fsutil, grade, i18n, orders, paths, projects, schema
 from .errors import GimgError
 
 TYPES = {"subject": "answerSubject", "judgment": "answerJudgment", "redesign": "answerRedesign",
@@ -41,9 +41,20 @@ def tray_path(project: str):
     return paths.project_data_dir(project) / "tray.json"
 
 
+def _usable_order(order) -> bool:
+    """No ``order`` at all, or a ``{key, profile}`` of strings."""
+    return order is ... or (isinstance(order, dict) and isinstance(order.get("key"), str)
+                            and isinstance(order.get("profile"), str))
+
+
 def _read(path) -> list:
     data = fsutil.read_json(path, {"schemaVersion": _VERSION, "tasks": []})
-    return data["tasks"] if isinstance(data, dict) and isinstance(data.get("tasks"), list) else []
+    tasks = data["tasks"] if isinstance(data, dict) and isinstance(data.get("tasks"), list) else []
+    for task in tasks:  # a hand-edited file: an entry without a usable id or state is a clear error, not a KeyError
+        if not (isinstance(task, dict) and type(task.get("id")) is int and isinstance(task.get("state"), str)
+                and task.get("type") in TYPES and _usable_order(task.get("order", ...))):
+            raise GimgError("tray.bad_file", path=str(path))
+    return tasks
 
 
 def _write(path, tasks: list) -> None:
@@ -58,6 +69,14 @@ def _modify(project: str, change):
         result = change(tasks)
         _write(path, tasks)
         return copy.deepcopy(result)
+
+
+class _Unchanged(Exception):
+    """Raised by a `_modify` change that leaves the tasks as they were: nothing is written."""
+
+    def __init__(self, task):
+        super().__init__()
+        self.task = task
 
 
 def _find(tasks: list, task_id) -> dict:
@@ -85,7 +104,7 @@ def add(project: str, type: str, question: str, order: dict | None = None, conte
     def change(tasks):
         for task in tasks:
             if task["state"] == "pending" and task["type"] == type and task.get("order") == order:
-                return task
+                raise _Unchanged(task)
         task = {"schemaVersion": _VERSION, "id": max((t["id"] for t in tasks), default=0) + 1, "type": type,
                 "state": "pending", "question": question, "createdAt": orders._now()}
         if order is not None:
@@ -98,7 +117,10 @@ def add(project: str, type: str, question: str, order: dict | None = None, conte
         tasks.append(task)
         return task
 
-    return _modify(project, change)
+    try:
+        return _modify(project, change)
+    except _Unchanged as same:  # the pending duplicate: returned as it is, `tray.json` is not rewritten
+        return copy.deepcopy(same.task)
 
 
 def list_tasks(project: str, state: str | None = None) -> list:
@@ -179,17 +201,20 @@ def expire(project: str, task_id) -> dict:
 
 
 _WITH_ORDER = ("subject", "judgment", "redesign", "choice")
-_GOOD = 7  # the grade from which an attempt is worth choosing
 
 
-def order_stamp(project: str, order: dict) -> dict:
+def order_stamp(project: str, order: dict, kind: str | None = None) -> dict:
     """What changes when the order does: attempts (count and ids of the non-discarded ones), the chosen one, subject and
-    prompt, failures counted and the troubleshooting state. A task whose stamp lacks a key ignores it (see `_stale`)."""
+    prompt, failures counted and the troubleshooting state; the attempts' notes only for `kind` ``judgment``/``choice``
+    (what those answerers read) or no kind. A task whose stamp lacks a key ignores it (see `_stale`)."""
     shown = failures.view(project, order)
-    return {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
-            "troubleshooting": shown["troubleshooting"]["state"],
-            "ids": [a["id"] for a in order["attempts"] if a.get("state") != "discarded"],
-            "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
+    live = [a for a in order["attempts"] if a.get("state") != "discarded"]
+    stamp = {"attempts": len(order["attempts"]), "failures": shown["failures"]["count"],
+             "troubleshooting": shown["troubleshooting"]["state"], "ids": [a["id"] for a in live],
+             "chosen": order.get("chosen"), "subject": order.get("subject"), "prompt": order.get("prompt")}
+    if kind is None or kind in ("judgment", "choice"):
+        stamp["notes"] = [a.get("note", "") for a in live]
+    return stamp
 
 
 def _sheet_summary(project: str, order: dict) -> dict:
@@ -228,8 +253,8 @@ def _context(project: str, kind: str, order: dict) -> dict:
         got = {"failures": failures.view(project, order)["failures"]}
     else:
         got = {"attempts": _attempts_view(order, lambda a: isinstance(a.get("score"), dict)
-                                          and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= _GOOD)}
-    got["stamp"] = order_stamp(project, order)
+                                          and isinstance(a["score"].get("value"), (int, float)) and a["score"]["value"] >= grade.PASS_SCORE)}  # one place for "good"
+    got["stamp"] = order_stamp(project, order, kind)
     return got
 
 
@@ -323,8 +348,13 @@ def count_all() -> dict:
     """``{"total": n, "projects": {name: n}}``: pending tasks of every project (only projects with some are listed)."""
     per = {}
     for name in projects.list_projects():
-        refresh(name)
-        n = count_pending(name)
+        try:
+            refresh(name)
+            n = count_pending(name)
+        except GimgError as exc:
+            if exc.code != "tray.bad_file":  # a damaged tray of one project does not hide the others
+                raise
+            continue
         if n:
             per[name] = n
     return {"total": sum(per.values()), "projects": per}
@@ -332,7 +362,16 @@ def count_all() -> dict:
 
 def locate(task_id) -> str:
     """The project that has task `task_id`: ``tray.unknown_task`` if none, ``tray.ambiguous_task`` if several."""
-    found = [name for name in projects.list_projects() if any(t["id"] == task_id for t in _read(tray_path(name)))]
+    found = []
+    for name in projects.list_projects():
+        try:
+            tasks = _read(tray_path(name))
+        except GimgError as exc:
+            if exc.code != "tray.bad_file":  # a damaged tray of one project does not hide the others
+                raise
+            continue
+        if any(t["id"] == task_id for t in tasks):
+            found.append(name)
     if not found:
         raise GimgError("tray.unknown_task", id=str(task_id))
     if len(found) > 1:

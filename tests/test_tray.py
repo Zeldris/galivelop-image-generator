@@ -1,4 +1,5 @@
 """0.11.0 step 1: the agent tray store (`gimg/tray.py`)."""
+import json
 import unittest
 
 from gimg import fsutil, tray
@@ -392,6 +393,71 @@ class ReviewFixes(OrderBase):
         tray._modify(P, change)
         self.assertEqual(tray.refresh(P), [])
         self.assertEqual(tray.get(P, task["id"])["state"], "pending")
+
+
+class Sweep(OrderBase):
+    """FM.T: leves of the 0.11.0 review."""
+
+    def test_add_of_a_pending_duplicate_does_not_rewrite_the_file(self):
+        self.add()
+        path = tray.tray_path(P)
+        before = path.read_bytes()
+        calls = []
+        orig = tray._write
+        tray._write = lambda *a: calls.append(a)
+        try:
+            self.assertEqual(self.add()["id"], 1)
+        finally:
+            tray._write = orig
+        self.assertEqual((calls, path.read_bytes()), ([], before))
+
+    def test_an_entry_without_id_or_state_is_a_tray_error_not_a_keyerror(self):
+        self.add()
+        for broken in ({"state": "pending"}, {"id": 2}, "x", {"id": True, "state": "pending"},
+                       {"id": 1, "state": "pending"}, {"id": 1, "state": "pending", "type": "nope"},
+                       {"id": 1, "state": "pending", "type": "subject", "order": "x"},
+                       {"id": 1, "state": "pending", "type": "subject", "order": {"key": "a"}}):
+            path = tray.tray_path(P)
+            path.write_text(json.dumps({"schemaVersion": 1, "tasks": [broken]}))
+            for fn, args in ((tray.list_tasks, (P,)), (tray.get, (P, 1)), (tray.add, (P, "choice", "q")),
+                             (tray.count_pending, (P,))):
+                error = self.fails("tray.bad_file", fn, *args)
+                self.assertIn("tray.json", error.params["path"])
+
+    def test_a_damaged_tray_does_not_stop_count_all_or_locate_of_the_others(self):
+        self.project("other")
+        tray.add("other", "subject", "q", order=ORDER)
+        path = tray.tray_path(P)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schemaVersion": 1, "tasks": [{"state": "pending"}]}))
+        self.assertEqual(tray.count_all(), {"total": 1, "projects": {"other": 1}})
+        self.assertEqual(tray.locate(1), "other")
+
+    def test_a_changed_note_does_not_expire_a_subject_or_redesign_task_but_does_a_judgment_one(self):
+        self.attempt(note="old", score={"value": 5, "unmeasured": ["x"]})
+        subject, judgment = self.ask("subject"), self.ask("judgment")
+        self.assertNotIn("notes", subject["context"]["stamp"])
+        self.assertIn("notes", judgment["context"]["stamp"])
+        self.orders._modify(P, O["key"], O["profile"], lambda o: o["attempts"][0].update(note="new"))
+        self.assertEqual([t["id"] for t in tray.refresh(P)], [judgment["id"]])
+        self.assertEqual(tray.get(P, subject["id"])["state"], "pending")
+
+    def test_a_changed_note_makes_a_choice_task_stale(self):
+        self.attempt(score={"value": 8}, note="old")
+        task = self.ask("choice")
+        self.assertEqual(tray.refresh(P), [])
+        self.orders._modify(P, O["key"], O["profile"], lambda o: o["attempts"][0].update(note="new"))
+        self.assertEqual([t["id"] for t in tray.refresh(P)], [task["id"]])
+
+    def test_the_good_grade_for_a_choice_is_the_pass_score(self):
+        from unittest import mock
+        from gimg import grade
+        self.attempt(score={"value": 8})
+        with mock.patch.object(grade, "PASS_SCORE", 9.0):
+            first = self.ask("choice")
+            self.assertEqual(first["context"]["attempts"], [])
+        tray.expire(P, first["id"])
+        self.assertEqual([a["id"] for a in self.ask("choice")["context"]["attempts"]], [1])
 
 
 if __name__ == "__main__":
