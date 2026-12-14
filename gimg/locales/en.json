@@ -1835,5 +1835,15 @@
   "tray.question.sheet": "This project has no brand sheet yet: what should it say?",
   "error.tray.order_required": "the task needs an order: type {type} is asked about one order",
   "error.tray.expired": "task {id} expired: its order changed after it was asked",
-  "error.tray.sheet_exists": "this project already has a usable brand sheet: there is nothing to ask for"
+  "error.tray.sheet_exists": "this project already has a usable brand sheet: there is nothing to ask for",
+  "error.app.no_network": "could not download {url}: {reason}",
+  "error.app.bad_release": "the release answer from {url} is not valid",
+  "error.app.bad_version": "invalid version: \"{version}\"",
+  "error.app.asset_missing": "release {version} has no \"{name}\"",
+  "error.app.sha_missing": "SHA256SUMS does not list \"{name}\"",
+  "error.app.sha_mismatch": "the sha256 of \"{name}\" does not match SHA256SUMS; nothing was installed",
+  "error.app.unsafe_archive": "the release archive has a disallowed entry (\"{member}\"); nothing was installed",
+  "error.app.bad_archive": "the release archive is not valid: {reason}",
+  "error.app.purge_unconfirmed": "deleting data, projects, configuration and models needs explicit confirmation",
+  "error.app.unsafe_purge": "\"{path}\" is not deleted: it is the home folder or the root"
 }

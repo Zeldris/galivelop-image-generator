@@ -1835,5 +1835,15 @@
   "tray.question.sheet": "Este proyecto aún no tiene hoja de marca: ¿qué debe decir?",
   "error.tray.order_required": "la tarea necesita un pedido: el tipo {type} se pregunta sobre un pedido",
   "error.tray.expired": "la tarea {id} caducó: su pedido cambió después de preguntarla",
-  "error.tray.sheet_exists": "este proyecto ya tiene una hoja de marca usable: no hay nada que pedir"
+  "error.tray.sheet_exists": "este proyecto ya tiene una hoja de marca usable: no hay nada que pedir",
+  "error.app.no_network": "no se pudo descargar {url}: {reason}",
+  "error.app.bad_release": "la respuesta de la release de {url} no es válida",
+  "error.app.bad_version": "versión no válida: «{version}»",
+  "error.app.asset_missing": "la release {version} no trae «{name}»",
+  "error.app.sha_missing": "SHA256SUMS no lista «{name}»",
+  "error.app.sha_mismatch": "el sha256 de «{name}» no cuadra con SHA256SUMS; no se ha instalado nada",
+  "error.app.unsafe_archive": "el archivo de la release trae una entrada no permitida («{member}»); no se ha instalado nada",
+  "error.app.bad_archive": "el archivo de la release no es válido: {reason}",
+  "error.app.purge_unconfirmed": "borrar datos, proyectos, configuración y modelos exige confirmación explícita",
+  "error.app.unsafe_purge": "no se borra «{path}»: es la carpeta personal o la raíz"
 }
