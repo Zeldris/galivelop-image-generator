@@ -10,19 +10,19 @@ los candidatos son pedidos distintos con semilla distinta.
 
 ## Tabla
 
-Estado al escribir esto (00:34 UTC): **encolada, sin generar**, salvo la #2054, que ya corría (ver «Servicio»).
+Estado al cerrar (2026-12-14): **toda la cola está generada** (#2054, #2062-#2069) y entregada por gvsd con la aprobación de la persona. La tabla conserva el orden de salida; la columna «Estado» ya es el final.
 La columna «orden» es el orden real de salida (`position`, tras `queue move … top`).
 
 | Pieza | Petición | Pedido (clave, perfil) | Semilla | q encolada | Orden | Destino tras el acabado | Estado |
 |---|---|---|---|---|---|---|---|
-| 74 OG de Tarkor en oro | P-gqhy1q | `marca/74-og-tarkor-oro`, `social` | 7401 | #2054 | 1 | `entregas/tarkor/74-og-tarkor-oro.png` (1200×630) | encolada (corriendo) |
-| 76 tarjeta Marketplace, a | P-1ksw3b | `marca/76-tarjeta-marketplace-a`, `portada` | 7601 | #2062 | 2 | `entregas/galivelop-marketplace/76-tarjeta-galivelop-marketplace-a.png` y `-mini` | encolada, sin generar |
-| 76 tarjeta Marketplace, b | P-1ksw3b | `marca/76-tarjeta-marketplace-b`, `portada` | 7602 | #2063 | 3 | `entregas/galivelop-marketplace/76-tarjeta-galivelop-marketplace-b.png` y `-mini` | encolada, sin generar |
-| OG de Inicio, fondo a (anillos) | P-mvhw87 | `marca/gv9-og-inicio-a`, `social` | 7701 | #2064 | 4 | `entregas/galivelop/og-inicio-a.png` (con el monograma) | encolada, sin generar |
-| OG de Inicio, fondo b (red de nodos) | P-mvhw87 | `marca/gv9-og-inicio-b`, `social` | 7702 | #2065 | 5 | `entregas/galivelop/og-inicio-b.png` | encolada, sin generar |
-| Portada de Inicio, a (red neuronal) | P-mvhw87 | `marca/gv9-portada-inicio-a`, `portada` | 7711 | #2066 | 6 | `entregas/galivelop/portada-inicio-a.webp` | encolada, sin generar |
-| Portada de Inicio, b (cubos isométricos) | P-mvhw87 | `marca/gv9-portada-inicio-b`, `portada` | 7712 | #2067 | 7 | `entregas/galivelop/portada-inicio-b.webp` | encolada, sin generar |
-| Portada de Inicio, c (trazado de una marca) | P-mvhw87 | `marca/gv9-portada-inicio-c`, `portada` | 7713 | #2068 | 8 | `entregas/galivelop/portada-inicio-c.webp` | encolada, sin generar |
+| 74 OG de Tarkor en oro | P-gqhy1q | `marca/74-og-tarkor-oro`, `social` | 7401 | #2054 | 1 | `entregas/tarkor/74-og-tarkor-oro.png` (1200×630) | hecha (q2054 sacó 7; vale el recolor) |
+| 76 tarjeta Marketplace, a | P-1ksw3b | `marca/76-tarjeta-marketplace-a`, `portada` | 7601 | #2062 | 2 | `entregas/galivelop-marketplace/76-tarjeta-galivelop-marketplace-a.png` y `-mini` | hecha |
+| 76 tarjeta Marketplace, b | P-1ksw3b | `marca/76-tarjeta-marketplace-b`, `portada` | 7602 | #2063 | 3 | `entregas/galivelop-marketplace/76-tarjeta-galivelop-marketplace-b.png` y `-mini` | hecha |
+| OG de Inicio, fondo a (anillos) | P-mvhw87 | `marca/gv9-og-inicio-a`, `social` | 7701 | #2064 | 4 | `entregas/galivelop/og-inicio-a.png` (con el monograma) | hecha |
+| OG de Inicio, fondo b (red de nodos) | P-mvhw87 | `marca/gv9-og-inicio-b`, `social` | 7702 | #2065 | 5 | `entregas/galivelop/og-inicio-b.png` | hecha |
+| Portada de Inicio, a (red neuronal) | P-mvhw87 | `marca/gv9-portada-inicio-a`, `portada` | 7711 | #2066 | 6 | `entregas/galivelop/portada-inicio-a.webp` | hecha |
+| Portada de Inicio, b (cubos isométricos) | P-mvhw87 | `marca/gv9-portada-inicio-b`, `portada` | 7712 | #2067 | 7 | `entregas/galivelop/portada-inicio-b.webp` | hecha |
+| Portada de Inicio, c (trazado de una marca) | P-mvhw87 | `marca/gv9-portada-inicio-c`, `portada` | 7713 | #2068 | 8 | `entregas/galivelop/portada-inicio-c.webp` | hecha |
 | 75 icono GVMK | P-1ksw3b | sin GPU, por código | — | — | — | `entregas/galivelop-marketplace/75-icono-galivelop-marketplace-gvmk.svg` | **hecho** |
 | 74 OG en oro, recolor sin GPU | P-gqhy1q | sin GPU, por código | — | — | — | `entregas/tarkor/74-og-tarkor-oro-recolor.png` | **hecho** (candidato) |
 
