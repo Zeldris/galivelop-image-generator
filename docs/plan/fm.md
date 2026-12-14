@@ -140,6 +140,27 @@ detrás). Cada paso, con sus tests, su commit y la API en `docs/api.md`; revisi�
 6. **Cierre (hecho, versión 0.8.0):** CHANGELOG es/en, README «Versión», `python3 releases.py bump X.Y.Z` (sube `__version__`, los dos CHANGELOG y la «Versión» de los README: no se editan a mano); recorrido con mando en la Deck (pendiente de la
    persona, riesgo de abajo) antes de `main`.
 
+### 0.12.0 en pasos (2026-12-14)
+
+Decidido por la persona (2026-12-14, tras leer el instalador de `galivelop-terminal`: es una app Rust que gestiona un
+plugin, **no** descarga ni verifica ni crea `.desktop`; solo su empaquetado en CI es reutilizable): primero la lógica
+en Python solo stdlib (D6), probable aquí; el instalador gráfico en Rust (Freya, `cargo-packager`, AppImage/.deb como
+asset de la release, modelo `paquetes.yml` de la terminal) después, como envoltorio, compilado solo en el CI (esta
+Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `galivelop-image-generator-vX.Y.Z.tar.gz`,
+`galivelop-product.json` y `SHA256SUMS`.
+
+1. **Núcleo** (`gimg/appinstall.py`): versiones en `<datos>/app/<versión>/` con enlace `current`, lanzador
+   `~/.local/bin/gimg` hacia `current`, `.desktop` e icono (`docs/icono.svg`) en `~/.local/share/applications` y de
+   iconos, manifiesto `<datos>/install.json`; descargar el tar.gz de la release de GitHub, verificarlo con `SHA256SUMS`,
+   extraerlo sin escapar de la carpeta; `install`, `update`, `uninstall` (conserva datos y modelos; `--purge` los
+   borra con confirmación) y `status` (instalada frente a publicada). Red inyectable para los tests.
+2. **CLI:** `gimg app install|update|uninstall|status` (+ i18n es/en/gl) y `gimg doctor` dice cómo está instalada.
+3. **Arranque sin clonar:** `install.sh` como asset de la release (curl, sha256, extrae, llama al paso 1 y luego motor
+   y modelos); `release.yml` lo sube y lo mete en `SHA256SUMS`; `galivelop-product.json` pasa a instrucciones sin clonar.
+4. **Interfaz:** pantalla «Aplicación» (versión instalada y publicada, Actualizar) en la interfaz web.
+5. **Docs y release:** README es/en, CHANGELOG, `docs/api.md`, plan; revisión, retro y release.
+6. **Después (0.12.x):** instalador gráfico Rust como asset (AppImage/.deb), solo CI + prueba manual.
+
 ### 0.11.0 en pasos (2026-12-13)
 
 Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.11.0` (fase 1 por PR; revisión de bloque
