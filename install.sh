@@ -14,11 +14,14 @@
 #
 # Hace falta / Needs: sh, curl o wget, tar, sha256sum o shasum, mktemp y python3 (3.10+); con motor, también bash,
 # curl y unzip. Si la descarga se corta, no se ejecuta nada: todo el trabajo está en `main`, que se llama en la última
-# línea. If the download is cut short nothing runs: all the work is in `main`, called on the last line.
+# línea dentro de `{ ...; }` (cortada en cualquier punto, es un error de sintaxis y no una llamada sin argumentos).
+# If the download is cut short nothing runs: all the work is in `main`, called on the last line inside `{ ...; }` (cut
+# anywhere, it is a syntax error, not a call without arguments).
 #
 # GIMG_RELEASE_BASE: SOLO PARA TESTS. Sustituye https://github.com/Zeldris/galivelop-image-generator/releases (el
-# servidor de los tests la apunta a uno local, y entonces se admite http). TESTS ONLY: replaces that base URL; the
-# tests point it at a local server, and then plain http is accepted.
+# servidor de los tests la apunta a uno local, y entonces se admite http); si está puesta, la salida lo avisa con
+# «MODO DE PRUEBA». TESTS ONLY: replaces that base URL; the tests point it at a local server, and then plain http is
+# accepted; when it is set the output says «TEST MODE».
 #
 # Pasos / Steps: la release se baja a una carpeta temporal que se borra al salir; el tar.gz se descarta si su sha256 no
 # es el de SHA256SUMS o si trae rutas absolutas, `..` o enlaces; la instalación la hace `gimg app install` del propio
@@ -76,8 +79,15 @@ sha_of() { # sha_of <archivo>
   fi
 }
 
+# El uso va en el propio script: con `curl ... | sh`, $0 es `sh` y no hay archivo que leer.
 usage() {
-  sed -n '7,13p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'
+  printf '%s\n' "Uso / Usage:" \
+    "  curl -fsSL $REPO_URL/latest/download/install.sh | sh" \
+    "  sh install.sh [--version X.Y.Z] [--no-engine] [--with <id>]..." \
+    "" \
+    "  --version X.Y.Z    esa release en vez de la última / that release instead of the latest" \
+    "  --no-engine        solo la aplicación: sin motor ni modelos / only the app: no engine or models" \
+    "  --with <id>        añade otro modelo del catálogo (repetible) / adds another catalog model (repeatable)"
 }
 
 main() {
@@ -148,6 +158,10 @@ main() {
 
   BASE=${GIMG_RELEASE_BASE:-$REPO_URL}
   BASE=${BASE%/}
+  if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
+    say "MODO DE PRUEBA: GIMG_RELEASE_BASE=$BASE sustituye a GitHub (solo para tests; se admite http)." \
+      "TEST MODE: GIMG_RELEASE_BASE=$BASE replaces GitHub (tests only; plain http is accepted)."
+  fi
   if [ -n "$VERSION" ]; then
     URL_DIR="$BASE/download/v$VERSION"
   else
@@ -224,4 +238,4 @@ main() {
   say "Hecho: gimg $VER instalado. Prueba \`gimg doctor\`." "Done: gimg $VER installed. Try \`gimg doctor\`."
 }
 
-main "$@"
+{ main "$@"; }

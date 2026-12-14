@@ -893,6 +893,19 @@ def _installed_from() -> str:
         return "repo"
 
 
+def _running_folders() -> set:
+    """The version folders this server may run from, for `appinstall.update` never to prune them: the one its code is
+    in (resolved: ``current`` is a link) and the one named as its version."""
+    folders = {__version__}
+    try:
+        parts = Path(__file__).resolve().relative_to(appinstall.app_dir().resolve()).parts
+    except (OSError, RuntimeError, ValueError):
+        return folders
+    if len(parts) > 1:
+        folders.add(parts[0])
+    return folders
+
+
 @route("GET", "/api/app")
 def app_status(req):
     """`appinstall.status()` (it asks GitHub: at most ~35 s, only this request waits) plus where this server runs from
@@ -918,7 +931,7 @@ def app_update(req):
     if not _APP_UPDATE.acquire(blocking=False):
         raise GimgError("app.busy")
     try:
-        result = appinstall.update()
+        result = appinstall.update(in_use=_running_folders())
     finally:
         _APP_UPDATE.release()
     if result["updated"]:

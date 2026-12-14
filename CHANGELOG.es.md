@@ -17,6 +17,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Pantalla «Aplicación» en la interfaz web (paso 4 de 0.12.0, `#/app`, un enlace en la cabecera): versión instalada y publicada (o «instalada desde el repositorio» sin `install.json`), «al día / hay una nueva», un botón «Actualizar» solo para una app instalada que corre desde su carpeta, un aviso con las dos órdenes (`gimg serve --stop`, `gimg ui`) para reiniciar el servicio tras actualizar (también al recargar la página) y «no se pudo consultar» con la versión instalada si no hay red. Los errores de la API salen traducidos sin romper la pantalla. Nunca ofrece desinstalar. API: `GET /api/app` (el estado más `installedFrom` `app`|`repo`, `runningVersion` y `serviceVersionsInUse`) y `POST /api/app/update`, que da 409 `app.not_installed` si el servidor corre desde un repositorio y 409 `app.busy` si ya hay una actualización en curso.
 
+- Tras `gimg app update` (revisión de bloque de 0.12.0) un `gimg` en marcha sigue importando de la carpeta de versión con la que arrancó: el lanzador y el `.desktop` resuelven el enlace `current` en `sys.path` y en el `PYTHONPATH` que heredan sus workers, y una actualización desde la interfaz web nunca poda la carpeta desde la que corre su propio servidor, aunque falte o esté viejo el estado del servicio. La pantalla «Aplicación» devuelve el foco a su botón tras actualizar o comprobar, y «Comprobar de nuevo» espera mientras corre una actualización. `install.sh --help` funciona con `| sh`, y el script avisa «MODO DE PRUEBA» si `GIMG_RELEASE_BASE` está puesta.
+
 ## [0.11.1] - 2026-12-14
 
 ### Corregido

@@ -2,6 +2,7 @@
 gimg folders in a temporary folder: nothing real is read, downloaded or written."""
 import json
 import os
+import shutil
 import threading
 import unittest
 from pathlib import Path
@@ -13,6 +14,13 @@ from tests.test_server import ServerBase
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON = {"Content-Type": "application/json"}
+
+
+def place_server(version_folder: Path) -> Path:
+    """A copy of the real gimg/server.py in an installed version folder; returns its path."""
+    copy = version_folder / "gimg" / "server.py"
+    shutil.copyfile(ROOT / "gimg" / "server.py", copy)
+    return copy
 
 
 class AppBase(ServerBase):
@@ -69,11 +77,14 @@ class Status(AppBase):
         self.install("0.12.0")
         self.net.add("0.12.1")
         self.from_app()
-        got = self.get()
+        with mock.patch.object(appinstall, "versions_in_use", return_value={"0.12.1", "0.12.0"}):
+            got = self.get()
         self.assertEqual((got["installed"], got["version"], got["published"], got["upToDate"], got["installedFrom"]),
                          (True, "0.12.0", "0.12.1", False, "app"))
-        self.assertIn("serviceVersionsInUse", got)
-        self.assertIsInstance(got["serviceVersionsInUse"], (list, type(None)))
+        self.assertEqual(got["serviceVersionsInUse"], ["0.12.0", "0.12.1"])
+        for probe in (None, OSError("damaged queue file")):  # any version may be in use, or unknown
+            with mock.patch.object(appinstall, "versions_in_use", return_value=None, side_effect=probe):
+                self.assertIsNone(self.get()["serviceVersionsInUse"])
 
     def test_the_installed_app_offline_keeps_its_version(self):
         self.install("0.12.0")
@@ -88,6 +99,37 @@ class Status(AppBase):
             self.assertEqual(server._installed_from(), "app")
         with mock.patch.object(appinstall, "app_dir", return_value=ROOT / "docs"):
             self.assertEqual(server._installed_from(), "repo")
+
+    def test_installed_from_is_app_for_the_real_installed_tree(self):
+        # `_installed_from` itself, not patched: server.py copied into a tree `appinstall.install` laid out
+        self.install("0.12.0")
+        app = appinstall.app_dir()
+        copy = place_server(app / "0.12.0")
+        with mock.patch.object(server, "__file__", str(copy)):
+            self.assertEqual(server._installed_from(), "app")
+        with mock.patch.object(server, "__file__", str(ROOT / "gimg" / "server.py")):
+            self.assertEqual(server._installed_from(), "repo")
+
+    def test_installed_from_is_app_through_the_current_link(self):
+        self.install("0.12.0")
+        app = appinstall.app_dir()
+        place_server(app / "0.12.0")
+        self.assertTrue((app / "current").is_symlink())
+        with mock.patch.object(server, "__file__", str(app / "current" / "gimg" / "server.py")):
+            self.assertEqual(server._installed_from(), "app")
+
+    def test_installed_from_is_app_when_the_app_folder_itself_is_a_link(self):
+        real = self.tmp / "elsewhere" / "app"
+        real.mkdir(parents=True)
+        data = Path(os.environ["GIMG_DATA_HOME"])
+        data.mkdir(parents=True, exist_ok=True)
+        os.symlink(real, data / "app")
+        self.install("0.12.0")
+        self.assertTrue((real / "0.12.0" / "gimg" / "__main__.py").is_file())
+        place_server(real / "0.12.0")
+        for path in (data / "app" / "current", data / "app" / "0.12.0", real / "current", real / "0.12.0"):
+            with mock.patch.object(server, "__file__", str(path / "gimg" / "server.py")):
+                self.assertEqual(server._installed_from(), "app", path)
 
     def test_a_non_network_error_of_the_query_is_a_502_with_its_text(self):
         # an unexpected app.* code from the status goes out as the error it is, not as a half answer
@@ -125,6 +167,23 @@ class Update(AppBase):
         self.assertEqual(appinstall.read_manifest()["version"], "0.12.1")
         again = self.get()
         self.assertEqual((again["version"], again["upToDate"]), ("0.12.1", True))
+
+    def test_two_updates_in_a_row_never_prune_the_folder_this_server_runs_from(self):
+        # the service state may be missing or stale (no version in use): the server names its own folder itself.
+        # 0.11.9 is not this code's __version__, so only the folder of server.py keeps it
+        self.install("0.11.9")
+        running = place_server(appinstall.app_dir() / "0.11.9")
+        with mock.patch.object(server, "__file__", str(running)), \
+                mock.patch.object(appinstall, "versions_in_use", return_value=set()):
+            for version in ("0.12.0", "0.12.1"):
+                self.net.add(version)
+                resp, payload = self.update()
+                self.assertEqual(resp.status, 200, payload)
+                self.assertEqual(json.loads(payload)["version"], version)
+        self.assertEqual(self.current(), "0.12.1")
+        self.assertTrue(running.is_file())
+        self.assertEqual(sorted(p.name for p in appinstall.app_dir().iterdir()), ["0.11.9", "0.12.0", "0.12.1", "current"])
+        self.assertEqual(server._running_folders(), {__version__})  # back in the repository: only its version
 
     def test_up_to_date_changes_nothing_and_needs_no_restart(self):
         self.install("0.12.0")

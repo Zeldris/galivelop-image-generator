@@ -3196,6 +3196,9 @@ class AppScreen(UiBase):
     def text(self, slot):
         return self.js("(document.querySelector('[data-slot=%s]') || {}).textContent || null" % slot)
 
+    def focused_act(self):
+        return self.js("(document.activeElement && document.activeElement.dataset.act) || null")
+
     def expected_failure(self):
         self.page.pump(0.3)
         problems = self.browser.take_problems()
@@ -3226,6 +3229,7 @@ class AppScreen(UiBase):
         self.page.wait("document.querySelector('[data-slot=state]')")
         self.assertEqual(self.text("state"), "Al día")
         self.assertIsNone(self.text("restart"))
+        self.assertEqual(self.focused_act(), "recheck")  # repainting removed the clicked button: focus comes back
         self.no_problems()
 
     def test_a_newer_release_is_updated_and_the_restart_is_explained(self):
@@ -3237,8 +3241,20 @@ class AppScreen(UiBase):
         self.page.wait("document.querySelector('[data-act=update]')")
         self.assertEqual(self.text("state"), "Hay una nueva versión: " + self.NEWER)
         self.assertIsNone(self.text("restart"))  # nothing was updated: no notice
+        gate, real_get = threading.Event(), self.net.get
+
+        def slow_download(url):
+            if url.endswith(".tar.gz"):
+                self.assertTrue(gate.wait(30), "the test did not release the download")
+            return real_get(url)
+
+        self.net.get = slow_download
         self.click("[data-act=update]")
+        self.page.wait("document.querySelector('[data-slot=updating]')")
+        self.assertTrue(self.js("document.querySelector('[data-act=recheck]').disabled"))  # no read over the update
+        gate.set()
         self.page.wait("document.querySelector('[data-slot=restart]')")
+        self.assertEqual(self.focused_act(), "recheck")
         notice = self.text("restart")
         for needle in ("Hay que reiniciar el servicio", self.NEWER, "gimg serve --stop", "gimg ui"):
             self.assertIn(needle, notice)
@@ -3259,6 +3275,7 @@ class AppScreen(UiBase):
         self.page.wait("document.querySelector('.toast-bad')")
         self.assertIn("SHA256SUMS", self.js("document.querySelector('.toast-bad').textContent"))
         self.page.wait("document.querySelector('[data-act=update]:not([disabled])')")  # the screen is read again
+        self.assertEqual(self.focused_act(), "update")
         self.assertTrue(self.text("installed").startswith(__version__))
         self.assertIsNone(self.text("restart"))
         self.expected_failure()

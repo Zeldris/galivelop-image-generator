@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import io
 import itertools
+import shutil
 import json
 import os
 import shlex
@@ -653,6 +654,50 @@ class ReviewTests(Base):
         self.net.add("0.12.4")
         self.assertNotIn("restartService", A.update(fetch=self.net, home=self.home))
         self.assertEqual(self.folders(), ["0.12.3", "0.12.4", "current"])
+
+    def test_the_callers_own_folder_is_never_pruned(self):
+        # a server updating itself names its folder: kept even when the probe says nothing runs
+        self.net.add("0.12.0")
+        self.install()
+        with mock.patch.object(A, "versions_in_use", return_value=set()):
+            for version in ("0.12.1", "0.12.2"):
+                self.net.add(version)
+                self.assertNotIn("restartService", A.update(fetch=self.net, home=self.home, in_use={"0.12.0"}))
+            self.assertEqual(self.folders(), ["0.12.0", "0.12.1", "0.12.2", "current"])
+            self.net.add("0.12.3")
+            A.update(fetch=self.net, home=self.home)
+        self.assertEqual(self.folders(), ["0.12.2", "0.12.3", "current"])
+
+    def boot_release(self):
+        """0.12.0 whose __main__ switches `current` to an installed copy (0.12.1) and then imports a module lazily,
+        like a server that imports after `gimg app update`; it prints where the module came from and PYTHONPATH."""
+        main = ("import os\n"
+                "app = os.path.join(os.environ['GIMG_DATA_HOME'], 'app')\n"
+                "os.symlink('0.12.1', os.path.join(app, '.switch'))\n"
+                "os.replace(os.path.join(app, '.switch'), os.path.join(app, 'current'))\n"
+                "from gimg import lazy\n"
+                "print(lazy.WHERE, os.environ['PYTHONPATH'].split(os.pathsep)[0])\n")
+        files = {"gimg/__init__.py": "", "gimg/__main__.py": main, "gimg/lazy.py": "WHERE = '0.12.0'\n"}
+        self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files=files))
+        self.install()
+        app = self.data / "app"
+        shutil.copytree(app / "0.12.0", app / "0.12.1")
+        (app / "0.12.1" / "gimg" / "lazy.py").write_text("WHERE = '0.12.1'\n")
+        return app
+
+    def test_launcher_keeps_importing_from_the_folder_it_started_from(self):
+        # M1 of the block review: `current` is a link in PYTHONPATH; an update must not change a running process' code
+        app = self.boot_release()
+        out = self.run_in(["sh", str(self.home / ".local/bin/gimg")], self.planted())
+        self.assertEqual(out, "0.12.0 %s\n" % (app / "0.12.0"))  # a worker it starts inherits the resolved folder
+        self.assertEqual(self.current(), "0.12.1")
+
+    def test_desktop_exec_keeps_importing_from_the_folder_it_started_from(self):
+        app = self.boot_release()
+        exec_line = A.desktop_exec(self.home / "x", app / "current")
+        out = self.run_in(shlex.split(exec_line), self.planted())
+        self.assertEqual(out, "0.12.0 %s\n" % (app / "0.12.0"))
+        self.assertEqual(self.current(), "0.12.1")
 
     def test_versions_in_use_probe(self):
         with mock.patch("gimg.queue.worker_alive", return_value=False), mock.patch("gimg.service.status", return_value=None):

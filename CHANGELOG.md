@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - «Application» screen in the web UI (0.12.0 step 4, `#/app`, a link in the header): installed and published version (or «installed from the repository» without `install.json`), «up to date / a new version is available», an «Update» button only for an installed app that runs from its own folder, a notice with the two commands (`gimg serve --stop`, `gimg ui`) to restart the service after updating (also after reloading the page), and «could not check» with the installed version when there is no network. Errors of the API are shown translated without breaking the screen. It never offers to uninstall. API: `GET /api/app` (the status plus `installedFrom` `app`|`repo`, `runningVersion` and `serviceVersionsInUse`) and `POST /api/app/update`, which answers 409 `app.not_installed` when the server runs from a repository and 409 `app.busy` when an update is already running.
 
+- After `gimg app update` (0.12.0 block review) a running `gimg` keeps importing from the version folder it started from: the launcher and the `.desktop` entry resolve the `current` link in `sys.path` and in the `PYTHONPATH` its workers inherit, and an update from the web UI never prunes the folder its own server runs from, even when the service state is missing or stale. The «Application» screen gives the focus back to its button after updating or checking, and «Check again» waits while an update runs. `install.sh --help` works when piped into `sh`, and the script says «TEST MODE» when `GIMG_RELEASE_BASE` is set.
+
 ## [0.11.1] - 2026-12-14
 
 ### Fixed

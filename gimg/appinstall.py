@@ -49,9 +49,15 @@ _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$")
 LAUNCHER_MARK = "# gimg-app-install"
 DESKTOP_MARK = "X-Gimg-App-Install=true"
 # `python3 -c BOOT gimg ARGS` runs `python3 -m gimg ARGS` without the current folder in sys.path (`-m` puts it first,
-# so a `gimg/` or `json.py` there would run). No quotes, `$`, `\\` or `%`: the same text is safe in sh and in Exec=.
-BOOT = ("import sys,os;sys.path[:]=[p for p in sys.path if p and p!=os.curdir];import runpy;"
-        "runpy.run_module(sys.argv.pop(1),run_name=__name__,alter_sys=True)")
+# so a `gimg/` or `json.py` there would run). It also resolves the links in sys.path and in PYTHONPATH (inherited by
+# the worker a server starts): `<data>/app/current` is a link, and after `gimg app update` switches it a running
+# process must keep importing its lazy modules from the folder it started from, not from the new version.
+# `k,=dict(PYTHONPATH=0)` names the variable without quotes. No quotes, `$`, `\\` or `%`: the same text is safe in sh
+# and in Exec=.
+BOOT = ("import sys,os;r=os.path.realpath;sys.path[:]=[r(p) for p in sys.path if p and p!=os.curdir];"
+        "e=os.environ;k,=dict(PYTHONPATH=0);"
+        "k in e and e.update({k:os.pathsep.join(r(p) for p in e[k].split(os.pathsep) if p)});"
+        "import runpy;runpy.run_module(sys.argv.pop(1),run_name=__name__,alter_sys=True)")
 CONFIG_MARKS = ("config.json", "projects.json")
 
 
@@ -417,9 +423,11 @@ def _write_executable(path: Path, text: str) -> None:
     os.chmod(path, 0o755)
 
 
-def install(version=None, fetch=None, home=None) -> dict:
+def install(version=None, fetch=None, home=None, in_use=()) -> dict:
     """Download, verify and extract a release (latest by default), then make it current and write the launcher,
     the ``.desktop`` entry, the icon and the manifest. Nothing changes if any step before the switch fails.
+    `in_use`: names of version folders (``<version>`` or ``<version>~<n>``) the caller runs from, never pruned
+    whatever `versions_in_use` says (a server updating itself: its own state file may be missing or stale).
     Returns the manifest, plus ``launcherSkipped`` (a launcher that is not ours was in the way), ``desktopDirect``
     (so the ``.desktop`` runs Python itself) and ``restartService`` (a service or worker runs older code)."""
     info = release_info(version, fetch)
@@ -442,12 +450,12 @@ def install(version=None, fetch=None, home=None) -> dict:
                 shutil.rmtree(stage, ignore_errors=True)
             _switch_current(app, folder)
             manifest = _write_user_files(app, folder, ver, home)
-            in_use = versions_in_use()
-            keep = {folder}
+            probed = versions_in_use()
+            keep = {folder} | {name for name in in_use if isinstance(name, str)}
             if previous and _folder_version(previous) != ver:
                 keep.add(previous)
-            _prune(app, keep, in_use)
-    if in_use is None or in_use:
+            _prune(app, keep, probed)
+    if probed is None or probed:
         manifest = dict(manifest, restartService=True)
     return manifest
 
@@ -511,14 +519,14 @@ def _prune(app: Path, keep: set, in_use) -> None:
 _FLAGS = ("launcherSkipped", "desktopDirect", "restartService")
 
 
-def update(fetch=None, home=None) -> dict:
-    """Install the published release unless it is already the installed one.
+def update(fetch=None, home=None, in_use=()) -> dict:
+    """Install the published release unless it is already the installed one (`in_use`: as in `install`).
     Returns ``{"updated": bool, "version": ..., "previous": ...}`` plus the warnings of `install`."""
     manifest = read_manifest()
     info = release_info(None, fetch)
     if manifest and manifest["version"] == info["version"]:
         return {"updated": False, "version": info["version"], "previous": None}
-    result = install(info["version"], fetch, home)
+    result = install(info["version"], fetch, home, in_use)
     out = {"updated": True, "version": result["version"], "previous": manifest["version"] if manifest else None}
     out.update((k, result[k]) for k in _FLAGS if k in result)
     return out

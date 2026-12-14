@@ -154,7 +154,7 @@ class ScriptTextTests(unittest.TestCase):
 
     def test_nothing_runs_until_the_last_line_calls_main(self):
         lines = self.TEXT.rstrip("\n").split("\n")
-        self.assertEqual(lines[-1], 'main "$@"')
+        self.assertEqual(lines[-1], '{ main "$@"; }')  # in braces: any cut of it is a syntax error
         self.assertEqual(self.TEXT.count('main "$@"'), 1)
         for line in lines[:-1]:  # at column 0 only comments, assignments, function heads, `}` and the LANG `case`
             if line and not line.startswith((" ", "#")):
@@ -180,6 +180,8 @@ class RunTests(InstallBase):
         self.assertEqual(engine, {"tool": "instalar", "args": "--skip-launcher"})
         for step in ("[1/4]", "[2/4]", "[3/4]", "[4/4]", "Done: gimg %s installed" % VERSION):
             self.assertIn(step, done.stdout)
+        self.assertIn("TEST MODE: GIMG_RELEASE_BASE=%s replaces GitHub" % self.base, done.stdout)
+        self.assertLess(done.stdout.index("TEST MODE"), done.stdout.index("[1/4]"))  # before anything is downloaded
         self.assertNothingLeft()
 
     def test_it_works_piped_into_sh_like_the_documented_command(self):
@@ -196,6 +198,7 @@ class RunTests(InstallBase):
         self.assertEqual(self.server.requests, ["/releases/download/v%s/SHA256SUMS" % VERSION, "/releases/download/v%s/%s" % (VERSION, NAME)])
         self.assertEqual(self.calls()[1]["args"], "--skip-launcher --with flux3-klein-q8 --with other-1")
         self.assertIn("Buscando la release (%s)" % VERSION, done.stdout)
+        self.assertIn("MODO DE PRUEBA: GIMG_RELEASE_BASE=%s" % self.base, done.stdout)
         self.assertIn("Hecho: gimg %s instalado" % VERSION, done.stdout)
 
     def test_no_engine_installs_only_the_app_and_never_calls_the_engine_script(self):
@@ -226,9 +229,11 @@ class TruncatedDownloadTests(InstallBase):
     def test_a_script_cut_short_runs_nothing(self):
         self.publish()
         text = SCRIPT.read_text(encoding="utf-8")
-        last = text.rindex('main "$@"')
+        last = text.rindex('{ main "$@"; }')
         cuts = {i + 1 for i, ch in enumerate(text[:last]) if ch == "\n"}  # every line boundary before `main`
-        cuts |= {len(text) // 4, len(text) // 2, 3 * len(text) // 4, last - 1, last + len('main "$') }
+        cuts |= {len(text) // 4, len(text) // 2, 3 * len(text) // 4, last - 1}
+        cuts |= set(range(last, len(text) - 1))  # every cut of the last line, `{ main` (right after the word) included
+        self.assertIn(last + len("{ main"), cuts)
         self.assertGreater(len(cuts), 100)
         for cut in sorted(cuts):
             done = self.run_script(stdin=text[:cut])
@@ -374,10 +379,13 @@ class FailureTests(InstallBase):
         self.assertIn("opción desconocida: --nope", done.stderr)
 
     def test_help_prints_the_usage(self):
-        done = self.run_script("--help")
-        self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertIn("--version X.Y.Z", done.stdout)
-        self.assertIn("--no-engine", done.stdout)
+        # also piped into sh, where $0 is `sh` and there is no file to read it from
+        for stdin in (None, SCRIPT.read_text(encoding="utf-8")):
+            done = self.run_script("--help", stdin=stdin)
+            self.assertEqual((done.returncode, done.stderr), (0, ""))
+            for needle in ("--version X.Y.Z", "--no-engine", "--with <id>",
+                           "curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh"):
+                self.assertIn(needle, done.stdout, stdin is not None)
         self.assertEqual(self.server.requests, [])
 
     def test_python_older_than_3_10_or_missing_tools_stop_with_a_reason(self):
@@ -404,6 +412,17 @@ class FailureTests(InstallBase):
 
 
 class ReleaseAssetsTests(unittest.TestCase):
+    def test_the_repository_slug_is_the_same_in_appinstall_install_sh_and_the_product_manifest(self):
+        from gimg import appinstall
+        url = "https://github.com/%s" % appinstall.REPO_SLUG
+        repo_url = re.search(r'^REPO_URL="([^"]*)"$', SCRIPT.read_text(encoding="utf-8"), re.M)
+        self.assertIsNotNone(repo_url, "install.sh has no REPO_URL")
+        self.assertEqual(repo_url.group(1), url + "/releases")
+        product = json.loads((ROOT / "galivelop-product.json").read_text(encoding="utf-8"))
+        self.assertEqual(product["website"], url)
+        for lang, text in product["platforms"]["linux-x64"][0]["instructions"].items():
+            self.assertIn(url + "/releases/latest/download/install.sh", text, lang)
+
     def test_release_workflow_uploads_install_sh_and_lists_it_in_sha256sums(self):
         wf = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
         self.assertIn('cp install.sh "$RUNNER_TEMP/install.sh"', wf)

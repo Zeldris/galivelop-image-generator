@@ -1548,7 +1548,7 @@ class AppScreen(unittest.TestCase):
 
     def test_a_failed_read_or_update_leaves_the_screen_with_a_retry(self):
         self.assertIn("catch (e) {\n      if (mine !== seq) return;\n      replace(body, h('p.notice.notice-bad'", self.view)
-        self.assertIn("toastError(describeError(e, t));\n      await load();", self.view)
+        self.assertIn("toastError(describeError(e, t));\n      await load(null, true);", self.view)
         self.assertIn("data: { act: 'recheck' }", self.view)
 
     def test_the_screen_never_offers_to_uninstall(self):

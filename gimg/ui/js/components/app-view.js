@@ -4,7 +4,8 @@
    corre desde su carpeta (`installedFrom === 'app'`); desde el repositorio no hay botón. Tras actualizar el servicio sigue
    con el código viejo: aviso con las dos órdenes para reiniciarlo (también si la página se recarga: `version` instalada
    distinta de `runningVersion`). Nunca ofrece desinstalar: eso es de la terminal. Un error de la API (ya traducido) sale
-   en la pantalla sin romperla, con «Comprobar de nuevo». */
+   en la pantalla sin romperla, con «Comprobar de nuevo». Tras «Actualizar» o «Comprobar de nuevo» el foco vuelve al botón
+   que quede (al repintar se pierde); mientras se actualiza, «Comprobar de nuevo» no se puede pulsar. */
 
 import { h, replace, when } from '../dom.js';
 import { t } from '../i18n.js';
@@ -35,9 +36,15 @@ export async function appView(host) {
   host.append(h('div.page-head', {}, h('h1', {}, t('ui.app.title'))), h('p.hint', {}, t('ui.app.hint')), body);
   let seq = 0;
 
-  const recheck = () => h('button.btn.btn-ghost', { type: 'button', data: { act: 'recheck' }, onclick: () => load() }, t('ui.app.recheck'));
+  const recheck = () => h('button.btn.btn-ghost', { type: 'button', data: { act: 'recheck' }, onclick: () => load(null, true) }, t('ui.app.recheck'));
 
-  async function load(updated = null) {
+  // repintar quita el botón que tenía el foco: vuelve al de actualizar o, si no lo hay, al de comprobar
+  function refocus() {
+    const target = body.querySelector('[data-act=update]') || body.querySelector('[data-act=recheck]');
+    if (target) target.focus();
+  }
+
+  async function load(updated = null, focus = false) {
     const mine = ++seq; // dos lecturas seguidas: solo vale la última
     replace(body, h('p.empty', {}, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.loading')));
     let info;
@@ -46,9 +53,12 @@ export async function appView(host) {
     } catch (e) {
       if (mine !== seq) return;
       replace(body, h('p.notice.notice-bad', { role: 'alert', data: { slot: 'app-error' } }, t('ui.app.loadFailed') + ': ' + describeError(e, t)), h('div.row', {}, recheck()));
+      if (focus) refocus();
       return;
     }
-    if (mine === seq) paint(info, updated);
+    if (mine !== seq) return;
+    paint(info, updated);
+    if (focus) refocus();
   }
 
   function paint(info, updated) {
@@ -79,17 +89,18 @@ export async function appView(host) {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     replace(button, h('span.spin', { aria: { hidden: true } }), ' ', t('ui.app.updating'));
+    for (const other of body.querySelectorAll('[data-act=recheck]')) other.disabled = true; // una lectura a medias repintaría encima
     body.append(h('p.hint', { data: { slot: 'updating' } }, t('ui.app.updatingHint', { version })));
     let result;
     try {
       result = await api.appUpdate();
     } catch (e) {
       toastError(describeError(e, t));
-      await load(); // la pantalla sigue en pie: se vuelve a leer y el botón se reactiva
+      await load(null, true); // la pantalla sigue en pie: se vuelve a leer y el botón se reactiva
       return;
     }
     toastOk(result.updated ? t('ui.app.updated', { version: result.version }) : t('ui.app.alreadyCurrent', { version: result.version }));
-    await load(result);
+    await load(result, true);
   }
 
   await load();
