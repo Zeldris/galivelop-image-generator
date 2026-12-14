@@ -74,7 +74,7 @@ the schema lines when the order does not validate. Language: `?lang=es|en`, else
 `order.unknown`, `order.profile_unknown`, `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415
 as above; 409 state that does not allow it (`compose.template_exists`, `order.choose_*`, `order.undo_*`,
 `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`, `app.not_installed`, `app.busy`); 422 the brand sheet does not allow building it (`brand.blocked`, `brand.no_sheet` and the `brandsheet.*` codes about the sheet's content); 500 server-side failures (`api.unexpected` carries `"message":
 "Type: text"`). The texts of all codes: `GET /api/locales/{lang}`.
 
 ## Routes
@@ -974,6 +974,41 @@ Ends a `pending` or `answered` task as `expired` because its order changed. Body
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/expire -d '{}'
+```
+
+## The app (0.12.0)
+
+What `gimg app status` and `gimg app update` do (`gimg/appinstall.py`), for the «Application» screen of the interface
+(`#/app`, the «Application» link in the header). **There is no route to uninstall**: that is for the terminal (`gimg app uninstall`).
+
+### GET /api/app
+
+Says which version is installed and which is published. It asks GitHub: only this request waits (up to ~35 s; every request
+has its own thread), and **it does not fail without a network**: `published` and `upToDate` are `null`. Answer: what
+`gimg app status --json` prints (`installed`, `version`, `installedAt`, `published`, `upToDate`) plus `installedFrom`
+(`"app"` when this server runs from `<data>/app/<version>/`, `"repo"` when it runs from a repository), `runningVersion` (the
+version of the code that runs, to know whether a restart is due: installed differs from running) and, only with
+`installedFrom: "app"`, `serviceVersionsInUse` (the versions a running service may use; `null`: any, e.g. with a live worker).
+Errors: the `app.*` codes of the query that are not network ones (502).
+
+```sh
+curl -s $B/api/app
+```
+
+### POST /api/app/update
+
+Installs the published release if it is newer than the installed one (downloads the `.tar.gz`, checks `SHA256SUMS`, extracts and
+switches `current`); the request takes as long as the download. Body: `{}`. Answer: what `gimg app update --json` prints
+(`updated`, `version`, `previous` and the `launcherSkipped` and `desktopDirect` warnings) plus `installedFrom` and
+`runningVersion`. When `updated` is `true` it always carries `restartService: true`: this server keeps the code it loaded, so
+it has to be stopped (`gimg serve --stop`, with the queue empty) and the interface opened again (`gimg ui`). Errors: 409
+`app.not_installed` (the server runs from a repository and does not update itself), 409 `app.busy` (an update is already
+running: it does not wait, it answers at once), 502 `app.no_network`, `app.bad_release`, `app.asset_missing`,
+`app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`, `app.bad_archive`, `app.bad_url`, `app.too_large`,
+`app.archive_too_large` (the release or the network failed; nothing was changed).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/app/update -d '{}'
 ```
 
 ## Interface

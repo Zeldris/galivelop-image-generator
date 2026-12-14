@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit, tray
+from . import __version__, appinstall, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit, tray
 from .errors import GimgError
 
 API_VERSION = 1
@@ -63,7 +63,9 @@ _EXACT = {
           "brandsheet.markdown_markers",
           "brand.not_calibrated", "grade.not_gradable", "grade.no_score",
           # a file of the installed app could not be removed (permissions, busy): the disk state blocks it
-          "app.remove_failed"),
+          "app.remove_failed",
+          # this server runs from a repository (it cannot replace itself) / an update is already running
+          "app.not_installed", "app.busy"),
     400: ("tray.invalid_answer", "tray.order_required", "tray.bad_type", "tray.bad_task", "tray.bad_answerer", "measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
@@ -876,6 +878,52 @@ def tray_apply(req):
 def tray_expire(req):
     _fields(req.body, ())
     return tray.expire(req.params["p"], _int_param("id", req.params["id"]))
+
+
+# --- the app itself (0.12.0 step 4): what `gimg app status` and `gimg app update` do; never uninstall ---
+_APP_UPDATE = threading.Lock()  # one update at a time: the second asks answers `app.busy` at once, it does not wait
+
+
+def _installed_from() -> str:
+    """``app`` when this server runs from the folder `gimg app install` fills (``<data>/app/<version>``), else
+    ``repo``. A server that runs from a repository never replaces itself."""
+    try:
+        return "app" if appinstall.app_dir().resolve() in Path(__file__).resolve().parents else "repo"
+    except (OSError, RuntimeError):
+        return "repo"
+
+
+@route("GET", "/api/app")
+def app_status(req):
+    """`appinstall.status()` (it asks GitHub: at most ~35 s, only this request waits) plus where this server runs from
+    and its own version; from the installed app, also the versions a running service may use (null: any)."""
+    out = dict(appinstall.status(), installedFrom=_installed_from(), runningVersion=__version__)
+    if out["installedFrom"] == "app":
+        try:
+            in_use = appinstall.versions_in_use()
+        except (GimgError, OSError):  # informational: a damaged queue file must not hide the version screen
+            in_use = None
+        out["serviceVersionsInUse"] = None if in_use is None else sorted(in_use)
+    return out
+
+
+@route("POST", "/api/app/update")
+def app_update(req):
+    """Installs the published release if it is newer (`appinstall.update()`). Only from the installed app
+    (`app.not_installed`, 409) and one at a time (`app.busy`, 409). This server keeps running the code it loaded, so
+    after an update it always asks for a restart (`restartService`)."""
+    _fields(req.body, ())
+    if _installed_from() != "app":
+        raise GimgError("app.not_installed")
+    if not _APP_UPDATE.acquire(blocking=False):
+        raise GimgError("app.busy")
+    try:
+        result = appinstall.update()
+    finally:
+        _APP_UPDATE.release()
+    if result["updated"]:
+        result["restartService"] = True
+    return dict(result, installedFrom="app", runningVersion=__version__)
 
 
 @route("POST", _ATT + "/note")

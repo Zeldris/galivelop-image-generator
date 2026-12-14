@@ -1511,6 +1511,72 @@ class TrayTab(unittest.TestCase):
         self.assertIn("r2 === 'tray'", mock)
 
 
+class AppScreen(unittest.TestCase):
+    """0.12.0 step 4: the Application screen (#/app), its header link and its two calls."""
+
+    def setUp(self):
+        self.view = read(UI / "js" / "components" / "app-view.js")
+        self.locales = {lang: json.loads(read(LOCALES / (lang + ".json"))) for lang in ("es", "en")}
+
+    def test_the_route_the_link_and_the_crumbs_know_the_screen(self):
+        self.assertIn("seg[0] === 'app' && seg.length === 1) return { name: 'app', query }", read(UI / "js" / "router.js"))
+        self.assertIn('id="app-link" href="#/app" data-i18n="ui.app.link"', read(UI / "index.html"))
+        app = read(UI / "js" / "app.js")
+        self.assertIn("route.name === 'app') await appView(host)", app)
+        self.assertIn("route.name === 'app') parts.push(sep()", app)
+
+    def test_the_screen_calls_the_two_routes_and_the_paths_exist_in_the_server(self):
+        api = read(UI / "js" / "api.js")
+        self.assertIn("app: () => get(paths.app())", api)
+        self.assertIn("appUpdate: () => post(paths.appUpdate(), {})", api)
+        for call in ("api.app()", "api.appUpdate()"):
+            self.assertIn(call, self.view)
+        routes = {(r.method, tuple(r.parts)) for r in server.ROUTES}
+        self.assertIn(("GET", ("api", "app")), routes)
+        self.assertIn(("POST", ("api", "app", "update")), routes)
+
+    def test_the_update_button_is_only_for_an_installed_app_that_runs_from_its_folder_and_has_a_newer_one(self):
+        self.assertIn("canUpdate: fromApp && hasManifest && info.upToDate === false && published !== null", self.view)
+        self.assertEqual(self.view.count("act: 'update'"), 1)
+        self.assertIn("if (s.canUpdate) buttons.push(", self.view)
+
+    def test_the_restart_notice_comes_from_the_versions_and_from_restart_service(self):
+        self.assertIn("info.runningVersion !== info.version", self.view)
+        self.assertIn("updated && updated.restartService", self.view)
+        for command in ("gimg serve --stop", "gimg ui"):
+            self.assertIn("'%s'" % command, self.view)
+
+    def test_a_failed_read_or_update_leaves_the_screen_with_a_retry(self):
+        self.assertIn("catch (e) {\n      if (mine !== seq) return;\n      replace(body, h('p.notice.notice-bad'", self.view)
+        self.assertIn("toastError(describeError(e, t));\n      await load();", self.view)
+        self.assertIn("data: { act: 'recheck' }", self.view)
+
+    def test_the_screen_never_offers_to_uninstall(self):
+        code = lambda text: re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)  # the comment says it never does
+        for text in [code(self.view), code(read(UI / "js" / "api.js")), read(UI / "index.html")]:
+            self.assertNotRegex(text.lower(), r"uninstall|desinstal")
+        for lang, texts in self.locales.items():
+            for key, value in texts.items():
+                if key.startswith("ui.app."):
+                    self.assertNotRegex(value.lower(), r"uninstall|desinstal", (lang, key))
+
+    def test_the_app_texts_exist_in_both_languages_with_the_same_placeholders(self):
+        keys = sorted(k for k in self.locales["es"] if k.startswith("ui.app."))
+        self.assertGreater(len(keys), 15)
+        for lang in ("es", "en"):
+            for key in keys:
+                self.assertTrue(self.locales[lang].get(key), (lang, key))
+        for key in keys:
+            self.assertEqual(sorted(re.findall(r"\{(\w+)\}", self.locales["es"][key])),
+                             sorted(re.findall(r"\{(\w+)\}", self.locales["en"][key])), key)
+
+    def test_the_mock_serves_the_two_routes(self):
+        mock = read(UI / "mock" / "api-mock.js")
+        self.assertIn("if (r0 === 'app') {", mock)
+        self.assertIn("r1 === 'update' && method === 'POST'", mock)
+        self.assertIn("'app.not_installed'", mock)
+
+
 class TrayAskButtons(unittest.TestCase):
     """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
 
