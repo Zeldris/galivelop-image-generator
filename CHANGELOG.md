@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- App install core (`gimg/appinstall.py`, 0.12.0 step 1): versions under `<data>/app/<version>/` with an atomic `current` link, launcher, `.desktop` entry, icon and `install.json`; release download checked against `SHA256SUMS` before extraction, safe extraction, `install`, `update`, `uninstall` (data and models kept unless a confirmed purge) and `status`. No command or screen yet.
+- App install core (`gimg/appinstall.py`, 0.12.0 step 1): versions under `<data>/app/<version>/` with an atomic `current` link, launcher, `.desktop` entry, icon and `install.json`; release download checked against `SHA256SUMS` before extraction, safe extraction, `install`, `update`, `uninstall` (data and models kept unless a confirmed purge) and `status`. `gimg app install|update|uninstall|status` (step 2: `--version`, `uninstall --purge` asks for `--yes` or for the word `purge` in a terminal, `--json` everywhere) and a line in `gimg doctor` saying whether the app is installed. No screen yet.
 
 ## [0.11.1] - 2026-12-14
 

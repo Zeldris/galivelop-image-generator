@@ -11,7 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
-- Núcleo de instalación de la app (`gimg/appinstall.py`, paso 1 de 0.12.0): versiones en `<datos>/app/<versión>/` con enlace `current` atómico, lanzador, `.desktop`, icono e `install.json`; descarga de la release comprobada con `SHA256SUMS` antes de extraer, extracción segura, `install`, `update`, `uninstall` (conserva datos y modelos salvo purga confirmada) y `status`. Aún sin comando ni pantalla.
+- Núcleo de instalación de la app (`gimg/appinstall.py`, paso 1 de 0.12.0): versiones en `<datos>/app/<versión>/` con enlace `current` atómico, lanzador, `.desktop`, icono e `install.json`; descarga de la release comprobada con `SHA256SUMS` antes de extraer, extracción segura, `install`, `update`, `uninstall` (conserva datos y modelos salvo purga confirmada) y `status`. `gimg app install|update|uninstall|status` (paso 2: `--version`; `uninstall --purge` pide `--yes` o escribir `purge` en una terminal; `--json` en todos) y una línea en `gimg doctor` que dice si la app está instalada. Aún sin pantalla.
 
 ## [0.11.1] - 2026-12-14
 

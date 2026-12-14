@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from . import brandsheet
+from . import appinstall, brandsheet
 from . import compose as compose_mod
 from . import engine, engine_sdcpp, fsutil, i18n, limits, models, paths, projects
 from .errors import GimgError
@@ -123,6 +123,14 @@ def _launcher() -> Check:
                      "doctor.fix.path", {"line": 'export PATH="$HOME/.local/bin:$PATH"'})
     return Check("launcher", FAIL, "doctor.launcher.missing", {"dir": str(folder)},
                  "doctor.fix.install", {"cmd": _install_cmd("--only-cli")})
+
+
+def _installation() -> Check:
+    """Informational: the app installed by `gimg app install`, or running from a repository. Always ok."""
+    manifest = appinstall.read_manifest()
+    if manifest:
+        return Check("install", OK, "doctor.install.app", {"version": manifest["version"]})
+    return Check("install", OK, "doctor.install.repo")
 
 
 def _config() -> tuple:
@@ -534,7 +542,7 @@ def run_project(name: str) -> list:
 
 def run(verify: bool = False, ollama_url: Optional[str] = None) -> list:
     """All the checks, in display order. `verify` sums the sha256 of every installed model file (slow: GBs)."""
-    checks = [_python(), _launcher()]
+    checks = [_python(), _launcher(), _installation()]
     config_checks, real = _config()
     bad = FAIL if real else WARN
     machine, machine_check = _machine()

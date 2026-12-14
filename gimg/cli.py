@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
+from . import __version__, appinstall, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -321,6 +321,12 @@ def _build(lang: str) -> argparse.ArgumentParser:
     mode.add_argument("--status", action="store_true", help=h("cli.arg.serve_status"))
     mode.add_argument("--stop", action="store_true", help=h("cli.arg.serve_stop"))
     leaf(top, "ui", "cli.cmd.ui", opt("--no-browser", "cli.arg.no_browser", action="store_true"))
+    g = group(top, "app", "cli.cmd.app")
+    leaf(g, "install", "cli.cmd.app_install", opt("--version", "cli.arg.app_version", metavar="X.Y.Z"))
+    leaf(g, "update", "cli.cmd.app_update")
+    leaf(g, "uninstall", "cli.cmd.app_uninstall", opt("--purge", "cli.arg.app_purge", action="store_true"),
+         opt("--yes", "cli.arg.app_yes", action="store_true"))
+    leaf(g, "status", "cli.cmd.app_status")
     leaf(top, "doctor", "cli.cmd.doctor", opt("--verify", "cli.arg.verify", action="store_true"))
     leaf(top, "version", "cli.cmd.version")
     return parser
@@ -704,8 +710,66 @@ def _brand(args, sub, out: _Out):
         out.line("cli.out.brand_opaque")
 
 
+def _app(args, out: _Out) -> None:
+    sub = args.sub
+    if sub == "status":
+        res = appinstall.status()
+        if out.as_json:
+            out.data(res)
+            return
+        if not res["installed"]:
+            out.line("cli.out.app_status_none")
+        else:
+            out.line("cli.out.app_status_installed", version=res["version"], since=res["installedAt"] or out.t("cli.out.none"))
+        if res["published"] is None:
+            out.line("cli.out.app_status_offline")
+        else:
+            out.line("cli.out.app_status_published", version=res["published"])
+            if res["upToDate"] is not None:
+                out.line("cli.out.app_status_uptodate" if res["upToDate"] else "cli.out.app_status_outdated")
+    elif sub in ("install", "update"):
+        res = appinstall.install(args.version) if sub == "install" else appinstall.update()
+        if out.as_json:
+            out.data(res)
+            return
+        if sub == "update":
+            if not res["updated"]:
+                out.line("cli.out.app_current", version=res["version"])
+                return
+            if res["previous"]:
+                out.line("cli.out.app_updated", previous=res["previous"], version=res["version"])
+            else:
+                out.line("cli.out.app_updated_new", version=res["version"])
+            res = appinstall.read_manifest() or {}
+        else:
+            out.line("cli.out.app_installed", version=res["version"], folder=res["app"])
+        launcher = res.get("launcher")
+        if res.get("launcherSkipped"):
+            out.line("cli.out.app_launcher_skipped", path=appinstall.launcher_path())
+        elif launcher:
+            out.line("cli.out.app_launcher", path=launcher)
+    else:
+        confirm = args.yes
+        if args.purge and not confirm:
+            if not sys.stdin.isatty():
+                raise GimgError("app.purge_unconfirmed")
+            confirm = input(out.t("cli.in.app_purge")).strip() == "purge"
+        res = appinstall.uninstall(purge=args.purge, confirm=confirm)
+        if out.as_json:
+            out.data(res)
+            return
+        for path in res["removed"]:
+            out.line("cli.out.app_removed", path=path)
+        for path in res["kept"]:
+            out.line("cli.out.app_kept", path=path)
+        out.line("cli.out.app_purged" if args.purge else "cli.out.app_data_kept")
+
+
 def _run(args, out: _Out) -> int:
     cmd, sub = args.cmd, getattr(args, "sub", None)
+    if cmd == "app":
+        _app(args, out)
+        return 0
     if cmd == "version":
         print(__version__)
     elif cmd == "doctor":
