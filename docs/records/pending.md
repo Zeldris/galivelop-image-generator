@@ -59,7 +59,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
   ni `modify_moving`.
 - **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
-- **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59 aprobado; 62 es GVADE (62c, aprobado); GVA pasa a Artifacts; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
   en un archivo ignorado volcado en el `pre-commit`; dos líneas en el encargo de `gw-orchestrate-dealer`. Detalle en
   `docs/records/retro-2026-11-16-barrido-b.md`, «For Galivelop-workflow».
@@ -172,25 +171,21 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - FC.2, leve de la revisión: `validate_rule` acepta `min`/`max` con `NaN` o `Infinity` (regla que nunca se cumple); rechazar con `math.isfinite`.
 - FC.2, leve de la revisión: `horizon` en imagen plana da `y: 0.0` y `strength: 0.0`, y la evidencia dibuja una línea en la fila 0; no dibujarla si `strength == 0`.
 - FC.2, observación: el guardado de la hoja (`brand/sheet`) no llama a `rules.validate`; una hoja puede guardarse con reglas que luego fallan en `check`.
-- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1353: `agent todo` marca la lectura aunque `--state` no sea `pending` (`--state applied` da por vista una bandeja que no se ha visto).
-- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L307: `agent todo --by` vale `claude` por omisión, así que una lectura a mano de la persona queda como de Claude.
-- 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L69: `add` reescribe `tray.json` aunque devuelva el duplicado pendiente sin cambios.
-- 0.11.0 pasos 1-2, leve de la revisión: `gimg/tray.py` ~L41: `_read`/`_find` dan `KeyError` si una entrada de `tray.json` (editado a mano) no trae `id` o `state`; debería ser un `GimgError`.
-- 0.11.0 pasos 1-2, leve de la revisión: `gimg/cli.py` ~L1348: `agent todo` sin `--project` aborta entero si la bandeja de un proyecto está corrupta; mejor informar de ese y seguir con los demás.
-- 0.11.0 paso 3: `context.stamp` no cambia con la nota de un intento, así que una tarea `judgment` o `choice` sigue válida aunque cambien las notas; añadir el campo es una línea en `tray.order_stamp`.
-- 0.11.0 paso 3: `tray.refresh` corre en `count_all` (la pastilla de la cabecera, sondeo de 3 s) y lee un pedido por tarea viva; medirlo cuando haya muchas.
+- 0.11.0 paso 3 (FM.T, sin arreglo barato y seguro): `tray.refresh` corre en `count_all` (la pastilla de la cabecera, sondeo de 3 s) y lee un pedido por tarea pendiente (`_stale` -> `orders.get` + `order_stamp`, que lee también los fallos). Solo cuesta con muchas tareas pendientes; cachear por pedido o por mtime del `tray.json` arriesga servir un sello viejo, así que se deja hasta medir con una bandeja grande de verdad.
 - 0.11.0 paso 4b: falta una ruta del servidor para sustituir la respuesta de una tarea contestada; hoy «Editar y aplicar» hace rechazar → contestar → aplicar y deja una nota `rejection` («Editada por la persona») en la tarea.
 - 0.11.0 paso 4b: el filtro de la bandeja no se escribe en la URL (`?f=` solo se lee); al recargar o volver atrás vuelve a «Pendientes».
 - 0.11.0 paso 4b: los formularios de respuesta por tipo (sujeto con `brand-prompt.js`, veredicto por rasgo, fila de troubleshooting, elección) siguen siendo un JSON a mano en «Responder yo» y «Editar y aplicar»; y «Pedir sujeto» no está en el diálogo de «Nuevo pedido» (la API exige un pedido ya creado).
 - 0.11.0 revisión pasos 3-4 (a): `order-view.js`, el botón «Pedir elección» debería usar la misma condición de nota >= 7 que el contexto de `choice`.
-- 0.11.0 revisión pasos 3-4 (b): `tray._GOOD = 7` duplica `grade.PASS_SCORE` / `brand.discardBelow`; leerlo de un solo sitio.
 - 0.11.0 revisión pasos 3-4 (c): `TYPES` y `REASON_MAX` están copiados en `tray-tab.js` y en `api-mock.js`.
 - 0.11.0 revisión pasos 3-4 (d): «Volver a pedir» pierde una pregunta o un `context` personalizados de la tarea caducada.
 - 0.11.0 revisión pasos 3-4 (e): el sondeo de la cola llama a `refreshTray` sin número de secuencia; una respuesta lenta puede pisar a una nueva.
 - 0.11.0 revisión pasos 3-4 (f): `score-chip` monta un botón de veredicto por cada tarjeta de intento.
 - 0.11.0 revisión pasos 3-4 (g): `TrayCreate` hereda de `TrayRoutes` y repite sus 8 tests.
 - 0.11.0 revisión pasos 3-4 (h): la pastilla lleva a la bandeja vacía del proyecto actual cuando hay pendientes en 2 o más otros proyectos; y `POST …/tray` devuelve 201 también para una tarea ya existente.
-- 0.11.0 revisión paso 5 (a): `gimg/worker.py` ~L555: `_sync_delivery` no tiene prueba (nota automática que llena `pendiente/`; `try_sync` que falla o lanza y deja `worker.delivery_sync_failed`).
-- 0.11.0 revisión paso 5 (b): `gimg/delivery_folders.py` ~L283: `qualifies` borra la copia de `pendiente/` cuando el intento deja de cumplir; sin prueba por cada forma (baja la nota, sube `discardBelow`, se juzga un rasgo).
-- 0.11.0 revisión paso 5 (c): `gimg/delivery.py` ~L229: la rama nueva de `delivered_file` (gana el `file` del manifiesto si existe) no tiene prueba; y tras un `redeliver` con la carpeta de la pieza cambiada, `deliveredTo` podría apuntar al archivo viejo (sin confirmar).
+- 0.11.0 revisión paso 5 (c): `gimg/delivery.py` `delivered_file`: tras un `redeliver` con la carpeta de la pieza cambiada, `deliveredTo` podría apuntar al archivo viejo (sin confirmar; la rama del manifiesto ya tiene prueba, FM.T).
 - 0.11.0 revisión paso 5 (d): `gimg/worker.py` ~L499: `_sync_delivery` corre aunque `orders.graded` no se cumpla; inocuo, solo coste.
+- FM.T, punto 6: `gimg agent todo --by` ya no tiene valor por omisión (sin él no se marca la lectura), pero el botón «Copiar la orden» de `tray-tab.js` (L72) copia `gimg agent todo` sin `--by`; ponerle `--by claude` (y su texto en el mock) cuando se toque el JS.
+- FM.T leve 5: `choice` usa `grade.PASS_SCORE` global, pero `pendiente/` y el descarte usan `brand.discardBelow` del proyecto (`orders._discard_config(project)[1]`); unificar.
+- FM.T leve 8: `cli.arg.agent_by` en `en.json`/`es.json` (~L1823) aún dice «quién contesta, o quién lee», y solo lo usa `agent answer` en lo que contesta; ajustar el texto.
+- FM.T leve 9: `docs/interfaz/marca.md` L287 y L487 muestran `gimg agent todo` sin `--by` junto a «Última lectura (Claude)»; añadir `--by claude`.
+- FM.T revisión: `tests/test_worker_grade.py` `test_a_low_grade_leaves_pendiente_empty` pasa también sin la llamada a `_sync_delivery` (worker.py ~L499), así que no la prueba; rellenar `pendiente/` antes de bajar la nota o comprobar `try_sync` con un mock.

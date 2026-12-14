@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-14
+
+### Fixed
+
+- Tray sweep (FM.T): `tray.json` is not rewritten when `add` returns the pending duplicate, an entry without `id` or `state` is a `tray.bad_file` error, the order stamp carries the attempts' notes (only for `judgment` and `choice` tasks), a tray entry with an unknown `type` or a malformed `order` is a `tray.bad_file` error (HTTP 500, not 400), the tray count and `agent answer` skip a damaged tray, and `agent todo` marks the read only for `--state pending` with `--by` (no default) and skips a damaged tray of one project instead of aborting.
+
 ## [0.11.0] - 2026-12-13
 
 ### Added

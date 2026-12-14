@@ -71,7 +71,9 @@ _SERVER_FAULTS = ("compose.svg_too_big", "engine.unknown", "engine.bad_delay", "
                   "compose.bad_fit", "compose.bad_size", "project.config_invalid",
                   # CLI only (`brand md --check`): no endpoint checks hoja.md (`markdown_markers` is a 409: the sheet
                   # edit and undo endpoints raise it)
-                  "brandsheet.markdown_stale")
+                  "brandsheet.markdown_stale",
+                  # a hand-damaged tray.json is the file's fault, not the request's (`.bad_` would make it a 400)
+                  "tray.bad_file")
 _PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400),
            # any other brandsheet.* code is about the sheet's content: 422 (retro 2026-11-18, P1)
            ("brandsheet.", 422))

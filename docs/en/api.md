@@ -897,8 +897,8 @@ the schema rejects too.
 
 The project's tray tasks by id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`, `answered`,
 `applied`, `expired`) filters; `lastRead` is who read the tray with `gimg agent todo`, and when. Errors: `project.unknown`
-(404), `api.bad_param` (400). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]` prints as JSON
-the tasks (`pending` by default) of one or all projects, with `project` on each, and records the read.
+(404), `api.bad_param` (400), `tray.bad_file` (500: the project's `tray.json` is damaged; this route, `count`, `ask`, `answer`, `reject`, `apply` and `expire` give it with that status, except that `count` skips the damaged project). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]` prints as JSON
+the tasks (`pending` by default) of one or all projects, with `project` on each. It records the read (`lastRead`) only with `--state pending` **and** `--by`: `--by` has no default, so a person's manual read is not logged as anybody's. Without `--project`, a damaged tray of one project is reported on stderr and the others are still read; with `--project` the error stands (`tray.bad_file`).
 
 ```sh
 curl -s "$B/api/projects/my-project/tray?state=pending"
@@ -920,14 +920,14 @@ sentence of the type (in the request's language). `subject`, `judgment`, `redesi
 exists; the server fills `context` with what the order and the sheet hold, inventing nothing: `subject`, the order's
 `brief`/`subject`/`prompt`/`cleanZone` and `sheet` (piece and vetoed groups); `judgment`, the attempts with `unmeasured`
 traits and their note; `redesign`, `failures` (count, limit and reasons); `choice`, the attempts graded 7 or more and their
-note. `sheet` takes no order. Every `context` carries `stamp` (`{attempts, failures, troubleshooting}`: the order's state
-when asked). If a `pending` task of the same type and order exists, it is returned. Response 201: the task. Errors:
-`tray.order_required`, `tray.bad_type` and `api.bad_param` (400), `order.unknown` and `project.unknown` (404).
+note. `sheet` takes no order. Every `context` carries `stamp` (`{attempts, failures, troubleshooting, ids, chosen, subject, prompt}` and, only in `judgment` and `choice`, `notes`, the attempts' notes: the order's state
+when asked; a task whose `stamp` lacks a key ignores it, so a changed note does not expire a `subject` or `redesign` task). If a `pending` task of the same type and order exists, it is returned. Response 201: the task. Errors:
+`tray.order_required`, `tray.bad_type` and `api.bad_param` (400), `tray.bad_file` (500), `order.unknown` and `project.unknown` (404).
 
-**Expiry.** A `pending` or `answered` task with a `stamp` expires (`expired`) when its order's `stamp` changes or the order
+**Expiry.** A `pending` task with a `stamp` expires (`expired`) when its order's `stamp` changes or the order
 is gone, and a `sheet` one when the sheet exists; `GET …/tray`, `GET /api/tray/count`, `gimg agent todo` and `answer` check
 it, so nobody sees an expired task as valid. Answering a task whose order changed gives `tray.expired` (409). A task
-without `stamp` (made with the Python API) does not expire by its order.
+without `stamp` (made with the Python API) does not expire by its order. An `answered` task **does not expire** when its order changes: `GET …/tray` and `gimg agent todo` add `changed: true` (computed, not stored) and the person decides; `apply` still works.
 CLI: `gimg agent ask --project P --type T [--order PROFILE/KEY] [--question TEXT]` prints the task as JSON.
 
 ```sh
@@ -940,7 +940,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/t
 Answers a `pending` task. Body: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (the person uses `person`); `answer`
 is checked against the definition of its `type` (table above). Response: the task, now `answered`. Errors:
 `tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` and `tray.bad_answerer` (400), `api.bad_param`
-(400). CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; without
+(400), `tray.bad_file` (500). CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; without
 `--project` it looks for the id in every project and, if several have it, gives `tray.ambiguous_task` (409).
 
 ```sh
@@ -951,7 +951,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/t
 ### POST /api/projects/{p}/tray/{id}/reject
 
 The person refuses an `answered` task: it goes back to `pending` with `rejection` and the answer is dropped. Body:
-`{"reason": "text"}` (1 to 500 characters). Errors: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400).
+`{"reason": "text"}` (1 to 500 characters). Errors: `tray.unknown_task` (404), `tray.not_answered` (409), `api.bad_param` (400), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/reject \
@@ -961,7 +961,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/t
 ### POST /api/projects/{p}/tray/{id}/apply
 
 **Only marks** an `answered` task as `applied`; it applies nothing: the person applies the answer with the usual forms and
-routes. Body: `{}`. Errors: `tray.unknown_task` (404), `tray.not_answered` (409).
+routes. Body: `{}`. Errors: `tray.unknown_task` (404), `tray.not_answered` (409), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/apply -d '{}'
@@ -970,7 +970,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/t
 ### POST /api/projects/{p}/tray/{id}/expire
 
 Ends a `pending` or `answered` task as `expired` because its order changed. Body: `{}`. Errors: `tray.unknown_task` (404),
-`tray.closed` (409).
+`tray.closed` (409), `tray.bad_file` (500).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/my-project/tray/1/expire -d '{}'

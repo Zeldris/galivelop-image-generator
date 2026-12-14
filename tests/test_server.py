@@ -26,7 +26,7 @@ INTENDED_500 = {
     "compose.tool_failed", "compose.write_failed", "compose.pending", "compose.unexpected",
     "queue.bad_progress", "engine.unknown", "engine.bad_delay", "machine.invalid", "machine.bad_path",
     "machine.bad_name", "model.catalog_invalid", "png.invalid", "png.bad_key", "order.spec_invalid",
-    "compose.bad_fit", "compose.bad_size", "project.config_invalid",
+    "compose.bad_fit", "compose.bad_size", "project.config_invalid", "tray.bad_file",
     "worker.already_running", "worker.reference_missing", "worker.init_image_missing", "worker.image_move",
     "worker.unexpected", "delivery.reserved", "delivery.manifest_corrupt", "delivery.source_missing",
     "delivery.write_failed", "cli.order_unreadable", "cli.measure_zone_text", "cli.grade_no_input",
