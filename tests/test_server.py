@@ -89,7 +89,9 @@ class StatusTableTests(unittest.TestCase):
                              ("limit.steps", 400), ("api.content_type", 415), ("api.length_required", 411),
                              ("api.body_too_large", 413), ("api.method_not_allowed", 405),
                              ("compose.busy", 409), ("measure.busy", 409), ("order.invalid", 400),
-                             ("queue.bad_state", 400), ("brand.exists", 409), ("brand.no_matte", 400), ("brand.nothing", 500)]:
+                             ("queue.bad_state", 400), ("brand.exists", 409), ("brand.no_matte", 400), ("brand.nothing", 500),
+                             ("app.sha_mismatch", 502), ("app.no_network", 502), ("app.purge_unconfirmed", 400),
+                             ("app.bad_version", 400)]:
             self.assertEqual(server.status_for(code), status, code)
 
 

@@ -54,6 +54,9 @@ _EXACT = {
           "brandsheet.markdown_marker_in_data"),
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
+    # appinstall: the release (GitHub, the network, the archive) is the upstream that failed, not the request
+    502: ("app.no_network", "app.bad_release", "app.asset_missing", "app.sha_missing", "app.sha_mismatch",
+          "app.unsafe_archive", "app.bad_archive"),
     409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.sheet_exists", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
           # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
@@ -74,7 +77,7 @@ _SERVER_FAULTS = ("compose.svg_too_big", "engine.unknown", "engine.bad_delay", "
                   "brandsheet.markdown_stale",
                   # a hand-damaged tray.json is the file's fault, not the request's (`.bad_` would make it a 400)
                   "tray.bad_file")
-_PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400),
+_PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400), ("app.", 400),
            # any other brandsheet.* code is about the sheet's content: 422 (retro 2026-11-18, P1)
            ("brandsheet.", 422))
 _SUFFIX = ((".invalid", 400), ("_invalid", 400), (".unknown", 400))
