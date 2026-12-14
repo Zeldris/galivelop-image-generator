@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Núcleo de instalación de la app (`gimg/appinstall.py`, paso 1 de 0.12.0): versiones en `<datos>/app/<versión>/` con enlace `current` atómico, lanzador, `.desktop`, icono e `install.json`; descarga de la release comprobada con `SHA256SUMS` antes de extraer, extracción segura, `install`, `update`, `uninstall` (conserva datos y modelos salvo purga confirmada) y `status`. Aún sin comando ni pantalla.
+
 ## [0.11.1] - 2026-12-14
 
 ### Corregido
