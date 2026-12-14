@@ -3,11 +3,17 @@
 Layout: ``<data>/app/<version>/`` (the release tar.gz without its top folder), ``<data>/app/current`` (a link to the
 active version, switched atomically), ``<data>/install.json`` (the manifest), plus the launcher ``~/.local/bin/gimg``,
 a ``.desktop`` entry and an icon in the user folders. The user folders do not come from ``gimg.paths``: every
-function takes ``home`` so tests never touch the real one. The network is injectable (``fetch(url) -> bytes``)."""
+function takes ``home`` so tests never touch the real one. The network is injectable: ``fetch(url)`` returns the bytes,
+``fetch(url, out)`` writes them into the binary file `out` (the release archive goes to a temporary file, not memory).
+
+A reinstall of the active version never moves the live folder: it goes to ``<version>~<n>`` and ``current`` switches to
+it; old folders are pruned only after the switch, and never one a running service may use."""
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -15,7 +21,10 @@ import posixpath
 import re
 import shutil
 import tarfile
+import tempfile
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -28,24 +37,91 @@ API_TAG = "https://api.github.com/repos/%s/releases/tags/v%%s" % REPO_SLUG
 PREFIX = "galivelop-image-generator"
 SUMS_NAME = "SHA256SUMS"
 APP_ID = "galivelop-image-generator"
-TIMEOUT = 30
-MAX_DOWNLOAD = 1 << 30
+TIMEOUT = 30  # seconds per network operation
+DEADLINE = 900  # seconds for a whole download
+MAX_SMALL = 4 << 20  # the API answer and SHA256SUMS, read into memory
+MAX_DOWNLOAD = 512 << 20  # the release archive, written to a temporary file
+MAX_EXTRACTED = 512 << 20  # sum of the archive members' sizes
+MAX_MEMBERS = 20000
+_HOSTS = ("github.com", "api.github.com")
+_HOST_SUFFIX = ".githubusercontent.com"
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$")
 LAUNCHER_MARK = "# gimg-app-install"
 DESKTOP_MARK = "X-Gimg-App-Install=true"
+# `python3 -c BOOT gimg ARGS` runs `python3 -m gimg ARGS` without the current folder in sys.path (`-m` puts it first,
+# so a `gimg/` or `json.py` there would run). No quotes, `$`, `\\` or `%`: the same text is safe in sh and in Exec=.
+BOOT = ("import sys,os;sys.path[:]=[p for p in sys.path if p and p!=os.curdir];import runpy;"
+        "runpy.run_module(sys.argv.pop(1),run_name=__name__,alter_sys=True)")
+CONFIG_MARKS = ("config.json", "projects.json")
 
 
-def fetch_url(url: str) -> bytes:
-    """Default network: urllib with a timeout and a generic User-Agent. Raises GimgError app.no_network."""
-    request = urllib.request.Request(url, headers={"User-Agent": "gimg"})
+def check_url(url) -> str:
+    """`url` if it is https on GitHub (the API, github.com or *.githubusercontent.com); else ``app.bad_url``."""
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            data = response.read(MAX_DOWNLOAD + 1)
-    except (urllib.error.URLError, OSError, ValueError) as exc:
+        parts = urllib.parse.urlsplit(url) if isinstance(url, str) else None
+        host = (parts.hostname or "").lower() if parts else ""
+        port = parts.port if parts else None
+    except ValueError:
+        parts, host, port = None, "", None
+    if (parts is None or parts.scheme != "https" or port not in (None, 443) or parts.username or parts.password
+            or not (host in _HOSTS or host.endswith(_HOST_SUFFIX))):
+        raise GimgError("app.bad_url", url=str(url)[:200])
+    return url
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to another allowed URL (`check_url`)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(request):
+    return urllib.request.build_opener(_CheckedRedirect).open(request, timeout=TIMEOUT)
+
+
+def fetch_url(url: str, out=None):
+    """Default network: urllib with a timeout per operation, a deadline for the whole download, a size cap and a
+    generic User-Agent; only `check_url` URLs, redirects included. Returns the bytes, or with `out` writes them there
+    and returns how many. Raises GimgError app.bad_url, app.too_large or app.no_network."""
+    check_url(url)
+    limit = MAX_SMALL if out is None else MAX_DOWNLOAD
+    deadline = time.monotonic() + DEADLINE
+    request = urllib.request.Request(url, headers={"User-Agent": "gimg"})
+    chunks, total = [], 0
+    try:
+        with _open(request) as response:
+            read = getattr(response, "read1", response.read)
+            while True:
+                if time.monotonic() > deadline:
+                    raise GimgError("app.no_network", url=url, reason="took longer than %d s" % DEADLINE)
+                chunk = read(1 << 16)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > limit:
+                    raise GimgError("app.too_large", url=url, limit=limit >> 20)
+                if out is None:
+                    chunks.append(chunk)
+                else:
+                    out.write(chunk)
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
         raise GimgError("app.no_network", url=url, reason=str(exc))
-    if len(data) > MAX_DOWNLOAD:
-        raise GimgError("app.no_network", url=url, reason="too large")
-    return data
+    return b"".join(chunks) if out is None else total
+
+
+class _CappedWriter:
+    """Writes into `out` and raises ``app.too_large`` past `limit` bytes, whatever `fetch` does."""
+
+    def __init__(self, out, limit: int, url: str):
+        self.out, self.limit, self.url, self.size = out, limit, url, 0
+
+    def write(self, data) -> int:
+        self.size += len(data)
+        if self.size > self.limit:
+            raise GimgError("app.too_large", url=self.url, limit=self.limit >> 20)
+        return self.out.write(data)
 
 
 # ---- folders ---------------------------------------------------------------------------------------------------
@@ -93,7 +169,7 @@ def _check_version(version) -> str:
 def launcher_text(current: Path) -> str:
     quoted = str(current).replace("'", "'\\''")
     return ("#!/bin/sh\n%s: escrito por `gimg app install`. Written by `gimg app install`.\n"
-            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -m gimg \"$@\"\n") % (LAUNCHER_MARK, quoted)
+            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -c '%s' gimg \"$@\"\n") % (LAUNCHER_MARK, quoted, BOOT)
 
 
 def _exec_quote(path: str) -> str:
@@ -102,9 +178,16 @@ def _exec_quote(path: str) -> str:
     return path
 
 
-def desktop_text(launcher: Path, with_icon: bool) -> str:
+def desktop_exec(launcher: Path, current=None) -> str:
+    """The Exec= value: the launcher, or (`current` given: the launcher is not ours) Python on `current` directly."""
+    if current is None:
+        return "%s ui" % _exec_quote(str(launcher))
+    return "env %s python3 -c %s gimg ui" % (_exec_quote("PYTHONPATH=" + str(current)), _exec_quote(BOOT))
+
+
+def desktop_text(launcher: Path, with_icon: bool, current=None) -> str:
     lines = ["[Desktop Entry]", "Type=Application", "Name=Galivelop Image Generator",
-             "Comment=Local image generator", "Exec=%s ui" % _exec_quote(str(launcher))]
+             "Comment=Local image generator", "Exec=" + desktop_exec(launcher, current)]
     if with_icon:
         lines.append("Icon=" + APP_ID)
     lines += ["Terminal=false", "Categories=Graphics;", DESKTOP_MARK]
@@ -143,6 +226,8 @@ def release_info(version=None, fetch=None) -> dict:
             raise TypeError(tag)
     except (ValueError, KeyError, TypeError, AttributeError):
         raise GimgError("app.bad_release", url=url)
+    for asset_url in assets.values():
+        check_url(asset_url)
     ver = tag[1:] if tag.startswith("v") else tag
     if not _VERSION.match(ver):
         raise GimgError("app.bad_release", url=url)
@@ -158,33 +243,49 @@ def parse_sums(text: str) -> dict:
     return sums
 
 
-def download_release(info: dict, fetch=None) -> bytes:
-    """The tar.gz of `info`, checked against SHA256SUMS before anyone opens it."""
+def download_release(info: dict, out, fetch=None) -> None:
+    """Write the tar.gz of `info` into the binary file `out` (at most MAX_DOWNLOAD bytes), checked against SHA256SUMS
+    before anyone opens it; `out` is left at its start."""
     fetch = fetch or fetch_url
     name = "%s-%s.tar.gz" % (PREFIX, info["tag"])
     for needed in (name, SUMS_NAME):
         if needed not in info["assets"]:
             raise GimgError("app.asset_missing", name=needed, version=info["version"])
-    sums = parse_sums(fetch(info["assets"][SUMS_NAME]).decode("utf-8", "replace"))
+    sums = parse_sums(fetch(check_url(info["assets"][SUMS_NAME])).decode("utf-8", "replace"))
     if name not in sums:
         raise GimgError("app.sha_missing", name=name)
-    data = fetch(info["assets"][name])
-    if hashlib.sha256(data).hexdigest() != sums[name]:
+    url = check_url(info["assets"][name])
+    fetch(url, _CappedWriter(out, MAX_DOWNLOAD, url))
+    out.flush()
+    out.seek(0)
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: out.read(1 << 20), b""):
+        digest.update(chunk)
+    if digest.hexdigest() != sums[name]:
         raise GimgError("app.sha_mismatch", name=name)
-    return data
+    out.seek(0)
 
 
 # ---- safe extraction -------------------------------------------------------------------------------------------
 
-def extract(data: bytes, dest: Path) -> None:
-    """Extract the release tar.gz into `dest` without its top folder. Only files, folders and links that stay inside;
-    any other member (absolute path, ``..``, hard link, device...) rejects the whole archive."""
+def extract(source, dest: Path) -> None:
+    """Extract the release tar.gz (`source`: a binary file or bytes) into `dest` without its top folder. Only regular
+    files and folders: any other member (absolute path, ``..``, a link, a device...) rejects the whole archive, and so
+    do more than MAX_MEMBERS members or more than MAX_EXTRACTED bytes, checked before anything is written."""
+    if isinstance(source, (bytes, bytearray)):
+        source = io.BytesIO(source)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     root = dest.resolve()
     try:
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        with tarfile.open(fileobj=source, mode="r:gz") as tar:
+            members, total = [], 0
             for member in tar:
+                members.append(member)
+                total += max(member.size, 0)
+                if len(members) > MAX_MEMBERS or total > MAX_EXTRACTED:
+                    raise GimgError("app.archive_too_large", limit=MAX_EXTRACTED >> 20, members=MAX_MEMBERS)
+            for member in members:
                 _extract_member(tar, member, root)
     except (tarfile.TarError, EOFError, OSError) as exc:
         raise GimgError("app.bad_archive", reason=str(exc))
@@ -198,6 +299,8 @@ def _extract_member(tar, member, root: Path) -> None:
     name = member.name
     if "\x00" in name or "\\" in name or name.startswith("/") or ".." in name.split("/"):
         raise _unsafe(member)
+    if not (member.isdir() or member.isreg()):
+        raise _unsafe(member)  # links included: the app is pure Python and a chain of them can point anywhere
     parts = [p for p in name.split("/") if p not in ("", ".")]
     if not parts:
         return
@@ -221,21 +324,10 @@ def _extract_member(tar, member, root: Path) -> None:
     parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(target) and not target.is_dir():
         os.unlink(target)
-    if member.isreg():
-        src = tar.extractfile(member)
-        with open(target, "wb") as out:
-            shutil.copyfileobj(src, out)
-        os.chmod(target, 0o755 if member.mode & 0o111 else 0o644)
-    elif member.issym():
-        link = member.linkname
-        if not link or link.startswith("/") or "\x00" in link or "\\" in link:
-            raise _unsafe(member)
-        resolved = posixpath.normpath(posixpath.join(parent_rel, link))
-        if resolved == ".." or resolved.startswith("../") or resolved.startswith("/"):
-            raise _unsafe(member)
-        os.symlink(link, target)
-    else:
-        raise _unsafe(member)
+    src = tar.extractfile(member)
+    with open(target, "wb") as out:
+        shutil.copyfileobj(src, out)
+    os.chmod(target, 0o755 if member.mode & 0o111 else 0o644)
 
 
 # ---- manifest and status ---------------------------------------------------------------------------------------
@@ -280,11 +372,44 @@ def _switch_current(app: Path, version: str) -> None:
         raise
 
 
-def _current_version(app: Path):
+def _current_folder(app: Path):
+    """The folder name ``current`` points to, or None."""
     try:
         return os.readlink(app / "current")
     except OSError:
         return None
+
+
+def _folder_version(name):
+    """The version of a version folder name (``<version>`` or ``<version>~<n>``), or None for any other name."""
+    if not isinstance(name, str):
+        return None
+    base, sep, n = name.partition("~")
+    if not _VERSION.match(base) or (sep and not n.isdigit()):
+        return None
+    return base
+
+
+def _free_folder(app: Path, ver: str) -> str:
+    """``<ver>``, or ``<ver>~<n>`` when that name is taken (the live folder of a reinstall is never moved)."""
+    name, n = ver, 0
+    while os.path.lexists(app / name):
+        n += 1
+        name = "%s~%d" % (ver, n)
+    return name
+
+
+def versions_in_use():
+    """Versions a running ``gimg serve`` may be using: a set (empty: nothing runs), or None when a worker is (or may
+    be) alive or the service does not say its version, so any version may be in use."""
+    from . import queue, service
+    if queue.worker_alive() is not False:
+        return None
+    state = service.status()
+    if state is None:
+        return set()
+    version = state.get("version")
+    return {version} if isinstance(version, str) else None
 
 
 def _write_executable(path: Path, text: str) -> None:
@@ -295,57 +420,66 @@ def _write_executable(path: Path, text: str) -> None:
 def install(version=None, fetch=None, home=None) -> dict:
     """Download, verify and extract a release (latest by default), then make it current and write the launcher,
     the ``.desktop`` entry, the icon and the manifest. Nothing changes if any step before the switch fails.
-    Returns the manifest (plus ``launcherSkipped`` when a launcher that is not ours was in the way)."""
+    Returns the manifest, plus ``launcherSkipped`` (a launcher that is not ours was in the way), ``desktopDirect``
+    (so the ``.desktop`` runs Python itself) and ``restartService`` (a service or worker runs older code)."""
     info = release_info(version, fetch)
-    data = download_release(info, fetch)
     ver = info["version"]
     app = app_dir()
     app.mkdir(parents=True, exist_ok=True)
-    with fsutil.lock(manifest_path()):
-        stage = app / (".stage.%s.%d" % (ver, os.getpid()))
-        shutil.rmtree(stage, ignore_errors=True)
-        try:
-            extract(data, stage)
-            if not (stage / "gimg" / "__main__.py").is_file():
-                raise GimgError("app.bad_archive", reason="gimg/__main__.py")
-            previous = _current_version(app)
-            final = app / ver
-            if final.exists() or final.is_symlink():
-                if previous == ver:
-                    # reinstalling the active version: keep the live folder until the new one is ready
-                    old = app / (".old.%s.%d" % (ver, os.getpid()))
-                    os.rename(final, old)
-                    os.rename(stage, final)
-                    shutil.rmtree(old, ignore_errors=True)
-                else:
-                    shutil.rmtree(final)
-                    os.rename(stage, final)
-            else:
-                os.rename(stage, final)
-        finally:
-            shutil.rmtree(stage, ignore_errors=True)
-        _switch_current(app, ver)
-        manifest = _write_user_files(app, ver, home)
-        _prune(app, keep={ver, previous})
+    with tempfile.TemporaryFile(dir=str(app), prefix=".download.") as archive:
+        download_release(info, archive, fetch)
+        with fsutil.lock(manifest_path()):
+            stage = Path(tempfile.mkdtemp(dir=str(app), prefix=".stage.%s." % ver))
+            try:
+                os.chmod(stage, 0o755)
+                extract(archive, stage)
+                if not (stage / "gimg" / "__main__.py").is_file():
+                    raise GimgError("app.bad_archive", reason="gimg/__main__.py")
+                previous = _current_folder(app)
+                folder = _free_folder(app, ver)
+                os.rename(stage, app / folder)
+            finally:
+                shutil.rmtree(stage, ignore_errors=True)
+            _switch_current(app, folder)
+            manifest = _write_user_files(app, folder, ver, home)
+            in_use = versions_in_use()
+            keep = {folder}
+            if previous and _folder_version(previous) != ver:
+                keep.add(previous)
+            _prune(app, keep, in_use)
+    if in_use is None or in_use:
+        manifest = dict(manifest, restartService=True)
     return manifest
 
 
-def _write_user_files(app: Path, ver: str, home) -> dict:
+def _icon_source(app: Path, folder: str):
+    """``docs/icono.svg`` of the version folder if it is a file that resolves inside that folder, else None."""
+    root = (app / folder).resolve()
+    try:
+        svg = (app / folder / "docs" / "icono.svg").resolve()
+    except (OSError, RuntimeError):
+        return None
+    return svg if svg.is_file() and root in svg.parents else None
+
+
+def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
     current = app / "current"
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
     skipped = False
-    if launcher.exists() and not _launcher_is_ours(launcher, current):
+    if (launcher.exists() or launcher.is_symlink()) and not _launcher_is_ours(launcher, current):
         skipped = True
     else:
         _write_executable(launcher, launcher_text(current))
-    svg = app / ver / "docs" / "icono.svg"
-    has_icon = svg.is_file()
+    svg = _icon_source(app, folder)
+    has_icon = svg is not None
     if has_icon:
         fsutil.write_bytes_atomic(icon, svg.read_bytes())
     if desktop.exists() and not _desktop_is_ours(desktop):
         desktop_written = False
     else:
-        fsutil.write_bytes_atomic(desktop, desktop_text(launcher, has_icon).encode("utf-8"))
+        # with a foreign launcher the entry must not run it: it runs Python on `current` itself
+        text = desktop_text(launcher, has_icon, current if skipped else None)
+        fsutil.write_bytes_atomic(desktop, text.encode("utf-8"))
         desktop_written = True
     manifest = {"version": ver, "installedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "app": str(app), "launcher": None if skipped else str(launcher),
@@ -353,11 +487,14 @@ def _write_user_files(app: Path, ver: str, home) -> dict:
     fsutil.write_json(manifest_path(), manifest)
     if skipped:
         manifest = dict(manifest, launcherSkipped=True)
+        if desktop_written:
+            manifest["desktopDirect"] = True
     return manifest
 
 
-def _prune(app: Path, keep: set) -> None:
-    """Keep the active version and the one before it; drop every other version folder and stale temp ones."""
+def _prune(app: Path, keep: set, in_use) -> None:
+    """Drop stale temporary folders and every version folder not in `keep`, except the versions in `in_use`
+    (None: any version may be in use, so no version folder is dropped)."""
     for entry in app.iterdir():
         if entry.name == "current" or entry.name in keep:
             continue
@@ -365,34 +502,116 @@ def _prune(app: Path, keep: set) -> None:
             if entry.is_dir() and not entry.is_symlink():
                 shutil.rmtree(entry, ignore_errors=True)
             continue
-        if entry.is_dir() and not entry.is_symlink() and _VERSION.match(entry.name):
-            shutil.rmtree(entry, ignore_errors=True)
+        ver = _folder_version(entry.name)
+        if ver is None or not entry.is_dir() or entry.is_symlink() or in_use is None or ver in in_use:
+            continue
+        shutil.rmtree(entry, ignore_errors=True)
+
+
+_FLAGS = ("launcherSkipped", "desktopDirect", "restartService")
 
 
 def update(fetch=None, home=None) -> dict:
     """Install the published release unless it is already the installed one.
-    Returns ``{"updated": bool, "version": ..., "previous": ...}``."""
+    Returns ``{"updated": bool, "version": ..., "previous": ...}`` plus the warnings of `install`."""
     manifest = read_manifest()
     info = release_info(None, fetch)
     if manifest and manifest["version"] == info["version"]:
         return {"updated": False, "version": info["version"], "previous": None}
     result = install(info["version"], fetch, home)
-    return {"updated": True, "version": result["version"], "previous": manifest["version"] if manifest else None}
+    out = {"updated": True, "version": result["version"], "previous": manifest["version"] if manifest else None}
+    out.update((k, result[k]) for k in _FLAGS if k in result)
+    return out
 
 
-def _safe_rmtree(path: Path, home) -> None:
-    resolved = path.resolve()
-    if resolved == Path(resolved.anchor) or resolved == _home(home).resolve():
-        raise GimgError("app.unsafe_purge", path=str(path))
-    shutil.rmtree(path, ignore_errors=False)
+# ---- purge ------------------------------------------------------------------------------------------------------
+
+def _holds(folder: Path, other: Path) -> bool:
+    """Is `other` the folder itself or inside it (both resolved)?"""
+    return other == folder or folder in other.parents
+
+
+def _user_bases(home) -> list:
+    """The user's own folders a purge must never take with it (resolved)."""
+    h = _home(home)
+    bases = [h / ".config", h / ".local", h / ".local" / "share", h / ".local" / "state", h / ".local" / "bin",
+             h / ".cache", launcher_path(home).parent, desktop_path(home).parent, icon_path(home).parent]
+    if home is None:
+        for var in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
+            value = os.environ.get(var)
+            if value and os.path.isabs(value):
+                bases.append(Path(value))
+    return [b.resolve() for b in bases]
+
+
+def _purge_plan(home) -> dict:
+    """What a purge deletes, checked before anything changes: ``{"trees": [(path, resolved)], "files": [...]}``.
+    The data and configuration folders go whole only if they are gimg's (named ``gimg``, or with its mark:
+    ``install.json``; ``config.json`` or ``projects.json``) and hold neither the home folder, the current folder, the
+    other gimg folders, the user's own folders nor a mount point. A models folder outside ``<data>/models`` (an SD
+    card...) is never deleted: only the catalog's files in it. Raises ``app.unsafe_purge``."""
+    from . import models as models_mod
+    h = _home(home).resolve()
+    try:
+        cwd = Path(os.getcwd()).resolve()
+    except OSError:
+        cwd = None
+    raw = {"data": paths.data_dir(), "config": paths.config_dir(), "models": paths.models_dir()}
+    real = {k: v.resolve() for k, v in raw.items()}
+    external = real["models"] != real["data"] / "models"
+    guarded = [h] + ([cwd] if cwd is not None else []) + _user_bases(home)
+    others = {"data": [real["config"]] + ([real["models"]] if external else []),
+              "config": [real["data"], real["models"]]}
+    marked = {"data": real["data"].name == "gimg" or (real["data"] / "install.json").is_file(),
+              "config": real["config"].name == "gimg" or any((real["config"] / m).is_file() for m in CONFIG_MARKS)}
+    plan = {"trees": [], "files": []}
+    for key in ("data", "config"):
+        folder = real[key]
+        if not folder.is_dir():
+            continue
+        if (not marked[key] or os.path.ismount(folder) or any(_holds(folder, o) for o in guarded + others[key])):
+            raise GimgError("app.unsafe_purge", path=str(raw[key]))
+        plan["trees"].append((raw[key], folder))
+    if external and real["models"].is_dir():
+        catalog = models_mod.load_catalog()
+        names = sorted({(kind, f["name"]) for m in catalog["models"].values() for kind, f in m["files"].items()})
+        plan["files"] = [raw["models"] / kind / name for kind, name in names]
+    return plan
+
+
+def _purge(plan: dict, removed: list) -> None:
+    for path in plan["files"]:
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+            removed.append(str(path))
+    for path, real in plan["trees"]:
+        if real.exists():
+            shutil.rmtree(real)
+        if path.is_symlink():
+            path.unlink()
+        removed.append(str(path))
 
 
 def uninstall(purge=False, confirm=False, home=None) -> dict:
-    """Remove the app, launcher, ``.desktop``, icon and manifest. Data, projects, configuration and models stay
-    unless ``purge=True`` and ``confirm=True``. A launcher or ``.desktop`` that gimg did not write is left alone.
-    Returns ``{"removed": [...], "kept": [...]}``."""
+    """Remove the app, launcher, ``.desktop``, icon and manifest under the install lock (its lock file stays). Data,
+    projects, configuration and models stay unless ``purge=True`` and ``confirm=True`` (see `_purge_plan`: an unsafe
+    folder refuses the whole uninstall before anything changes). A launcher or ``.desktop`` that gimg did not write
+    is left alone. Returns ``{"removed": [...], "kept": [...]}``. Raises ``app.remove_failed`` on a file error."""
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
+    plan = _purge_plan(home) if purge else None
+    held = fsutil.lock(manifest_path()) if paths.data_dir().is_dir() else contextlib.nullcontext()
+    try:
+        with held:
+            result = _remove_app(home)
+            if plan is not None:
+                _purge(plan, result["removed"])
+    except OSError as exc:
+        raise GimgError("app.remove_failed", path=str(exc.filename or "?"), reason=exc.strerror or str(exc))
+    return result
+
+
+def _remove_app(home) -> dict:
     removed, kept = [], []
     app = app_dir()
     manifest = read_manifest() or {}
@@ -418,12 +637,4 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     if manifest_path().exists():
         manifest_path().unlink()
         removed.append(str(manifest_path()))
-    lock_file = manifest_path().with_name("install.json.lock")
-    if lock_file.exists():
-        lock_file.unlink()
-    if purge:
-        for folder in (paths.models_dir(), paths.data_dir(), paths.config_dir()):
-            if folder.exists():
-                _safe_rmtree(folder, home)
-                removed.append(str(folder))
     return {"removed": removed, "kept": kept}

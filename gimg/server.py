@@ -56,12 +56,14 @@ _EXACT = {
     415: ("api.content_type",),
     # appinstall: the release (GitHub, the network, the archive) is the upstream that failed, not the request
     502: ("app.no_network", "app.bad_release", "app.asset_missing", "app.sha_missing", "app.sha_mismatch",
-          "app.unsafe_archive", "app.bad_archive"),
+          "app.unsafe_archive", "app.bad_archive", "app.bad_url", "app.too_large", "app.archive_too_large"),
     409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.sheet_exists", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
           # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
           "brandsheet.markdown_markers",
-          "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
+          "brand.not_calibrated", "grade.not_gradable", "grade.no_score",
+          # a file of the installed app could not be removed (permissions, busy): the disk state blocks it
+          "app.remove_failed"),
     400: ("tray.invalid_answer", "tray.order_required", "tray.bad_type", "tray.bad_task", "tray.bad_answerer", "measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",

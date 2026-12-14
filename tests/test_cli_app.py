@@ -100,6 +100,7 @@ class InstallUpdate(AppCli):
         self.net.add("0.12.0")
         _, out, _ = self.run_cli("app", "install")
         self.assertIn("was not written", out)
+        self.assertIn("runs the app directly, without that launcher", out)  # review M6
         self.assertEqual(launcher.read_text(), "#!/bin/sh\necho mine\n")
         self.net.add("0.12.0")
         self.assertTrue(json.loads(self.run_cli("app", "install", "--json")[1])["launcherSkipped"])
@@ -113,6 +114,19 @@ class InstallUpdate(AppCli):
         self.assertIn("already up to date (0.12.1)", out)
         self.assertEqual(json.loads(self.run_cli("app", "update", "--json")[1]),
                          {"updated": False, "version": "0.12.1", "previous": None})
+
+    def test_a_running_service_is_asked_to_restart(self):
+        # review M9
+        self.installed()
+        self.net.add("0.12.1")
+        with mock.patch("gimg.appinstall.versions_in_use", return_value={"0.12.0"}):
+            _, out, _ = self.run_cli("app", "update")
+            self.assertIn('stop it ("gimg serve --stop") when the queue is empty so it uses 0.12.1', out)
+            self.net.add("0.12.2")
+            self.assertTrue(json.loads(self.run_cli("app", "update", "--json")[1])["restartService"])
+        self.net.add("0.12.3")
+        _, out, _ = self.run_cli("app", "update")
+        self.assertNotIn("gimg serve --stop", out)
 
     def test_install_error_is_the_translated_message_and_exit_1(self):
         self.net.offline = True
@@ -160,12 +174,19 @@ class Uninstall(AppCli):
         self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
         self.assertTrue((self.data / "projects" / "p").is_dir())
 
-    def test_purge_with_yes_deletes_everything(self):
+    def test_purge_with_yes_deletes_the_data_and_only_catalog_files_of_outside_models(self):
         code, out, _ = self.run_cli("app", "uninstall", "--purge", "--yes")
         self.assertEqual(code, 0)
         self.assertIn("deleted", out)
         self.assertFalse(self.data.exists())
-        self.assertFalse((self.tmp / "models").exists())
+        self.assertTrue((self.tmp / "models" / "m.gguf").is_file())  # review G1: not a catalog file
+
+    def test_unsafe_purge_is_refused_with_its_message(self):
+        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(self.home / ".local" / "share")}):
+            code, out, err = self.run_cli("app", "uninstall", "--purge", "--yes")
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("is not deleted, and nothing was", err)
+        self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
 
     def test_purge_asks_in_a_terminal_and_the_word_confirms(self):
         with mock.patch("builtins.input", return_value="purge") as ask:

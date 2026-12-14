@@ -732,6 +732,7 @@ def _app(args, out: _Out) -> None:
         if out.as_json:
             out.data(res)
             return
+        flags = res
         if sub == "update":
             if not res["updated"]:
                 out.line("cli.out.app_current", version=res["version"])
@@ -744,10 +745,14 @@ def _app(args, out: _Out) -> None:
         else:
             out.line("cli.out.app_installed", version=res["version"], folder=res["app"])
         launcher = res.get("launcher")
-        if res.get("launcherSkipped"):
+        if flags.get("launcherSkipped"):
             out.line("cli.out.app_launcher_skipped", path=appinstall.launcher_path())
+            if flags.get("desktopDirect"):
+                out.line("cli.out.app_desktop_direct", path=appinstall.desktop_path())
         elif launcher:
             out.line("cli.out.app_launcher", path=launcher)
+        if flags.get("restartService"):
+            out.line("cli.out.app_restart_service", version=flags["version"])
     else:
         confirm = args.yes
         if args.purge and not confirm:
