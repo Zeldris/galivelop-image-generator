@@ -54,15 +54,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          # SHA256SUMS (the marketplace requires it): the source archive of the tag and the product manifest.
+          # SHA256SUMS (the marketplace requires it): the source archive of the tag, the product manifest and install.sh.
           archive="galivelop-image-generator-$TAG.tar.gz"
           git archive --format=tar.gz --prefix="galivelop-image-generator-$TAG/" -o "$RUNNER_TEMP/$archive" "$GITHUB_SHA"
           cp galivelop-product.json "$RUNNER_TEMP/galivelop-product.json"
-          (cd "$RUNNER_TEMP" && sha256sum "$archive" galivelop-product.json > SHA256SUMS)
+          cp install.sh "$RUNNER_TEMP/install.sh"
+          (cd "$RUNNER_TEMP" && sha256sum "$archive" galivelop-product.json install.sh > SHA256SUMS)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "galivelop-image-generator $TAG" --notes-file "$RUNNER_TEMP/notes.md"
           else
             gh release create "$TAG" --verify-tag --title "galivelop-image-generator $TAG" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
-          gh release upload "$TAG" --clobber "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/galivelop-product.json" "$RUNNER_TEMP/SHA256SUMS"
+          gh release upload "$TAG" --clobber "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/galivelop-product.json" "$RUNNER_TEMP/install.sh" "$RUNNER_TEMP/SHA256SUMS"

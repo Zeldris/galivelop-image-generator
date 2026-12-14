@@ -15,9 +15,9 @@
       {
         "type": "script",
         "instructions": {
-          "es": "Necesita Vulkan y Python 3.10 o posterior. Clona el repositorio con git y ejecuta ./instalar.sh.",
-          "gl": "Precisa Vulkan e Python 3.10 ou posterior. Clona o repositorio con git e executa ./instalar.sh.",
-          "en": "Needs Vulkan and Python 3.10 or later. Clone the repository with git and run ./instalar.sh."
+          "es": "Necesita Vulkan y Python 3.10 o posterior. Sin clonar el repositorio, ejecuta `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`.",
+          "gl": "Precisa Vulkan e Python 3.10 ou posterior. Sen clonar o repositorio, executa `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`.",
+          "en": "Needs Vulkan and Python 3.10 or later. Without cloning the repository, run `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`."
         }
       }
     ]
