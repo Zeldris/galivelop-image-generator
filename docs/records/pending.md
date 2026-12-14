@@ -59,7 +59,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   D25 ni comprueba el motivo; las docstrings de `failures.py` y la «Public API» de `orders.py` no cuentan `scoreFailed`
   ni `modify_moving`.
 - **Leves de la revisión de P2 de gw-opt-ai (2026-11-30, telemetría de GPU):** `find_gpu_hwmon` busca el hwmon en cada tick (se podría guardar en el `_Run`); con dos GPU AMD toma la primera por orden, no la de `vulkan0`.
-- **Cola del Portal del 2026-12-04 (sin generar):** `docs/records/cola-portal-2026-12-04.md`: 60, 38, 39, 57, 58 y 63 encoladas (#1987-1994, 2026-12-05); 61 es q1153 (copiar en el Portal); 59 aprobado; 62 es GVADE (62c, aprobado); GVA pasa a Artifacts; informar del `q…` de cada una.
 - **Retro del 2026-11-27 «docs-080», P3 (aplazada):** `releases.py check` falla si la versión actual sigue en «Próximos pasos» de los README.
   en un archivo ignorado volcado en el `pre-commit`; dos líneas en el encargo de `gw-orchestrate-dealer`. Detalle en
   `docs/records/retro-2026-11-16-barrido-b.md`, «For Galivelop-workflow».
