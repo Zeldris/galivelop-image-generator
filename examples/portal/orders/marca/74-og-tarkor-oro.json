@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/74-og-tarkor-oro",
+  "profile": "social",
+  "seed": 7401,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/74-og-tarkor-oro-desde-q1438.png",
+  "strength": 0.35,
+  "prompt": "Antique steel engraving of a calm sea, flat printed sheet seen straight on. Exactly the picture in the source image: same positions, same sizes, same curves, same colours, same empty areas. Two-ink print on off-white paper #fbfcfd: cerulean blue #0072a8 in tints and shades, plus fine ink-grey #13212b line art. The calm sea fills the whole image edge to edge, drawn with fine parallel engraved wave lines. The whole left half of the image is only quiet water: no object, no ripple, no foam, nothing else. In the right third, two matching ivory tusks float side by side on the water, the same size and the same gentle curve, drawn in off-white with a crisp engraved ink-grey outline and light hatching along the curve for roundness. Each tusk narrows evenly to a point; the ivory is plain and smooth, with no cracks and no carving. A thin ink-grey cord ties the two thick ends together, and where the cord crosses sits one single small round bead, filled flat matte old gold #b8862b, a dull ochre gold: not orange, not red, not yellow, not shiny. Around the pair, a few soft concentric ripples drawn as fine off-white lines, fading out well before the middle of the image. Open water surrounds the pair on every side; nothing touches the edges. Flat graphic print, crisp lines. Not a photograph, not a painting, no horizon, no sky, no cast shadows, no reflections, no glow, no gradient. No third tusk, no second bead, no horn, no skull, no animal, no person, no boats, no text, no letters, no numbers, no compass rose, no border, no frame. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, old gold #b8862b on the bead only."
+}

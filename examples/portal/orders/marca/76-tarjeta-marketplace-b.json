@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/76-tarjeta-marketplace-b",
+  "profile": "portada",
+  "seed": 7602,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/76-tarjeta-marketplace-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea, exactly where they are sketched in the source image, same place and size, drawn with the same burin: in the middle, a short wooden pier on thin posts, its deck one long plank. On the left of the pier stand three sealed wooden crates and only three, two side by side and one on top of them, plain off-white plank boxes with crisp ink grey outlines and fine wood hatching, each closed by one flat strap and one small round wax seal. Every face of every crate is blank wood: no label, no stencil, no stamp, no mark. On the right of the pier stands one old two-pan balance scale: a thin upright column, a level beam across its top and two shallow empty pans hanging from thin cords, in ink grey line work. Beside the pier, on the right, one harbour beacon rises straight out of the water: a plain tapered off-white tower with a crisp ink grey outline and a round ball on its top. One flat band of blue #1a85c8 crosses the tower, and from the ball rises a thin pole with one little triangular pennant, flat blue #1a85c8, the only bright blue in the picture. Flat inks with hard edges: no gradient, no blur. No light beam, no glow. The water under them stays light. The left third and the lower third are only calm engraved water. No boat, no person, no crane, no barrel, no sack, no coin, no weight, no paper, no fourth crate, no second beacon, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, blue #1a85c8 on the tower band and the pennant only."
+}
