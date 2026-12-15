@@ -347,3 +347,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-15 | og taller GV-15 (ronda 2) | q2078 | 6,5 | contornos que llenan toda la imagen, sin claro ni margen, y sin cuadrícula; peor que q2073; bocetos FLUX (taller-boceto) |
 | 2026-12-15 | og contacto GV-15 (ronda 2) | q2079 | 6 | círculo cerrado (sin hueco), resplandor y arcos a ambos lados; peor que q2074; bocetos FLUX (contacto-boceto) |
 | 2026-12-15 | og servicios GV-15 (boceto FLUX) | q2080 | boceto bueno | tres grupos bien colocados; red de 7 nodos y trazo grueso, disco más claro al centro; sirve de base de q2090+ (Z-Image 0,5) |
+| 2026-12-15 | og sobre GV-15 (boceto FLUX) | q2082 | boceto bueno | dos círculos iguales y cuadrícula; apenas se solapan y los puntos no están en los cruces; base de sobre-3 (Z-Image 0,6) |
