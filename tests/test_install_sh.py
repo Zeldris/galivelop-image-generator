@@ -450,3 +450,88 @@ class ReleaseAssetsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SITECUSTOMIZE = """import os
+api = os.environ.get("FAKE_API")
+if api:
+    from gimg import appinstall as A
+    A.check_url = lambda url: url
+    A.API_LATEST = api + "/latest"
+    A.API_TAG = api + "/tag/v%s"
+"""
+
+
+def real_tar():
+    """A release archive with the REAL `gimg` package of this checkout, plus a `sitecustomize.py` that only points the
+    GitHub URLs of `gimg.appinstall` at the local server (that module accepts https on GitHub and nothing else)."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        add(tar, TOP + "/", kind=tarfile.DIRTYPE, mode=0o755)
+        add(tar, TOP + "/sitecustomize.py", SITECUSTOMIZE.encode())
+        for path in sorted((ROOT / "gimg").rglob("*")):
+            name = TOP + "/" + path.relative_to(ROOT).as_posix()
+            if path.is_dir():
+                if path.name != "__pycache__":
+                    add(tar, name + "/", kind=tarfile.DIRTYPE, mode=0o755)
+            elif "__pycache__" not in path.parts:
+                add(tar, name, path.read_bytes())
+    return buf.getvalue()
+
+
+class RealAppInstallTests(InstallBase):
+    """`install.sh` -> the real `gimg app install` of the archive, against the local server."""
+
+    def publish_real(self, archive=None, sums=None):
+        archive = self.publish(real_tar() if archive is None else archive, sums)
+        dl = self.base + "/download/v%s/" % VERSION
+        doc = json.dumps({"tag_name": "v" + VERSION, "assets": [
+            {"name": NAME, "browser_download_url": dl + NAME},
+            {"name": "SHA256SUMS", "browser_download_url": dl + "SHA256SUMS"}]}).encode()
+        self.server.routes["/api/latest"] = self.server.routes["/api/tag/v" + VERSION] = doc
+        return archive
+
+    def run_real(self, *args, **extra):
+        return self.run_script("--no-engine", *args, FAKE_API=self.base.replace("/releases", "/api"), **extra)
+
+    def test_the_real_app_install_leaves_current_the_manifest_and_the_launcher(self):
+        self.publish_real()
+        done = self.run_real()
+        self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+        app = self.tmp / "data" / "app"
+        self.assertTrue((app / "current" / "gimg" / "__main__.py").is_file())
+        self.assertEqual(os.path.realpath(app / "current"), os.path.realpath(app / VERSION))
+        manifest = json.loads((self.tmp / "data" / "install.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["version"], VERSION)
+        launchers = [p for p in self.home.rglob("*") if p.is_file() and "gimg-app-install" in p.read_text(errors="ignore")]
+        self.assertTrue(launchers, "no launcher written under HOME")
+
+    def test_a_pinned_version_installs_too(self):
+        self.publish_real()
+        done = self.run_real("--version", VERSION)
+        self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+        self.assertTrue((self.tmp / "data" / "install.json").is_file())
+
+    def test_a_sha256_that_does_not_match_installs_nothing(self):
+        archive = self.publish_real()
+        self.publish(archive, sums_for(archive + b"x"))
+        done = self.run_real()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("does not match SHA256SUMS", done.stderr)
+        self.assertFalse((self.tmp / "data" / "app").exists())
+
+    def test_a_server_without_the_release_fails_saying_the_url(self):
+        done = self.run_real()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("could not download", done.stderr)
+        self.assertIn("/releases/latest/download/SHA256SUMS", done.stderr)
+        self.assertFalse((self.tmp / "data").exists())
+
+    def test_a_missing_api_release_makes_app_install_fail_and_install_sh_says_so(self):
+        self.publish()  # files exist, but the API answers 404
+        archive = real_tar()
+        self.publish(archive)
+        done = self.run_real()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("`gimg app install` failed", done.stderr)
+        self.assertFalse((self.tmp / "data" / "install.json").exists())
