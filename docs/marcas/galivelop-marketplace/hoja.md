@@ -16,9 +16,11 @@ en este repo, `7fc0357`; este repo `4a2f6335` (`claude/fm-i`).
 **Lo primero que hay que saber:** `docs/marca.md` del marketplace (37 líneas) solo remite a la del Portal y lista cuatro
 **copias byte a byte** (`base.css`, `tokens.json`, `gv-logo.svg`, `gv-logo-512.png`), con sello en
 `src/brand/portal-stamp.json` y un test que falla si cambian. **Acento propio: no hay** (`src/styles/marketplace.css`
-usa los tokens `--celeste-intenso` y `--celeste-hondo` del Portal). **Monograma propio: no hay** (el logo es el `gv-logo` del
-Portal). Imágenes de marca propias entregadas: ninguna que conste. La propia `marketplace.css` dice que lo nuevo se
-listaba en «Propio del marketplace» de `docs/marca.md`; **esa sección no existe** en `efa703d`.
+usa los tokens `--celeste-intenso` y `--celeste-hondo` del Portal; en claro los dos valen `#0072a8`, en oscuro `--celeste-intenso` es `#1aa6df`). **Monograma propio: no hay** (el logo es el `gv-logo` del
+Portal). Imágenes de marca propias entregadas: ninguna que conste. La propia `marketplace.css` remite a la sección «Propio del marketplace» de `docs/marca.md`, que **sí existe** en
+`efa703d` y trae solo dos añadidos de interfaz, sin color nuevo: el **distintivo «Beta»** en la cabecera (monoespaciada
+en mayúsculas, tinte celeste y borde de 1 px del celeste hondo) y la **ficha de cada descarga** (tamaño, SHA-256 e
+instrucciones, como lista de datos). Ninguno es una imagen.
 
 ---
 
@@ -177,5 +179,5 @@ listaba en «Propio del marketplace» de `docs/marca.md`; **esa sección no exis
 ## Dudas abiertas
 
 1. El marketplace no tiene acento ni monograma propios: ¿se queda así (heredado puro) o la persona quiere identidad propia?
-2. `marketplace.css` cita una sección «Propio del marketplace» de `docs/marca.md` que no existe en `efa703d`.
+2. (Resuelta al revisar: la sección «Propio del marketplace» existe en `docs/marca.md` de `efa703d`.)
 3. Mayúsculas del nombre en público («Galivelop Marketplace» o `galivelop-marketplace`): no hay norma.

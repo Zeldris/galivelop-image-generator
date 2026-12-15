@@ -21,8 +21,8 @@ como en [`../README.md`](../README.md): sin marca sale del repo `galivelop` (`do
 
 | Rol | Hex | Uso |
 |---|---|---|
-| Fondo oscuro (por defecto) | `#0d171e` | Fondo de la web y de las OG; heredado del Portal («versión oscura») |
-| Fondo de imagen, variante | `#03090f` | **Discrepancia abierta:** usado en las OG de GV-9/GV-15; no está en la hoja de la web ni (hasta ahora) en el `brand.palette` de `portal`. **[P]** |
+| Fondo oscuro (por defecto) | `#0d171e` | Fondo de la **página** web (no de la imagen); heredado del Portal («versión oscura») |
+| Fondo de imagen | `#03090f` | `--noche` del Portal, «fondo de los escenarios de imagen»; el de las OG de GV-9/GV-15. Aún no está en el `brand.palette` de `portal`. Heredado |
 | Celeste | `#1aa6df` | El único color propio: botón principal, filetes, bandas, la tinta dominante de la OG |
 | Celeste hondo | `#0072a8` | Líneas y masas; heredado |
 | Enlace sobre oscuro | `#5cc8f2` | Solo texto de enlace; heredado |
@@ -48,8 +48,7 @@ El monograma GV con filete de 1-2 px, del Portal. No hay logo propio de la líne
 
 ## 6. Estilo de imagen (gimg, OG 1200×630)
 
-- **Fondo oscuro permitido**, con su hex exacto y repetido en el prompt: `#0d171e` (el de la web) o, por la discrepancia
-  de arriba, `#03090f`; «el mismo tono de borde a borde y en las cuatro esquinas».
+- **Fondo oscuro:** `#03090f` (`--noche`, el del Portal para imágenes), con su hex repetido en el prompt: «el mismo tono de borde a borde y en las cuatro esquinas». La página usa `#0d171e`.
 - **Motivo:** una composición simétrica de líneas finas, nodos redondos, círculos y cubos en contorno, con un
   **centro vacío** (círculo de ~½ del alto) y el cuarto exterior de cada lado liso. Una pieza por sección.
 - **Tintas:** solo fondo oscuro, celeste `#1aa6df` y hondo `#0072a8`; el celeste domina, el hondo da las masas.

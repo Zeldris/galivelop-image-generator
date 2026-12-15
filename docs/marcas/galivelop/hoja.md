@@ -19,6 +19,12 @@ mano (final de la hoja).
 Commits de referencia: `galivelop` rama de trabajo (sin commit citado: la fuente se leyó en el árbol de trabajo del
 2026-12-15); Portal por su hoja de este repo (`7fc0357` según ella); este repo `4a2f6335` (`claude/fm-i`).
 
+**Para las imágenes OG de galivelop.com (resumen):** fondo `#03090f` (`--noche`, el del Portal para escenarios de
+imagen), tintas celeste `#1aa6df` (domina) y hondo `#0072a8`, nada más; motivo: líneas finas, nodos, círculos y cubos en
+contorno, simétrico, con centro limpio; sin texto, retícula, carta náutica, degradados, resplandor, personas, pantallas ni
+redes neuronales. **No es la línea de taller del Portal** (papel claro `#fbfcfd`, tinta `#13212b`, grabado náutico a dos
+tintas, retícula, isobatas): no se mezclan en una misma pieza; la única banda de taller de la web es la última de Inicio.
+
 **Lo primero que hay que saber:** la web corporativa no tiene acento propio. **El celeste `#1aa6df` es el único color
 propio** y es del núcleo común. Lo que distingue la línea de empresa del Portal es el **tema oscuro por defecto**, el
 texto corrido en IBM Plex Sans, las **barras planas de celeste** y la **fotografía real**; no una paleta nueva.
@@ -30,7 +36,7 @@ texto corrido en IBM Plex Sans, las **barras planas de celeste** y la **fotograf
 | Campo | Valor | Estado |
 |---|---|---|
 | Paleta (núcleo) | Celeste `#1aa6df`, celeste hondo `#0072a8`, tinta `#13212b`; sin degradados, resplandores ni desenfoques. Oscuro: fondo `#0d171e`, línea y texto `#e6eef3`; enlace sobre oscuro `#5cc8f2` (Portal 9,49:1). Claro disponible (papel `#fbfcfd`) pero **no es el tema por defecto** | heredado: Portal, filas «Paleta» y «Enlace en oscuro»; `marca.md` «Núcleo común» |
-| Fondo en imagen (oscuro) | **`#0d171e`**, el de la fuente. **Discrepancia abierta:** las piezas GV-9/GV-15 se pidieron con `#03090f` («blue-black sheet … almost black») y `gimg` avisó de que `#03090f` no estaba en la paleta (`docs/records/bocetos-parametricos-gv15.py`, `bases-cola-gv15-2026-12-15.py`). Se prefería `#03090f` porque con `#0d171e` el modelo derivó a gris carbón *(suposición: la nota de autoaprobación lo cuenta de q2065 con `#03090f`, no de `#0d171e`)*. Resolución propuesta: hex de la hoja y de la web = `#0d171e`; `#03090f` se admite **solo en el prompt de imagen** como fondo de pieza y va también en `brand.palette` para que `gimg measure` lo cuente; la persona decide si la web adopta `#03090f` en imágenes a sangre | **[P]**; la web dice `#0d171e` (`marca.md`); lo de `#03090f` sale de este repo |
+| Fondo en imagen (oscuro) | **`#03090f`** (`--noche` del Portal: «fondo de los escenarios de imagen; no es el fondo de la página oscura»). La **página** web sigue en `#0d171e`. Las OG de GV-9/GV-15 ya se pidieron con `#03090f`, y con `#0d171e` el modelo derivó a gris carbón *(suposición: la nota de autoaprobación lo cuenta de q2065 con `#03090f`, no de `#0d171e`)*. Antes figuraba como discrepancia: no lo es, el Portal ya define los dos. Queda solo decidir si una imagen a sangre que se funde con la página debe usar `#0d171e` | heredado: Portal, fila `--noche` y «Tokens»; `#0d171e` de la página, `marca.md` |
 | Tipografía | Titulares Big Shoulders Display y datos JetBrains Mono (comunes); **texto corrido IBM Plex Sans** (OFL, autoalojada), propio. Titulares más grandes (h1 hasta ~120 px). **Ninguna imagen lleva texto**: lo pone la web | titulares y datos heredados; Plex, propio (`contenido.md` §11.2) |
 | Motivo gráfico | **Barras planas de celeste** que cortan el borde de las secciones y bandas a todo el ancho; **sin retícula**. En imagen generada: líneas finas, nodos redondos y círculos sobre el oscuro, con **un centro limpio vacío** (así salieron las OG de GV-15); nada de carta náutica en la línea de empresa | propio (`marca.md`); lo de la imagen, lo que enseñó GV-9/GV-15 (**[P]**) |
 | Forma | Chaflán (10/14/28 px) en botones, tarjetas y la foto; bandas rectas a todo el ancho; **nunca esquinas redondeadas**; líneas antes que sombras | heredado (núcleo) y propio (dónde) |
@@ -38,14 +44,14 @@ texto corrido en IBM Plex Sans, las **barras planas de celeste** y la **fotograf
 | Densidad y movimiento | Más aire: una idea por pantalla, 120-160 px entre secciones, ≤ 3 tarjetas por fila. Movimiento solo con CSS (`animation-timeline: view()`), quieto con `prefers-reduced-motion`; curva `cubic-bezier(0.2, 0.7, 0.3, 1)`, hover 200 ms y 2-3 px. No afecta a las imágenes | propio y heredado (`marca.md`) |
 | Modelo y parámetros | **Heredado:** `zimage-turbo-q6`, 8 pasos, cfg 1.0, euler, `draft {scale 0.5, steps 4}`; FLUX (`flux2-klein-4b-q8`) para bocetos y composición; con cfg 1.0 no hay prompt negativo. Las OG de GV-15 salieron de **bocetos paramétricos** (`docs/records/bocetos-parametricos-gv15.py`) y Z-Image en img2img sobre ellos | Portal, «Modelo y parámetros»; GV-15 |
 | Recuentos, encuadre, croma | **Heredado:** nunca «exactly N»; todo a sangre («full-bleed edge to edge, no border, no frame»); lo que se recorta, sobre croma `#00ff00` (`#ff00ff` si la pieza lleva verde) | Portal, filas «Recuentos», «Encuadre», «Fondo y recorte» |
-| `brand.palette` (para `gimg measure`) | `#0d171e`, `#03090f`, `#1aa6df`, `#0072a8`, `#5cc8f2`, `#e6eef3`, `#13212b`, `#fbfcfd` (8, ≤ 16). `#03090f` y `#5cc8f2` están solo para medir lo que el modelo tiende a dar; no todos se piden en un prompt | **[P]**; el «solo medir» sigue la pauta del Portal (`#1aa6df` en `measureOnly`) |
+| `brand.palette` (para `gimg measure`) | `#0d171e`, `#03090f`, `#1aa6df`, `#0072a8`, `#5cc8f2`, `#e6eef3`, `#13212b`, `#fbfcfd` (8, ≤ 16). `#03090f` es el fondo que se pide en la OG; `#5cc8f2` está solo para medir lo que el modelo tiende a dar; no todos se piden en un prompt. Ni `#03090f` ni `#5cc8f2` están hoy en el `brand.palette` de `portal` (7 hex) | **[P]** (la lista); `#03090f` heredado (`--noche`) |
 
 **Prohibido en imagen** (todo prompt lo respeta; los vetos van en positivo o en el cierre, nunca nombrados en el sujeto):
 
 - **Texto de cualquier clase** (letras, cifras, código, glifos, logo, símbolo, icono): lo pone la web.
 - **Degradados, resplandor, desenfoque, destellos de lente, sombras, 3D**: lo dice el núcleo.
 - **Esquinas redondeadas** en marcos o paneles (chaflán, nunca redondeo); sin bordes ni marcos añadidos.
-- **Color fuera de las tintas** de la pieza: en una OG oscura, solo fondo oscuro (`#0d171e`/`#03090f`), celeste `#1aa6df`
+- **Color fuera de las tintas** de la pieza: en una OG oscura, solo fondo oscuro (`#03090f`), celeste `#1aa6df`
   y hondo `#0072a8`. Sin blanco puro, gris, violeta, verde, naranja ni rojo, ni como adjetivo.
 - Personas, caras, manos, robots, cerebros, pantallas, fotos, redes neuronales genéricas, «magia» de IA.
 - Retícula y carta náutica en la línea de empresa (son de taller); la banda del taller de Inicio es la excepción.
@@ -92,7 +98,7 @@ conjunto `brand.palette`.
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Fondo | Rec. | **Oscuro por defecto `#0d171e`**; claro disponible `#fbfcfd`. En imagen oscura, ver la discrepancia con `#03090f` | `marca.md`; discrepancia, **[P]** |
+| Fondo | Rec. | **Oscuro por defecto `#0d171e`** (página); claro disponible `#fbfcfd`. En imagen oscura, `#03090f` (`--noche`) | `marca.md`; Portal (`--noche`) |
 | Texto | Rec. | `#e6eef3` sobre oscuro; tinta `#13212b` sobre claro | heredado (Portal, versión oscura) |
 | Acento | Obl. | Celeste `#1aa6df`: botón principal, filetes y bandas; celeste hondo `#0072a8`; `#5cc8f2` solo para enlaces sobre oscuro | `marca.md` («el celeste es el único color propio»); `#5cc8f2` heredado |
 | Acentos en imagen | Rec. | 1) celeste `#1aa6df` (dominante en la OG); 2) hondo `#0072a8` (líneas y masas). Sin tercer acento | **[P]** |
