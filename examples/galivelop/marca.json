@@ -1,5 +1,44 @@
 {
   "extends": "portal",
   "name": "galivelop",
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "palette": {
+    "paper": {
+      "$value": "#03090f",
+      "$type": "color",
+      "promptName": "blue-black"
+    },
+    "ink": {
+      "$value": "#e6eef3",
+      "$type": "color",
+      "promptName": "pale grey"
+    },
+    "halo": {
+      "$value": "#1aa6df",
+      "$type": "color",
+      "promptName": "bright cerulean blue"
+    },
+    "accent": {
+      "$value": "#0072a8",
+      "$type": "color",
+      "promptName": "deep cerulean blue"
+    },
+    "measureOnly": [
+      "#0d171e",
+      "#5cc8f2",
+      "#e6eef3",
+      "#13212b",
+      "#fbfcfd"
+    ]
+  },
+  "paletteSentence": "Palette strictly limited to {halo} and {accent} lines on a flat {paper} ground, nothing else",
+  "registers": {
+    "linework-night": {
+      "label": {
+        "es": "Dibujo de línea nocturno",
+        "en": "Night line drawing"
+      },
+      "block": "Fine technical line drawing in the style of an engraver's blueprint: hair-thin crisp strokes of one even weight, flat solid colour, no shading, no texture, calm, precise, premium print quality, elegant."
+    }
+  }
 }
