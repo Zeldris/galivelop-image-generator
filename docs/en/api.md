@@ -1003,9 +1003,9 @@ switches `current`); the request takes as long as the download. Body: `{}`. Answ
 `runningVersion`. When `updated` is `true` it always carries `restartService: true`: this server keeps the code it loaded, so
 it has to be stopped (`gimg serve --stop`, with the queue empty) and the interface opened again (`gimg ui`). Errors: 409
 `app.not_installed` (the server runs from a repository and does not update itself), 409 `app.busy` (an update is already
-running: it does not wait, it answers at once), 502 `app.no_network`, `app.bad_release`, `app.asset_missing`,
-`app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`, `app.bad_archive`, `app.bad_url`, `app.too_large`,
-`app.archive_too_large` (the release or the network failed; nothing was changed).
+running: it does not wait, it answers at once), 409 `app.bad_path` (a local path with a newline does not fit the `.desktop`), 409 `app.write_failed` (the disk could not be written: permissions or full disk; not a corrupt archive), 502 `app.no_network`, `app.release_not_found`, `app.rate_limited`, `app.bad_release`, `app.asset_missing`,
+`app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`, `app.bad_archive`, `app.bad_url`,
+`app.too_large`, `app.archive_too_large` (the release or the network failed; nothing was changed).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/app/update -d '{}'

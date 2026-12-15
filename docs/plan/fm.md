@@ -166,7 +166,7 @@ Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `gali
 Una tarea que despeja los leves 10-16 y 21-24 de `docs/records/pending.md` (filas 193, 194 y 196: `update` por orden de
 versión, `_exec_quote` según la especificación, `lexists`, `app.release_not_found`/`app.rate_limited`, prompt de purge y
 `--json`, `uninstall` y `install` a medias, `extract` y `OSError`, `_prune` y `.tmp`) más el 25 (test de humo de
-`install.sh` contra el `gimg app install` real). La persona elige cuáles entran al empezarla.
+`install.sh` contra el `gimg app install` real). La persona elige cuáles entran al empezarla. **Hecho (2026-12-15):** la persona eligió los cuatro bloques; quedan abiertos el 15 (sin caso reproducible) y la mitad del 23 (conservar dos versiones choca con un test), en `pending.md`. Falta fase 1, retro, `reviewed.sh`, PR a `v/0.12.1` y release.
 
 ### 0.11.0 en pasos (2026-12-13)
 
