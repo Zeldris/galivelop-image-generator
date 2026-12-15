@@ -279,7 +279,12 @@ class FullRunTests(FullRunBase):
         source.mkdir()
         for kind, entry in self.files_of("m-default").items():
             (source / entry["name"]).write_bytes(body(kind))
-        done = self.go("--models-from", str(source), "--skip-launcher")
+        stub = self.tmp / "stubbin"  # `gimg app install` provides the launcher in real life; doctor wants one in the PATH
+        stub.mkdir()
+        (stub / "gimg").write_text("#!/bin/sh\nexit 0\n")
+        (stub / "gimg").chmod(0o755)
+        done = self.go("--models-from", str(source), "--skip-launcher",
+                       PATH="%s:%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", stub, os.environ["PATH"]))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("[2/6] Launcher skipped (--skip-launcher)", done.stdout)
         self.assertFalse((self.home / ".local" / "bin" / "gimg").exists())
