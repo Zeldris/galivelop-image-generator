@@ -190,10 +190,19 @@ class Uninstall(AppCli):
 
     def test_purge_asks_in_a_terminal_and_the_word_confirms(self):
         with mock.patch("builtins.input", return_value="purge") as ask:
-            code, _, _ = self.run_cli("app", "uninstall", "--purge", tty=True)
+            code, out, err = self.run_cli("app", "uninstall", "--purge", tty=True)
         self.assertEqual(code, 0)
-        self.assertIn('Type "purge"', ask.call_args[0][0])
+        self.assertIn('Type "purge"', err)  # the prompt goes to stderr, stdout stays for the result
+        self.assertNotIn('Type "purge"', out)
+        self.assertEqual(ask.call_args[0], ())
         self.assertFalse(self.data.exists())
+
+    def test_json_purge_without_yes_never_asks(self):
+        with mock.patch("builtins.input", side_effect=AssertionError("asked")):
+            code, out, err = self.run_cli("app", "uninstall", "--purge", "--json", tty=True)
+        self.assertEqual(code, 1)
+        self.assertIn("needs explicit confirmation", err + out)
+        self.assertTrue(self.data.exists())
 
     def test_purge_in_a_terminal_with_another_answer_is_refused(self):
         with mock.patch("builtins.input", return_value="yes"):

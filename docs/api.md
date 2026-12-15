@@ -998,7 +998,7 @@ Instala la versión publicada si es más nueva que la instalada (descarga el `.t
 Si `updated` es `true`, lleva siempre `restartService: true`: este servidor sigue con el código que cargó, así que hay que
 pararlo (`gimg serve --stop`, con la cola vacía) y abrir la interfaz otra vez (`gimg ui`). Errores: 409 `app.not_installed`
 (el servidor corre desde un repositorio y no se actualiza a sí mismo), 409 `app.busy` (ya hay una actualización en curso: no espera, contesta al momento), 502
-`app.no_network`, `app.bad_release`, `app.asset_missing`, `app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`,
+`app.no_network`, `app.release_not_found`, `app.rate_limited`, `app.bad_release`, `app.asset_missing`, `app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`,
 `app.bad_archive`, `app.bad_url`, `app.too_large`, `app.archive_too_large` (la release o la red fallaron; no se ha cambiado nada).
 
 ```sh

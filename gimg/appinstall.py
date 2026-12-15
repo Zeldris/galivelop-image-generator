@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import gzip
 import hashlib
 import http.client
 import io
@@ -26,6 +27,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from pathlib import Path
 
 from . import fsutil, paths
@@ -113,6 +115,12 @@ def fetch_url(url: str, out=None):
                     chunks.append(chunk)
                 else:
                     out.write(chunk)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise GimgError("app.release_not_found", url=url)
+        if exc.code == 403:
+            raise GimgError("app.rate_limited", url=url)
+        raise GimgError("app.no_network", url=url, reason=str(exc))
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
         raise GimgError("app.no_network", url=url, reason=str(exc))
     return b"".join(chunks) if out is None else total
@@ -180,8 +188,13 @@ def launcher_text(current: Path) -> str:
 
 
 def _exec_quote(path: str) -> str:
-    if any(c in path for c in ' \t"\'\\$`'):
-        return '"%s"' % re.sub(r'(["`$\\])', r"\\\1", path)
+    """One Exec= argument as the Desktop Entry specification wants: ``%`` doubled, reserved characters inside double
+    quotes, ``"`` `` ` `` ``$`` and ``\\`` escaped, and every backslash doubled again by the string level."""
+    if "\n" in path:
+        raise GimgError("app.bad_path", path=path[:120])
+    path = path.replace("%", "%%")
+    if any(c in path for c in ' \t"\'\\$`;&|<>~*?#()'):
+        return '"%s"' % re.sub(r'(["`$\\])', r"\\\1", path).replace("\\", "\\\\")
     return path
 
 
@@ -242,6 +255,8 @@ def release_info(version=None, fetch=None) -> dict:
     ver = tag[1:] if tag.startswith("v") else tag
     if not _VERSION.match(ver):
         raise GimgError("app.bad_release", url=url)
+    if version is not None and ver != version:
+        raise GimgError("app.bad_release", url=url)
     return {"version": ver, "tag": tag, "assets": assets}
 
 
@@ -298,8 +313,10 @@ def extract(source, dest: Path) -> None:
                     raise GimgError("app.archive_too_large", limit=MAX_EXTRACTED >> 20, members=MAX_MEMBERS)
             for member in members:
                 _extract_member(tar, member, root)
-    except (tarfile.TarError, EOFError, OSError) as exc:
+    except (tarfile.TarError, EOFError, gzip.BadGzipFile, zlib.error) as exc:
         raise GimgError("app.bad_archive", reason=str(exc))
+    except OSError as exc:  # a full disk or a permission is not a corrupt archive
+        raise GimgError("app.write_failed", path=str(exc.filename or dest), reason=exc.strerror or str(exc))
 
 
 def _unsafe(member) -> GimgError:
@@ -360,7 +377,7 @@ def status(fetch=None) -> dict:
     try:
         published = release_info(None, fetch)["version"]
     except GimgError as exc:
-        if exc.code not in ("app.no_network", "app.bad_release"):
+        if exc.code not in ("app.no_network", "app.bad_release", "app.release_not_found", "app.rate_limited"):
             raise
     return {"installed": manifest is not None, "version": installed_version,
             "installedAt": manifest.get("installedAt") if manifest else None, "published": published,
@@ -454,7 +471,15 @@ def install(version=None, fetch=None, home=None, in_use=()) -> dict:
             finally:
                 shutil.rmtree(stage, ignore_errors=True)
             _switch_current(app, folder)
-            manifest = _write_user_files(app, folder, ver, home)
+            try:
+                manifest = _write_user_files(app, folder, ver, home)
+            except BaseException:  # the manifest still names the old version: `current` goes back to it
+                if previous:
+                    _switch_current(app, previous)
+                else:
+                    with contextlib.suppress(OSError):
+                        os.unlink(app / "current")
+                raise
             probed = versions_in_use()
             keep = {folder} | {name for name in in_use if isinstance(name, str)}
             if previous and _folder_version(previous) != ver:
@@ -479,7 +504,7 @@ def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
     current = app / "current"
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
     skipped = False
-    if (launcher.exists() or launcher.is_symlink()) and not _launcher_is_ours(launcher, current):
+    if os.path.lexists(launcher) and not _launcher_is_ours(launcher, current):
         skipped = True
     else:
         _write_executable(launcher, launcher_text(current))
@@ -487,7 +512,7 @@ def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
     has_icon = svg is not None
     if has_icon:
         fsutil.write_bytes_atomic(icon, svg.read_bytes())
-    if desktop.exists() and not _desktop_is_ours(desktop):
+    if os.path.lexists(desktop) and not _desktop_is_ours(desktop):
         desktop_written = False
     else:
         # with a foreign launcher the entry must not run it: it runs Python on `current` itself
@@ -511,6 +536,10 @@ def _prune(app: Path, keep: set, in_use) -> None:
     for entry in app.iterdir():
         if entry.name == "current" or entry.name in keep:
             continue
+        if entry.name.startswith(".current.") and entry.name.endswith(".tmp"):
+            with contextlib.suppress(OSError):
+                entry.unlink()
+            continue
         if entry.name.startswith("."):
             if entry.is_dir() and not entry.is_symlink():
                 shutil.rmtree(entry, ignore_errors=True)
@@ -524,12 +553,19 @@ def _prune(app: Path, keep: set, in_use) -> None:
 _FLAGS = ("launcherSkipped", "desktopDirect", "restartService")
 
 
+def _version_key(version: str):
+    """Order of versions: numbers first, a prerelease before its release."""
+    base, _, pre = version.partition("-")
+    nums = tuple(int(n) for n in base.split("."))
+    return nums, (0, pre) if pre else (1, "")
+
+
 def update(fetch=None, home=None, in_use=()) -> dict:
     """Install the published release unless it is already the installed one (`in_use`: as in `install`).
     Returns ``{"updated": bool, "version": ..., "previous": ...}`` plus the warnings of `install`."""
     manifest = read_manifest()
     info = release_info(None, fetch)
-    if manifest and manifest["version"] == info["version"]:
+    if manifest and _version_key(manifest["version"]) >= _version_key(info["version"]):
         return {"updated": False, "version": info["version"], "previous": None}
     result = install(info["version"], fetch, home, in_use)
     out = {"updated": True, "version": result["version"], "previous": manifest["version"] if manifest else None}
@@ -613,6 +649,7 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
     plan = _purge_plan(home) if purge else None
+    in_use = versions_in_use() if app_dir().is_dir() else set()
     held = fsutil.lock(manifest_path()) if paths.data_dir().is_dir() else contextlib.nullcontext()
     try:
         with held:
@@ -621,6 +658,8 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
                 _purge(plan, result["removed"])
     except OSError as exc:
         raise GimgError("app.remove_failed", path=str(exc.filename or "?"), reason=exc.strerror or str(exc))
+    if in_use is None or in_use:
+        result["serviceRunning"] = True
     return result
 
 
@@ -629,13 +668,13 @@ def _remove_app(home) -> dict:
     app = app_dir()
     manifest = read_manifest() or {}
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
-    if launcher.exists() or launcher.is_symlink():
+    if os.path.lexists(launcher):
         if _launcher_is_ours(launcher, app / "current"):
             launcher.unlink()
             removed.append(str(launcher))
         else:
             kept.append(str(launcher))
-    if desktop.exists() or desktop.is_symlink():
+    if os.path.lexists(desktop):
         if _desktop_is_ours(desktop):
             desktop.unlink()
             removed.append(str(desktop))
