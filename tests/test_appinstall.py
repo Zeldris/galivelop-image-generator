@@ -218,6 +218,15 @@ class InstallTests(Base):
         self.assertEqual(launcher.read_text(), "#!/bin/sh\necho mine\n")
         self.assertIsNone(json.loads((self.data / "install.json").read_text())["launcher"])
 
+    def test_launcher_written_by_instalar_sh_is_replaced(self):
+        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher.parent.mkdir(parents=True)
+        launcher.write_text("#!/bin/sh\n# Escrito por instalar.sh (gimg). Written by instalar.sh.\nexec python3 -m gimg \"$@\"\n")
+        self.net.add("0.12.0")
+        manifest = self.install()
+        self.assertFalse(manifest.get("launcherSkipped"))
+        self.assertIn("PYTHONPATH='%s'" % (self.data / "app" / "current"), launcher.read_text())
+
 
 class StatusUpdateTests(Base):
     def test_status_before_and_after_and_offline(self):

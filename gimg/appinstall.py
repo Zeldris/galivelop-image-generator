@@ -47,6 +47,7 @@ _HOSTS = ("github.com", "api.github.com")
 _HOST_SUFFIX = ".githubusercontent.com"
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$")
 LAUNCHER_MARK = "# gimg-app-install"
+INSTALAR_MARK = "Escrito por instalar.sh (gimg)"
 DESKTOP_MARK = "X-Gimg-App-Install=true"
 # `python3 -c BOOT gimg ARGS` runs `python3 -m gimg ARGS` without the current folder in sys.path (`-m` puts it first,
 # so a `gimg/` or `json.py` there would run). It also resolves the links in sys.path and in PYTHONPATH (inherited by
@@ -209,7 +210,11 @@ def _read_text(path: Path):
 
 def _launcher_is_ours(path: Path, current: Path) -> bool:
     text = _read_text(path)
-    return text is not None and LAUNCHER_MARK in text and str(current).replace("'", "'\\''") in text
+    if text is None:
+        return False
+    if INSTALAR_MARK in text:  # the clone's launcher: an install from a release replaces it, so `gimg` runs the app
+        return True
+    return LAUNCHER_MARK in text and str(current).replace("'", "'\\''") in text
 
 
 def _desktop_is_ours(path: Path) -> bool:
