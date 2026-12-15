@@ -756,9 +756,10 @@ def _app(args, out: _Out) -> None:
     else:
         confirm = args.yes
         if args.purge and not confirm:
-            if not sys.stdin.isatty():
+            if out.as_json or not sys.stdin.isatty():
                 raise GimgError("app.purge_unconfirmed")
-            confirm = input(out.t("cli.in.app_purge")).strip() == "purge"
+            print(out.t("cli.in.app_purge"), end="", file=sys.stderr, flush=True)  # stdout stays for the result
+            confirm = input().strip() == "purge"
         res = appinstall.uninstall(purge=args.purge, confirm=confirm)
         if out.as_json:
             out.data(res)
@@ -767,6 +768,8 @@ def _app(args, out: _Out) -> None:
             out.line("cli.out.app_removed", path=path)
         for path in res["kept"]:
             out.line("cli.out.app_kept", path=path)
+        if res.get("serviceRunning"):
+            out.line("cli.out.app_service_running")
         out.line("cli.out.app_purged" if args.purge else "cli.out.app_data_kept")
 
 
