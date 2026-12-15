@@ -339,3 +339,8 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-15 | og servicios GV-15 (P-fary9y) | q2070 | 7,5 | cuatro grupos (dos de nodos, dos de cubos) y sin círculos; ronda 2 con el prompt corregido (q2075) |
 | 2026-12-15 | og productos GV-15 | q2071 | 7 | módulos sobre el aro y trazos que salen de él; ronda 2 con todo dentro (q2076) |
 | 2026-12-15 | og sobre GV-15 | q2072 | 7 (puesta 8,5; la persona: no cumple el pedido) | un solo círculo en vez de dos solapados; composición suspendida; ronda 2 con el prompt corregido (q2077) |
+| 2026-12-15 | og taller GV-15 | q2073 | 8 | carta náutica clara y limpia, pero solo curvas de nivel: pocos elementos del pedido |
+| 2026-12-15 | og contacto GV-15 | q2074 | 8 | círculo abierto con nodo y arcos, pero trazo grueso (no hairline) y hueco arriba a la derecha, no a la derecha |
+| 2026-12-15 | og servicios GV-15 (ronda 2) | q2075 | 7,5 | tres grupos distintos, pero diminutos, red de 4 nodos y círculos con marca de reloj; sin mejora |
+| 2026-12-15 | og productos GV-15 (ronda 2) | q2076 | 6,5 | cuadrados sobre el aro, sin cubos ni líneas entre ellos; peor que la ronda 1 |
+| 2026-12-15 | og sobre GV-15 (ronda 2) | q2077 | 6,5 | tres círculos (uno central grande) en vez de dos solapados; peor que la ronda 1 |
