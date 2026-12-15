@@ -224,3 +224,7 @@ las crea una vez; desde entonces son del proyecto.
 - Encargos a `gw-worker` (aprobado el 2026-12-11, retro de 0.10.0): modelo y esfuerzo explícitos en cada uno, el más
   barato que valga, y que devuelva solo el diff y el check (eran $28 de $52 del 2026-12-11). Al abrir 0.11.0,
   archivar `docs/records/pending.md` (167 líneas) con `pending.py archive`.
+- **No releer la bitácora tras el gancho de inicio** (2026-12-15, medido: `docs/handoff.md` leída 7 veces, 114k
+  arrastrados en una sesión de 55 llamadas): el gancho y `recover.py --state` ya la dan; para una fila, `grep -n`.
+  Un documento de varios archivos (CHANGELOG, README, api) se lee con `grep -n` de la sección, no con `sed` de
+  tramos largos juntos. Medida base de esa sesión: contexto medio 78k, 55 llamadas, arranque fijo 25 %.
