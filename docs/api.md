@@ -997,9 +997,9 @@ Instala la versión publicada si es más nueva que la instalada (descarga el `.t
 (`updated`, `version`, `previous` y los avisos `launcherSkipped`, `desktopDirect`) más `installedFrom` y `runningVersion`.
 Si `updated` es `true`, lleva siempre `restartService: true`: este servidor sigue con el código que cargó, así que hay que
 pararlo (`gimg serve --stop`, con la cola vacía) y abrir la interfaz otra vez (`gimg ui`). Errores: 409 `app.not_installed`
-(el servidor corre desde un repositorio y no se actualiza a sí mismo), 409 `app.busy` (ya hay una actualización en curso: no espera, contesta al momento), 409 `app.write_failed` (no se pudo escribir en el disco: permisos o disco lleno; no es un archivo corrupto), 502
+(el servidor corre desde un repositorio y no se actualiza a sí mismo), 409 `app.busy` (ya hay una actualización en curso: no espera, contesta al momento), 409 `app.bad_path` (una ruta local con salto de línea no cabe en el `.desktop`), 409 `app.write_failed` (no se pudo escribir en el disco: permisos o disco lleno; no es un archivo corrupto), 502
 `app.no_network`, `app.release_not_found`, `app.rate_limited`, `app.bad_release`, `app.asset_missing`, `app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`,
-`app.bad_archive`, `app.bad_url`, `app.bad_path`, `app.too_large`, `app.archive_too_large` (la release o la red fallaron; no se ha cambiado nada).
+`app.bad_archive`, `app.bad_url`, `app.too_large`, `app.archive_too_large` (la release o la red fallaron; no se ha cambiado nada).
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/app/update -d '{}'

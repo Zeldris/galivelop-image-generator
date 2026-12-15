@@ -448,8 +448,6 @@ class ReleaseAssetsTests(unittest.TestCase):
             self.assertNotIn("git", text.replace("github", ""), lang)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 SITECUSTOMIZE = """import os
@@ -535,3 +533,7 @@ class RealAppInstallTests(InstallBase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("`gimg app install` failed", done.stderr)
         self.assertFalse((self.tmp / "data" / "install.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
