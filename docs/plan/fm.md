@@ -161,6 +161,13 @@ Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `gali
 5. **Docs y release:** README es/en, CHANGELOG, `docs/api.md`, plan; revisión, retro y release.
 6. **Después (0.12.x):** instalador gráfico Rust como asset (AppImage/.deb), solo CI + prueba manual.
 
+### 0.12.1 · FM.I barrido de `gimg/appinstall.py` (retro 0.12.0, 2026-12-15)
+
+Una tarea que despeja los leves 10-16 y 21-24 de `docs/records/pending.md` (filas 193, 194 y 196: `update` por orden de
+versión, `_exec_quote` según la especificación, `lexists`, `app.release_not_found`/`app.rate_limited`, prompt de purge y
+`--json`, `uninstall` y `install` a medias, `extract` y `OSError`, `_prune` y `.tmp`) más el 25 (test de humo de
+`install.sh` contra el `gimg app install` real). La persona elige cuáles entran al empezarla.
+
 ### 0.11.0 en pasos (2026-12-13)
 
 Cada paso, con sus tests, su commit, la API en `docs/api.md` y su PR a `v/0.11.0` (fase 1 por PR; revisión de bloque
