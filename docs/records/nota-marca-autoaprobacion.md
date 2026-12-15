@@ -349,3 +349,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-15 | og servicios GV-15 (boceto FLUX) | q2080 | boceto bueno | tres grupos bien colocados; red de 7 nodos y trazo grueso, disco más claro al centro; sirve de base de q2090+ (Z-Image 0,5) |
 | 2026-12-15 | og sobre GV-15 (boceto FLUX) | q2082 | boceto bueno | dos círculos iguales y cuadrícula; apenas se solapan y los puntos no están en los cruces; base de sobre-3 (Z-Image 0,6) |
 | 2026-12-15 | og productos GV-15 (bocetos FLUX) | q2084 / q2085 | malo / base buena | q2084: 2 cubos rellenos y aro grueso; q2085: aro fino, 5 cubos unidos dentro, dos rellenos, agrupados en el centro; base de productos-3 (Z-Image 0,6) |
+| 2026-12-15 | og taller GV-15 (bocetos FLUX) | q2086 / q2087 | malos | cuadrícula gruesa, contornos fuera del encuadre, sin margen; el final de taller parte de q2073 (Z-Image 0,55), no de un boceto |
