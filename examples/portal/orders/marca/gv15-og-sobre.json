@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-sobre",
+  "profile": "social",
+  "seed": 7803,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. Around this clearing, the construction drawing of a mark: two large thin circles of the same size that overlap symmetrically, a fine square grid and a few straight guide lines faintly behind them, like the geometry a designer draws before a logo exists, but showing no finished logo and no letter. The grid and guides are hair-thin deep blue #0072a8; the two circles are drawn in bright azure #1aa6df, with a small round dot where they cross. Everything fades out well before the edges. Centred and balanced, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}

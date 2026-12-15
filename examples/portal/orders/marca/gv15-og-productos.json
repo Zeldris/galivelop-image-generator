@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-productos",
+  "profile": "social",
+  "seed": 7802,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. Around this clearing runs one closed thin circle, like a boundary, and inside the ring between the clearing and this circle sit a few small plain cubes and round nodes joined by hair-thin lines, a compact workbench of tools kept together. Nothing crosses the circle and no line leaves it: it is fully self-contained, with no cloud and no outside connection. The circle and lines are deep blue #0072a8, the cubes and nodes have a few bright azure #1aa6df details. Centred and balanced, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}
