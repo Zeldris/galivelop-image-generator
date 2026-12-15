@@ -354,3 +354,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-15 | og servicios GV-15 (final) | q2090 | 8 | composición buena; red de 8 nodos (no 5) y velo de luz; sexta y última generación: servicios-4 (fuerza 0,7) |
 | 2026-12-15 | og sobre GV-15 (final) | q2091 | 7 | dos círculos que apenas se rozan, 4 puntos fuera de los cruces, trazo grueso; sexta y última: sobre-4 (vesica piscis, fuerza 0,8) |
 | 2026-12-15 | og productos GV-15 (final) | q2092 | 7 | casi idéntico al boceto q2085 (fuerza 0,6 no movió nada): 5 cubos, agrupados al centro, aro grueso; última generación reservada para probar boceto paramétrico |
+| 2026-12-15 | og taller GV-15 (final) | q2093 | 6,5 | contornos de nuevo hasta los bordes, sin margen; las rondas con modelo no logran el margen; se prueba boceto paramétrico (docs/records/bocetos-parametricos-gv15.py) |

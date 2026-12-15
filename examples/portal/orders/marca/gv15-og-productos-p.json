@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-productos-p",
+  "profile": "social",
+  "seed": 7872,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. One thin closed circle surrounds the clearing, at about three quarters of the image height across, like a boundary. Inside this circle, between the clearing and the circle, sit four small plain cubes drawn as thin outlines at equal distances, joined to one another by hair-thin straight lines, a compact workbench of tools kept together. Everything stays inside the circle: nothing touches it from outside, no line crosses it, nothing sticks out of it, nothing sits on it. The circle and the lines are deep blue #0072a8, and two of the cubes have one face filled flat bright azure #1aa6df. Centred and balanced, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame. Keep the layout of the reference image exactly: the same number of shapes in the same places and the same proportions; only give the lines a fine, crisp, hand-engraved finish. Flat, no glow, no vignette, no extra shapes.",
+  "initImage": "referencias/gv15-productos-param.png",
+  "strength": 0.4
+}
