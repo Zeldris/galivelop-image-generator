@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv9-portada-inicio-c",
+  "profile": "portada",
+  "seed": 7713,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The whole left half of the image is quiet and almost empty: plain blue-black with, at most, a few very faint deep blue #0072a8 hairlines, low contrast, nothing bright. All the drawing sits in the right half and thins out towards the middle. In the right half, the construction drawing of a mark: large thin circles and arcs that overlap, with straight guide lines and a fine square grid behind them, like the geometry a designer draws before a logo exists, but showing no finished logo and no letter. The grid and the guide lines are hair-thin deep blue #0072a8; two or three of the arcs are drawn brighter, in bright azure #1aa6df, with a small round dot where they cross. The largest circle is cut by the right edge, and the drawing fades to single faint lines towards the middle of the image. Lines of even width, crisp, flat, elegant, a lot of dark space. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}

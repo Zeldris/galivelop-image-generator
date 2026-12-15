@@ -112,6 +112,23 @@ class DryRunTests(InstalarBase):
         self.assertIn("escribiría el lanzador", done.stdout)
         self.assertIn("Solo el lanzador", done.stdout)
 
+    def test_skip_launcher_dry_run_says_it_leaves_the_launcher_alone_and_still_plans_the_rest(self):
+        done = self.run_script("--dry-run", "--skip-launcher", GIMG_MODELS_HOME=str(self.tmp / "m"))
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        launcher = self.home / ".local" / "bin" / "gimg"
+        self.assertIn("[2/6] Launcher skipped (--skip-launcher): %s is left alone" % launcher, done.stdout)
+        self.assertNotIn("would write the launcher", done.stdout)
+        self.assertIn("[dry-run] [3/6] would download", done.stdout)  # engine and models are still planned
+        spanish = self.run_script("--dry-run", "--skip-launcher", GIMG_LANG="es", GIMG_MODELS_HOME=str(self.tmp / "m"))
+        self.assertIn("Lanzador omitido (--skip-launcher)", spanish.stdout)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_help_lists_skip_launcher(self):
+        done = self.run_script("--help")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertIn("--skip-launcher", done.stdout)
+        self.assertIn("--dry-run", done.stdout)  # the usage still reaches its last option
+
     def test_it_warns_when_the_launcher_folder_is_not_in_path(self):
         done = self.run_script("--dry-run", "--only-cli", PATH="/usr/bin:/bin")
         self.assertIn("is not in PATH", done.stdout)
@@ -192,6 +209,19 @@ class LauncherTests(InstalarBase):
         self.assertIn("Launcher already up to date", again.stdout)
 
 
+    def test_skip_launcher_leaves_an_existing_launcher_untouched_and_writes_none_if_absent(self):
+        done = self.run_script("--only-cli", "--skip-launcher")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertIn("Launcher skipped (--skip-launcher)", done.stdout)
+        self.assertEqual(list(self.home.iterdir()), [])
+        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher.parent.mkdir(parents=True)
+        launcher.write_text("#!/bin/sh\n# written by gimg app install\n", encoding="utf-8")
+        done = self.run_script("--only-cli", "--skip-launcher")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(launcher.read_text(encoding="utf-8"), "#!/bin/sh\n# written by gimg app install\n")
+
+
 class FullRunBase(InstalarBase):
     """A whole run (steps 1-6) with the engine already in place, a fake catalog of three tiny files per model and a fake curl."""
 
@@ -243,6 +273,23 @@ class FullRunTests(FullRunBase):
                          {"engine": "sdcpp", "keep": 1, "machineProfile": "steam-deck"})  # other keys stay
         self.assertFalse((self.models / "diffusion" / "d2.gguf").exists())  # the optional model was not asked for
         self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
+
+    def test_skip_launcher_in_a_full_run_installs_engine_and_models_but_writes_no_launcher(self):
+        source = self.tmp / "tarkor"
+        source.mkdir()
+        for kind, entry in self.files_of("m-default").items():
+            (source / entry["name"]).write_bytes(body(kind))
+        stub = self.tmp / "stubbin"  # `gimg app install` provides the launcher in real life; doctor wants one in the PATH
+        stub.mkdir()
+        (stub / "gimg").write_text("#!/bin/sh\nexit 0\n")
+        (stub / "gimg").chmod(0o755)
+        done = self.go("--models-from", str(source), "--skip-launcher",
+                       PATH="%s:%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", stub, os.environ["PATH"]))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("[2/6] Launcher skipped (--skip-launcher)", done.stdout)
+        self.assertFalse((self.home / ".local" / "bin" / "gimg").exists())
+        self.assertEqual(json.loads((self.config / "config.json").read_text())["engine"], "sdcpp")
+        self.assertTrue((self.models / "diffusion" / "d.gguf").is_symlink())
 
     def test_it_downloads_with_resume_checks_the_sha_and_does_not_download_twice(self):
         self.serve_model("m-default")

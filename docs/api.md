@@ -69,7 +69,7 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
 `order.attempt_unknown`, `order.batch_unknown`, `queue.unknown`, `queue.batch_not_found`, `api.not_found`; 405, 411, 413, 415 de arriba; 409 estado que no lo permite
 (`compose.template_exists`, `order.choose_*`, `order.undo_*`, `order.history_empty`, `order.troubleshooting`, `order.batch_failed`, `order.not_blocked`, `order.extend_pending`, `order.extend_used`, `brand.missing_piece`, `brand.exists`, `queue.not_cancellable`, `queue.not_movable`, `queue.batch_not_cancellable`, `queue.batch_not_movable`, `compose.busy`, `measure.busy`,
-`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
+`api.heavy_busy`, `delivery.target_taken`, `delivery.foreign_file`, `grade.not_gradable`, `grade.no_score`, `app.not_installed`, `app.busy`); 422 la hoja de marca no permite montarlo (`brand.blocked`, `brand.no_sheet` y los `brandsheet.*` sobre el contenido de la hoja); 500 fallos del lado del servidor (`api.unexpected` lleva `"message":
 "Tipo: texto"`). Los textos de todos los códigos: `GET /api/locales/{lang}`.
 
 ## Rutas
@@ -969,6 +969,40 @@ Cierra como `expired` una tarea `pending` o `answered` (a mano; la caducidad aut
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray/1/expire -d '{}'
+```
+
+## La aplicación (0.12.0)
+
+Lo que hace `gimg app status` y `gimg app update` (`gimg/appinstall.py`), para la pantalla «Aplicación» de la interfaz
+(`#/app`, enlace «Aplicación» de la cabecera). **No hay ruta para desinstalar**: eso es de la terminal (`gimg app uninstall`).
+
+### GET /api/app
+
+Dice qué versión hay instalada y cuál está publicada. Pregunta a GitHub: solo esta petición espera (hasta ~35 s; cada
+petición va en su hilo), y **sin red no falla**: `published` y `upToDate` son `null`. Respuesta: lo de `gimg app status --json`
+(`installed`, `version`, `installedAt`, `published`, `upToDate`) más `installedFrom` (`"app"` si este servidor corre desde
+`<datos>/app/<versión>/`, `"repo"` si corre desde un repositorio), `runningVersion` (la versión del código que corre, para
+saber si hay que reiniciar: instalada distinta de en marcha) y, solo con `installedFrom: "app"`, `serviceVersionsInUse` (las
+versiones que puede estar usando un servicio en marcha; `null`: cualquiera, p. ej. con un trabajador vivo). Errores: los
+`app.*` de la consulta que no son de red (502).
+
+```sh
+curl -s $B/api/app
+```
+
+### POST /api/app/update
+
+Instala la versión publicada si es más nueva que la instalada (descarga el `.tar.gz`, comprueba `SHA256SUMS`, extrae y cambia
+`current`); la petición tarda lo que tarde la descarga. Cuerpo: `{}`. Respuesta: la de `gimg app update --json`
+(`updated`, `version`, `previous` y los avisos `launcherSkipped`, `desktopDirect`) más `installedFrom` y `runningVersion`.
+Si `updated` es `true`, lleva siempre `restartService: true`: este servidor sigue con el código que cargó, así que hay que
+pararlo (`gimg serve --stop`, con la cola vacía) y abrir la interfaz otra vez (`gimg ui`). Errores: 409 `app.not_installed`
+(el servidor corre desde un repositorio y no se actualiza a sí mismo), 409 `app.busy` (ya hay una actualización en curso: no espera, contesta al momento), 502
+`app.no_network`, `app.bad_release`, `app.asset_missing`, `app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`,
+`app.bad_archive`, `app.bad_url`, `app.too_large`, `app.archive_too_large` (la release o la red fallaron; no se ha cambiado nada).
+
+```sh
+curl -s -X POST -H 'Content-Type: application/json' $B/api/app/update -d '{}'
 ```
 
 ## Interfaz

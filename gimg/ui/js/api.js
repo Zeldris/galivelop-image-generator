@@ -128,6 +128,8 @@ export const paths = {
   trayAnswer: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/answer`,
   trayReject: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/reject`,
   trayApply: (p, id) => `/api/projects/${enc(p)}/tray/${enc(id)}/apply`,
+  app: () => '/api/app',
+  appUpdate: () => '/api/app/update',
   queue: (state) => `/api/queue${state ? '?state=' + enc(state) : ''}`,
   cancel: (id) => `/api/queue/${enc(id)}/cancel`,
   move: (id) => `/api/queue/${enc(id)}/move`,
@@ -215,6 +217,10 @@ export const api = {
   trayApply: (p, id) => post(paths.trayApply(p, id), {}),
   /** Pide una tarea a la bandeja: {type, order?: {key, profile}}; con una `pending` igual, devuelve esa. */
   trayAsk: (p, body) => post(paths.tray(p), body),
+  /** La aplicación: {installed, version, installedAt, published, upToDate, installedFrom: app|repo, runningVersion, serviceVersionsInUse?}; `published` es null sin red. */
+  app: () => get(paths.app()),
+  /** Instala la versión publicada si es más nueva: {updated, version, previous, restartService?, installedFrom, runningVersion}. Tarda (descarga). */
+  appUpdate: () => post(paths.appUpdate(), {}),
   cancel: (id) => post(paths.cancel(id), {}),
   move: (id, to) => post(paths.move(id), { to }),
   moveBatch: (id, to) => post(paths.batchMove(id), { to }),

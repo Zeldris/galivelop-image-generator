@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv9-og-inicio-b",
+  "profile": "social",
+  "seed": 7702,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. Around this clearing floats a loose ring of small round nodes joined by thin straight lines, a network drawn as a clean diagram, like a constellation: the nodes nearest the clearing are bright azure #1aa6df, the farther ones are smaller and deep blue #0072a8, and the lines are hair-thin. The network is densest just around the clearing and thins out evenly on every side, ending well before the edges. Centred and balanced, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}

@@ -9,6 +9,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Núcleo de instalación de la app (`gimg/appinstall.py`, paso 1 de 0.12.0): versiones en `<datos>/app/<versión>/` con enlace `current` atómico, lanzador, `.desktop`, icono e `install.json`; descarga de la release comprobada con `SHA256SUMS` antes de extraer, extracción segura, `install`, `update`, `uninstall` (conserva datos y modelos salvo purga confirmada) y `status`. `gimg app install|update|uninstall|status` (paso 2: `--version`; `uninstall --purge` pide `--yes` o escribir `purge` en una terminal; `--json` en todos) y una línea en `gimg doctor` que dice si la app está instalada.
+
+- `install.sh` (paso 3 de 0.12.0), un asset de la release (también en `SHA256SUMS`) para instalar sin clonar: `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`, o `sh install.sh [--version X.Y.Z] [--no-engine] [--with <id>]…`. Comprueba Python 3.10, descarga el archivo de la release, verifica su sha256 con `SHA256SUMS` y rechaza miembros con rutas absolutas, `..` o enlaces antes de extraer; luego ejecuta `gimg app install` desde él e `instalar.sh --skip-launcher` para el motor y los modelos (`--no-engine` los omite). Una descarga cortada no ejecuta nada. `instalar.sh` gana `--skip-launcher` y `galivelop-product.json` ya indica ese comando en vez de clonar.
+
+- Pantalla «Aplicación» en la interfaz web (paso 4 de 0.12.0, `#/app`, un enlace en la cabecera): versión instalada y publicada (o «instalada desde el repositorio» sin `install.json`), «al día / hay una nueva», un botón «Actualizar» solo para una app instalada que corre desde su carpeta, un aviso con las dos órdenes (`gimg serve --stop`, `gimg ui`) para reiniciar el servicio tras actualizar (también al recargar la página) y «no se pudo consultar» con la versión instalada si no hay red. Los errores de la API salen traducidos sin romper la pantalla. Nunca ofrece desinstalar. API: `GET /api/app` (el estado más `installedFrom` `app`|`repo`, `runningVersion` y `serviceVersionsInUse`) y `POST /api/app/update`, que da 409 `app.not_installed` si el servidor corre desde un repositorio y 409 `app.busy` si ya hay una actualización en curso.
+
+- Tras `gimg app update` (revisión de bloque de 0.12.0) un `gimg` en marcha sigue importando de la carpeta de versión con la que arrancó: el lanzador y el `.desktop` resuelven el enlace `current` en `sys.path` y en el `PYTHONPATH` que heredan sus workers, y una actualización desde la interfaz web nunca poda la carpeta desde la que corre su propio servidor, aunque falte o esté viejo el estado del servicio. La pantalla «Aplicación» devuelve el foco a su botón tras actualizar o comprobar, y «Comprobar de nuevo» espera mientras corre una actualización. `install.sh --help` funciona con `| sh`, y el script avisa «MODO DE PRUEBA» si `GIMG_RELEASE_BASE` está puesta.
+
 ## [0.11.1] - 2026-12-14
 
 ### Corregido

@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
-from . import __version__, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit, tray
+from . import __version__, appinstall, brand, brandsheet, brandshop, build_id, compose, crop, delivery, doctor, failures, i18n, measure, models, next_steps, orders, paths, projects, queue, resources, sheetedit, tray
 from .errors import GimgError
 
 API_VERSION = 1
@@ -54,11 +54,18 @@ _EXACT = {
           "brandsheet.markdown_marker_in_data"),
     405: ("api.method_not_allowed",), 411: ("api.length_required",), 413: ("api.body_too_large",),
     415: ("api.content_type",),
+    # appinstall: the release (GitHub, the network, the archive) is the upstream that failed, not the request
+    502: ("app.no_network", "app.bad_release", "app.asset_missing", "app.sha_missing", "app.sha_mismatch",
+          "app.unsafe_archive", "app.bad_archive", "app.bad_url", "app.too_large", "app.archive_too_large"),
     409: ("tray.not_pending", "tray.not_answered", "tray.closed", "tray.expired", "tray.sheet_exists", "tray.ambiguous_task", "compose.template_exists", "compose.busy", "measure.busy", "api.heavy_busy", "compose.nothing_to_do", "compose.no_attempts", "serve.already_running", "serve.port_busy", "serve.not_running", "order.discard_chosen", "order.file_missing", "order.troubleshooting", "order.batch_failed", "order.not_blocked", "order.extend_pending", "order.extend_used",
           "order.history_empty", "queue.not_cancellable", "queue.not_movable", "queue.batch_not_cancellable", "queue.batch_not_movable", "delivery.target_taken", "delivery.foreign_file", "brand.exists", "brand.missing_piece", "export.exists", "brandsheet.exists", "brandsheet.changed", "brandsheet.history_empty", "resources.already_reference", "resources.not_reference", "resources.no_parent",
           # a hoja.md with broken markers: the file on disk is in a state the sheet edit/undo cannot proceed from
           "brandsheet.markdown_markers",
-          "brand.not_calibrated", "grade.not_gradable", "grade.no_score"),
+          "brand.not_calibrated", "grade.not_gradable", "grade.no_score",
+          # a file of the installed app could not be removed (permissions, busy): the disk state blocks it
+          "app.remove_failed",
+          # this server runs from a repository (it cannot replace itself) / an update is already running
+          "app.not_installed", "app.busy"),
     400: ("tray.invalid_answer", "tray.order_required", "tray.bad_type", "tray.bad_task", "tray.bad_answerer", "measure.zone_outside", "order.seed_range", "api.bad_request", "order.prompt_too_long", "order.text_unknown_field", "order.piece_required", "order.subject_required", "order.brand_prompt", "order.profile_mismatch", "order.not_brand", "order.mode_conflict", "order.reason_invalid", "order.init_image_missing", "compose.field_unknown", "compose.template_unknown", "compose.element_unknown", "compose.bad_layout", "compose.bad_element", "compose.templates_dir_missing", "api.bad_json", "brandsheet.unknown_piece", "brandsheet.convert_unsupported", "brandsheet.field_locked", "brandsheet.bad_path", "brandsheet.not_own", "brandsheet.nothing_to_edit", "resources.not_image",
           "brandsheet.bad_mode",  # CLI only (`brand md` mode); listed so `.bad_` stays 400 before the 422 prefix
           "api.bad_param", "brand.no_matte", "brand.dir_missing", "brand.no_palette", "brand.font_unknown", "brand.empty_text", "brand.text_too_long", "brand.empty_wordmark", "brand.wordmark_no_fit", "brand.font_unreadable", "brand.bad_square", "brand.no_ink", "brand.empty_zone",
@@ -74,7 +81,7 @@ _SERVER_FAULTS = ("compose.svg_too_big", "engine.unknown", "engine.bad_delay", "
                   "brandsheet.markdown_stale",
                   # a hand-damaged tray.json is the file's fault, not the request's (`.bad_` would make it a 400)
                   "tray.bad_file")
-_PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400),
+_PREFIX = (("order.choose_", 409), ("order.undo_", 409), ("path.", 400), ("key.", 400), ("limit.", 400), ("app.", 400),
            # any other brandsheet.* code is about the sheet's content: 422 (retro 2026-11-18, P1)
            ("brandsheet.", 422))
 _SUFFIX = ((".invalid", 400), ("_invalid", 400), (".unknown", 400))
@@ -871,6 +878,65 @@ def tray_apply(req):
 def tray_expire(req):
     _fields(req.body, ())
     return tray.expire(req.params["p"], _int_param("id", req.params["id"]))
+
+
+# --- the app itself (0.12.0 step 4): what `gimg app status` and `gimg app update` do; never uninstall ---
+_APP_UPDATE = threading.Lock()  # one update at a time: the second asks answers `app.busy` at once, it does not wait
+
+
+def _installed_from() -> str:
+    """``app`` when this server runs from the folder `gimg app install` fills (``<data>/app/<version>``), else
+    ``repo``. A server that runs from a repository never replaces itself."""
+    try:
+        return "app" if appinstall.app_dir().resolve() in Path(__file__).resolve().parents else "repo"
+    except (OSError, RuntimeError):
+        return "repo"
+
+
+def _running_folders() -> set:
+    """The version folders this server may run from, for `appinstall.update` never to prune them: the one its code is
+    in (resolved: ``current`` is a link) and the one named as its version."""
+    folders = {__version__}
+    try:
+        parts = Path(__file__).resolve().relative_to(appinstall.app_dir().resolve()).parts
+    except (OSError, RuntimeError, ValueError):
+        return folders
+    if len(parts) > 1:
+        folders.add(parts[0])
+    return folders
+
+
+@route("GET", "/api/app")
+def app_status(req):
+    """`appinstall.status()` (it asks GitHub: at most ~35 s, only this request waits) plus where this server runs from
+    and its own version; from the installed app, also the versions a running service may use (null: any)."""
+    out = dict(appinstall.status(), installedFrom=_installed_from(), runningVersion=__version__)
+    if out["installedFrom"] == "app":
+        try:
+            in_use = appinstall.versions_in_use()
+        except (GimgError, OSError):  # informational: a damaged queue file must not hide the version screen
+            in_use = None
+        out["serviceVersionsInUse"] = None if in_use is None else sorted(in_use)
+    return out
+
+
+@route("POST", "/api/app/update")
+def app_update(req):
+    """Installs the published release if it is newer (`appinstall.update()`). Only from the installed app
+    (`app.not_installed`, 409) and one at a time (`app.busy`, 409). This server keeps running the code it loaded, so
+    after an update it always asks for a restart (`restartService`)."""
+    _fields(req.body, ())
+    if _installed_from() != "app":
+        raise GimgError("app.not_installed")
+    if not _APP_UPDATE.acquire(blocking=False):
+        raise GimgError("app.busy")
+    try:
+        result = appinstall.update(in_use=_running_folders())
+    finally:
+        _APP_UPDATE.release()
+    if result["updated"]:
+        result["restartService"] = True
+    return dict(result, installedFrom="app", runningVersion=__version__)
 
 
 @route("POST", _ATT + "/note")

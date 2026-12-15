@@ -17,6 +17,7 @@ import { toast, toastError } from './components/toast.js';
 import { projectsView } from './components/projects-view.js';
 import { projectView } from './components/project-view.js';
 import { orderView } from './components/order-view.js';
+import { appView } from './components/app-view.js';
 
 async function boot() {
   const params = new URLSearchParams(location.search);
@@ -71,6 +72,7 @@ async function render(route) {
     if (route.name === 'projects') await projectsView(host);
     else if (route.name === 'project') await projectView(host, route);
     else if (route.name === 'order') await orderView(host, route);
+    else if (route.name === 'app') await appView(host);
     else host.append(h('div.empty', {}, h('p', {}, t('ui.nav.notFound')), h('a.btn', { href: to.projects() }, t('ui.nav.projects'))));
   } catch (e) {
     console.error(e);
@@ -83,6 +85,7 @@ async function render(route) {
 function titleOf(route) {
   if (route.name === 'order') return `${route.key} @ ${route.profile}`;
   if (route.name === 'project') return route.project;
+  if (route.name === 'app') return t('ui.app.title');
   return t('ui.projects.title');
 }
 
@@ -93,6 +96,7 @@ function crumbs(route) {
     parts.push(sep(), route.name === 'project' ? h('b', { aria: { current: 'page' } }, route.project) : h('a', { href: to.project(route.project) }, route.project));
   }
   if (route.name === 'order') parts.push(sep(), h('b', { aria: { current: 'page' } }, `${route.key} @ ${route.profile}`));
+  if (route.name === 'app') parts.push(sep(), h('b', { aria: { current: 'page' } }, t('ui.app.title')));
   replace(el('crumbs'), parts);
 }
 
