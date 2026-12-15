@@ -338,4 +338,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-14 | 76 tarjeta Marketplace (P-1ksw3b) | q2069 | 8,5 | composición exacta (tres cajas 2+1 sobre el muelle, balanza, baliza con banda y banderín azul #1a85c8, ondas en los pies); el mar es más oscuro y granulado que la serie, queda un óvalo azul bajo el muelle y trazos pequeños en dos caras; mejor de las tres, se presenta a la persona (dos rondas sin 9) |
 | 2026-12-15 | og servicios GV-15 (P-fary9y) | q2070 | 7,5 | cuatro grupos (dos de nodos, dos de cubos) y sin círculos; ronda 2 con el prompt corregido (q2075) |
 | 2026-12-15 | og productos GV-15 | q2071 | 7 | módulos sobre el aro y trazos que salen de él; ronda 2 con todo dentro (q2076) |
-| 2026-12-15 | og sobre GV-15 | q2072 | 8,5 | limpia y en tintas, pero un solo círculo en vez de dos solapados; se presenta a la persona |
+| 2026-12-15 | og sobre GV-15 | q2072 | 7 (puesta 8,5; la persona: no cumple el pedido) | un solo círculo en vez de dos solapados; composición suspendida; ronda 2 con el prompt corregido (q2077) |

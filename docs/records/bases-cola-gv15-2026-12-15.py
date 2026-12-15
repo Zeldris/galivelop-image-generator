@@ -57,9 +57,17 @@ PRODUCTOS2 = (DARK + CENTRE + "One thin closed circle surrounds the clearing, at
     "workbench of tools kept together. Everything stays inside the circle: nothing touches it from outside, no line "
     "crosses it, nothing sticks out of it, nothing sits on it. The circle and the lines are deep blue #0072a8, and "
     "two of the cubes have one face filled flat bright azure #1aa6df." + QUIET + ONLY)
+# Ronda 2 de sobre: la ronda 1 (q2072) dio un solo círculo; el pedido pide dos solapados.
+SOBRE2 = (DARK + CENTRE + "Around this clearing, the construction drawing of a mark made of exactly two circles of the "
+    "same size, placed side by side horizontally so that they overlap by about one third of their width, forming a "
+    "lens shape where they cross, like the two rings of a Venn diagram. Two separate circle outlines must be clearly "
+    "visible, one on the left and one on the right, both bright azure #1aa6df and hair-thin, with a small round dot "
+    "at each of the two points where the outlines cross. Behind them, a faint fine square grid and a few straight "
+    "guide lines in deep blue #0072a8. No finished logo and no letter. Everything fades out well before the edges."
+    + QUIET + ONLY)
 ORDERS = [('gv15-og-servicios', 7801, SERVICIOS), ('gv15-og-productos', 7802, PRODUCTOS),
           ('gv15-og-sobre', 7803, SOBRE), ('gv15-og-taller', 7804, TALLER), ('gv15-og-contacto', 7805, CONTACTO),
-          ('gv15-og-servicios-2', 7811, SERVICIOS2), ('gv15-og-productos-2', 7812, PRODUCTOS2)]
+          ('gv15-og-servicios-2', 7811, SERVICIOS2), ('gv15-og-productos-2', 7812, PRODUCTOS2), ('gv15-og-sobre-2', 7813, SOBRE2)]
 sys.path.insert(0, REPO)
 from gimg import schema
 SCH = schema.load_schema('order')
