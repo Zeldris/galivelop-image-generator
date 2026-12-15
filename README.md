@@ -185,7 +185,18 @@ for writes. `GIMG_PORT` changes the port and `GIMG_AUTOSTART=0` turns off on-dem
 
 ## Installation
 
-`git clone` this repo and run `./instalar.sh` (D24):
+Without cloning (0.12.0): `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`
+(options: `--version X.Y.Z`, `--no-engine`, `--with <id>`). It verifies the release archive against `SHA256SUMS`, installs
+the app under `<data>/app/<version>/` with a `current` link, a `gimg` launcher in `~/.local/bin` and a `.desktop`
+entry, and then installs the engine and models. Afterwards:
+
+- `gimg app status` shows the installed and the published version; `gimg app update` moves to the latest (or use the
+  «Application» screen, `#/app`, in the UI; restart the service afterwards with `gimg serve --stop` and `gimg ui`).
+- `gimg app uninstall` removes the app and keeps your data and models; `gimg app uninstall --purge` also deletes gimg's
+  data and configuration folders (and the catalog's model files) after a confirmation (`--yes`, or typing `purge`),
+  and does nothing if a folder holds anything that is not gimg's.
+
+Or `git clone` this repo and run `./instalar.sh` (D24):
 
 1. `gimg` lands in `~/.local/bin`.
 2. The engine (a pinned stable-diffusion.cpp release with Vulkan) and the catalog's default models (~7 GB) are
