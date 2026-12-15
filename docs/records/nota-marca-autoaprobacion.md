@@ -345,3 +345,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-15 | og productos GV-15 (ronda 2) | q2076 | 6,5 | cuadrados sobre el aro, sin cubos ni líneas entre ellos; peor que la ronda 1 |
 | 2026-12-15 | og sobre GV-15 (ronda 2) | q2077 | 6,5 | tres círculos (uno central grande) en vez de dos solapados; peor que la ronda 1 |
 | 2026-12-15 | og taller GV-15 (ronda 2) | q2078 | 6,5 | contornos que llenan toda la imagen, sin claro ni margen, y sin cuadrícula; peor que q2073; bocetos FLUX (taller-boceto) |
+| 2026-12-15 | og contacto GV-15 (ronda 2) | q2079 | 6 | círculo cerrado (sin hueco), resplandor y arcos a ambos lados; peor que q2074; bocetos FLUX (contacto-boceto) |
