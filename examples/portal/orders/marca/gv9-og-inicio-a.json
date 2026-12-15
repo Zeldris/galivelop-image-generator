@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv9-og-inicio-a",
+  "profile": "social",
+  "seed": 7701,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. Around this clearing run thin concentric rings, like sonar rings or the depth contours of a chart: fine crisp lines of one even width, the inner rings bright azure #1aa6df, the outer rings deep blue #0072a8, each ring fainter than the one before, until they sink into the dark well before the edges. A few rings are broken into long arcs, and a few tiny round dots sit on the rings like nodes. Perfectly centred and symmetrical, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}

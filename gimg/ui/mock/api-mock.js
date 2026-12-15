@@ -334,6 +334,7 @@ function findOrder(p, profile, key) { return (ordersOf[p] || []).find((o) => o.p
 const err = (status, code, message, params = {}) => ({ status, json: { error: { code, params, message } } });
 const ok = (json, status = 200, headers = {}) => ({ status, json, headers });
 
+const appState = { installedFrom: 'app', version: '0.12.0', published: '0.12.1', runningVersion: '0.12.0' };
 let locales = {};
 async function loadLocale(lang) {
   if (!locales[lang]) { try { locales[lang] = await (await fetch(`/api/locales/${lang}`)).json(); } catch { locales[lang] = {}; } }
@@ -349,6 +350,16 @@ export async function transport(method, url, body) {
   if (r0 === 'health') return ok({ ok: true, version: '0.0.0-mock', worker: true, paused, queue: { running: queue.filter((e) => e.state === 'running').length, queued: queue.filter((e) => e.state === 'queued').length } });
   if (r0 === 'tray' && r1 === 'count') return ok({ total: trayTasks.filter((x) => x.state === 'pending').length, projects: trayTasks.some((x) => x.state === 'pending') ? { [PROJECT]: trayTasks.filter((x) => x.state === 'pending').length } : {} });
   if (r0 === 'locales') return ok(await loadLocale(r1));
+  if (r0 === 'app') {   // la propia aplicación (0.12.0, paso 4): instalada 0.12.0, publicada 0.12.1; al actualizar pide reiniciar
+    if (r1 === 'update' && method === 'POST') {
+      if (appState.installedFrom !== 'app') return err(409, 'app.not_installed', 'este servidor corre desde el repositorio y no se actualiza a sí mismo', {});
+      const previous = appState.version;
+      if (previous === appState.published) return ok({ updated: false, version: previous, previous: null, installedFrom: 'app', runningVersion: appState.runningVersion });
+      appState.version = appState.published;
+      return ok({ updated: true, version: appState.version, previous, restartService: true, installedFrom: 'app', runningVersion: appState.runningVersion });
+    }
+    return ok({ installed: true, version: appState.version, installedAt: ago(86400 * 3), published: appState.published, upToDate: appState.version === appState.published, installedFrom: appState.installedFrom, runningVersion: appState.runningVersion, serviceVersionsInUse: [appState.runningVersion] });
+  }
   if (r0 === 'queue') {
     if (r1 && r2 === 'cancel') {
       const e = queue.find((x) => x.id === Number(r1));

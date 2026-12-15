@@ -19,9 +19,10 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import cli, orders, paths, png, server, worker
+from gimg import __version__, appinstall, cli, orders, paths, png, server, worker
 from gimg.errors import GimgError
 from tests import browser
+from tests.test_appinstall import FakeNet
 from tests.test_brandsheet import PORTAL, SUBJECT
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -3151,6 +3152,146 @@ class TrayScreen(UiBase):
         self.assertTrue(self.js("document.querySelector('[data-slot=editor]') !== null"))
         self.page.pump(0.3)
         self.browser.take_problems()  # the 400 is expected: it is the console line of the failed request
+
+
+class AppScreen(UiBase):
+    """0.12.0 step 4: the Application screen. The network is a fake one and HOME a temporary folder: nothing real is
+    asked, downloaded or written. The 409 and 502 of the failed cases are the expected console lines of the requests."""
+    NEWER = "99.0.0"
+
+    def setUp(self):
+        super().setUp()
+        self.home = self.tmp / "home"
+        shutil.rmtree(self.home, ignore_errors=True)
+        self.home.mkdir()
+        env = mock.patch.dict(os.environ, {"HOME": str(self.home)})
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("XDG_DATA_HOME", None)
+        shutil.rmtree(appinstall.app_dir(), ignore_errors=True)  # the data folder is shared by the class: no install yet
+        appinstall.manifest_path().unlink(missing_ok=True)
+        self.net = FakeNet()
+        fetch = mock.patch("gimg.appinstall.fetch_url", side_effect=self.net)
+        fetch.start()
+        self.addCleanup(fetch.stop)
+        self.addCleanup(self.reset_language)
+
+    def reset_language(self):
+        self.page.evaluate("localStorage.removeItem('gvig.lang')")
+
+    def from_app(self, where="app"):
+        patcher = mock.patch.object(server, "_installed_from", return_value=where)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def install(self, version):
+        self.net.add(version)
+        appinstall.install(fetch=self.net, home=self.home)
+
+    def open_app(self, route, wait):
+        self.page.goto("http://127.0.0.1:%d/ui/index.html" % self.port)
+        self.js("localStorage.setItem('gvig.lang', 'es')")  # a tab of another test may have left English
+        self.open(route, wait)
+
+    def text(self, slot):
+        return self.js("(document.querySelector('[data-slot=%s]') || {}).textContent || null" % slot)
+
+    def focused_act(self):
+        return self.js("(document.activeElement && document.activeElement.dataset.act) || null")
+
+    def expected_failure(self):
+        self.page.pump(0.3)
+        problems = self.browser.take_problems()
+        self.assertTrue(all(re.search(r"409|502", p) for p in problems), problems)
+
+    def test_from_the_repository_says_so_and_has_no_update_button(self):
+        self.net.add(self.NEWER)
+        self.open_app("/app", "document.querySelector('[data-slot=app-card]')")
+        self.assertEqual(self.text("installed"), "Instalada desde el repositorio")
+        self.assertEqual(self.text("published"), self.NEWER)
+        self.assertIsNotNone(self.text("repo"))
+        self.assertFalse(self.js("document.querySelector('[data-act=update]') !== null"))
+        self.assertIn("Aplicación", self.js("document.querySelector('#crumbs').textContent"))
+        self.no_problems()
+
+    def test_without_network_it_says_it_could_not_check_and_keeps_the_installed_version(self):
+        self.install(__version__)
+        self.from_app()
+        self.net.offline = True
+        self.open_app("/app", "document.querySelector('[data-slot=app-card]')")
+        self.assertIn("No se pudo consultar", self.text("offline"))
+        self.assertTrue(self.text("installed").startswith(__version__))
+        self.assertEqual(self.text("published"), "–")
+        self.assertFalse(self.js("document.querySelector('[data-act=update]') !== null"))
+        self.net.offline = False
+        self.net.add(__version__)
+        self.click("[data-act=recheck]")
+        self.page.wait("document.querySelector('[data-slot=state]')")
+        self.assertEqual(self.text("state"), "Al día")
+        self.assertIsNone(self.text("restart"))
+        self.assertEqual(self.focused_act(), "recheck")  # repainting removed the clicked button: focus comes back
+        self.no_problems()
+
+    def test_a_newer_release_is_updated_and_the_restart_is_explained(self):
+        self.install(__version__)
+        self.net.add(self.NEWER)
+        self.from_app()
+        self.open_app("/", "document.querySelector('#app-link')")
+        self.click("#app-link")
+        self.page.wait("document.querySelector('[data-act=update]')")
+        self.assertEqual(self.text("state"), "Hay una nueva versión: " + self.NEWER)
+        self.assertIsNone(self.text("restart"))  # nothing was updated: no notice
+        gate, real_get = threading.Event(), self.net.get
+
+        def slow_download(url):
+            if url.endswith(".tar.gz"):
+                self.assertTrue(gate.wait(30), "the test did not release the download")
+            return real_get(url)
+
+        self.net.get = slow_download
+        self.click("[data-act=update]")
+        self.page.wait("document.querySelector('[data-slot=updating]')")
+        self.assertTrue(self.js("document.querySelector('[data-act=recheck]').disabled"))  # no read over the update
+        gate.set()
+        self.page.wait("document.querySelector('[data-slot=restart]')")
+        self.assertEqual(self.focused_act(), "recheck")
+        notice = self.text("restart")
+        for needle in ("Hay que reiniciar el servicio", self.NEWER, "gimg serve --stop", "gimg ui"):
+            self.assertIn(needle, notice)
+        self.assertTrue(self.text("installed").startswith(self.NEWER))
+        self.assertEqual(self.text("state"), "Al día")
+        self.assertFalse(self.js("document.querySelector('[data-act=update]') !== null"))
+        self.assertEqual(appinstall.read_manifest()["version"], self.NEWER)
+        self.js("location.reload()")  # the notice does not depend on the answer of the update: the versions say it
+        self.page.wait("document.querySelector('[data-slot=restart]')")
+        self.no_problems()
+
+    def test_a_failed_update_shows_the_translated_error_and_leaves_the_screen_working(self):
+        self.install(__version__)
+        self.net.add(self.NEWER, sums="%s  galivelop-image-generator-v%s.tar.gz\n" % ("0" * 64, self.NEWER))
+        self.from_app()
+        self.open_app("/app", "document.querySelector('[data-act=update]')")
+        self.click("[data-act=update]")
+        self.page.wait("document.querySelector('.toast-bad')")
+        self.assertIn("SHA256SUMS", self.js("document.querySelector('.toast-bad').textContent"))
+        self.page.wait("document.querySelector('[data-act=update]:not([disabled])')")  # the screen is read again
+        self.assertEqual(self.focused_act(), "update")
+        self.assertTrue(self.text("installed").startswith(__version__))
+        self.assertIsNone(self.text("restart"))
+        self.expected_failure()
+
+    def test_in_english_and_with_the_server_refusing_the_update(self):
+        self.install(__version__)
+        self.net.add(self.NEWER)
+        self.from_app()
+        self.open_app("/app", "document.querySelector('[data-act=update]')")
+        self.js("(() => { const s = document.getElementById('lang'); s.value = 'en'; s.dispatchEvent(new Event('change')); })()")
+        self.page.wait("document.querySelector('[data-act=update]') && document.querySelector('[data-act=update]').textContent === 'Update to %s'" % self.NEWER)
+        self.from_app("repo")  # the server now says it runs from a repository
+        self.click("[data-act=update]")
+        self.page.wait("document.querySelector('[data-slot=repo]')")  # refused, read again: no button any more
+        self.assertFalse(self.js("document.querySelector('[data-act=update]') !== null"))
+        self.expected_failure()
 
 
 @unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")

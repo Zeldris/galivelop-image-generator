@@ -4,3 +4,5 @@
 
 La fase 1 de «Antes de ir a `main`» (`AGENTS.md`) va en cada PR de trabajo a la rama de versión; las fases 2 y 3, la
 etiqueta y el release, en el PR de la rama de versión a `main` (el gancho de PR solo vigila `main`).
+
+**Paso 0 de cada versión (retro 0.12.0, 2026-12-15):** al empezar el plan «X.Y.Z en pasos», crear `v/X.Y.Z` desde `origin/main` y subirla, y apuntar en la fila de la rama de la bitácora a qué rama de versión va su PR. Sin ella, el diff de la fase 1 contra `origin/main` mezcla todo lo de la rama de trabajo.

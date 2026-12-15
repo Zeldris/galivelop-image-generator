@@ -489,3 +489,30 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Que una tarea ya respondida no caduque por cambiar el pedido (solo avisa 'el pedido cambió'); caduca solo la pendiente. Sin ejecutar la respuesta en el servidor (eso queda para después).
 - Answer: ok
 - Answered: 2026-12-13
+
+## Q-55
+- Refs:
+- Status: answered
+- Asked: 2026-12-14
+- Question: P-1ksw3b (icono y tarjeta de Galivelop Marketplace, filas 75-76) está solo «vista»: ¿la aceptas? Encolé las piezas esta noche por tu orden de «generar todo», pero no cambié su estado en gvsd.
+- Recommendation: Aceptar: son piezas del Portal y de la web corporativa, ya encoladas; lo único que cuesta es GPU. Si rechazas, se cancelan sus entradas de la cola.
+- Answer: a
+- Answered: 2026-12-14
+
+## Q-56
+- Refs:
+- Status: answered
+- Asked: 2026-12-14
+- Question: P-mvhw87 (OG y portada de Inicio de la web corporativa) está solo «vista»: ¿la aceptas? Ocurre lo mismo: encolada, sin cambiar su estado en gvsd.
+- Recommendation: Aceptar, igual que la anterior.
+- Answer: a
+- Answered: 2026-12-14
+
+## Q-57
+- Refs:
+- Status: answered
+- Asked: 2026-12-14
+- Question: P-b55kqz (hoja de marca a voice-generator) está entregada (commit 6fa2b94): ¿la compruebo y la cierro con gvsd close?
+- Recommendation: Cerrar: la entrega es un commit en su repo; la compruebo en una línea con gh antes.
+- Answer: a
+- Answered: 2026-12-14

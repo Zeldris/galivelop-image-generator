@@ -29,7 +29,7 @@
   "setup": [],
   "check": [
     "for f in .githooks/pre-commit .githooks/pre-push .githooks/commit-msg; do bash -n \"$f\"; done",
-    "python3 -m unittest discover -s tests -t .",
+    "env \"PATH=$(dirname \"$(command -v python3)\"):/usr/bin:/bin\" python3 -m unittest discover -s tests -t .",
     "python3 .claude/gw/scripts/ci-local.py --validate"
   ],
   "checkWrapper": "",

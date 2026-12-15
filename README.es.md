@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.11.1**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.12.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -187,7 +187,18 @@ ejemplos `curl` en [`docs/api.md`](docs/api.md).
 
 ## Instalación
 
-`git clone` de este repo y `./instalar.sh` (D24):
+Sin clonar (0.12.0): `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`
+(opciones: `--version X.Y.Z`, `--no-engine`, `--with <id>`). Comprueba el archivo de la release con `SHA256SUMS`,
+instala la app en `<datos>/app/<versión>/` con un enlace `current`, un lanzador `gimg` en `~/.local/bin` y una entrada
+`.desktop`, y luego el motor y los modelos. Después:
+
+- `gimg app status` dice la versión instalada y la publicada; `gimg app update` pasa a la última (o la pantalla
+  «Aplicación», `#/app`, en la interfaz; luego reinicia el servicio con `gimg serve --stop` y `gimg ui`).
+- `gimg app uninstall` quita la app y conserva tus datos y modelos; `gimg app uninstall --purge` borra además las
+  carpetas de datos y configuración de gimg (y los archivos del catálogo) tras una confirmación (`--yes`, o escribir
+  `purge`), y no hace nada si una carpeta contiene algo que no es de gimg.
+
+O `git clone` de este repo y `./instalar.sh` (D24):
 
 1. `gimg` queda en `~/.local/bin`.
 2. El motor (release fija de stable-diffusion.cpp con Vulkan) y los modelos por defecto del catálogo (~7 GB) se

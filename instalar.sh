@@ -3,10 +3,11 @@
 # catálogo (gimg/models.json), y deja el motor real como el de por defecto (D5, D24, D36).
 # Installs the gimg launcher, the pinned stable-diffusion.cpp release and the catalog models, and selects the real engine.
 #
-# Uso / Usage: ./instalar.sh [--with <id>]... [--only-cli] [--models-from <carpeta>] [--dry-run]
+# Uso / Usage: ./instalar.sh [--with <id>]... [--only-cli] [--skip-launcher] [--models-from <carpeta>] [--dry-run]
 #   (sin argumentos)       motor + modelos por defecto del catálogo / engine + the catalog's default models
 #   --with <id>            añade otro modelo del catálogo (repetible) / adds another catalog model (repeatable)
 #   --only-cli             solo el lanzador `gimg` / only the `gimg` launcher
+#   --skip-launcher        no escribe el lanzador (lo trae `gimg app install`) / does not write the launcher (`gimg app install` does)
 #   --models-from <dir>    enlaza los archivos ya presentes, tras comprobar su sha256 / links files already there
 #   --dry-run              imprime lo que haría, sin descargar ni escribir nada / prints what it would do
 #
@@ -42,17 +43,19 @@ py() {
 }
 
 usage() {
-  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 DRY=0
 ONLY_CLI=0
+SKIP_LAUNCHER=0
 WITH=""
 MODELS_FROM=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
     --only-cli) ONLY_CLI=1 ;;
+    --skip-launcher) SKIP_LAUNCHER=1 ;;
     --with)
       [ $# -ge 2 ] || die "--with necesita un id de modelo" "--with needs a model id"
       WITH="$WITH $2"
@@ -126,7 +129,9 @@ REPO_QUOTED=$(printf '%s' "$REPO" | sed "s/'/'\\\\''/g")
 LAUNCHER_TEXT="#!/bin/sh
 # Escrito por instalar.sh (gimg). Written by instalar.sh.
 PYTHONPATH='$REPO_QUOTED'\"\${PYTHONPATH:+:\$PYTHONPATH}\" exec python3 -m gimg \"\$@\""
-if [ -f "$LAUNCHER" ] && [ "$(cat "$LAUNCHER")" = "$LAUNCHER_TEXT" ]; then
+if [ "$SKIP_LAUNCHER" = 1 ]; then
+  say "[2/6] Lanzador omitido (--skip-launcher): no se toca $LAUNCHER" "[2/6] Launcher skipped (--skip-launcher): $LAUNCHER is left alone"
+elif [ -f "$LAUNCHER" ] && [ "$(cat "$LAUNCHER")" = "$LAUNCHER_TEXT" ]; then
   say "[2/6] Lanzador ya al día: $LAUNCHER" "[2/6] Launcher already up to date: $LAUNCHER"
 elif [ "$DRY" = 1 ]; then
   say "[dry-run] [2/6] escribiría el lanzador $LAUNCHER (exec python3 -m gimg, desde $REPO)" \
