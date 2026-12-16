@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-servicios-2",
+  "profile": "social",
+  "seed": 7811,
+  "draft": false,
+  "count": 1,
+  "prompt": "Abstract dark technical background, flat graphic design seen straight on. The whole image is one very dark blue-black sheet, colour #03090f, almost black, the same dark tone from edge to edge and in all four corners. The exact centre of the image is a calm empty clearing: a plain round area of the same blue-black, about half the image height across, with nothing drawn inside it. Around this clearing sit exactly three small drawings of equal size, evenly spaced, one at the top, one at the lower left and one at the lower right, and each one is a different kind. The top one is a small network: five round nodes joined by thin straight lines. The lower left one is two thin circles of the same size that overlap, with one thin guide line through their centres. The lower right one is a small stack of three plain cubes drawn as thin outlines. No other drawing anywhere: only these three, no two alike. All three use the same hair-thin line, mostly deep blue #0072a8 with a few details in bright azure #1aa6df. Centred and balanced, quiet, precise, premium. The outer quarter of the image on every side is plain dark. Only three colours in the whole image: blue-black #03090f, bright azure #1aa6df and deep blue #0072a8. No other colour: no white areas, no grey, no purple, no green, no orange, no red. No text, no letters, no numbers, no code, no glyphs, no logo, no symbol, no icon, no people, no face, no hand, no robot, no screen, no photo, no 3D render, no lens flare, no border, no frame."
+}

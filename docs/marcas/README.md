@@ -16,6 +16,11 @@ y la lista de comprobación de lo obligatorio.
 | Tarkor | [tarkor/biblia.md](tarkor/biblia.md) | `tarkor/logos/` | elegido **a**, a retocar; logo vigente y paleta: [tarkor/hoja.md](tarkor/hoja.md) |
 | galivelop-image-generator | [galivelop-image-generator/biblia.md](galivelop-image-generator/biblia.md) | `galivelop-image-generator/logos/` | elegido **b** |
 | galivelop-voice-generator | [galivelop-voice-generator/biblia.md](galivelop-voice-generator/biblia.md) | `galivelop-voice-generator/logos/` | elegido **a** |
+| galivelop.com (línea de empresa) | [galivelop/biblia.md](galivelop/biblia.md) · [hoja](galivelop/hoja.md) | no hay | hoja escrita 2026-12-15 (subagente), por revisar |
+| Galivelop ADE | [galivelop-ade/biblia.md](galivelop-ade/biblia.md) · [hoja](galivelop-ade/hoja.md) | no hay | hoja escrita 2026-12-15 (subagente), por revisar |
+| GVSDealer | [galivelop-shared-dealer/biblia.md](galivelop-shared-dealer/biblia.md) · [hoja](galivelop-shared-dealer/hoja.md) | no hay | hoja escrita 2026-12-15 (subagente), por revisar |
+| Galivelop Terminal | [galivelop-terminal/biblia.md](galivelop-terminal/biblia.md) · [hoja](galivelop-terminal/hoja.md) | no hay | hoja escrita 2026-12-15 (subagente), por revisar |
+| Galivelop marketplace | [galivelop-marketplace/biblia.md](galivelop-marketplace/biblia.md) · [hoja](galivelop-marketplace/hoja.md) | no hay | hoja escrita 2026-12-15 (subagente), por revisar |
 | galivelop-developer | [galivelop-developer/biblia.md](galivelop-developer/biblia.md) | `galivelop-developer/logos/` | elegido **d** |
 
 La página de revisión con todas las propuestas la genera `python3 examples/pilot/logos.py`, en `piloto/logos/index.html`

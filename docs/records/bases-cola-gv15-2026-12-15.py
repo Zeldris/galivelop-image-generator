@@ -43,13 +43,37 @@ TALLER = ("Abstract light technical background, flat graphic design seen straigh
     "image on every side is plain paper. Only three colours: paper #fbfcfd, cerulean #0072a8 and ink grey #13212b. "
     "No text, no letters, no numbers, no compass rose, no logo, no symbol, no people, no photo, no 3D render, no "
     "border, no frame, no dark areas, no glow, no gradient, no shading.")
+# Ronda 2 (escalera v2): prompts corregidos tras la nota de la ronda 1 (servicios 7,5: cuatro grupos y sin círculos;
+# productos 7: módulos en el borde y trazos que salían del aro).
+SERVICIOS2 = (DARK + CENTRE + "Around this clearing sit exactly three small drawings of equal size, evenly spaced, "
+    "one at the top, one at the lower left and one at the lower right, and each one is a different kind. The top one "
+    "is a small network: five round nodes joined by thin straight lines. The lower left one is two thin circles of the "
+    "same size that overlap, with one thin guide line through their centres. The lower right one is a small stack of "
+    "three plain cubes drawn as thin outlines. No other drawing anywhere: only these three, no two alike. All three "
+    "use the same hair-thin line, mostly deep blue #0072a8 with a few details in bright azure #1aa6df." + QUIET + ONLY)
+PRODUCTOS2 = (DARK + CENTRE + "One thin closed circle surrounds the clearing, at about three quarters of the image "
+    "height across, like a boundary. Inside this circle, between the clearing and the circle, sit four small plain "
+    "cubes drawn as thin outlines at equal distances, joined to one another by hair-thin straight lines, a compact "
+    "workbench of tools kept together. Everything stays inside the circle: nothing touches it from outside, no line "
+    "crosses it, nothing sticks out of it, nothing sits on it. The circle and the lines are deep blue #0072a8, and "
+    "two of the cubes have one face filled flat bright azure #1aa6df." + QUIET + ONLY)
+# Ronda 2 de sobre: la ronda 1 (q2072) dio un solo círculo; el pedido pide dos solapados.
+SOBRE2 = (DARK + CENTRE + "Around this clearing, the construction drawing of a mark made of exactly two circles of the "
+    "same size, placed side by side horizontally so that they overlap by about one third of their width, forming a "
+    "lens shape where they cross, like the two rings of a Venn diagram. Two separate circle outlines must be clearly "
+    "visible, one on the left and one on the right, both bright azure #1aa6df and hair-thin, with a small round dot "
+    "at each of the two points where the outlines cross. Behind them, a faint fine square grid and a few straight "
+    "guide lines in deep blue #0072a8. No finished logo and no letter. Everything fades out well before the edges."
+    + QUIET + ONLY)
 ORDERS = [('gv15-og-servicios', 7801, SERVICIOS), ('gv15-og-productos', 7802, PRODUCTOS),
-          ('gv15-og-sobre', 7803, SOBRE), ('gv15-og-taller', 7804, TALLER), ('gv15-og-contacto', 7805, CONTACTO)]
+          ('gv15-og-sobre', 7803, SOBRE), ('gv15-og-taller', 7804, TALLER), ('gv15-og-contacto', 7805, CONTACTO),
+          ('gv15-og-servicios-2', 7811, SERVICIOS2), ('gv15-og-productos-2', 7812, PRODUCTOS2), ('gv15-og-sobre-2', 7813, SOBRE2)]
 sys.path.insert(0, REPO)
 from gimg import schema
 SCH = schema.load_schema('order')
 for name, seed, prompt in ORDERS:
-    assert not os.path.exists(ORD + name + '.json') or '--force' in sys.argv, name
+    if os.path.exists(ORD + name + '.json') and '--force' not in sys.argv:
+        continue  # ya escrito: no se pisa
     o = {"$schema": "../../../../gimg/schemas/order.schema.json", "key": "marca/" + name, "profile": "social",
          "seed": seed, "draft": False, "count": 1, "prompt": prompt}
     errs = schema.validate(o, SCH)
