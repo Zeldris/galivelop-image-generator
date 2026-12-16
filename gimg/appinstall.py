@@ -503,17 +503,28 @@ def _icon_source(app: Path, folder: str):
 
 def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
     """Writes the launcher, icon, ``.desktop`` and manifest; on failure removes the files it created new."""
-    created = []
+    created, saved = [], []
     try:
-        return _write_user_files_inner(app, folder, ver, home, created)
+        return _write_user_files_inner(app, folder, ver, home, created, saved)
     except BaseException:
         for path in created:
             with contextlib.suppress(OSError):
                 os.unlink(path)
+        for path, data, mode in saved:  # a launcher or entry that was already there comes back as it was
+            with contextlib.suppress(OSError):
+                fsutil.write_bytes_atomic(path, data)
+                os.chmod(path, mode)
         raise
 
 
-def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list) -> dict:
+def _remember(path: Path, saved: list) -> None:
+    """Keeps the bytes and mode of a file about to be overwritten, so a rollback can put it back."""
+    with contextlib.suppress(OSError):
+        if path.is_file():
+            saved.append((path, path.read_bytes(), os.stat(path).st_mode & 0o7777))
+
+
+def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list) -> dict:
     current = app / "current"
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
     skipped = False
@@ -522,6 +533,8 @@ def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: lis
     else:
         if not os.path.lexists(launcher):
             created.append(launcher)
+        else:
+            _remember(launcher, saved)
         _write_executable(launcher, launcher_text(current))
     svg = _icon_source(app, folder)
     has_icon = svg is not None
@@ -535,6 +548,8 @@ def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: lis
         # with a foreign launcher the entry must not run it: it runs Python on `current` itself
         if not os.path.lexists(desktop):
             created.append(desktop)
+        else:
+            _remember(desktop, saved)
         text = desktop_text(launcher, has_icon, current if skipped else None)
         fsutil.write_bytes_atomic(desktop, text.encode("utf-8"))
         desktop_written = True

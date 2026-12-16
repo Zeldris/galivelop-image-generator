@@ -11,7 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
-- Instalador (`gimg app`): `update` ordena los números de una prerelease como enteros (`rc2` < `rc10`) y trata como más vieja una versión instalada ilegible; el aviso de servicio vivo de `uninstall` ignora un servicio que corre desde un repositorio; un 404/403 al descargar un asset ya no se da por release inexistente ni por límite de peticiones; una primera instalación fallida borra el launcher, el icono y el `.desktop` que escribió.
+- Instalador (`gimg app`): `update` ordena los números de una prerelease como enteros (`rc2` < `rc10`) y trata como más vieja una versión instalada ilegible; el aviso de servicio vivo de `uninstall` ignora un servicio que corre desde un repositorio; un 404/403 al descargar un asset ya no se da por release inexistente ni por límite de peticiones; una primera instalación fallida borra el launcher, el icono y el `.desktop` que escribió y devuelve el launcher que había escrito `instalar.sh`.
 
 ## [0.12.1] - 2026-12-16
 

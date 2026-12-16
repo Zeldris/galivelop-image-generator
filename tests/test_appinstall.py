@@ -499,6 +499,20 @@ class LeveTests(Base):
         self.assertFalse(os.path.lexists(A.launcher_path(self.home)))
         self.assertFalse(os.path.lexists(A.desktop_path(self.home)))
 
+    def test_a_failed_first_install_restores_the_launcher_instalar_sh_wrote(self):
+        launcher = A.launcher_path(self.home)
+        launcher.parent.mkdir(parents=True)
+        original = ("#!/bin/sh\n# %s\nexec python3 -m gimg \"$@\"\n" % A.INSTALAR_MARK).encode()
+        launcher.write_bytes(original)
+        os.chmod(launcher, 0o750)
+        self.net.add("0.12.0")
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError) as ctx:
+                self.install()
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertEqual(launcher.read_bytes(), original)
+        self.assertEqual(os.stat(launcher).st_mode & 0o7777, 0o750)
+
     def test_a_dangling_launcher_symlink_is_not_overwritten_or_removed_as_ours(self):
         (self.home / ".local" / "bin").mkdir(parents=True)
         link = self.home / ".local" / "bin" / "gimg"

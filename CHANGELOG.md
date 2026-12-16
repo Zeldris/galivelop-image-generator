@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- Installer (`gimg app`): `update` orders prerelease numbers as integers (`rc2` < `rc10`) and treats an unreadable installed version as older; the `uninstall` service warning ignores a service running from a repository; a 404/403 on an asset download is no longer reported as a missing release or a rate limit; a failed first install removes the launcher, icon and `.desktop` it wrote.
+- Installer (`gimg app`): `update` orders prerelease numbers as integers (`rc2` < `rc10`) and treats an unreadable installed version as older; the `uninstall` service warning ignores a service running from a repository; a 404/403 on an asset download is no longer reported as a missing release or a rate limit; a failed first install removes the launcher, icon and `.desktop` it wrote and puts back the launcher `instalar.sh` had written.
 
 ## [0.12.1] - 2026-12-16
 
