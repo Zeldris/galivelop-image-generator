@@ -456,6 +456,7 @@ class LeveTests(Base):
         url = "https://api.github.com/x"
         for code, want in ((404, "app.release_not_found"), (403, "app.rate_limited"), (500, "app.no_network")):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
+            self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
                 with self.assertRaises(GimgError) as ctx:
                     A.fetch_url(url)
@@ -465,6 +466,7 @@ class LeveTests(Base):
         url = "https://github.com/x/y/releases/download/v1/a"
         for code in (404, 403):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
+            self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
                 with self.assertRaises(GimgError) as ctx:
                     A.fetch_url(url, io.BytesIO())
