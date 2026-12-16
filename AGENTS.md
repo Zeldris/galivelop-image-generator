@@ -11,6 +11,7 @@ en `.claude/skills/` y su configuración en `.claude/gw.json` (solo la lee `.cla
 1. Lee la bitácora, `docs/handoff.md`: rama, tarea en curso, qué falta y siguiente paso.
 2. `git fetch origin <rama>`; `python3 .claude/gw/scripts/recover.py --state` dice en «Remote» si vas al día con
    `origin/<rama>`, y el último commit tiene que coincidir con lo que dice la bitácora.
+   Si el gancho de inicio ya imprimió ese estado (tras `/clear` o compactación), no lo repitas: basta el `git fetch`.
 3. Comprueba que el check está en verde antes de tocar nada: `for f in .githooks/pre-commit .githooks/pre-push .githooks/commit-msg; do bash -n "$f"; done`, `env "PATH=$(dirname "$(command -v python3)"):/usr/bin:/bin" python3 -m unittest discover -s tests -t .`, `python3 .claude/gw/scripts/ci-local.py --validate`.
 4. Sigue por el **siguiente paso** de la bitácora, salvo que la persona pida otra cosa.
 5. Al empezar cada tarea, trae la rama protegida con `python3 .claude/gw/scripts/merge-main.py` (fetch, commit del
