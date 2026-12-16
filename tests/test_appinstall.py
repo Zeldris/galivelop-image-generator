@@ -461,6 +461,42 @@ class LeveTests(Base):
                     A.fetch_url(url)
             self.assertEqual(ctx.exception.code, want)
 
+    def test_asset_404_and_403_are_not_release_errors(self):
+        url = "https://github.com/x/y/releases/download/v1/a"
+        for code in (404, 403):
+            err = urllib.error.HTTPError(url, code, "m", {}, None)
+            with mock.patch.object(A, "_open", side_effect=err):
+                with self.assertRaises(GimgError) as ctx:
+                    A.fetch_url(url, io.BytesIO())
+            self.assertEqual(ctx.exception.code, "app.no_network")
+            self.assertIn(str(code), ctx.exception.params["reason"])
+
+    def test_version_key_is_semver_and_never_raises(self):
+        key = A._version_key
+        self.assertLess(key("0.13.0-rc2"), key("0.13.0-rc10"))
+        self.assertLess(key("0.13.0-rc10"), key("0.13.0"))
+        self.assertLess(key("garbage"), key("0.0.1"))
+        self.assertLess(key(None), key("0.0.1"))
+        self.net.add("0.12.0")
+        self.install()
+        (self.data / "install.json").write_text(json.dumps({"version": "oops"}))
+        self.net.add("0.12.1")
+        self.assertTrue(A.update(fetch=self.net, home=self.home)["updated"])
+
+    def test_uninstall_ignores_a_service_running_from_a_repository(self):
+        self.net.add("0.12.0")
+        self.install()
+        with mock.patch.object(A, "versions_in_use", return_value={"9.9.9"}):
+            self.assertNotIn("serviceRunning", A.uninstall(home=self.home))
+
+    def test_a_failed_first_install_removes_the_user_files_it_wrote(self):
+        self.net.add("0.12.0")
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                self.install()
+        self.assertFalse(os.path.lexists(A.launcher_path(self.home)))
+        self.assertFalse(os.path.lexists(A.desktop_path(self.home)))
+
     def test_a_dangling_launcher_symlink_is_not_overwritten_or_removed_as_ours(self):
         (self.home / ".local" / "bin").mkdir(parents=True)
         link = self.home / ".local" / "bin" / "gimg"

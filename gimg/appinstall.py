@@ -116,10 +116,11 @@ def fetch_url(url: str, out=None):
                 else:
                     out.write(chunk)
     except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            raise GimgError("app.release_not_found", url=url)
-        if exc.code == 403:
-            raise GimgError("app.rate_limited", url=url)
+        if urllib.parse.urlsplit(url).hostname == "api.github.com":  # only the release query: an asset 404/403 is a plain failure
+            if exc.code == 404:
+                raise GimgError("app.release_not_found", url=url)
+            if exc.code == 403:
+                raise GimgError("app.rate_limited", url=url)
         raise GimgError("app.no_network", url=url, reason=str(exc))
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
         raise GimgError("app.no_network", url=url, reason=str(exc))
@@ -501,21 +502,39 @@ def _icon_source(app: Path, folder: str):
 
 
 def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
+    """Writes the launcher, icon, ``.desktop`` and manifest; on failure removes the files it created new."""
+    created = []
+    try:
+        return _write_user_files_inner(app, folder, ver, home, created)
+    except BaseException:
+        for path in created:
+            with contextlib.suppress(OSError):
+                os.unlink(path)
+        raise
+
+
+def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list) -> dict:
     current = app / "current"
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
     skipped = False
     if os.path.lexists(launcher) and not _launcher_is_ours(launcher, current):
         skipped = True
     else:
+        if not os.path.lexists(launcher):
+            created.append(launcher)
         _write_executable(launcher, launcher_text(current))
     svg = _icon_source(app, folder)
     has_icon = svg is not None
     if has_icon:
+        if not os.path.lexists(icon):
+            created.append(icon)
         fsutil.write_bytes_atomic(icon, svg.read_bytes())
     if os.path.lexists(desktop) and not _desktop_is_ours(desktop):
         desktop_written = False
     else:
         # with a foreign launcher the entry must not run it: it runs Python on `current` itself
+        if not os.path.lexists(desktop):
+            created.append(desktop)
         text = desktop_text(launcher, has_icon, current if skipped else None)
         fsutil.write_bytes_atomic(desktop, text.encode("utf-8"))
         desktop_written = True
@@ -553,11 +572,16 @@ def _prune(app: Path, keep: set, in_use) -> None:
 _FLAGS = ("launcherSkipped", "desktopDirect", "restartService")
 
 
-def _version_key(version: str):
-    """Order of versions: numbers first, a prerelease before its release."""
-    base, _, pre = version.partition("-")
-    nums = tuple(int(n) for n in base.split("."))
-    return nums, (0, pre) if pre else (1, "")
+def _version_key(version):
+    """Order of versions (semver): numbers first, a prerelease before its release, its numeric parts as integers
+    (``rc2`` < ``rc10``). An unreadable version sorts before every readable one."""
+    try:
+        base, _, pre = version.partition("-")
+        nums = tuple(int(n) for n in base.split("."))
+    except (AttributeError, ValueError):
+        return (0, (), ())
+    ids = tuple((0, int(m), "") if m.isdigit() else (1, 0, m) for m in re.findall(r"\d+|\D+", pre)) if pre else ()
+    return (1, nums, (0, ids) if pre else (1, ()))
 
 
 def update(fetch=None, home=None, in_use=()) -> dict:
@@ -649,16 +673,17 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
     plan = _purge_plan(home) if purge else None
-    in_use = versions_in_use() if app_dir().is_dir() else set()
     held = fsutil.lock(manifest_path()) if paths.data_dir().is_dir() else contextlib.nullcontext()
     try:
         with held:
+            in_use = versions_in_use() if app_dir().is_dir() else set()
+            installed = {_folder_version(e.name) for e in app_dir().iterdir()} if app_dir().is_dir() else set()
             result = _remove_app(home)
             if plan is not None:
                 _purge(plan, result["removed"])
     except OSError as exc:
         raise GimgError("app.remove_failed", path=str(exc.filename or "?"), reason=exc.strerror or str(exc))
-    if in_use is None or in_use:
+    if in_use is None or in_use & installed:  # a service running from a repository is not ours to warn about
         result["serviceRunning"] = True
     return result
 
