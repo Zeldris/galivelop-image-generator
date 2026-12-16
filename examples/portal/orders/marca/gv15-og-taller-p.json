@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-taller-p",
+  "profile": "social",
+  "seed": 7881,
+  "draft": false,
+  "count": 1,
+  "prompt": "a calm empty clearing of plain paper at the centre, ringed by thin concentric chart contour lines in cerulean that fade outward, over a fine square graticule of hair-thin ink lines with small tick marks and a thin cross-hair at the exact centre; the outer quarter of the sheet is plain paper. Richly detailed engraved antique nautical chart style, like a fine sea chart printed in two inks: many layers of fine lines and hatching, line density increasing in the darker areas to give depth and tone, lines of several weights, crisp and sharp, intricate but calm, premium print quality, high detail, elegant. No photographic rendering, no glow, no text, no letters, no numbers, no watermark, full-bleed edge to edge, no border, no frame. Palette strictly limited to medium cerulean ocean blue #0072a8 and its tints and shades, off-white #fbfcfd, ink grey #13212b and a touch of seaweed green #5d7a6a.",
+  "initImage": "referencias/gv15-taller-param.png",
+  "strength": 0.4
+}

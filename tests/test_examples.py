@@ -236,7 +236,8 @@ class PilotExampleTests(unittest.TestCase):
     def test_the_seven_pilot_projects_have_a_config(self):
         found = sorted(p.parent.name for p in (ROOT / "examples").glob("*/galivelop-images.json"))
         # galivelop-evaluator (2026-11-28) entra solo con su hoja: sin pedidos r1 ni og que reproducir.
-        self.assertEqual(found, sorted(PILOT_PROJECTS + ("galivelop-evaluator",)))
+        # galivelop (2026-12-15, web corporativa) entra igual: solo con config y hoja, sus pedidos GV-15 vienen después.
+        self.assertEqual(found, sorted(PILOT_PROJECTS + ("galivelop-evaluator", "galivelop")))
 
     def test_pilot_configs_load_and_fit_the_deck(self):
         from gimg import limits, models, projects

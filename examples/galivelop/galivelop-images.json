@@ -1,0 +1,249 @@
+{
+  "$schema": "../../gimg/schemas/project-config.schema.json",
+  "brand": {
+    "palette": [
+      "#0d171e",
+      "#03090f",
+      "#1aa6df",
+      "#0072a8",
+      "#5cc8f2",
+      "#e6eef3",
+      "#13212b",
+      "#fbfcfd"
+    ],
+    "sheet": "marca.json"
+  },
+  "delivery": {
+    "dir": "entrega",
+    "template": "{key}-{profile}.png"
+  },
+  "minVersion": "0.1.0",
+  "name": "galivelop",
+  "profiles": {
+    "cabecera": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 512,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 500,
+      "targetWidth": 1600,
+      "width": 1664
+    },
+    "cuadrado": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 768,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 1024,
+      "targetWidth": 1024,
+      "width": 768
+    },
+    "fondo": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 1024,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 1200,
+      "targetWidth": 1200,
+      "width": 1024
+    },
+    "formulario": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 768,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 600,
+      "targetWidth": 800,
+      "width": 1024
+    },
+    "hoja3": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 512,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 512,
+      "targetWidth": 1536,
+      "width": 1536
+    },
+    "icono": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 512,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 512,
+      "targetWidth": 512,
+      "width": 512
+    },
+    "ilustracion": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 768,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 800,
+      "targetWidth": 1200,
+      "width": 1152
+    },
+    "legal": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 128,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 80,
+      "targetWidth": 1200,
+      "width": 1920
+    },
+    "muro": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 448,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 400,
+      "targetWidth": 1600,
+      "width": 1792
+    },
+    "panoramica": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 576,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 600,
+      "targetWidth": 1600,
+      "width": 1536
+    },
+    "patron": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 448,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 300,
+      "targetWidth": 1200,
+      "tileable": "xy",
+      "width": 1792
+    },
+    "portada": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 768,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 900,
+      "targetWidth": 1600,
+      "width": 1344
+    },
+    "separador": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 128,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 100,
+      "targetWidth": 1200,
+      "width": 1536
+    },
+    "social": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 704,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 630,
+      "targetWidth": 1200,
+      "width": 1344
+    },
+    "tarjeta": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 768,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 675,
+      "targetWidth": 1200,
+      "width": 1344
+    },
+    "vertical": {
+      "cfg": 1.0,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      },
+      "height": 1152,
+      "model": "zimage-turbo-q6",
+      "sampler": "euler",
+      "steps": 8,
+      "targetHeight": 900,
+      "targetWidth": 600,
+      "width": 768
+    }
+  }
+}

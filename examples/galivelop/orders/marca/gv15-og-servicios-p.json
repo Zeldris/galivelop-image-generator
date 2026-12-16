@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-servicios-p",
+  "profile": "social",
+  "seed": 7871,
+  "draft": false,
+  "count": 1,
+  "prompt": "Fine technical line drawing in the style of an engraver's blueprint: hair-thin crisp strokes of one even weight, flat solid colour, no shading, no texture, calm, precise, premium print quality, elegant. Three separate small drawings of equal size on one dark sheet, one at the top centre and two at the bottom left and bottom right, with a wide empty margin around them. The first is a network of five round nodes joined by thin straight lines. The second is two overlapping thin circles of equal size crossed by one horizontal line. The third is a stack of three small isometric cubes in outline, the top one with its top surface filled flat bright cerulean. No photographic rendering, no glow, no text, no letters, no numbers, no watermark, full-bleed edge to edge, no border, no frame. Palette strictly limited to bright cerulean blue #1aa6df and deep cerulean blue #0072a8 lines on a flat blue-black #03090f ground, nothing else.",
+  "initImage": "referencias/gv15-servicios-param.png",
+  "strength": 0.4
+}

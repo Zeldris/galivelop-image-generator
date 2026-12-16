@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/gv15-og-sobre-p",
+  "profile": "social",
+  "seed": 7873,
+  "draft": false,
+  "count": 1,
+  "prompt": "Fine technical line drawing in the style of an engraver's blueprint: hair-thin crisp strokes of one even weight, flat solid colour, no shading, no texture, calm, precise, premium print quality, elegant. Two thin circles of equal size overlap so that the centre of each lies on the line of the other, forming a lens shape, centred on a fine square grid of faint hair-thin lines that fades away before the edges. A vertical and a horizontal axis cross at the centre. Two small round dots mark the two points where the circles cross. No photographic rendering, no glow, no text, no letters, no numbers, no watermark, full-bleed edge to edge, no border, no frame. Palette strictly limited to bright cerulean blue #1aa6df and deep cerulean blue #0072a8 lines on a flat blue-black #03090f ground, nothing else.",
+  "initImage": "referencias/gv15-sobre-param.png",
+  "strength": 0.4
+}

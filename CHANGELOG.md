@@ -9,6 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-16
+
+### Fixed
+
+- Installer (`gimg app`): `update` compares versions by order (a prerelease no longer "updates" backwards) and `--version X` requires the release to be X; new errors `app.release_not_found` (404) and `app.rate_limited` (403); a failure writing the user files rolls `current` back; a disk failure while extracting no longer looks like a corrupt archive (`app.write_failed`); `uninstall` warns when the service is still running; `--json` with `--purge` requires `--yes`; the `purge` prompt goes to stderr; `_exec_quote` follows the Desktop Entry specification; stale `.current.<pid>.tmp` files are pruned.
+
+### Added
+
+- Smoke test of `install.sh` against the real `gimg app install`, with a local server.
+- Example project `galivelop` (corporate web) with its brand sheet and four Open Graph orders; brand sheets and bibles for the other Galivelop repos under `docs/marcas/`.
+
 ## [0.12.0] - 2026-12-15
 
 ### Added

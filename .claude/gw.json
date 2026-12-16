@@ -11,7 +11,9 @@
     },
     "public": {
       "primary": "en",
-      "others": ["es"]
+      "others": [
+        "es"
+      ]
     },
     "ui": [
       "es",
@@ -41,6 +43,7 @@
   "requireRetro": false,
   "content": [
     "^docs/",
+    "^examples/[^/]+/(orders/.*|marca|galivelop-images)\\.json$",
     "^(README|GLOSSARY|REVIEW|CLAUDE|AGENTS|CHANGELOG|CREDITS)(\\.[a-z]{2})?\\.md$",
     "^\\.claude/skills/.*\\.md$"
   ],
@@ -122,5 +125,13 @@
   "legacyNames": false,
   "gvsd": {
     "enabled": true
+  },
+  "changeSize": {
+    "exclude": [
+      "^\\.claude/gw/",
+      "(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml|poetry\\.lock|Pipfile\\.lock|uv\\.lock|Cargo\\.lock|Gemfile\\.lock|composer\\.lock|go\\.sum)$",
+      "^docs/",
+      "^entregas/"
+    ]
   }
 }

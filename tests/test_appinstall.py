@@ -434,6 +434,86 @@ class UninstallTests(Base):
         self.assertFalse((self.data / "app").exists())
 
 
+class LeveTests(Base):
+    def test_update_never_goes_back_to_an_older_version(self):
+        self.net.add("0.13.0-rc1")
+        self.install()
+        self.net.add("0.12.9")
+        result = A.update(fetch=self.net, home=self.home)
+        self.assertFalse(result["updated"])
+        self.assertEqual(self.current(), "0.13.0-rc1")
+        self.net.add("0.13.0")
+        self.assertTrue(A.update(fetch=self.net, home=self.home)["updated"])
+
+    def test_a_tag_that_is_not_the_asked_version_is_refused(self):
+        self.net.add("0.12.1")
+        self.net.releases["v0.12.1"]["tag_name"] = "v0.12.2"
+        with self.assertRaises(GimgError) as ctx:
+            self.install("0.12.1")
+        self.assertEqual(ctx.exception.code, "app.bad_release")
+
+    def test_http_404_and_403_have_their_own_errors(self):
+        url = "https://api.github.com/x"
+        for code, want in ((404, "app.release_not_found"), (403, "app.rate_limited"), (500, "app.no_network")):
+            err = urllib.error.HTTPError(url, code, "m", {}, None)
+            with mock.patch.object(A, "_open", side_effect=err):
+                with self.assertRaises(GimgError) as ctx:
+                    A.fetch_url(url)
+            self.assertEqual(ctx.exception.code, want)
+
+    def test_a_dangling_launcher_symlink_is_not_overwritten_or_removed_as_ours(self):
+        (self.home / ".local" / "bin").mkdir(parents=True)
+        link = self.home / ".local" / "bin" / "gimg"
+        link.symlink_to(self.tmp / "nowhere")
+        self.net.add("0.12.0")
+        self.assertTrue(self.install().get("launcherSkipped"))
+        self.assertTrue(link.is_symlink())
+        self.assertFalse((self.tmp / "nowhere").exists())
+
+    def test_a_failure_writing_the_user_files_puts_current_back(self):
+        self.net.add("0.12.0")
+        self.install()
+        self.net.add("0.12.1")
+        with mock.patch.object(A, "_write_user_files", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                A.update(fetch=self.net, home=self.home)
+        self.assertEqual(self.current(), "0.12.0")
+        self.assertEqual(json.loads((self.data / "install.json").read_text())["version"], "0.12.0")
+
+    def test_a_full_disk_is_not_a_bad_archive(self):
+        with mock.patch.object(A, "_extract_member", side_effect=OSError(28, "No space left on device")):
+            with self.assertRaises(GimgError) as ctx:
+                A.extract(make_tar("0.12.0"), self.tmp / "d")
+        self.assertEqual(ctx.exception.code, "app.write_failed")
+        self.assertIn("No space", ctx.exception.params["reason"])
+
+    def test_prune_drops_leftover_temporary_links(self):
+        self.net.add("0.12.0")
+        self.install()
+        app = self.data / "app"
+        (app / ".current.99999.tmp").symlink_to("0.12.0")
+        self.net.add("0.12.1")
+        A.update(fetch=self.net, home=self.home)
+        self.assertFalse(os.path.lexists(app / ".current.99999.tmp"))
+
+    def test_uninstall_says_a_service_is_running(self):
+        self.net.add("0.12.0")
+        self.install()
+        with mock.patch.object(A, "versions_in_use", return_value={"0.12.0"}):
+            self.assertTrue(A.uninstall(home=self.home).get("serviceRunning"))
+
+    def test_exec_quote_follows_the_desktop_entry_specification(self):
+        self.assertEqual(A._exec_quote("/a/b"), "/a/b")
+        self.assertEqual(A._exec_quote("/a/100%"), "/a/100%%")
+        self.assertEqual(A._exec_quote("/a;b"), '"/a;b"')
+        self.assertEqual(A._exec_quote("/a b"), '"/a b"')
+        self.assertEqual(A._exec_quote('/a"b'), r'"/a\\"b"')
+        self.assertEqual(A._exec_quote("/a\\b"), r'"/a\\\\b"')
+        with self.assertRaises(GimgError) as ctx:
+            A._exec_quote("/a\nb")
+        self.assertEqual(ctx.exception.code, "app.bad_path")
+
+
 class Resp(io.BytesIO):
     def __enter__(self):
         return self
