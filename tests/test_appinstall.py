@@ -554,6 +554,79 @@ class LeveTests(Base):
         with mock.patch.object(A, "versions_in_use", return_value={"0.12.0"}):
             self.assertTrue(A.uninstall(home=self.home).get("serviceRunning"))
 
+    def test_a_purge_warns_about_a_service_running_from_a_repository(self):
+        self.net.add("0.12.0")
+        self.install()
+        with mock.patch.object(A, "versions_in_use", return_value={"9.9.9"}):
+            self.assertTrue(A.uninstall(purge=True, confirm=True, home=self.home).get("serviceRunning"))
+
+    def test_an_error_probing_the_service_is_not_a_removal_error(self):
+        self.net.add("0.12.0")
+        self.install()
+        with mock.patch.object(A, "versions_in_use", side_effect=OSError(13, "Permission denied", "/run/x")):
+            result = A.uninstall(home=self.home)
+        self.assertTrue(result.get("serviceRunning"))
+        self.assertFalse((self.data / "app").exists())
+
+    def test_version_key_ignores_non_ascii_digits(self):
+        self.assertEqual(A._version_key("0.13.0-\u00b2")[0], 1)
+        self.assertLess(A._version_key("0.13.0-\u00b2"), A._version_key("0.13.0"))
+
+    def test_a_failed_update_restores_the_icon(self):
+        self.net.add("0.12.0")
+        self.install()
+        icon = A.icon_path(self.home)
+        icon.write_bytes(b"<svg>old</svg>")
+        self.net.add("0.12.1")
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError) as ctx:
+                A.update(fetch=self.net, home=self.home)
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertEqual(icon.read_bytes(), b"<svg>old</svg>")
+
+    def test_a_failed_first_install_removes_the_icon_and_the_folders_it_created(self):
+        self.net.add("0.12.0")
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError) as ctx:
+                self.install()
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertFalse(os.path.lexists(A.icon_path(self.home)))
+        self.assertFalse(os.path.lexists(self.home / ".local"))
+
+    def test_a_failed_update_restores_a_launcher_symlink(self):
+        self.net.add("0.12.0")
+        self.install()
+        launcher = A.launcher_path(self.home)
+        real = self.tmp / "real-launcher"
+        real.write_bytes(launcher.read_bytes())
+        launcher.unlink()
+        launcher.symlink_to(real)
+        self.net.add("0.12.1")
+        with mock.patch.object(A, "_launcher_is_ours", return_value=True), \
+                mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                A.update(fetch=self.net, home=self.home)
+        self.assertTrue(launcher.is_symlink())
+        self.assertEqual(os.readlink(launcher), str(real))
+
+    def test_an_unreadable_desktop_entry_fails_before_it_is_overwritten(self):
+        self.net.add("0.12.0")
+        self.install()
+        desktop = A.desktop_path(self.home)
+        before = desktop.read_bytes()
+        self.net.add("0.12.1")
+        real_read = Path.read_bytes
+
+        def read_bytes(path):
+            if path == desktop:
+                raise PermissionError(13, "Permission denied", str(path))
+            return real_read(path)
+        with mock.patch.object(Path, "read_bytes", read_bytes):
+            with self.assertRaises(PermissionError) as ctx:
+                A.update(fetch=self.net, home=self.home)
+        self.assertEqual(ctx.exception.filename, str(desktop))
+        self.assertEqual(desktop.read_bytes(), before)
+
     def test_exec_quote_follows_the_desktop_entry_specification(self):
         self.assertEqual(A._exec_quote("/a/b"), "/a/b")
         self.assertEqual(A._exec_quote("/a/100%"), "/a/100%%")

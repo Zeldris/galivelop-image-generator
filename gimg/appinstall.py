@@ -502,31 +502,53 @@ def _icon_source(app: Path, folder: str):
 
 
 def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
-    """Writes the launcher, icon, ``.desktop`` and manifest; on failure removes the files it created new."""
-    created, saved = [], []
+    """Writes the launcher, icon, ``.desktop`` and manifest; on failure removes the files and the (empty) folders it
+    created new and puts back the ones it overwrote (bytes and mode, or a symlink's target)."""
+    created, saved, dirs = [], [], []
     try:
-        return _write_user_files_inner(app, folder, ver, home, created, saved)
+        return _write_user_files_inner(app, folder, ver, home, created, saved, dirs)
     except BaseException:
         for path in created:
             with contextlib.suppress(OSError):
                 os.unlink(path)
-        for path, data, mode in saved:  # a launcher or entry that was already there comes back as it was
+        for path, link, data, mode in saved:  # a file that was already there comes back as it was
             with contextlib.suppress(OSError):
-                fsutil.write_bytes_atomic(path, data)
-                os.chmod(path, mode)
+                if link is not None:
+                    with contextlib.suppress(FileNotFoundError):
+                        os.unlink(path)
+                    os.symlink(link, path)
+                else:
+                    fsutil.write_bytes_atomic(path, data)
+                    os.chmod(path, mode)
+        for path in dirs:  # deepest first; a folder something else wrote into stays
+            with contextlib.suppress(OSError):
+                os.rmdir(path)
         raise
 
 
+def _new_dirs(path: Path, dirs: list) -> None:
+    """Notes the missing folders above `path` (deepest first) so a rollback can remove them."""
+    missing, parent = [], path.parent
+    while not os.path.lexists(parent) and parent != parent.parent:
+        missing.append(parent)
+        parent = parent.parent
+    dirs[:0] = [d for d in missing if d not in dirs]
+
+
 def _remember(path: Path, saved: list) -> None:
-    """Keeps the bytes and mode of a file about to be overwritten, so a rollback can put it back."""
-    with contextlib.suppress(OSError):
-        if path.is_file():
-            saved.append((path, path.read_bytes(), os.stat(path).st_mode & 0o7777))
+    """Keeps what a file about to be overwritten was, so a rollback can put it back: a symlink's target, or the
+    bytes and mode of a file. A file that cannot be read raises before anything is overwritten."""
+    if path.is_symlink():
+        saved.append((path, os.readlink(path), None, None))
+    elif os.path.lexists(path):
+        saved.append((path, None, path.read_bytes(), os.stat(path).st_mode & 0o7777))
 
 
-def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list) -> dict:
+def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list, dirs: list) -> dict:
     current = app / "current"
     launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
+    for path in (launcher, desktop, icon):
+        _new_dirs(path, dirs)
     skipped = False
     if os.path.lexists(launcher) and not _launcher_is_ours(launcher, current):
         skipped = True
@@ -541,6 +563,8 @@ def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: lis
     if has_icon:
         if not os.path.lexists(icon):
             created.append(icon)
+        else:
+            _remember(icon, saved)
         fsutil.write_bytes_atomic(icon, svg.read_bytes())
     if os.path.lexists(desktop) and not _desktop_is_ours(desktop):
         desktop_written = False
@@ -595,7 +619,7 @@ def _version_key(version):
         nums = tuple(int(n) for n in base.split("."))
     except (AttributeError, ValueError):
         return (0, (), ())
-    ids = tuple((0, int(m), "") if m.isdigit() else (1, 0, m) for m in re.findall(r"\d+|\D+", pre)) if pre else ()
+    ids = tuple((0, int(m), "") if m.isascii() and m.isdigit() else (1, 0, m) for m in re.findall(r"\d+|\D+", pre)) if pre else ()
     return (1, nums, (0, ids) if pre else (1, ()))
 
 
@@ -684,21 +708,26 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     """Remove the app, launcher, ``.desktop``, icon and manifest under the install lock (its lock file stays). Data,
     projects, configuration and models stay unless ``purge=True`` and ``confirm=True`` (see `_purge_plan`: an unsafe
     folder refuses the whole uninstall before anything changes). A launcher or ``.desktop`` that gimg did not write
-    is left alone. Returns ``{"removed": [...], "kept": [...]}``. Raises ``app.remove_failed`` on a file error."""
+    is left alone. Returns ``{"removed": [...], "kept": [...]}``, plus ``serviceRunning`` when a service or worker may
+    run from the removed app or, with a purge, from anywhere (its data goes). Raises ``app.remove_failed`` on a file error."""
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
     plan = _purge_plan(home) if purge else None
     held = fsutil.lock(manifest_path()) if paths.data_dir().is_dir() else contextlib.nullcontext()
     try:
         with held:
-            in_use = versions_in_use() if app_dir().is_dir() else set()
+            try:  # an error probing the service is not a removal error: any version may be in use
+                in_use = versions_in_use() if app_dir().is_dir() or plan is not None else set()
+            except OSError:
+                in_use = None
             installed = {_folder_version(e.name) for e in app_dir().iterdir()} if app_dir().is_dir() else set()
             result = _remove_app(home)
             if plan is not None:
                 _purge(plan, result["removed"])
     except OSError as exc:
         raise GimgError("app.remove_failed", path=str(exc.filename or "?"), reason=exc.strerror or str(exc))
-    if in_use is None or in_use & installed:  # a service running from a repository is not ours to warn about
+    # a service running from a repository is not ours to warn about, unless its data is purged under it
+    if in_use is None or in_use & installed or (plan is not None and in_use):
         result["serviceRunning"] = True
     return result
 
