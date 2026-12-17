@@ -2,7 +2,8 @@
 """Gancho PreToolUse de Bash: avisa, sin bloquear, cuando un comando lee con cat/head/sed/less/nl/tac/more la bitácora
 o la rúbrica de nota, y dice cómo leer menos. `whole-read.py` del flujo no los avisa (la bitácora pesa menos de
 `wholeReadWarnBytes` y los rangos de la rúbrica no cuentan); en `nota-090` fueron 28 lecturas de la bitácora (~660k
-arrastrados) y 13 de la rúbrica (164k): `.claude/gw/gw-opt-tokens.md`, Q-21 y Q-22.
+arrastrados) y 13 de la rúbrica (164k): `.claude/gw/gw-opt-tokens.md`, Q-21 y Q-22. Avisa también del listado entero de
+`docs/records/pending.md` (148k arrastrados en una sesión; retro 0.12.2, Q-61).
 
 Lee el JSON del gancho en la entrada estándar; ante cualquier error deja pasar (un gancho no rompe la sesión).
 """
@@ -16,6 +17,10 @@ VIGILADOS = {
     'docs/records/nota-marca-autoaprobacion.md': 'la rúbrica son las líneas 1-23 (`sed -n 1,23p`, una vez por sesión); '
                                                  'una nota, `grep -n \'<pedido o q>\'` del archivo',
 }
+PENDIENTES = 'docs/records/pending.md'
+# El listado entero (`grep '^- '`, solo o con `cut`); si otro filtro de la tubería lo reduce, no casa.
+LISTADO = re.compile(r"""\bgrep\s+(?:-[a-bd-zA-Z]+\s+)*(['"])\^-\s?\1\s+""" + re.escape(PENDIENTES)
+                     + r'\s*(?:\|\s*cut\b[^|;&\n]*)?(?=$|[;&\n])')
 LECTORES = r'\b(?:cat|head|sed|less|more|nl|tac|bat)\b'
 
 
@@ -33,6 +38,9 @@ def decision(datos):
         for ruta, pista in VIGILADOS.items():
             if ruta in trozo:
                 avisos[ruta] = f'{ruta}: {pista}.'
+    if LISTADO.search(orden):
+        avisos[PENDIENTES] = (f"{PENDIENTES}: el listado entero son ~6k tokens; busca lo tuyo con "
+                              f"`grep -n '<id o archivo>' {PENDIENTES} | cut -c1-300`.")
     if not avisos:
         return None
     return {'hookSpecificOutput': {'hookEventName': 'PreToolUse',

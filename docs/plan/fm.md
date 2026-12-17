@@ -161,6 +161,18 @@ Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `gali
 5. **Docs y release:** README es/en, CHANGELOG, `docs/api.md`, plan; revisión, retro y release.
 6. **Después (0.12.x):** instalador gráfico Rust como asset (AppImage/.deb), solo CI + prueba manual.
 
+### Versión siguiente a 0.12.2 · FM.K y FM.L (retro 0.12.2, 2026-12-17)
+
+Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test rojo sin él.
+
+- **FM.K, barrido de `gimg/appinstall.py`** (elegidos por la persona, Q-62; detalle en `docs/records/pending.md`, «FM.I,
+  leves de la revisión de fase 1» y «FM.J, leves de la revisión»): (a) 429 de api.github.com; (b) rollback de un symlink
+  con `os.replace`; (c) `_remember` solo con ficheros regulares y symlinks; (d) `_version_key` sin dígitos Unicode ni
+  `_`; (e) causa del `OSError` de `versions_in_use()`; (f) los dos tests flojos.
+- **FM.L, test sin reloj** (Q-60): el motor falso espera a un archivo (`GIMG_FAKE_HOLD=<ruta>`) y
+  `test_stopping_the_service_does_not_kill_the_worker` lo suelta tras parar el servicio, en lugar de
+  `GIMG_FAKE_DELAY="10"`.
+
 ### 0.12.1 · FM.I barrido de `gimg/appinstall.py` (retro 0.12.0, 2026-12-15)
 
 Una tarea que despeja los leves 10-16 y 21-24 de `docs/records/pending.md` (filas 193, 194 y 196: `update` por orden de
