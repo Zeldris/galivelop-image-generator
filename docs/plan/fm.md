@@ -183,7 +183,8 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
      sin él: `engine.gpu_lock` con el motivo, la entrada vuelve a la cola y la cola se pausa, como con la memoria.
    - **Ollama ocupado** (decisión de la persona, 2026-12-17): si otra aplicación suelta la GPU con modelos cargados en
      Ollama, el worker espera y reintenta como con la memoria (mismos plazos, un solo reloj, GPU suelta entre intentos,
-     `ollamaWait` `{models, sinceS, limitS}`), y nunca los descarga con `engine.ollama: abort`. Al agotarse, la entrada
+     `ollamaWait` `{models, sinceS, limitS}`), y nunca los descarga con `engine.ollama: abort`. Ollama se mira antes
+     que la memoria: si sus modelos la ocupan, la causa que se dice es Ollama. Al agotarse, la entrada
      vuelve a la cola con `engine.ollama_loaded` y la cola se pausa. Se descartó descargar el modelo (regla 4 de
      `docs/protocol/ollama.md` de runtime) para no quitar el narrador del juego.
 3. **GR.3, registro y doctor (hecho, 2026-12-17):** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
