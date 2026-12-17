@@ -14,7 +14,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   (papel `#fbfcfd`), social 1280×640. (3) **entregada** (`e2680dd`; P-veb0hz al Portal) `P-q8wx2v` Tarkor E1 avatar 400², E2 cabecera 1500×500, E4 cápsula
   1024×576, E18 contactos 1024², y petición al Portal con E2 como `portada.webp`. (4) **entregada y cerrada** (`79f673f`, `entregas/gvsdealer/`) `P-f74xyc` GVSDealer R2 icono
   (PNG 32-512, ICO 16-256, pequeños redibujados), R4/R5 BMP NSIS, R3 Steam 600×900/460×215/1920×620. (5) `P-9b9n0p` gimg con grun (vendorizar, candado `gpu` antes de
-  sd.cpp, registro, `grun.doctor` en `gimg doctor`; tests con `GRUN_OLLAMA_URL`): rama de versión propia tras el PR #39.
+  sd.cpp, registro, `grun.doctor` en `gimg doctor`; tests con `GRUN_OLLAMA_URL`): en 0.13.0 (`docs/plan/fm.md`, «0.13.0 en pasos»), hecha en `claude/grun-gpu`; falta la entrega con el commit de `main`.
 - **Mensajes gvsd (enviados 2026-12-08, revisión de `docs/proposals/` y `pending.md`):** respuestas en `gvsd inbox`;
   comprobar cada Entrega y `gvsd close <id>`. Al flujo (`gw`): `P-7t0fym` `tests-for.py --run` sin `tests/__init__.py`
   (parche en `tests/test_cli.py`), `P-p25ncy` `check.py` de Reddit `u/`, `P-mv3kem` operación de imagen en
