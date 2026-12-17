@@ -378,8 +378,16 @@ class OllamaTests(DoctorBase):
         check = self.one("ollama", ollama_url=server.url)
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.ollama.loaded"))
         self.assertEqual(check.fix("en"), "ollama stop llama3:8b; ollama stop nomic-embed")
+        self.assertIn("gimg will wait", check.message("en"))
+        self.assertIn("gimg esperará", check.message("es"))
         os.environ["GIMG_ENGINE"] = "fake"
         self.assertEqual(self.one("ollama", ollama_url=server.url).status, doctor.WARN)
+
+    def test_the_names_of_the_models_are_printable(self):
+        server = FakeOllama(self, models=[loaded("a\x1b[31mred"), {"name": 7, "size": 5}])
+        check = self.one("ollama", ollama_url=server.url)
+        self.assertIn("a\\x1b[31mred, (unnamed)", check.message("en"))
+        self.assertNotIn("\x1b", check.message("en") + check.fix("en"))
 
     def test_the_url_comes_from_gimg_ollama_url_when_it_is_not_injected(self):
         server = FakeOllama(self, models=[loaded("a")])

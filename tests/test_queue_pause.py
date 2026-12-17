@@ -171,5 +171,30 @@ class GpuWaitListTests(QueueBase):
         self.assertNotIn("GPU", self.listing(None))
 
 
+class OllamaWaitListTests(QueueBase):
+    """GR.2: `gimg queue list` says a running entry waits for Ollama, and for which models."""
+
+    def listing(self, models, lang="en"):
+        self.push()
+        queue.claim()
+        self.hold_worker_lock()
+        queue.set_ollama_wait(1, {"models": models, "sinceS": 75, "limitS": 1800})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(["--lang", lang, "queue", "list"]), 0)
+        return out.getvalue()
+
+    def test_models_and_time(self):
+        self.assertIn("waiting for Ollama to unload llama3:8b, b, 1:15", self.listing(["llama3:8b", "b"]))
+
+    def test_spanish_and_no_escape_sequences(self):
+        text = self.listing(["a\x1b[31mred", 7, None], "es")
+        self.assertIn("esperando a que Ollama descargue a\\x1b[31mred, 1:15", text)
+        self.assertNotIn("\x1b", text)
+
+    def test_unknown_models(self):
+        self.assertIn("waiting for Ollama to unload its models, 1:15", self.listing("x"))
+
+
 if __name__ == "__main__":
     unittest.main()

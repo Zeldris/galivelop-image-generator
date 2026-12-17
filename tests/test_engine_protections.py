@@ -512,12 +512,6 @@ class WorkerTests(QueueBase):
         self.assertIn("2500 MB", err.getvalue())
         self.assertIn("7000 MB", err.getvalue())
 
-    def test_ollama_loaded_fails_the_entry_with_the_models(self):
-        server = FakeOllama(self, models=[loaded("llama3:8b")])
-        entry = self.run_with(lambda: 20000, GIMG_OLLAMA_URL=server.url)
-        text = self.assert_clean_failure(entry, "engine.ollama_loaded")
-        self.assertIn("llama3:8b", text)
-
     def test_watch_memory_fails_the_entry_and_removes_the_log_of_the_attempt(self):
         pid_file = self.tmp / "child.pid"
         entry = self.run_with(lambda: 100 if pid_file.exists() else 20000, FAKE_SD_SLEEP="30",

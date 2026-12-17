@@ -37,7 +37,7 @@ Decisions:
   ``GIMG_MEMINFO`` or ``/proc/meminfo`` and returns ``None`` where there is none or it is unparseable: the check is then
   skipped and a line in the attempt's log says so). (2) Ollama, by ``engine.ollama`` (``abort`` by default, ``unload``,
   ``ignore``): ``GET <url>/api/ps``; a service that is off, slow, unreachable or answers nonsense counts as "nothing
-  loaded". The URL is ``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else ``http://localhost:11434`` (http/https only).
+  loaded". Models that stay loaded are ``engine.ollama_loaded`` (the worker waits and tries again). The URL is ``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else ``http://localhost:11434`` (http/https only).
 - **The GPU of the machine (0.13.0):** the guards, `sd-cli` and its loop run holding the ``gpu`` slot of `grun`
   (`slots.hold`), taken before the guards (what they read is only true for who holds it) and released when `sd-cli` ends,
   however it ends. The child inherits the descriptor, so the slot stays taken while `sd-cli` lives even if this process is
@@ -69,7 +69,7 @@ from typing import Callable, Optional
 from . import models, paths
 from ._vendor.grun import slots
 from ._vendor.grun.errors import GrunError
-from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout, GpuLockError
+from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout, GpuLockError, OllamaLoadedError
 from .errors import GimgError
 
 RELEASE = "master-1000-95ff762"
@@ -452,8 +452,7 @@ class SdCppEngine(Engine):
                 notes.append("ollama: unloaded " + ", ".join(loaded))
             loaded = still
         if loaded:
-            raise GimgError("engine.ollama_loaded", models=", ".join(loaded),
-                            hint="; ".join("ollama stop " + name for name in loaded))
+            raise OllamaLoadedError(loaded)
 
     @staticmethod
     def _new_log_text(log_path, run: _Run) -> str:
@@ -557,6 +556,7 @@ class SdCppEngine(Engine):
         with self._holding(should_cancel):
             self._check_memory(resolved, notes)  # a refusal leaves no log, no image and no process
             self._check_ollama(machine, notes)
+            job.started()
             out = Path(job.output)
             log_path = self.log_path(out)
             out.parent.mkdir(parents=True, exist_ok=True)

@@ -55,7 +55,7 @@ export function queuedOrder(entries) {
 export function batchId(e) { return e && e.batch && e.batch.id !== undefined && e.batch.id !== null ? e.batch.id : null; }
 
 /** «esperando a la GPU: …» de una entrada que espera a que otra aplicación suelte la GPU (`gpuWait`), o null. Es texto de otro programa: va como texto. */
-export function gpuWaitText(e) {
+function gpuWaitText(e) {
   const w = e && e.gpuWait;
   if (!w || typeof w !== 'object') return null;
   const time = mmss(Number.isFinite(w.sinceS) ? w.sinceS * 1000 : 0);
@@ -63,9 +63,24 @@ export function gpuWaitText(e) {
   return t('ui.queue.gpuWaitOther', { time });
 }
 
+/** «esperando a que Ollama descargue…» de una entrada que espera a que Ollama suelte sus modelos (`ollamaWait`), o null. Los nombres van como texto. */
+function ollamaWaitText(e) {
+  const w = e && e.ollamaWait;
+  if (!w || typeof w !== 'object') return null;
+  const time = mmss(Number.isFinite(w.sinceS) ? w.sinceS * 1000 : 0);
+  const models = (Array.isArray(w.models) ? w.models : []).filter((m) => typeof m === 'string' && m).join(', ');
+  return models ? t('ui.queue.ollamaWait', { models, time }) : t('ui.queue.ollamaWaitOther', { time });
+}
+
+/** Lo que espera una entrada en marcha antes de generar (la GPU u Ollama), o null. */
+export function waitText(e) {
+  const gpu = gpuWaitText(e);
+  return gpu !== null ? gpu : ollamaWaitText(e);
+}
+
 /** Tiempo restante estimado (ms) de una entrada, o null. */
 export function remainingMs(e) {
-  if (e.state === 'running' && gpuWaitText(e) !== null) return null; // esperando a la GPU no se estima nada
+  if (e.state === 'running' && waitText(e) !== null) return null; // mientras espera no se estima nada
   if (e.progress && Number.isFinite(e.progress.etaS)) return e.progress.etaS * 1000;
   if (e.state === 'running' && Number.isFinite(e.estimateMs) && e.startedAt) {
     return Math.max(0, e.estimateMs - (Date.now() - Date.parse(e.startedAt)));
@@ -77,7 +92,7 @@ export function remainingMs(e) {
 /** <progress> de una entrada en marcha: pasos si el motor los da, si no tiempo sobre la previsión, si no indeterminada. */
 export function progressOf(e) {
   const p = h('progress', { aria: { label: t('ui.queue.progressLabel') } });
-  if (gpuWaitText(e) !== null) return p; // sin valor: indeterminada mientras espera a la GPU
+  if (waitText(e) !== null) return p; // sin valor: indeterminada mientras espera
   if (e.progress && e.progress.steps) { p.max = e.progress.steps; p.value = e.progress.step; }
   else if (Number.isFinite(e.estimateMs) && e.startedAt) { p.max = e.estimateMs; p.value = Math.min(e.estimateMs * 0.98, Date.now() - Date.parse(e.startedAt)); }
   return p;
@@ -245,7 +260,7 @@ function entry(e, queuedPos, queuedCount, grouped = false) {
     what.push(t('ui.state.running'));
     if (e.progress && e.progress.steps) what.push(t('ui.queue.step', { step: e.progress.step, steps: e.progress.steps }));
     const rem = remainingMs(e);
-    const waiting = gpuWaitText(e);
+    const waiting = waitText(e);
     what.push(waiting !== null ? waiting : rem === null ? t('ui.queue.noEstimate') : t('ui.queue.eta', { t: mmss(rem) }));
   } else if (e.state === 'queued') {
     what.push(t('ui.state.queued'), t('ui.queue.position', { n: queuedPos + 1 }));

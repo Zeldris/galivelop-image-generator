@@ -59,13 +59,20 @@ signal like any other run. When the limit runs out the entry goes back to ``queu
 (`queue.pause`, as `gimg queue pause`) and ``worker.low_memory_paused`` goes to stderr: the other entries are not
 burnt one after the other. ``engine.watch_memory`` (memory running out half way) still fails the entry.
 
+Ollama with models in memory: ``engine.ollama_loaded`` (another application let the GPU go but left its text model loaded, with
+``engine.ollama`` ``abort``, or ``unload`` and the models did not go) waits in the same way, with the same two settings and the
+same clock: an entry that alternates between lack of memory and Ollama does not start again. Meanwhile the entry has
+``ollamaWait`` (``models``, a list of names; ``sinceS``, renewed every `WAIT_REFRESH_S`; ``limitS``), removed when the engine
+says it starts (the job's ``on_start``). When the limit runs out the entry goes back to ``queued`` with that error, the queue is
+paused and ``worker.ollama_paused`` goes to stderr. Nothing is unloaded here: that is the engine's, only with ``unload``.
+
 The GPU of the machine (0.13.0): an engine with `resources` (the real one: ``gpu``; the fake one has none and never waits)
 runs each attempt holding them (`grun`, `slots.hold`; the engine's own hold is nested in this one). While another program
 has the GPU the entry stays ``running`` with ``gpuWait`` (``app``, ``pid`` and ``entry`` of the holder, ``None`` if its record
-does not say it properly, and ``sinceS``) in place of any ``memoryWait``, renewed every `GPU_WAIT_REFRESH_S`; the wait has
+does not say it properly, and ``sinceS``) in place of any other wait, renewed every `GPU_WAIT_REFRESH_S`; the wait has
 no limit, stops on a cancel, a pause or a signal as the one for memory (both are looked for once more when the GPU is taken,
 before generating), and counts
-neither for ``timeoutS`` nor for ``lowMemoryWaitS``. Between two retries for memory the GPU is free. If it cannot be taken
+neither for ``timeoutS`` nor for ``lowMemoryWaitS``. Between two retries for memory or Ollama the GPU is free. If it cannot be taken
 because of an error (``engine.gpu_lock``: a broken ``resources.json``, a state folder without permission) nothing is
 generated without it: the entry goes back to ``queued`` with that error, the queue is paused and
 ``worker.gpu_lock_paused`` goes to stderr.
@@ -106,6 +113,7 @@ COMPOSE_PENDING = {"code": "compose.pending", "params": {}}  # the attempt is re
 LOW_MEMORY_RETRY_S = 60
 LOW_MEMORY_WAIT_S = 1800
 WAIT_TICK_S = 1.0
+WAIT_REFRESH_S = 5.0  # how often ``ollamaWait`` is written again
 GPU_WAIT_CHECK_S = 0.5  # while waiting for the GPU: how often a cancel or a pause is looked for
 GPU_WAIT_REFRESH_S = 5.0  # ... and how often ``gpuWait`` is written again
 HOLDER_TEXT_MAX = 80  # characters kept of each text of the holder's record
@@ -113,10 +121,13 @@ MAX_INT = 2 ** 53 - 1  # the largest whole number every JSON reader keeps exact
 _sleep = time.sleep  # tests replace these two
 _monotonic = time.monotonic
 
+GAVE_UP = {"engine.low_memory": "worker.low_memory_paused", "engine.ollama_loaded": "worker.ollama_paused",
+           "engine.gpu_lock": "worker.gpu_lock_paused"}  # what goes to stderr when the queue is paused
+
 
 class _Requeued(Exception):
-    """The entry goes back to ``queued``: paused while waiting for memory or for the GPU or, with `gave_up`, the wait for
-    memory ran out or the GPU cannot be taken (`error` says which)."""
+    """The entry goes back to ``queued``: paused while waiting for memory, Ollama or the GPU or, with `gave_up`, the wait
+    for memory or Ollama ran out or the GPU cannot be taken (`error` says which)."""
 
     def __init__(self, gave_up: bool, error=None):
         super().__init__()
@@ -199,13 +210,25 @@ def _holding(eng, entry_id, should_cancel):
         raise engine_mod.GpuLockError(exc)
 
 
+def _show_engine_wait(entry_id, exc: GimgError, waited: float, limit) -> None:
+    """``memoryWait`` or ``ollamaWait``, by what `exc` says is missing; best effort."""
+    with contextlib.suppress(Exception):
+        if exc.code == "engine.low_memory":
+            queue.set_memory_wait(entry_id, {
+                "freeMb": exc.params.get("free_mb"), "neededMb": exc.params.get("needed_mb"),
+                "sinceS": int(waited), "limitS": limit})
+        else:
+            queue.set_ollama_wait(entry_id, {"models": list(exc.models), "sinceS": int(waited), "limitS": limit})
+
+
 def _generate_waiting_memory(eng, job, entry_id, machine: dict):
-    """`eng.generate` with the machine's resources it needs, retried while it raises ``engine.low_memory`` (see the module
-    docstring)."""
+    """`eng.generate` with the machine's resources it needs, retried while it raises ``engine.low_memory`` or
+    ``engine.ollama_loaded`` (see the module docstring)."""
     retry = max(_seconds(machine, "lowMemoryRetryS", LOW_MEMORY_RETRY_S), 0.001)
     limit = _seconds(machine, "lowMemoryWaitS", LOW_MEMORY_WAIT_S)
     start = None
     should_cancel = lambda: queue.is_cancel_requested(entry_id)  # noqa: E731
+    job.on_start = lambda: start is not None and queue.set_ollama_wait(entry_id, None)
     while True:
         try:
             with _holding(eng, entry_id, should_cancel) as gpu_waited:
@@ -215,31 +238,34 @@ def _generate_waiting_memory(eng, job, entry_id, machine: dict):
         except GimgError as exc:
             if exc.code == "engine.gpu_lock":
                 raise _Requeued(True, queue.make_error(exc.code, **exc.params))
-            if exc.code != "engine.low_memory":
+            if exc.code not in ("engine.low_memory", "engine.ollama_loaded"):
                 raise
             now = _monotonic()
             start = now if start is None else start
             waited = now - start
             if waited >= limit:
                 raise _Requeued(True, queue.make_error(exc.code, **exc.params))
-            with contextlib.suppress(Exception):
-                queue.set_memory_wait(entry_id, {
-                    "freeMb": exc.params.get("free_mb"), "neededMb": exc.params.get("needed_mb"),
-                    "sinceS": int(waited), "limitS": limit})
+            _show_engine_wait(entry_id, exc, waited, limit)
+            shown = now
             deadline = now + min(retry, limit - waited)
             while True:
                 if should_cancel():
                     raise engine_mod.Cancelled()
                 if queue.is_paused():
                     raise _Requeued(False)
-                left = deadline - _monotonic()
+                now = _monotonic()
+                left = deadline - now
                 if left <= 0:
                     break
+                if exc.code == "engine.ollama_loaded" and now - shown >= WAIT_REFRESH_S:
+                    _show_engine_wait(entry_id, exc, now - start, limit)
+                    shown = now
                 _sleep(min(WAIT_TICK_S, left))
             continue
         if start is not None:
             with contextlib.suppress(Exception):
                 queue.set_memory_wait(entry_id, None)
+                queue.set_ollama_wait(entry_id, None)  # an engine that does not call `on_start`
         return result
 
 
@@ -554,16 +580,16 @@ def _process(entry: dict, eng, lang=None) -> None:
         _finish(entry_id, "cancelled", lang)
         return
     except _Requeued as exc:
-        gpu = exc.gave_up and exc.error["code"] == "engine.gpu_lock"
+        code = exc.error["code"] if exc.gave_up else None
         with contextlib.suppress(Exception):
-            queue.requeue(entry_id, exc.error if gpu else None)
+            queue.requeue(entry_id, exc.error if code != "engine.low_memory" else None)
         if exc.gave_up:
             with contextlib.suppress(Exception):
                 queue.pause()
             with contextlib.suppress(Exception):
-                reason = engine_mod.gpu_lock_reason(exc.error["params"], lang) if gpu else queue.error_text(exc.error, lang)
-                print(i18n.t("worker.gpu_lock_paused" if gpu else "worker.low_memory_paused", lang, id=entry_id,
-                             reason=reason), file=sys.stderr)
+                reason = engine_mod.gpu_lock_reason(exc.error["params"], lang) if code == "engine.gpu_lock" \
+                    else queue.error_text(exc.error, lang)
+                print(i18n.t(GAVE_UP[code], lang, id=entry_id, reason=reason), file=sys.stderr)
         return
     except Exception as exc:  # a bug must not leave the entry running or kill the loop
         error = _error_for(exc)

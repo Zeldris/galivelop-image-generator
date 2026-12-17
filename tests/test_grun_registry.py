@@ -19,6 +19,7 @@ from unittest import mock
 
 from gimg import doctor, paths
 from gimg._vendor.grun import errors as grun_errors
+from gimg._vendor.grun import machine_lock
 from gimg._vendor.grun import paths as grun_paths
 from gimg._vendor.grun import registry
 
@@ -118,6 +119,74 @@ class DoctorGrunTests(Base):
         found = doctor._grun(doctor.FAIL)
         self.assertEqual([(c.id, c.status) for c in found], [("grun:doctor.machine_holder_unknown", doctor.WARN)])
         self.assertIn("no", found[0].message("en"))
+
+    def blocked(self, path, key="doctor.grun.lock_denied"):
+        """`doctor` says the lock cannot be opened because of `path`, agrees with `grun` and creates nothing."""
+        before = sorted(self.tmp.rglob("*"))
+        for bad in (doctor.FAIL, doctor.WARN):
+            found = doctor._grun(bad)
+            self.assertEqual([(c.id, c.status, c.key) for c in found], [("grun:lock", bad, key)])
+        self.assertEqual(sorted(self.tmp.rglob("*")), before)
+        for lang in ("es", "en"):
+            self.assertIn(str(path), found[0].message(lang))
+            self.assertIn(str(path), found[0].fix(lang))
+        with self.assertRaises(grun_errors.GrunError) as caught, machine_lock.hold():
+            pass
+        self.assertEqual(caught.exception.code, "machine_lock.unavailable")
+
+    def deny(self, path, mode):
+        path.chmod(mode)
+        self.addCleanup(path.chmod, 0o700)
+        if os.access(path, os.W_OK):
+            self.skipTest("permissions are not enforced (root)")
+
+    def test_a_state_folder_without_write_permission_is_bad(self):
+        grun_paths.state_dir().mkdir()
+        self.deny(grun_paths.state_dir(), 0o500)
+        self.blocked(grun_paths.state_dir())
+
+    def test_a_state_folder_that_cannot_be_entered_is_bad(self):
+        grun_paths.state_dir().mkdir()
+        grun_paths.machine_lock_path().touch()
+        self.deny(grun_paths.state_dir(), 0o000)
+        with mock.patch.object(doctor.grun_doctor, "diagnose", return_value={
+                "machine": {"busy": None, "holder": None}, "warnings": [],
+                "problems": [{"code": "doctor.machine_busy_undetermined", "params": {"path": "x"}}]}):
+            found = doctor._grun(doctor.FAIL)
+        self.assertEqual([(c.id, c.params["path"]) for c in found], [("grun:lock", str(grun_paths.state_dir()))])
+
+    def test_a_missing_state_folder_that_cannot_be_created_is_bad(self):
+        parent = self.tmp / "ro dir"
+        parent.mkdir()
+        self.deny(parent, 0o500)
+        with mock.patch.dict(os.environ, {"GALIVELOP_STATE_HOME": str(parent / "a" / "state")}):
+            self.blocked(parent)
+
+    def test_a_lock_without_permission_is_bad(self):
+        grun_paths.state_dir().mkdir()
+        grun_paths.machine_lock_path().touch()
+        self.deny(grun_paths.machine_lock_path(), 0o400)
+        self.blocked(grun_paths.machine_lock_path())
+
+    def test_a_file_where_the_state_folder_goes_is_bad(self):
+        grun_paths.state_dir().write_text("x")
+        self.assertEqual([(c.id, c.status, c.key) for c in doctor._grun(doctor.FAIL) if c.id == "grun:lock"],
+                         [("grun:lock", doctor.FAIL, "doctor.grun.lock_kind")])
+
+    def test_a_folder_where_the_lock_goes_is_bad(self):
+        grun_paths.machine_lock_path().mkdir(parents=True)
+        self.blocked(grun_paths.machine_lock_path(), "doctor.grun.lock_kind")
+
+    def test_a_missing_state_folder_that_can_be_created_is_free_and_stays_missing(self):
+        with mock.patch.dict(os.environ, {"GALIVELOP_STATE_HOME": str(self.tmp / "a" / "b")}):
+            self.assertEqual([c.key for c in doctor._grun(doctor.FAIL)], ["doctor.grun.free"])
+        self.assertFalse((self.tmp / "a").exists())
+
+    def test_a_failure_of_the_lock_check_is_a_warning(self):
+        with mock.patch.object(doctor, "_lock_blocker", side_effect=OSError("boom")):
+            found = doctor._grun(doctor.FAIL)
+        self.assertEqual([(c.status, c.key) for c in found], [(doctor.WARN, "doctor.grun.error")])
+        self.assertIn("boom", found[0].message("en"))
 
     def test_broken_resources_json_is_bad_and_names_the_file(self):
         grun_paths.resources_path().parent.mkdir(parents=True, exist_ok=True)
