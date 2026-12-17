@@ -139,10 +139,6 @@ class PauseTests(QueueBase):
             self.assertEqual(start.call_count, 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GpuWaitListTests(QueueBase):
     """GR.2: `gimg queue list` says a running entry waits for the GPU, and for whom."""
 
@@ -173,3 +169,7 @@ class GpuWaitListTests(QueueBase):
 
     def test_without_gpu_wait_there_is_no_line(self):
         self.assertNotIn("GPU", self.listing(None))
+
+
+if __name__ == "__main__":
+    unittest.main()

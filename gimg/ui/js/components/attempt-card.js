@@ -127,7 +127,7 @@ export function queueCard(ctx, entry) {
     const pos = ctx.queuedIds.indexOf(entry.id) + 1;
     const rem = remainingMs(entry);
     block.append(h('b', {}, t('ui.state.queued')), h('span', {}, t('ui.queue.position', { n: pos }), rem === null ? '' : ` · ${t('ui.queue.eta', { t: mmss(rem) })}`),
-      entry.errorText ? h('span.mono', {}, entry.errorText) : null,
+      entry.errorText ? h('div.why', {}, entry.errorText) : null,
       h('button.btn.btn-danger', { type: 'button', onclick: () => ctx.actions.cancel(entry) }, t('ui.queue.cancel')));
   } else {
     block.append(h('b', {}, t(`ui.state.${entry.state}`)), h('div.err', {}, entry.errorText || (entry.error && entry.error.code) || ''),

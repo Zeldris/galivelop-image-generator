@@ -3496,10 +3496,6 @@ class TrayAskSheet(UiBase):
         self.no_problems()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class QueueGpuWait(UiBase):
     """GR.2: a running entry that waits for another application's GPU says so (no bar, no estimate), and a queued
     entry shows why the worker put it back."""
@@ -3575,10 +3571,29 @@ class QueueGpuWait(UiBase):
         self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
         self.no_problems()
 
+    def send_back(self):
+        queue.requeue(self.entry, queue.make_error("engine.gpu_lock", grun={"code": "machine.bad_resources", "params": {
+            "path": "/home/user/.local/state/galivelop/resources.json", "field": "json"}}))
+
+    def test_a_long_reason_leaves_the_cancel_button_inside_the_card(self):
+        self.send_back()
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block button')")
+        self.assertIn("resources.json", self.js("document.querySelector('.status-block').textContent"))
+        self.assertTrue(self.js("""(() => {
+            const block = document.querySelector('.status-block'), box = block.closest('figure').getBoundingClientRect();
+            return [...block.querySelectorAll('b, button')].every((x) => {
+              const r = x.getBoundingClientRect(); return r.top >= box.top && r.bottom <= box.bottom; });
+          })()"""), "the state or the button is cut by the card")
+        self.no_problems()
+
     def test_a_queued_entry_shows_why_it_went_back_without_looking_failed(self):
-        queue.requeue(self.entry, queue.make_error("engine.gpu_lock", reason="resources.json is broken"))
+        self.send_back()
         self.drawer()
-        self.page.wait("%s.textContent.includes('resources.json is broken')" % self.CARD, timeout=10)
+        self.page.wait("%s.textContent.includes('/state/galivelop/resources.json')" % self.CARD, timeout=10)
         self.assertTrue(self.js(self.CARD + ".classList.contains('is-queued')"))
         self.assertFalse(self.js("!!document.querySelector('#queue-drawer [data-fid^=go-]')"))
         self.no_problems()
+
+
+if __name__ == "__main__":
+    unittest.main()
