@@ -110,6 +110,39 @@ class FakeEngineTests(unittest.TestCase):
         self.assertEqual(os.stat(job.output).st_mode & 0o777, 0o644)
 
 
+class FakeHoldTests(unittest.TestCase):
+    setUp = FakeEngineTests.setUp
+    job = FakeEngineTests.job
+
+    def test_waits_for_the_file_then_generates(self):
+        hold = self.tmp / "release"
+        out = self.tmp / "sub" / "a.png"
+        calls, before = [], []
+
+        def cancel():  # the polling loop itself releases the hold after 3 checks: no clock involved
+            calls.append(1)
+            before.append(out.exists())
+            if len(calls) == 3:
+                hold.touch()
+            return False
+        engine.FakeEngine(hold=str(hold)).generate(self.job(), cancel)
+        self.assertGreaterEqual(len(calls), 3)
+        self.assertFalse(any(before))  # nothing was written while it waited
+        self.assertTrue(out.exists())
+
+    def test_a_hold_nobody_releases_ends_in_a_clear_error(self):
+        hold = self.tmp / "never"
+        with mock.patch.object(engine, "HOLD_MAX_S", 0.2):
+            with self.assertRaises(engine.EngineError) as cm:
+                engine.FakeEngine(hold=str(hold)).generate(self.job(), lambda: False)
+        self.assertIn("GIMG_FAKE_HOLD was never released", str(cm.exception))
+        self.assertIn(str(hold), str(cm.exception))
+
+    def test_a_held_job_can_be_cancelled(self):
+        with self.assertRaises(engine.Cancelled):
+            engine.FakeEngine(hold=str(self.tmp / "never")).generate(self.job(), lambda: True)
+
+
 class GetEngineTests(unittest.TestCase):
     def env(self, **kw):
         patch = mock.patch.dict(os.environ, kw)
@@ -145,6 +178,10 @@ class GetEngineTests(unittest.TestCase):
             with self.assertRaises(GimgError) as cm:
                 engine.get_engine()
             self.assertEqual(cm.exception.code, "engine.bad_delay", bad)
+
+    def test_hold_knob(self):
+        self.env(GIMG_FAKE_HOLD="/x/release")
+        self.assertEqual(engine.get_engine().hold, "/x/release")
 
     def test_bad_delay(self):
         self.env(GIMG_FAKE_DELAY="abc")

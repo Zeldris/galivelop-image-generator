@@ -271,9 +271,9 @@ class Worker(Env):
 
     def test_stopping_the_service_does_not_kill_the_worker(self):
         self.project()
-        # long enough for the service to stop first on a loaded machine (2.5 s was not, with a load of 30)
-        env = dict(self.env, GIMG_FAKE_DELAY="10")
-        self.env = env
+        hold = self.tmp / "release-worker"  # the fake engine waits for this file: no clock decides the order
+        self.addCleanup(lambda: hold.touch())  # a hold nobody releases would leave a worker waiting
+        self.env = dict(self.env, GIMG_FAKE_HOLD=str(hold))
         state = self.start()
         self.call(state, "/api/projects/%s/orders" % NAME, self.order())
         running = wait_until(lambda: next((e for e in self.entries() if e["state"] == "running"), None), 15)
@@ -285,6 +285,7 @@ class Worker(Env):
         self.assertTrue(wait_until(self.stopped, 5))
         self.assertTrue(alive(pid))
         self.assertEqual(self.states(), ["running"])
+        hold.touch()
         self.assertTrue(wait_until(lambda: self.states() == ["done"], 60), self.states())
 
 

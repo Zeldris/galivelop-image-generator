@@ -1876,6 +1876,7 @@
   "error.app.rate_limited": "GitHub refused the request to {url} (rate limit or access denied); try later",
   "error.app.write_failed": "could not write \"{path}\": {reason}",
   "error.app.bad_path": "the path \"{path}\" has a newline and does not fit in a .desktop file",
+  "cli.out.app_service_probe": "  (the service probe failed: {reason})",
   "cli.out.app_service_running": "warning: a service or worker was running from that app; stop it (gimg serve --stop)",
   "error.app.remove_failed": "could not remove \"{path}\": {reason}",
   "error.app.not_installed": "this server runs from a repository, not from the installed app, and does not update itself: update the copy with git or install the app with \"gimg app install\"",
