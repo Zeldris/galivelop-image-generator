@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Copy of `grun` 0.1.0 (`galivelop-runtime`, MIT) in `gimg/_vendor/grun`, pinned by a test: the base to share the machine's GPU with the other Galivelop applications.
+
+### Fixed
+
+- Installer (`gimg app`): a 429 from GitHub is also reported as a rate limit; undoing a failed install puts a symlink back without leaving a gap; a FIFO, a socket or a folder where the launcher, the `.desktop` or the icon goes is left alone and no longer hangs the install; versions with non-ASCII digits are rejected; `uninstall` says why it could not check the service (`serviceProbeError` with `--json`).
+
 ## [0.12.2] - 2026-12-17
 
 ### Added
