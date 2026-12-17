@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 
 - Copia de `grun` 0.1.0 (`galivelop-runtime`, MIT) en `gimg/_vendor/grun`, fijada por un test: la base para compartir la GPU de la máquina con las demás aplicaciones de Galivelop.
+- El servicio se apunta en el registro de aplicaciones de la máquina mientras corre, y `gimg doctor` tiene una comprobación `grun`: si la GPU está libre o qué aplicación la tiene, y los problemas del candado compartido.
 
 ### Corregido
 

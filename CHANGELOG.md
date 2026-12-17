@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Copy of `grun` 0.1.0 (`galivelop-runtime`, MIT) in `gimg/_vendor/grun`, pinned by a test: the base to share the machine's GPU with the other Galivelop applications.
+- The service registers in the machine's application registry while it runs, and `gimg doctor` has a `grun` check: whether the GPU is free or which application holds it, and the problems of the shared lock.
 
 ### Fixed
 
