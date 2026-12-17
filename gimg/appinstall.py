@@ -21,6 +21,7 @@ import os
 import posixpath
 import re
 import shutil
+import stat
 import tarfile
 import tempfile
 import time
@@ -119,7 +120,7 @@ def fetch_url(url: str, out=None):
         if urllib.parse.urlsplit(url).hostname == "api.github.com":  # only the release query: an asset 404/403 is a plain failure
             if exc.code == 404:
                 raise GimgError("app.release_not_found", url=url)
-            if exc.code == 403:
+            if exc.code in (403, 429):  # GitHub answers a spent rate limit with either
                 raise GimgError("app.rate_limited", url=url)
         raise GimgError("app.no_network", url=url, reason=str(exc))
     except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
@@ -217,6 +218,8 @@ def desktop_text(launcher: Path, with_icon: bool, current=None) -> str:
 
 def _read_text(path: Path):
     try:
+        if not stat.S_ISREG(os.stat(path).st_mode):  # a FIFO would block the read for ever
+            return None
         return path.read_text(encoding="utf-8")
     except (OSError, ValueError):
         return None
@@ -514,9 +517,16 @@ def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
         for path, link, data, mode in saved:  # a file that was already there comes back as it was
             with contextlib.suppress(OSError):
                 if link is not None:
+                    tmp = "%s.%d.restore" % (path, os.getpid())  # never unlink first: a failed symlink would lose the link
                     with contextlib.suppress(FileNotFoundError):
-                        os.unlink(path)
-                    os.symlink(link, path)
+                        os.unlink(tmp)
+                    os.symlink(link, tmp)
+                    try:
+                        os.replace(tmp, path)
+                    except OSError:
+                        with contextlib.suppress(OSError):
+                            os.unlink(tmp)
+                        raise
                 else:
                     fsutil.write_bytes_atomic(path, data)
                     os.chmod(path, mode)
@@ -540,7 +550,7 @@ def _remember(path: Path, saved: list) -> None:
     bytes and mode of a file. A file that cannot be read raises before anything is overwritten."""
     if path.is_symlink():
         saved.append((path, os.readlink(path), None, None))
-    elif os.path.lexists(path):
+    elif os.path.lexists(path) and stat.S_ISREG(os.lstat(path).st_mode):  # a FIFO or folder has nothing to keep (and would hang)
         saved.append((path, None, path.read_bytes(), os.stat(path).st_mode & 0o7777))
 
 
@@ -616,7 +626,10 @@ def _version_key(version):
     (``rc2`` < ``rc10``). An unreadable version sorts before every readable one."""
     try:
         base, _, pre = version.partition("-")
-        nums = tuple(int(n) for n in base.split("."))
+        parts = base.split(".")
+        if not all(n.isascii() and n.isdigit() for n in parts):  # int() also takes Unicode digits and ``1_0``
+            raise ValueError(version)
+        nums = tuple(int(n) for n in parts)
     except (AttributeError, ValueError):
         return (0, (), ())
     ids = tuple((0, int(m), "") if m.isascii() and m.isdigit() else (1, 0, m) for m in re.findall(r"\d+|\D+", pre)) if pre else ()
@@ -713,13 +726,14 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
     plan = _purge_plan(home) if purge else None
+    probe_error = None
     held = fsutil.lock(manifest_path()) if paths.data_dir().is_dir() else contextlib.nullcontext()
     try:
         with held:
             try:  # an error probing the service is not a removal error: any version may be in use
                 in_use = versions_in_use() if app_dir().is_dir() or plan is not None else set()
-            except OSError:
-                in_use = None
+            except OSError as exc:
+                in_use, probe_error = None, str(exc)
             installed = {_folder_version(e.name) for e in app_dir().iterdir()} if app_dir().is_dir() else set()
             result = _remove_app(home)
             if plan is not None:
@@ -729,6 +743,8 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     # a service running from a repository is not ours to warn about, unless its data is purged under it
     if in_use is None or in_use & installed or (plan is not None and in_use):
         result["serviceRunning"] = True
+        if probe_error:
+            result["serviceProbeError"] = probe_error
     return result
 
 
