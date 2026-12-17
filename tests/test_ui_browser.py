@@ -327,6 +327,13 @@ class OrderPages(UiBase):
     def pressed(self, n, cls):
         return "document.querySelector(\"%s %s\").getAttribute('aria-pressed') === 'true'" % (self.card(n), cls)
 
+    def hold(self, ending):
+        """Retains the requests whose path ends in ``ending`` (kept in ``__held``) until ``__release()``."""
+        self.js("""(() => { window.__held = []; let open = false; const real = window.fetch.bind(window);
+            window.fetch = (u, o) => open || !new URL(String(u), location.href).pathname.endsWith(%s) ? real(u, o)
+                : new Promise((ok) => window.__held.push(() => ok(real(u, o))));
+            window.__release = () => { open = true; window.__held.forEach((f) => f()); }; })()""" % json.dumps(ending))
+
     def press(self, selector, text=None):
         """Clicks the button inside ``selector`` whose text contains ``text``."""
         self.js("""(() => { const root = document.querySelector(%s);
@@ -605,12 +612,13 @@ class OrderScreen(OrderPages):
     """The order: attempts, verdicts, choosing, retouching, compare, lightbox, texts, editor. One order per scenario."""
 
     KEYS = ("fondos/voto", "fondos/elegir", "fondos/comparar", "fondos/retoque", "fondos/textos", "fondos/editor",
-            "fondos/volver", "fondos/plantilla", "fondos/guardar", "fondos/atajos", "fondos/estrecho")
+            "fondos/volver", "fondos/plantilla", "fondos/guardar", "fondos/atajos", "fondos/estrecho",
+            "fondos/deshacer")
 
     @classmethod
     def prepare(cls):
         for key in cls.KEYS:
-            cls.submit(key, count=2, work=False, text={"title1": "Titulo", "subtitle": "Sub"})
+            cls.submit(key, count=3 if key == "fondos/deshacer" else 2, work=False, text={"title1": "Titulo", "subtitle": "Sub"})
         run_cli("work")
 
     def test_cards_show_images_and_metadata(self):
@@ -651,6 +659,30 @@ class OrderScreen(OrderPages):
         self.page.wait("!document.querySelector('.delivered')")
         self.assertIsNone(self.data(key)["chosen"])
         self.no_problems()
+
+    def test_undo_forgets_the_waiting_choice_and_a_double_click_undoes_one(self):
+        key = "fondos/deshacer"
+        self.order(key)
+        shown = "document.querySelector('.delivered b') && document.querySelector('.delivered b').textContent === 'q%d'"
+        for n in (1, 2):
+            self.press(self.card(n), "Elegir")
+            self.page.wait(shown % n)
+        self.hold("/choose")
+        self.press(self.card(3), "Elegir")
+        self.page.wait("window.__held.length === 1")
+        self.press(self.card(1), "Elegir")  # waits for its turn
+        self.js("""(() => { const prev = window.fetch; window.__undo = [];
+            window.fetch = (u, o) => new URL(String(u), location.href).pathname.endsWith('/undo')
+                ? new Promise((ok) => window.__undo.push(() => ok(prev(u, o)))) : prev(u, o); })()""")
+        self.press(".delivered", "Deshacer")
+        self.press(".delivered", "Deshacer")
+        self.assertEqual(self.js("window.__undo.length"), 1)
+        self.js("window.__release()")
+        self.page.wait(shown % 3)
+        self.js("window.__undo[0]()")
+        self.page.wait(shown % 2)
+        self.assertEqual(self.data(key)["chosen"], 2)
+        self.assertEqual(self.js("window.__held.length"), 1)  # the waiting choice was never sent
 
     def test_keyboard_shortcuts(self):
         self.order("fondos/atajos")
@@ -2477,7 +2509,7 @@ class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 
     KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7", "portada/e8",
-            "portada/e9")
+            "portada/e9", "portada/e10")
     DIALOG = "document.querySelector('dialog.confirm[open]')"
 
     @classmethod
@@ -2545,13 +2577,6 @@ class DeliveryScreen(OrderPages):
         self.assertEqual(self.data(key)["chosen"], two)
         self.no_problems()
 
-    def hold(self, ending):
-        """Retains the requests whose path ends in ``ending`` (kept in ``__held``) until ``__release()``."""
-        self.js("""(() => { window.__held = []; let open = false; const real = window.fetch.bind(window);
-            window.fetch = (u, o) => open || !new URL(String(u), location.href).pathname.endsWith(%s) ? real(u, o)
-                : new Promise((ok) => window.__held.push(() => ok(real(u, o))));
-            window.__release = () => { open = true; window.__held.forEach((f) => f()); }; })()""" % json.dumps(ending))
-
     def test_choosing_another_while_the_first_is_being_delivered_is_not_lost(self):
         key = "portada/e8"
         self.order(key)
@@ -2570,6 +2595,25 @@ class DeliveryScreen(OrderPages):
         self.waits_count("approved", 1)
         self.assertEqual(self.data(key)["chosen"], two)
         self.no_problems()
+
+    def test_the_waiting_choice_asks_even_if_the_order_could_not_be_read_again(self):
+        key = "portada/e10"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/choose")
+        self.choose(one)
+        self.page.wait("window.__held.length === 1")
+        self.choose(two)
+        self.js("""(() => { const prev = window.fetch; window.__cut = 0;
+            window.fetch = (u, o) => window.__cut || (o && o.method && o.method !== 'GET')
+                || !/\\/orders\\/[^/]+\\/[^/]+$/.test(new URL(String(u), location.href).pathname) ? prev(u, o)
+                : (window.__cut = 1, Promise.reject(new TypeError('cut'))); })()""")
+        self.js("window.__release()")
+        self.page.wait(self.DIALOG)
+        self.assertEqual(self.js("window.__cut"), 1)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
 
     def test_choosing_another_does_not_wait_for_the_stale_grades(self):
         key = "portada/e9"

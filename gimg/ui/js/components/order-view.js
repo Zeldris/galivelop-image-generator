@@ -119,6 +119,7 @@ export async function orderView(host, route) {
   };
   let choosing = null; // el id que se está eligiendo
   let chooseNext = null; // el último pulsado mientras tanto: se atiende al acabar, no se pierde
+  let undoing = false;
   const chooseOne = async (id) => {
     const a = byId(ctx.order.attempts || [], id);
     if (!a) return;
@@ -220,15 +221,24 @@ export async function orderView(host, route) {
       for (let id = a.id; id !== null && host.isConnected; id = chooseNext) {
         chooseNext = null;
         choosing = id;
-        try { await guard(chooseOne)(id); } finally { choosing = null; }
+        try {
+          await guard(chooseOne)(id);
+          // con datos sin releer la siguiente podría sustituir sin preguntar: se relee, y si no se puede se olvida (reload() ya avisa)
+          if (chooseNext !== null && !(await reload())) chooseNext = null;
+        } finally { choosing = null; }
       }
     },
     undo: guard(async () => {
-      const res = await deliver((force) => api.undo(project, profile, key, force), document.activeElement);
-      if (!res) return;
-      const r = res.value;
-      toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' }));
-      await reload();
+      chooseNext = null; // quien deshace ya no quiere la que esperaba turno
+      if (undoing) return; // un doble clic desharía dos elecciones: la segunda, cuando ya se ve qué deshace
+      undoing = true;
+      try {
+        const res = await deliver((force) => api.undo(project, profile, key, force), document.activeElement);
+        if (!res) return;
+        const r = res.value;
+        toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' }));
+        await reload();
+      } finally { undoing = false; }
     }),
     /** «Aprobar sin elegir»: a aprobadas/ sin tocar la raíz. */
     approve: guard(async (a) => {
