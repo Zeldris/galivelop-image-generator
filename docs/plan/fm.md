@@ -185,6 +185,11 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
    mientras sirve, y lo quita también con la segunda señal (`os._exit`). `gimg doctor` añade la comprobación `grun`
    (`grun.doctor.diagnose(<datos>, app="gimg")`): libre u ocupada y por quién; problemas y avisos, en `warn`, salvo
    `bad_resources`, que no deja generar (`fail` con el motor real). Un fallo del propio diagnóstico nunca rompe `doctor`.
+   Decisiones: `diagnose` no recibe la cola de gimg sino una carpeta que no existe (`<datos>/.grun-no-queue`), y se
+   descartan `queue_unreadable`, `orphans` y `lock_unknown` (los candados de la cola no son de grun; gimg recupera sus
+   huérfanas solo); `ollama_without_gpu` también, porque lo cubre la comprobación de Ollama (y con `engine.ollama:
+   ignore` no se mira). `machine_holder_unknown` sale como WARN, sin línea OK. Todo valor que viene de grun se limpia
+   (`_plain`) antes de llegar al `Check`.
 4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
    de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
 

@@ -28,6 +28,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from . import __version__, build_id, fsutil, i18n, paths, queue
+from ._vendor.grun import registry
 from .errors import GimgError
 
 DEFAULT_PORT = 8737
@@ -283,6 +284,8 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
             if stop_event.is_set():  # a second signal while stopping: leave now
                 with contextlib.suppress(OSError):
                     os.unlink(state_path())
+                with contextlib.suppress(Exception):  # `os._exit` skips the `finally`: the record goes here
+                    os.unlink(str(registry.apps_dir() / ("gimg-%d.json" % os.getpid())))
                 os._exit(130)
             stop_event.set()
 
@@ -294,9 +297,14 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
                  "version": __version__, "build": server_mod.BUILD, "startedAt": _now()}
         launcher = _Launcher(lang)
         thread = None
+        registration = None
         try:
             fsutil.write_json(state_path(), state)
             os.chmod(state_path(), 0o600)
+            # the machine registry (informative: a failure never stops the service), after `serve.json` so that its
+            # writes do not delay `--detach`; the server only, not the worker
+            registration = registry.registered("gimg", "server", port=bound, data=paths.data_dir())
+            registration.__enter__()
             thread = server_mod.start_thread(httpd)
             _launcher = launcher
             if announce:
@@ -320,6 +328,9 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
             httpd.server_close()
             with contextlib.suppress(OSError):
                 os.unlink(state_path())
+            if registration is not None:  # before the handlers go back: a second signal there would leave the record
+                with contextlib.suppress(Exception):
+                    registration.__exit__(None, None, None)
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
         return state
