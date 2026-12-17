@@ -671,6 +671,17 @@ class LeveTests(Base):
         self.assertTrue(result.get("serviceRunning"))
         self.assertIn("Too many levels of symbolic links", result.get("serviceProbeError", ""))
 
+    def test_an_unreadable_worker_lock_does_not_fail_an_install_already_done(self):
+        self.net.add("0.12.0")
+        self.install()
+        lock = queue.worker_lock_path()
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.symlink_to(lock.name)
+        self.net.add("0.12.1")
+        result = A.update(fetch=self.net, home=self.home)
+        self.assertTrue(result["restartService"])
+        self.assertTrue((A.app_dir() / "0.12.1").is_dir())
+
     def test_a_failed_first_install_keeps_the_folders_that_were_already_there(self):
         self.net.add("0.12.0")
         keep = self.home / ".local" / "share"

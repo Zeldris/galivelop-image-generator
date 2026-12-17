@@ -493,7 +493,10 @@ def install(version=None, fetch=None, home=None, in_use=()) -> dict:
                     with contextlib.suppress(OSError):
                         os.unlink(app / "current")
                 raise
-            probed = versions_in_use()
+            try:
+                probed = versions_in_use()
+            except OSError:  # the new version is already in place: an unreadable lock only means "any may be in use"
+                probed = None
             keep = {folder} | {name for name in in_use if isinstance(name, str)}
             if previous and _folder_version(previous) != ver:
                 keep.add(previous)
