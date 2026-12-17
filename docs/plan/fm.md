@@ -170,7 +170,7 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 1. **GR.1, copia de `grun`:** `gimg/_vendor/grun` entera (fuente `bb11404d365b`, `main` de runtime), fijada por
    `tests/test_grun_vendor.py`. Los tests usan su propio `GALIVELOP_STATE_HOME` y un Ollama cerrado
    (`tests/__init__.py`). **Hecho (2026-12-17).**
-2. **GR.2, el recurso `gpu`:**
+2. **GR.2, el recurso `gpu`:** **Hecho (2026-12-17).**
    - El motor declara qué recursos usa: `SdCppEngine.resources = ("gpu",)`; el falso, `()` (nunca espera a la GPU).
    - `SdCppEngine.generate` lo toma **antes** de mirar la memoria y Ollama y lo suelta al acabar `sd-cli`; el hijo lo
      hereda (`pass_fds=slots.thread_fds()`), así que un worker matado no deja la GPU «libre» con `sd-cli` vivo. La copia
@@ -181,7 +181,7 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
    - Mientras espera, la entrada lleva `gpuWait` `{app, pid, entry, sinceS}` (como `memoryWait`; se quita al tomarla).
    - Si el candado no se puede tomar por un error (`resources.json` roto, carpeta de estado sin permiso), no se genera
      sin él: `engine.gpu_lock` con el motivo, la entrada vuelve a la cola y la cola se pausa, como con la memoria.
-3. **GR.3, registro y doctor:** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
+3. **GR.3, registro y doctor (hecho, 2026-12-17):** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
    mientras sirve, y lo quita también con la segunda señal (`os._exit`). `gimg doctor` añade la comprobación `grun`
    (`grun.doctor.diagnose(<datos>, app="gimg")`): libre u ocupada y por quién; problemas y avisos, en `warn`, salvo
    `bad_resources`, que no deja generar (`fail` con el motor real). Un fallo del propio diagnóstico nunca rompe `doctor`.
