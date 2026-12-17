@@ -30,7 +30,8 @@
 .attempt .status-block { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 16px; text-align: center; }
 .attempt .status-block b { font-size: 15px; }
 .attempt .status-block progress { max-width: 220px; }
-.attempt .status-block .err { font-family: var(--font-mono); font-size: 12px; color: var(--bad); max-width: 100%; overflow-wrap: anywhere; max-height: 5em; overflow: auto; }
+.attempt .status-block :is(.err, .why) { font-family: var(--font-mono); font-size: 12px; max-width: 100%; overflow-wrap: anywhere; max-height: 5em; overflow: auto; }
+.attempt .status-block .err { color: var(--bad); }
 .attempt .status-block .preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; z-index: -1; }
 
 .attempt .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 12px/1.5 var(--font-mono); color: var(--text-2); align-items: center; }

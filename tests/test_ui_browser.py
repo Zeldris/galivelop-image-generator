@@ -5,6 +5,7 @@ error, no CSP violation and no failed load. The browser is chosen by tests/brows
 ``GIMG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
+import fcntl
 import http.server
 import io
 import json
@@ -19,7 +20,7 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import __version__, appinstall, cli, orders, paths, png, server, worker
+from gimg import __version__, appinstall, cli, orders, paths, png, queue, server, worker
 from gimg.errors import GimgError
 from tests import browser
 from tests.test_appinstall import FakeNet
@@ -3492,6 +3493,105 @@ class TrayAskSheet(UiBase):
         self.assertEqual([x["type"] for x in got], ["sheet"])
         self.open("/p/tarkor/marca?s=hoja", "document.querySelector('[data-card=no-sheet] [data-slot=in-tray]')")
         self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask]')"))
+        self.no_problems()
+
+
+class QueueGpuWait(UiBase):
+    """GR.2: a running entry that waits for another application's GPU says so (no bar, no estimate), and a queued
+    entry shows why the worker put it back."""
+
+    CARD = "document.querySelector('#queue-drawer .queue-entry')"
+    WHAT = CARD + ".querySelector('.what').textContent"
+
+    def setUp(self):
+        run_cli("queue", "clear")
+        self.submit("fila/gpu", count=1, work=False)
+        queue.worker_lock_path().parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(queue.worker_lock_path()), os.O_RDWR | os.O_CREAT, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # a live worker: the entry is not recovered as an orphan
+        self.addCleanup(os.close, fd)
+        self.addCleanup(self.finish_entry)
+        self.entry = queue.claim()["id"]
+        super().setUp()
+        self.addCleanup(lambda: self.page.evaluate("localStorage.removeItem('gvig.lang')"))
+
+    def finish_entry(self):
+        state = queue.get(self.entry)["state"]
+        if state == "running":
+            queue.finish(self.entry, "cancelled")
+        elif state == "queued":
+            queue.cancel(self.entry)
+
+    def drawer(self):
+        self.open("/", "document.querySelector('.queue-pill')")
+        self.click(".queue-pill")
+        self.page.wait(self.CARD)
+
+    def wait(self, **wait):
+        queue.set_gpu_wait(self.entry, wait)
+
+    def test_named_app_without_bar_or_estimate_then_the_bar_comes_back(self):
+        self.wait(app="blender", pid=4242, entry=None, sinceS=75)
+        self.drawer()
+        self.page.wait("%s.includes('esperando a la GPU: la usa blender (pid 4242), 1:15')" % self.WHAT, timeout=10)
+        self.assertNotRegex(self.js(self.WHAT), r"quedan|sin estimación")
+        self.assertFalse(self.js(self.CARD + ".querySelector('progress').hasAttribute('value')"))  # indeterminate
+        queue.set_gpu_wait(self.entry, None)  # it got the GPU
+        queue.set_progress(self.entry, {"step": 2, "steps": 4, "etaS": 30})
+        self.page.wait("%s.includes('paso 2 de 4') && !%s.includes('esperando')" % (self.WHAT, self.WHAT), timeout=10)
+        self.assertEqual(self.js(self.CARD + ".querySelector('progress').value"), 2)
+        self.no_problems()
+
+    def test_unknown_app(self):
+        self.wait(app=None, pid=None, entry=None, sinceS=5)
+        self.drawer()
+        self.page.wait("%s.includes('esperando a la GPU: la usa otro programa, 0:05')" % self.WHAT, timeout=10)
+        self.no_problems()
+
+    def test_the_name_of_the_app_is_text_never_html(self):
+        self.wait(app="<b>x</b>", pid=7, entry=None, sinceS=1)
+        self.drawer()
+        self.page.wait("%s.includes('la usa <b>x</b> (pid 7)')" % self.WHAT, timeout=10)
+        self.assertFalse(self.js(self.CARD + ".querySelector('b')"))
+        self.no_problems()
+
+    def test_english(self):
+        self.wait(app="blender", pid=4242, entry=None, sinceS=75)
+        self.page.goto("http://127.0.0.1:%d/ui/index.html" % self.port)
+        self.js("localStorage.setItem('gvig.lang', 'en')")
+        self.js("location.reload()")
+        self.drawer()
+        self.page.wait("%s.includes('waiting for the GPU: blender is using it (pid 4242), 1:15')" % self.WHAT, timeout=10)
+        self.no_problems()
+
+    def test_the_order_card_says_it_too(self):
+        self.wait(app=None, pid=None, entry=None, sinceS=0)
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block')")
+        self.page.wait("document.querySelector('.status-block').textContent.includes('esperando a la GPU: la usa otro programa')", timeout=10)
+        self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
+        self.no_problems()
+
+    def send_back(self):
+        queue.requeue(self.entry, queue.make_error("engine.gpu_lock", grun={"code": "machine.bad_resources", "params": {
+            "path": "/home/user/.local/state/galivelop/resources.json", "field": "json"}}))
+
+    def test_a_long_reason_leaves_the_cancel_button_inside_the_card(self):
+        self.send_back()
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block button')")
+        self.assertIn("resources.json", self.js("document.querySelector('.status-block').textContent"))
+        self.assertTrue(self.js("""(() => {
+            const block = document.querySelector('.status-block'), box = block.closest('figure').getBoundingClientRect();
+            return [...block.querySelectorAll('b, button')].every((x) => {
+              const r = x.getBoundingClientRect(); return r.top >= box.top && r.bottom <= box.bottom; });
+          })()"""), "the state or the button is cut by the card")
+        self.no_problems()
+
+    def test_a_queued_entry_shows_why_it_went_back_without_looking_failed(self):
+        self.send_back()
+        self.drawer()
+        self.page.wait("%s.textContent.includes('/state/galivelop/resources.json')" % self.CARD, timeout=10)
+        self.assertTrue(self.js(self.CARD + ".classList.contains('is-queued')"))
+        self.assertFalse(self.js("!!document.querySelector('#queue-drawer [data-fid^=go-]')"))
         self.no_problems()
 
 

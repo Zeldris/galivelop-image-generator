@@ -54,8 +54,18 @@ export function queuedOrder(entries) {
 /** `batch.id` de una entrada de tanda, o null. */
 export function batchId(e) { return e && e.batch && e.batch.id !== undefined && e.batch.id !== null ? e.batch.id : null; }
 
+/** «esperando a la GPU: …» de una entrada que espera a que otra aplicación suelte la GPU (`gpuWait`), o null. Es texto de otro programa: va como texto. */
+export function gpuWaitText(e) {
+  const w = e && e.gpuWait;
+  if (!w || typeof w !== 'object') return null;
+  const time = mmss(Number.isFinite(w.sinceS) ? w.sinceS * 1000 : 0);
+  if (typeof w.app === 'string' && w.app) return t('ui.queue.gpuWait', { app: w.app, pid: Number.isInteger(w.pid) ? ` (pid ${w.pid})` : '', time });
+  return t('ui.queue.gpuWaitOther', { time });
+}
+
 /** Tiempo restante estimado (ms) de una entrada, o null. */
 export function remainingMs(e) {
+  if (e.state === 'running' && gpuWaitText(e) !== null) return null; // esperando a la GPU no se estima nada
   if (e.progress && Number.isFinite(e.progress.etaS)) return e.progress.etaS * 1000;
   if (e.state === 'running' && Number.isFinite(e.estimateMs) && e.startedAt) {
     return Math.max(0, e.estimateMs - (Date.now() - Date.parse(e.startedAt)));
@@ -67,6 +77,7 @@ export function remainingMs(e) {
 /** <progress> de una entrada en marcha: pasos si el motor los da, si no tiempo sobre la previsión, si no indeterminada. */
 export function progressOf(e) {
   const p = h('progress', { aria: { label: t('ui.queue.progressLabel') } });
+  if (gpuWaitText(e) !== null) return p; // sin valor: indeterminada mientras espera a la GPU
   if (e.progress && e.progress.steps) { p.max = e.progress.steps; p.value = e.progress.step; }
   else if (Number.isFinite(e.estimateMs) && e.startedAt) { p.max = e.estimateMs; p.value = Math.min(e.estimateMs * 0.98, Date.now() - Date.parse(e.startedAt)); }
   return p;
@@ -234,7 +245,8 @@ function entry(e, queuedPos, queuedCount, grouped = false) {
     what.push(t('ui.state.running'));
     if (e.progress && e.progress.steps) what.push(t('ui.queue.step', { step: e.progress.step, steps: e.progress.steps }));
     const rem = remainingMs(e);
-    what.push(rem === null ? t('ui.queue.noEstimate') : t('ui.queue.eta', { t: mmss(rem) }));
+    const waiting = gpuWaitText(e);
+    what.push(waiting !== null ? waiting : rem === null ? t('ui.queue.noEstimate') : t('ui.queue.eta', { t: mmss(rem) }));
   } else if (e.state === 'queued') {
     what.push(t('ui.state.queued'), t('ui.queue.position', { n: queuedPos + 1 }));
     if (e.held === 'troubleshooting') what.push(t('ui.queue.held'));
@@ -272,7 +284,7 @@ function entry(e, queuedPos, queuedCount, grouped = false) {
     thumb,
     h('div', {}, h('div.who', {}, who), h('div.what', {}, what.join(' · ')),
       e.state === 'running' ? progressOf(e) : null,
-      e.state === 'failed' && e.errorText ? h('div.what.mono', {}, e.errorText) : null),
+      (e.state === 'failed' || e.state === 'queued') && e.errorText ? h('div.what.mono', {}, e.errorText) : null),
     h('div.stack', {}, actions));
   return node;
 }

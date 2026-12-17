@@ -139,5 +139,37 @@ class PauseTests(QueueBase):
             self.assertEqual(start.call_count, 1)
 
 
+class GpuWaitListTests(QueueBase):
+    """GR.2: `gimg queue list` says a running entry waits for the GPU, and for whom."""
+
+    def listing(self, wait, lang="en"):
+        self.push()
+        queue.claim()
+        self.hold_worker_lock()
+        if wait is not None:
+            queue.set_gpu_wait(1, wait)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.main(["--lang", lang, "queue", "list"])
+        self.assertEqual(code, 0)
+        return out.getvalue()
+
+    def test_named_app_with_pid_and_time(self):
+        text = self.listing({"app": "blender", "pid": 4242, "entry": None, "sinceS": 75})
+        self.assertIn("waiting for the GPU: blender is using it (pid 4242), 1:15", text)
+
+    def test_unknown_app(self):
+        text = self.listing({"app": None, "pid": None, "entry": None, "sinceS": 5})
+        self.assertIn("waiting for the GPU: another program is using it, 0:05", text)
+        self.assertNotIn("pid", text)
+
+    def test_spanish_and_no_wait_no_line(self):
+        self.assertIn("esperando a la GPU: la usa otro programa, 0:00",
+                      self.listing({"app": None, "pid": None, "entry": None, "sinceS": 0}, "es"))
+
+    def test_without_gpu_wait_there_is_no_line(self):
+        self.assertNotIn("GPU", self.listing(None))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1344,6 +1344,16 @@ def _queue_running_lines(out: _Out, entry: dict) -> None:
             out.line("cli.out.queue_progress_eta", step=progress["step"], steps=progress["steps"], eta=_eta_text(eta))
         else:
             out.line("cli.out.queue_progress", step=progress["step"], steps=progress["steps"])
+    wait = entry.get("gpuWait")
+    if isinstance(wait, dict):
+        since = wait.get("sinceS")
+        since = _eta_text(since) if isinstance(since, (int, float)) and not isinstance(since, bool) and since >= 0 else "0:00"
+        app, pid = wait.get("app"), wait.get("pid")
+        if isinstance(app, str) and app:
+            note = " (pid %d)" % pid if isinstance(pid, int) and not isinstance(pid, bool) else ""
+            out.line("cli.out.queue_gpu_wait", app=app, pid=note, time=since)
+        else:
+            out.line("cli.out.queue_gpu_wait_other", time=since)
     preview = entry.get("preview")
     if isinstance(preview, str) and os.path.isfile(preview):
         out.line("cli.out.queue_preview", path=preview)
