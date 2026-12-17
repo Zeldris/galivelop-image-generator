@@ -8,12 +8,12 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/fm-i` (igual que `main` más esta bitácora). La tarea siguiente abre su rama y su `v/X.Y.Z`. Presupuesto de compactaciones: 1. |
-| **Fase / tarea** | Ninguna en curso; 0.12.2 cerrada. Plan: `docs/plan/fm.md`. |
+| **Rama** | `claude/grun-gpu` (sale de `claude/fm-i`, `dda42efa`). Su PR va a `v/0.13.0` (creada desde `main` `72f91959`). Presupuesto de compactaciones: 1. |
+| **Fase / tarea** | 0.13.0 completa, elegida por la persona el 2026-12-17: grun puntos 1-3 (P-9b9n0p; el 4, opcional, fuera), FM.K y FM.L. Plan: `docs/plan/fm.md`. |
 | **Último punto estable** | `main` en `72f91959` (PR #73, CI verde, fusión confirmada por la persona 2026-12-17), release `v0.12.2` con sus cuatro archivos comprobados. |
-| **Siguiente paso** | Que la persona elija la versión siguiente. Propuesto y sin confirmar: 0.13.0 con grun (P-9b9n0p), con FM.K y FM.L dentro (`docs/plan/fm.md`, «Versión siguiente a 0.12.2»). Primera orden de la versión: crear `v/X.Y.Z` en segundo plano (`docs/ramas-version.md`, paso 0). **GV-15:** P-fary9y (5 OG entregadas) espera `gvsd accept` de la persona. |
+| **Siguiente paso** | Fusionar `agent/FM.K-appinstall-sweep` (FM.K y FM.L) y `agent/GV15-og-fixes` al volver sus subagentes; escribir «0.13.0 en pasos» con el contrato del candado `gpu` y repartirlo. **GV-15:** enseñar a la persona las tres OG corregidas (dibujo paramétrico, sin modelo ni cola) antes de copiarlas a `entregas/galivelop/` y entregar. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
-| **Buzón gvsd** | Abiertas: P-fary9y (5 OG entregadas, espera `gvsd accept` de la persona), P-9b9n0p (grun, propuesta para 0.13.0). FC: `docs/plan/fc.md`. P-s27yf8 entregada (`bdd57e02`, 2026-12-17). Cola del motor en pausa, sin encolar. |
+| **Buzón gvsd** | Abiertas: P-fary9y (GV-15, **devuelta** el 2026-12-17: `og-productos` y `og-sobre` valen; corregir `og-servicios`, `og-taller` y `og-contacto`), P-9b9n0p (grun, en 0.13.0). FC: `docs/plan/fc.md`. Cola del motor en pausa, sin encolar. |
 | **Tarea en curso · `hojas-repos`** | Nota ≥ 9 se autoaprueba; un intento por pedido. **Cola del motor en pausa**: banco #1984-1986 (P3 gw-opt-ai) y 20 mapas de Tarkor. En `tarkor-final/pendiente/` para la persona: trampa q1653, gema q1836 y antiguas; UX-41 metal, piedra y piel a rediseñar. 2026-12-05: fusionadas `main` (0.10.1) y la cola del Portal del 12-04 (9 piezas sin encolar, `cola-portal-2026-12-04.md`). Pedidos 60, 38, 39, 57, 58, 63 encolados (#1987-1994) y primeros de la cola, en pausa; GVT y GVA (de Artifacts) aprobados; ADE lleva GVADE en dos líneas (62c, aprobado). 12-06: `/gvig-portal` cerrada: elegidas 64 (q2004), 49 (q2006), 51 (q2003) y 38 (q1995); 39 = recorte de q1995. Todo entregado. Siguiente: el Portal copia lo entregado; luego fase 2 de nota-090. |
 
 Aquí `logRows` está apagado en `.claude/gw.json`: las filas se editan a mano (`handoff.py set-row` no escribe) y no
