@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.12.2] - 2026-12-17
+
 ### Añadido
 
 - Enlace al Discord de Galivelop en los dos README.
