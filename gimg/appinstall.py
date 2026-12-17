@@ -436,8 +436,20 @@ def versions_in_use():
     be) alive or the service does not say its version, so any version may be in use."""
     from . import queue, service
     # `held` and `read_state` turn an unreadable lock or state into "unknown"; the uninstall wants the cause, so probe first
+    # same open as `held` (read-write, never blocking); a FIFO or a directory must not hang or pass the probe
     try:
-        os.close(os.open(str(queue.worker_lock_path()), os.O_RDONLY))
+        fd = os.open(str(queue.worker_lock_path()), os.O_RDWR | os.O_NONBLOCK)
+    except FileNotFoundError:
+        pass
+    else:
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError("%s is not a regular file" % queue.worker_lock_path())
+        finally:
+            os.close(fd)
+    try:
+        if not stat.S_ISREG(os.stat(service.state_path()).st_mode):  # a FIFO would block the read for ever
+            raise OSError("%s is not a regular file" % service.state_path())
     except FileNotFoundError:
         pass
     try:
