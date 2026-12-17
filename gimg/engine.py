@@ -1,7 +1,7 @@
 """Image engines: the fake one here, the real `sd-cli` wrapper in `engine_sdcpp`.
 
 Engine choice (D36): ``GIMG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``; the values are ``fake`` and
-``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message)."""
+``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message), ``GIMG_FAKE_HOLD`` (a path: wait until that file exists, at most ``HOLD_MAX_S``)."""
 from __future__ import annotations
 
 import math
@@ -19,6 +19,7 @@ from .errors import GimgError
 
 FAKE_VERSION = "fake-1"
 _TICK_S = 0.02
+HOLD_MAX_S = 120.0  # the longest the fake engine waits for its GIMG_FAKE_HOLD file
 
 
 @dataclass
@@ -105,11 +106,28 @@ def seed_color(seed: int) -> tuple:
 class FakeEngine(Engine):
     provider = "fake"
 
-    def __init__(self, delay_s: float = 0, fail_with: Optional[str] = None):
+    def __init__(self, delay_s: float = 0, fail_with: Optional[str] = None, hold: Optional[str] = None):
         self.delay_s = delay_s
         self.fail_with = fail_with
+        self.hold = hold
+
+    def _wait_for_hold(self, job: EngineJob, should_cancel: Callable[[], bool]) -> None:
+        """Waits until the file `hold` exists (a test releases the engine by creating it). Bounded by ``HOLD_MAX_S``
+        (and by the job's timeout): a hold nobody releases ends in an error, never in a worker waiting for ever."""
+        start = time.monotonic()
+        while not os.path.exists(self.hold):
+            if should_cancel():
+                raise Cancelled()
+            waited = time.monotonic() - start
+            if job.timeout_s is not None and waited >= job.timeout_s:
+                raise EngineTimeout()
+            if waited >= HOLD_MAX_S:
+                raise EngineError("GIMG_FAKE_HOLD was never released: %s did not appear in %g s" % (self.hold, HOLD_MAX_S))
+            time.sleep(_TICK_S)
 
     def generate(self, job: EngineJob, should_cancel: Callable[[], bool]) -> EngineResult:
+        if self.hold:
+            self._wait_for_hold(job, should_cancel)
         start = time.monotonic()
         end = start + self.delay_s
         limit = None if job.timeout_s is None else start + job.timeout_s
@@ -182,4 +200,5 @@ def get_engine() -> Engine:
         raise GimgError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
     if not math.isfinite(delay) or delay < 0:
         raise GimgError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
-    return FakeEngine(delay_s=delay, fail_with=os.environ.get("GIMG_FAKE_FAIL") or None)
+    return FakeEngine(delay_s=delay, fail_with=os.environ.get("GIMG_FAKE_FAIL") or None,
+                      hold=os.environ.get("GIMG_FAKE_HOLD") or None)
