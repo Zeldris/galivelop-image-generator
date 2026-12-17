@@ -200,6 +200,15 @@ class UiBase(unittest.TestCase):
         self.page.goto("http://127.0.0.1:%d/ui/index.html#%s" % (self.port, route))
         self.page.wait(wait)
 
+    def set_language(self, lang):
+        """Loads the interface and picks `lang` in its selector. Writing the saved language by hand loses a race: the
+        page saves its own once its texts arrive."""
+        self.open("/")
+        self.js("(() => { const s = document.getElementById('lang'); s.value = %s;"
+                " s.dispatchEvent(new Event('change')); })()" % json.dumps(lang))
+        self.page.wait("document.documentElement.lang === %s && localStorage.getItem('gvig.lang') === %s"
+                       % (json.dumps(lang), json.dumps(lang)))
+
     def js(self, expression):
         return self.page.evaluate(expression)
 
@@ -3277,8 +3286,7 @@ class AppScreen(UiBase):
         appinstall.install(fetch=self.net, home=self.home)
 
     def open_app(self, route, wait):
-        self.page.goto("http://127.0.0.1:%d/ui/index.html" % self.port)
-        self.js("localStorage.setItem('gvig.lang', 'es')")  # a tab of another test may have left English
+        self.set_language("es")  # a tab of another test may have left English
         self.open(route, wait)
 
     def text(self, slot):
@@ -3557,9 +3565,7 @@ class QueueGpuWait(UiBase):
 
     def test_english(self):
         self.wait(app="blender", pid=4242, entry=None, sinceS=75)
-        self.page.goto("http://127.0.0.1:%d/ui/index.html" % self.port)
-        self.js("localStorage.setItem('gvig.lang', 'en')")
-        self.js("location.reload()")
+        self.set_language("en")
         self.drawer()
         self.page.wait("%s.includes('waiting for the GPU: blender is using it (pid 4242), 1:15')" % self.WHAT, timeout=10)
         self.no_problems()
