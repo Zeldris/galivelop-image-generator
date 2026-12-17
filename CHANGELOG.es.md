@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Enlace al Discord de Galivelop en los dos README.
+
 ### Corregido
 
 - Instalador (`gimg app`): `update` ordena los números de una prerelease como enteros (`rc2` < `rc10`) y trata como más vieja una versión instalada ilegible; el aviso de servicio vivo de `uninstall` ignora un servicio que corre desde un repositorio; un 404/403 al descargar un asset ya no se da por release inexistente ni por límite de peticiones; una primera instalación fallida borra el launcher, el icono y el `.desktop` que escribió y devuelve el launcher que había escrito `instalar.sh`. `uninstall --purge` avisa (`serviceRunning`) cuando un servicio corre desde un repositorio, y un error al sondear el servicio ya no sale como `app.remove_failed`; una actualización fallida devuelve el icono, un launcher que era symlink y las carpetas que creó, y se para antes de sobrescribir un fichero que no puede leer; un dígito no ASCII en una prerelease ya no rompe `update`.
