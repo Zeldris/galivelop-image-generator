@@ -171,6 +171,7 @@ def _recover(data: dict, running_dead: bool) -> list:
             entry.pop("progress", None)
             entry.pop("preview", None)
             entry.pop("memoryWait", None)
+            entry.pop("gpuWait", None)
             if entry.get("cancelRequested"):
                 entry["state"] = "cancelled"
                 entry["finishedAt"] = now
@@ -482,6 +483,7 @@ def claim():
             entry["state"] = "running"
             entry["pid"] = os.getpid()
             entry["startedAt"] = _now()
+            entry["error"] = None  # why it went back to the queue (`requeue`) no longer holds
         return entry
 
     return _txn(change)
@@ -544,6 +546,8 @@ def finish(entry_id, state: str, error=None, attempt_id=None) -> dict:
         entry.update(state=state, error=error, attemptId=attempt_id, finishedAt=_now(), pid=None)
         entry.pop("progress", None)
         entry.pop("preview", None)
+        entry.pop("memoryWait", None)  # cancelled while it waited
+        entry.pop("gpuWait", None)
         return entry
 
     return _txn(change)
@@ -581,18 +585,29 @@ def set_progress(entry_id, progress: dict) -> dict:
 def set_memory_wait(entry_id, wait) -> dict:
     """Store ``{"freeMb", "neededMb", "sinceS", "limitS"}`` in a running entry while the worker waits for free memory
     before starting it (``engine.low_memory``), or remove it with ``None``: the queue shows it is waiting, not hung."""
+    return _set_wait(entry_id, "memoryWait", wait)
+
+
+def set_gpu_wait(entry_id, wait) -> dict:
+    """Store ``{"app", "pid", "entry", "sinceS"}`` in a running entry while the worker waits for the GPU of the machine
+    (who holds it, ``None`` where it is not known, and the seconds waited), or remove it with ``None``."""
+    return _set_wait(entry_id, "gpuWait", wait)
+
+
+def _set_wait(entry_id, field: str, wait) -> dict:
     if wait is None:
         def change(data):
             entry = _find(data, entry_id)
-            entry.pop("memoryWait", None)
+            entry.pop(field, None)
             return entry
         return _txn(change)
-    return _set_running(entry_id, "memoryWait", dict(wait))
+    return _set_running(entry_id, field, dict(wait))
 
 
-def requeue(entry_id) -> dict:
-    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory and paused
-    the queue); ``queue.not_running`` if it is not running."""
+def requeue(entry_id, error=None) -> dict:
+    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory or could not take
+    the GPU, and paused the queue; or the queue was paused while it waited); ``queue.not_running`` if it is not running.
+    `error` (`make_error`) stays in the entry until the next `claim`."""
     def change(data):
         entry = _find(data, entry_id)
         if entry["state"] != "running":
@@ -600,7 +615,8 @@ def requeue(entry_id) -> dict:
         entry["state"] = "queued"
         entry["pid"] = None
         entry["startedAt"] = None
-        for field in ("progress", "preview", "memoryWait"):
+        entry["error"] = error
+        for field in ("progress", "preview", "memoryWait", "gpuWait"):
             entry.pop(field, None)
         return entry
 

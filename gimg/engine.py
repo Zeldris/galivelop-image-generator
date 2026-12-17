@@ -86,6 +86,7 @@ class Cancelled(Exception):
 
 class Engine:
     provider = ""
+    resources = ()  # resources of the machine (`grun` slots) the engine needs while it runs; empty: it never waits for one
 
     @staticmethod
     def preview_path(output: Path) -> Optional[Path]:

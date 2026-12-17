@@ -87,6 +87,8 @@
   "error.engine.binary_missing": "the sd-cli binary does not exist: {path} (install it with instalar.sh, or set GIMG_SD_CLI or engine.sdCli in the machine profile)",
   "error.engine.binary_not_executable": "sd-cli cannot be run: {path}",
   "error.engine.low_memory": "not enough free memory to start: {free_mb} MB available and the model needs {needed_mb} MB (close the browser, Steam or the game)",
+  "error.engine.gpu_lock": "cannot take the GPU of the machine: {reason}",
+  "worker.gpu_lock_paused": "gimg: entry {id} could not take the GPU ({reason}); it goes back to the queue untouched and the queue is paused. Fix the cause and resume it with `gimg queue resume`.",
   "error.engine.ollama_loaded": "Ollama has models loaded in memory: {models} (free them with: {hint}; or set engine.ollama to \"unload\" or \"ignore\" in the machine profile)",
   "error.engine.ollama_url": "invalid Ollama URL: \"{url}\" (it must be http:// or https://; see GIMG_OLLAMA_URL and engine.ollamaUrl)",
   "error.engine.watch_memory": "the memory watch stopped the engine: {free_mb} MB free, below the {watch_mb} MB threshold",
