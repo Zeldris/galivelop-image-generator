@@ -204,6 +204,9 @@ Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test roj
 - **FM.L, test sin reloj** (Q-60): el motor falso espera a un archivo (`GIMG_FAKE_HOLD=<ruta>`) y
   `test_stopping_the_service_does_not_kill_the_worker` lo suelta tras parar el servicio, en lugar de
   `GIMG_FAKE_DELAY="10"`.
+- **FM.M, pulsación perdida** (2026-12-17, hecho): en la pantalla de un pedido, «Elegir» con otra elección en curso se
+  perdía sin aviso. La última espera su turno, solo corre con el pedido releído (nunca sustituye sin preguntar) y
+  «Deshacer» la olvida; un doble clic en «Deshacer» deshace una sola.
 
 ### 0.12.1 · FM.I barrido de `gimg/appinstall.py` (retro 0.12.0, 2026-12-15)
 
