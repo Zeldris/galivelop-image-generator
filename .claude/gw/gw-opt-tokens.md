@@ -231,3 +231,7 @@ las crea una vez; desde entonces son del proyecto.
   arrastrados en una sesión de 55 llamadas): el gancho y `recover.py --state` ya la dan; para una fila, `grep -n`.
   Un documento de varios archivos (CHANGELOG, README, api) se lee con `grep -n` de la sección, no con `sed` de
   tramos largos juntos. Medida base de esa sesión: contexto medio 78k, 55 llamadas, arranque fijo 25 %.
+- **Un revisor por diff** (aprobado el 2026-12-16; medido: `/code-review` 1,9M + `gw-reviewer` 0,86M de entrada de
+  Opus sobre el mismo diff): solo `/code-review`, nunca los dos. Un fallo del check se lee con `ci-status.py --failed`
+  o `check.sh --quiet`, no con `grep -A` del log (20k arrastrados). `pending.md`: `grep -n '<id>' | head -3`, sin
+  `tail -c`. Línea base: 26 llamadas, contexto medio 67k, subagentes 61 % de la entrada.

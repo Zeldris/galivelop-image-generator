@@ -270,7 +270,8 @@ class Worker(Env):
 
     def test_stopping_the_service_does_not_kill_the_worker(self):
         self.project()
-        env = dict(self.env, GIMG_FAKE_DELAY="2.5")
+        # long enough for the service to stop first on a loaded machine (2.5 s was not, with a load of 30)
+        env = dict(self.env, GIMG_FAKE_DELAY="10")
         self.env = env
         state = self.start()
         self.call(state, "/api/projects/%s/orders" % NAME, self.order())
@@ -283,7 +284,7 @@ class Worker(Env):
         self.assertTrue(wait_until(self.stopped, 5))
         self.assertTrue(alive(pid))
         self.assertEqual(self.states(), ["running"])
-        self.assertTrue(wait_until(lambda: self.states() == ["done"], 20), self.states())
+        self.assertTrue(wait_until(lambda: self.states() == ["done"], 60), self.states())
 
 
 class Launching(Env):
