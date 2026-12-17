@@ -61,8 +61,10 @@ burnt one after the other. ``engine.watch_memory`` (memory running out half way)
 
 The GPU of the machine (0.13.0): an engine with `resources` (the real one: ``gpu``; the fake one has none and never waits)
 runs each attempt holding them (`grun`, `slots.hold`; the engine's own hold is nested in this one). While another program
-has the GPU the entry stays ``running`` with ``gpuWait`` (``app``, ``pid`` and ``entry`` of the holder, ``sinceS``), renewed
-every `GPU_WAIT_REFRESH_S`; the wait has no limit, stops on a cancel, a pause or a signal as the one for memory, and counts
+has the GPU the entry stays ``running`` with ``gpuWait`` (``app``, ``pid`` and ``entry`` of the holder, ``None`` if its record
+does not say it properly, and ``sinceS``) in place of any ``memoryWait``, renewed every `GPU_WAIT_REFRESH_S`; the wait has
+no limit, stops on a cancel, a pause or a signal as the one for memory (both are looked for once more when the GPU is taken,
+before generating), and counts
 neither for ``timeoutS`` nor for ``lowMemoryWaitS``. Between two retries for memory the GPU is free. If it cannot be taken
 because of an error (``engine.gpu_lock``: a broken ``resources.json``, a state folder without permission) nothing is
 generated without it: the entry goes back to ``queued`` with that error, the queue is paused and
@@ -90,6 +92,7 @@ from pathlib import Path
 from . import engine as engine_mod
 from . import compose as compose_mod
 from . import delivery, failures, fsutil, i18n, limits, log, orders, paths, png, projects, queue
+from ._vendor.grun import doctor as grun_doctor
 from ._vendor.grun import slots
 from ._vendor.grun.errors import GrunError
 from .errors import GimgError
@@ -105,6 +108,8 @@ LOW_MEMORY_WAIT_S = 1800
 WAIT_TICK_S = 1.0
 GPU_WAIT_CHECK_S = 0.5  # while waiting for the GPU: how often a cancel or a pause is looked for
 GPU_WAIT_REFRESH_S = 5.0  # ... and how often ``gpuWait`` is written again
+HOLDER_TEXT_MAX = 80  # characters kept of each text of the holder's record
+MAX_INT = 2 ** 53 - 1  # the largest whole number every JSON reader keeps exact
 _sleep = time.sleep  # tests replace these two
 _monotonic = time.monotonic
 
@@ -124,11 +129,23 @@ def _seconds(machine: dict, key: str, default) -> float:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0 else default
 
 
+def _holder_int(value, lowest: int):
+    return value if type(value) is int and lowest <= value <= MAX_INT else None
+
+
+def _holder_text(value):
+    """A short text safe to print, or ``None``: the record is whatever the other program wrote."""
+    return grun_doctor._plain(value[:HOLDER_TEXT_MAX]).strip()[:HOLDER_TEXT_MAX] or None if isinstance(value, str) else None
+
+
 def _show_gpu_wait(entry_id, waited: float) -> None:
     """``gpuWait`` with who holds the GPU now; best effort."""
     with contextlib.suppress(Exception):
         holder = slots.probe("gpu", 0)[1] or {}
-        queue.set_gpu_wait(entry_id, {**{k: holder.get(k) for k in ("app", "pid", "entry")}, "sinceS": int(waited)})
+        entry = holder.get("entry")
+        queue.set_gpu_wait(entry_id, {
+            "app": _holder_text(holder.get("app")), "pid": _holder_int(holder.get("pid"), 1),
+            "entry": _holder_text(entry) if isinstance(entry, str) else _holder_int(entry, 0), "sinceS": int(waited)})
 
 
 @contextlib.contextmanager
@@ -140,6 +157,7 @@ def _holding(eng, entry_id, should_cancel):
         return
     start = _monotonic()
     shown = checked = None  # when ``gpuWait`` was last written and a cancel or a pause last looked for
+    broken = None  # the error of looking for them: raised inside `hold` it would pass for one of the lock
 
     def on_wait(_resource):
         nonlocal shown
@@ -147,28 +165,38 @@ def _holding(eng, entry_id, should_cancel):
         _show_gpu_wait(entry_id, shown - start)
 
     def stop():
-        nonlocal checked
+        nonlocal checked, broken
         now = _monotonic()
         if now - shown >= GPU_WAIT_REFRESH_S:
             on_wait(None)
         if checked is not None and now - checked < GPU_WAIT_CHECK_S:
             return False
         checked = now
-        return should_cancel() or queue.is_paused()
+        try:
+            return should_cancel() or queue.is_paused()
+        except OSError as exc:
+            broken = exc
+            return True
 
     try:
         with slots.hold(resources, stop, on_wait, app="gimg", entry=entry_id):
             waited = _monotonic() - start
-            if shown is not None:
+            if shown is not None:  # asked since the last look, just before the GPU was let go
+                if should_cancel():
+                    raise engine_mod.Cancelled()
+                if queue.is_paused():
+                    raise _Requeued(False)
                 with contextlib.suppress(Exception):
                     queue.set_gpu_wait(entry_id, None)
             yield waited
     except slots.WaitCancelled:
+        if broken is not None:
+            raise broken
         if should_cancel():
             raise engine_mod.Cancelled()
         raise _Requeued(False)
     except GrunError as exc:
-        raise GimgError("engine.gpu_lock", reason=exc.message(i18n.default_lang()))
+        raise engine_mod.GpuLockError(exc)
 
 
 def _generate_waiting_memory(eng, job, entry_id, machine: dict):
@@ -533,7 +561,7 @@ def _process(entry: dict, eng, lang=None) -> None:
             with contextlib.suppress(Exception):
                 queue.pause()
             with contextlib.suppress(Exception):
-                reason = exc.error["params"]["reason"] if gpu else queue.error_text(exc.error, lang)
+                reason = engine_mod.gpu_lock_reason(exc.error["params"], lang) if gpu else queue.error_text(exc.error, lang)
                 print(i18n.t("worker.gpu_lock_paused" if gpu else "worker.low_memory_paused", lang, id=entry_id,
                              reason=reason), file=sys.stderr)
         return

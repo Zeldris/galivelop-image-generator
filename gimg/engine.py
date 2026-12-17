@@ -13,7 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import fsutil, paths
+from . import fsutil, i18n, paths
+from ._vendor.grun import i18n as grun_i18n
 from .png import png_bytes  # noqa: F401  (re-exported: the fake engine and the tests use it from here)
 from .errors import GimgError
 
@@ -83,6 +84,26 @@ class EngineTimeout(EngineError):
 
 class Cancelled(Exception):
     """`should_cancel()` returned true while generating."""
+
+
+class GpuLockError(GimgError):
+    """``engine.gpu_lock``: the machine's resources could not be taken. `params` keep the `GrunError` behind it as
+    ``{"grun": {"code", "params"}}``, with no text of any language: the reason is put in words when it is read."""
+
+    def __init__(self, exc):
+        super().__init__("engine.gpu_lock", grun={"code": exc.code, "params": exc.params})
+
+    def message(self, lang: Optional[str] = None) -> str:
+        return i18n.t("error." + self.code, lang, reason=gpu_lock_reason(self.params, lang))
+
+
+def gpu_lock_reason(params: dict, lang: Optional[str] = None) -> str:
+    """Why the resources could not be taken (the `params` of an ``engine.gpu_lock``), with grun's own texts in `lang`."""
+    grun = params.get("grun")
+    if not isinstance(grun, dict) or not isinstance(grun.get("code"), str):
+        return str(params.get("reason", "?"))
+    inner = grun.get("params")
+    return grun_i18n.t("error." + grun["code"], lang or i18n.default_lang(), **(inner if isinstance(inner, dict) else {}))
 
 
 class Engine:

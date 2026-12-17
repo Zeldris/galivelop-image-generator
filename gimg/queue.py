@@ -14,7 +14,8 @@ brand-mode enqueues always, free ones only when they are more than one entry; an
 A running entry may also have ``progress`` (``{"step", "steps", "etaS"}``, `set_progress`) and ``preview`` (the path of
 the engine's preview image, `set_preview`); both are removed when the entry finishes or goes back to ``queued``.
 
-``error`` of a failed entry is ``{"code": ..., "params": {...}}`` (JSON); `error_text` renders it.
+``error`` is ``{"code": ..., "params": {...}}`` (JSON); `error_text` renders it. A ``failed`` entry has it, and a ``queued``
+one that `requeue` sent back with the reason (until the next `claim`, or until it is cancelled); no other state does.
 
 Every read goes through one locked transaction (`fsutil.lock` of ``queue.json``), which also recovers
 the file. Recovery is decided by the worker lock (``<data>/worker.lock``), not by pids: a process that can take
@@ -342,8 +343,7 @@ def cancel(entry_id) -> dict:
     def change(data):
         entry = _find(data, entry_id)
         if entry["state"] == "queued":
-            entry["state"] = "cancelled"
-            entry["finishedAt"] = _now()
+            entry.update(state="cancelled", finishedAt=_now(), error=None)
         elif entry["state"] == "running":
             entry["cancelRequested"] = True
         else:
@@ -433,8 +433,7 @@ def cancel_batch(batch_id) -> list:
         now = _now()
         for entry in mine:
             if entry["state"] == "queued":
-                entry["state"] = "cancelled"
-                entry["finishedAt"] = now
+                entry.update(state="cancelled", finishedAt=now, error=None)
             elif entry["state"] == "running":
                 entry["cancelRequested"] = True
         return mine
@@ -450,7 +449,7 @@ def stop_batch(batch_id, attempt_id) -> list:
         found = [e for e in data["entries"] if e["state"] == "queued" and isinstance(e.get("batch"), dict)
                  and e["batch"].get("id") == batch_id]
         for entry in found:
-            entry.update(state="cancelled", finishedAt=now, stoppedBy=attempt_id)
+            entry.update(state="cancelled", finishedAt=now, error=None, stoppedBy=attempt_id)
         return found
 
     return _txn(change)
@@ -462,8 +461,7 @@ def clear(project: str | None = None) -> list:
         now = _now()
         found = [e for e in data["entries"] if e["state"] == "queued" and (project is None or e["project"] == project)]
         for entry in found:
-            entry["state"] = "cancelled"
-            entry["finishedAt"] = now
+            entry.update(state="cancelled", finishedAt=now, error=None)
         return found
 
     return _txn(change)
@@ -511,6 +509,8 @@ def error_text(error, lang: str | None = None) -> str:
     code, params = error["code"], error.get("params")
     params = params if isinstance(params, dict) else {}
     try:
+        if code == "engine.gpu_lock":  # its reason is stored as a code too
+            params = {"reason": engine_mod.gpu_lock_reason(params, lang)}
         text = i18n.t("error." + code, lang, **params)
     except (KeyError, IndexError, TypeError, ValueError):  # missing or oddly named placeholder
         return code
@@ -557,13 +557,14 @@ def _number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
 
 
-def _set_running(entry_id, field: str, value) -> dict:
+def _set_running(entry_id, field: str, value, drop=None) -> dict:
     def change(data):
         entry = _find(data, entry_id)
         if entry["state"] != "running":
             raise GimgError("queue.not_running", id=entry["id"], state=entry["state"])
         if entry.get(field) != value:  # a pulse with nothing new does not rewrite the file
             entry[field] = value
+        entry.pop(drop, None)
         return entry
 
     return _txn(change)
@@ -590,18 +591,19 @@ def set_memory_wait(entry_id, wait) -> dict:
 
 def set_gpu_wait(entry_id, wait) -> dict:
     """Store ``{"app", "pid", "entry", "sinceS"}`` in a running entry while the worker waits for the GPU of the machine
-    (who holds it, ``None`` where it is not known, and the seconds waited), or remove it with ``None``."""
-    return _set_wait(entry_id, "gpuWait", wait)
+    (who holds it, ``None`` where it is not known, and the seconds waited), or remove it with ``None``. It takes the place
+    of a ``memoryWait``: the entry waits for one thing at a time."""
+    return _set_wait(entry_id, "gpuWait", wait, drop="memoryWait")
 
 
-def _set_wait(entry_id, field: str, wait) -> dict:
+def _set_wait(entry_id, field: str, wait, drop=None) -> dict:
     if wait is None:
         def change(data):
             entry = _find(data, entry_id)
             entry.pop(field, None)
             return entry
         return _txn(change)
-    return _set_running(entry_id, field, dict(wait))
+    return _set_running(entry_id, field, dict(wait), drop)
 
 
 def requeue(entry_id, error=None) -> dict:

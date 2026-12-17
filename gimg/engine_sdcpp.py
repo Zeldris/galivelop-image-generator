@@ -66,10 +66,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import i18n, models, paths
+from . import models, paths
 from ._vendor.grun import slots
 from ._vendor.grun.errors import GrunError
-from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout
+from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout, GpuLockError
 from .errors import GimgError
 
 RELEASE = "master-1000-95ff762"
@@ -539,7 +539,7 @@ class SdCppEngine(Engine):
         except slots.WaitCancelled:
             raise Cancelled()
         except GrunError as exc:
-            raise GimgError("engine.gpu_lock", reason=exc.message(i18n.default_lang()))
+            raise GpuLockError(exc)
 
     # -- generate -----------------------------------------------------------------------------------------------
 

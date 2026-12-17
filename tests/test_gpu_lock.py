@@ -2,6 +2,7 @@
 the lock lives in a state folder of each test: the real GPU and its lock are never touched."""
 import contextlib
 import io
+import json
 import os
 import signal
 import subprocess
@@ -12,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import engine, limits, models, queue, worker
+from gimg import cli, engine, engine_sdcpp, limits, models, queue, worker
 from gimg._vendor.grun import slots
 from gimg.engine_sdcpp import SdCppEngine
 from gimg.errors import GimgError
@@ -162,6 +163,57 @@ class WorkerWaitTests(GpuBase):
                          [(1, "queued", None), (2, "queued", None)])
         self.assertNotIn("gpuWait", queue.get(1))
 
+    def let_go_after(self, ask):
+        """The other program lets the GPU go right after `ask`, which nobody looks for until the GPU is taken."""
+        self.push()
+        release = self.hold_gpu()
+        generated = []
+
+        class Eng(GpuFake):
+            def generate(self, job, should_cancel):
+                generated.append(1)
+                return super().generate(job, lambda: False)
+        shown, looked = threading.Event(), threading.Event()
+        real_paused, real_show = queue.is_paused, worker._show_gpu_wait
+
+        def show(*args):
+            real_show(*args)
+            shown.set()
+
+        def is_paused():
+            value = real_paused()
+            if shown.is_set():
+                looked.set()
+            return value
+        with mock.patch.object(worker, "GPU_WAIT_CHECK_S", 3600), mock.patch.object(worker, "_show_gpu_wait", show), \
+                mock.patch.object(queue, "is_paused", is_paused):
+            thread = self.start_worker(Eng())
+            self.assertTrue(looked.wait(15))  # the only look of the wait is over
+            ask()
+            release()
+            thread.join(15)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(generated, [])
+        self.assertFalse(gpu_busy())
+        entry = queue.get(1)
+        self.assertNotIn("gpuWait", entry)
+        return entry["state"], entry["error"]
+
+    def test_a_pause_just_before_the_gpu_is_let_go_generates_nothing(self):
+        self.assertEqual(self.let_go_after(queue.pause), ("queued", None))
+
+    def test_a_cancel_just_before_the_gpu_is_let_go_generates_nothing(self):
+        self.assertEqual(self.let_go_after(lambda: queue.cancel(1)), ("cancelled", None))
+
+    def test_an_error_looking_for_a_cancel_is_not_one_of_the_lock(self):
+        self.push()
+        self.hold_gpu()
+        with mock.patch.object(queue, "is_cancel_requested", side_effect=OSError(24, "Too many open files")):
+            entry, _ = self.run_here(GpuFake())
+        self.assertEqual((entry["state"], entry["error"]["code"]), ("failed", "worker.unexpected"))
+        self.assertIn("Too many open files", entry["error"]["params"]["message"])
+        self.assertFalse(queue.is_paused())
+
     def test_the_fake_engine_never_waits(self):
         self.assertEqual((engine.FakeEngine().resources, self.sd().resources), ((), ("gpu",)))
         self.push()
@@ -192,6 +244,39 @@ class WorkerWaitTests(GpuBase):
         with mock.patch.object(slots, "probe", lambda *_: (True, {})):
             worker._show_gpu_wait(1, 3.9)
         self.assertEqual(queue.get(1)["gpuWait"], {"app": None, "pid": None, "entry": None, "sinceS": 3})
+
+    def show(self, holder):
+        with mock.patch.object(slots, "probe", lambda *_: (True, holder)):
+            worker._show_gpu_wait(1, 0)
+        wait = queue.get(1)["gpuWait"]
+        return wait["app"], wait["pid"], wait["entry"]
+
+    def test_the_record_of_the_holder_is_checked(self):
+        self.push()
+        queue.claim()
+        self.hold_worker_lock()
+        app, pid, entry = self.show({"app": "\x1b[31m" + "x" * 3_000_000, "pid": float("nan"), "entry": {"a": [1]}})
+        self.assertEqual((app, pid, entry), ("\\x1b[31m" + "x" * (80 - 8), None, None))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(["queue", "list", "--json"]), 0)
+        json.loads(out.getvalue(), parse_constant=lambda name: self.fail("%s is not JSON" % name))
+        for holder, expected in [
+                ({"app": "gvoice", "pid": 7, "entry": 3}, ("gvoice", 7, 3)),
+                ({"app": " ", "pid": 0, "entry": "a\nb"}, (None, None, "a\\x0ab")),
+                ({"app": 5, "pid": True, "entry": True}, (None, None, None)),
+                ({"app": None, "pid": "7", "entry": 1.5}, (None, None, None)),
+                ({"app": ["x"], "pid": 10 ** 30, "entry": float("inf")}, (None, None, None))]:
+            with self.subTest(holder=holder):
+                self.assertEqual(self.show(holder), expected)
+
+    def test_waiting_for_the_gpu_takes_the_place_of_waiting_for_memory(self):
+        self.push()
+        queue.claim()
+        self.hold_worker_lock()
+        queue.set_memory_wait(1, {"freeMb": 1, "neededMb": 2, "sinceS": 0, "limitS": 9})
+        self.assertEqual(self.show({"app": "other"}), ("other", None, None))
+        self.assertNotIn("memoryWait", queue.get(1))
 
     def test_recovery_removes_the_wait_of_a_dead_worker(self):
         self.push()
@@ -253,15 +338,47 @@ class BrokenLockTests(GpuBase):
         self.assertEqual([e["state"] for e in queue.list_entries()], ["queued", "queued"])
         self.assertTrue(queue.is_paused())
         self.assertEqual(entry["error"]["code"], "engine.gpu_lock")
-        self.assertIn("resources.json", entry["error"]["params"]["reason"])
+        self.assertEqual(entry["error"]["params"]["grun"]["code"], "machine.bad_resources")
         self.assertIn("could not take the GPU", err)
         self.assertIn("resources.json", err)
         self.assertNotIn("memory", err)
-        self.assertNotEqual(queue.error_text(entry, "es"), queue.error_text(entry, "en"))
         (self.state / "resources.json").unlink()
         queue.resume()
         entry, _ = self.run_here(GpuFake())
         self.assertEqual((entry["state"], entry["error"]), ("done", None))
+
+    def check_languages(self, text):
+        """`text(lang)` is whole in its language: gimg's part and the reason of grun."""
+        es, en = text("es"), text("en")
+        parts = {"es": ("no se puede tomar la GPU", "el archivo de recursos"),
+                 "en": ("cannot take the GPU", "the resources file")}
+        for part in parts["es"]:
+            self.assertIn(part, es)
+            self.assertNotIn(part, en)
+        for part in parts["en"]:
+            self.assertIn(part, en)
+            self.assertNotIn(part, es)
+
+    def test_the_reason_is_in_the_language_of_who_reads_it(self):
+        (self.state / "resources.json").write_text("{")
+        self.push()
+        self.env(GIMG_LANG="es")  # the process speaks Spanish and its worker was asked for English
+        entry, err = self.run_here(self.sd())
+        self.assertIn("the resources file", err)
+        self.assertNotIn("el archivo de recursos", err)
+        self.check_languages(lambda lang: queue.error_text(entry, lang))
+        self.check_languages(lambda lang: queue.entry_view(entry, lang)["errorText"])
+
+    def test_cancelling_an_entry_sent_back_forgets_the_reason(self):
+        error = queue.make_error("engine.gpu_lock", grun={"code": "machine.bad_resources", "params": {}})
+        for cancel in (queue.cancel, queue.cancel_batch, lambda i: queue.stop_batch(i, 5), lambda _: queue.clear()):
+            first = self.push(count=2)[0]["id"]  # two, so that they are a batch
+            queue.claim()
+            self.assertEqual(queue.requeue(first, error)["error"], error)
+            cancel(first)
+            entry = queue.get(first)
+            self.assertEqual((entry["state"], entry["error"]), ("cancelled", None))
+            queue.clear()
 
     def test_the_engine_alone_says_gpu_lock(self):
         (self.state / "resources.json").write_text("{")
@@ -269,6 +386,7 @@ class BrokenLockTests(GpuBase):
         with self.assertRaises(GimgError) as cm:
             self.sd(machine=limits.load_machine("steam-deck")).generate(job, lambda: False)
         self.assertEqual(cm.exception.code, "engine.gpu_lock")
+        self.check_languages(cm.exception.message)
 
 
 class EngineTests(GpuBase):
@@ -304,13 +422,19 @@ class EngineTests(GpuBase):
 
     def test_the_wait_counts_neither_for_the_timeout_nor_for_the_duration(self):
         release = self.hold_gpu()
-        timer = threading.Timer(3.5, release)
-        timer.start()
-        self.addCleanup(timer.join)
-        start = time.monotonic()
-        result = self.generate(timeout_s=3)
-        self.assertGreater(time.monotonic() - start, 3)
-        self.assertLess(result.duration_ms, 3000)
+        waited = []  # the engine's clock jumps 5000 s during the wait: the load of the machine does not matter
+
+        def should_cancel():
+            if not waited:
+                waited.append(5000)
+                release()
+            return False
+        clock = mock.Mock(wraps=time)
+        clock.monotonic = lambda: time.monotonic() + sum(waited)
+        with mock.patch.object(engine_sdcpp, "time", clock):
+            result = self.generate(should_cancel, timeout_s=1000)
+        self.assertEqual(waited, [5000])
+        self.assertLess(result.duration_ms, 1000 * 1000)
 
     def test_the_child_keeps_the_gpu_if_the_worker_is_killed(self):
         self.push()
