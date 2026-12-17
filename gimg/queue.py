@@ -12,7 +12,8 @@ brand-mode enqueues always, free ones only when they are more than one entry; an
 (`failures.is_blocked`) is *held*: the worker never claims it (`_first_queued`) and `entry_view` says ``held: "troubleshooting"``;
 ``extended: true`` marks the entries of the batch an `failures.extend` allowed, which are not held.
 A running entry may also have ``progress`` (``{"step", "steps", "etaS"}``, `set_progress`) and ``preview`` (the path of
-the engine's preview image, `set_preview`); both are removed when the entry finishes or goes back to ``queued``.
+the engine's preview image, `set_preview`); both are removed when the entry finishes or goes back to ``queued``, and so is
+what it waits for before generating, one thing at a time (`WAITS`): ``memoryWait``, ``gpuWait`` or ``ollamaWait``.
 
 ``error`` is ``{"code": ..., "params": {...}}`` (JSON); `error_text` renders it. A ``failed`` entry has it, and a ``queued``
 one that `requeue` sent back with the reason (until the next `claim`, or until it is cancelled); no other state does.
@@ -47,6 +48,7 @@ KEEP_TERMINAL = 200
 STOP_SCORE = 9  # a finished attempt scoring at least this stops the rest of its batch (the score arrives in 0.9.0)
 TERMINAL = ("done", "failed", "cancelled")
 STATES = ("queued", "running") + TERMINAL
+WAITS = ("memoryWait", "gpuWait", "ollamaWait")  # what a running entry may wait for: never two at once
 
 
 def queue_path() -> Path:
@@ -171,8 +173,8 @@ def _recover(data: dict, running_dead: bool) -> list:
             entry["startedAt"] = None
             entry.pop("progress", None)
             entry.pop("preview", None)
-            entry.pop("memoryWait", None)
-            entry.pop("gpuWait", None)
+            for field in WAITS:
+                entry.pop(field, None)
             if entry.get("cancelRequested"):
                 entry["state"] = "cancelled"
                 entry["finishedAt"] = now
@@ -546,8 +548,8 @@ def finish(entry_id, state: str, error=None, attempt_id=None) -> dict:
         entry.update(state=state, error=error, attemptId=attempt_id, finishedAt=_now(), pid=None)
         entry.pop("progress", None)
         entry.pop("preview", None)
-        entry.pop("memoryWait", None)  # cancelled while it waited
-        entry.pop("gpuWait", None)
+        for field in WAITS:  # cancelled while it waited
+            entry.pop(field, None)
         return entry
 
     return _txn(change)
@@ -557,14 +559,13 @@ def _number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
 
 
-def _set_running(entry_id, field: str, value, drop=None) -> dict:
+def _set_running(entry_id, field: str, value) -> dict:
     def change(data):
         entry = _find(data, entry_id)
         if entry["state"] != "running":
             raise GimgError("queue.not_running", id=entry["id"], state=entry["state"])
         if entry.get(field) != value:  # a pulse with nothing new does not rewrite the file
             entry[field] = value
-        entry.pop(drop, None)
         return entry
 
     return _txn(change)
@@ -592,25 +593,37 @@ def set_memory_wait(entry_id, wait) -> dict:
 def set_gpu_wait(entry_id, wait) -> dict:
     """Store ``{"app", "pid", "entry", "sinceS"}`` in a running entry while the worker waits for the GPU of the machine
     (who holds it, ``None`` where it is not known, and the seconds waited), or remove it with ``None``. It takes the place
-    of a ``memoryWait``: the entry waits for one thing at a time. Removing it starts ``startedAt`` again: the time left and
+    of any other wait: the entry waits for one thing at a time. Removing it starts ``startedAt`` again: the time left and
     the duration shown are those of the generation, not of the wait."""
-    return _set_wait(entry_id, "gpuWait", wait, drop="memoryWait", restart=True)
+    return _set_wait(entry_id, "gpuWait", wait)
 
 
-def _set_wait(entry_id, field: str, wait, drop=None, restart=False) -> dict:
-    if wait is None:
-        def change(data):
-            entry = _find(data, entry_id)
-            if entry.pop(field, None) is not None and restart and entry["state"] == "running":
-                entry["startedAt"] = _now()
-            return entry
-        return _txn(change)
-    return _set_running(entry_id, field, dict(wait), drop)
+def set_ollama_wait(entry_id, wait) -> dict:
+    """Store ``{"models", "sinceS", "limitS"}`` in a running entry while the worker waits for Ollama to let go of the models
+    it has in memory (``engine.ollama_loaded``; `models`: their names), or remove it with ``None``. As `set_gpu_wait`, it
+    takes the place of any other wait and removing it starts ``startedAt`` again."""
+    return _set_wait(entry_id, "ollamaWait", wait)
+
+
+def _set_wait(entry_id, field: str, wait) -> dict:
+    def change(data):
+        entry = _find(data, entry_id)
+        if wait is not None and entry["state"] != "running":
+            raise GimgError("queue.not_running", id=entry["id"], state=entry["state"])
+        gone = [name for name in ((field,) if wait is None else WAITS)
+                if (wait is None or name != field) and entry.pop(name, None) is not None]
+        if entry["state"] == "running" and any(name != "memoryWait" for name in gone):
+            entry["startedAt"] = _now()  # the interface shows these waits: their time is not that of the generation
+        if wait is not None:
+            entry[field] = dict(wait)
+        return entry
+
+    return _txn(change)
 
 
 def requeue(entry_id, error=None) -> dict:
-    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory or could not take
-    the GPU, and paused the queue; or the queue was paused while it waited); ``queue.not_running`` if it is not running.
+    """Send a running entry back to ``queued`` keeping its place (the worker gave up waiting for memory or for Ollama, or could
+    not take the GPU, and paused the queue; or the queue was paused while it waited); ``queue.not_running`` if it is not running.
     `error` (`make_error`) stays in the entry until the next `claim`."""
     def change(data):
         entry = _find(data, entry_id)
@@ -620,7 +633,7 @@ def requeue(entry_id, error=None) -> dict:
         entry["pid"] = None
         entry["startedAt"] = None
         entry["error"] = error
-        for field in ("progress", "preview", "memoryWait", "gpuWait"):
+        for field in ("progress", "preview") + WAITS:
             entry.pop(field, None)
         return entry
 

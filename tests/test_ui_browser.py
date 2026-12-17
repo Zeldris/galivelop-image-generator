@@ -3577,6 +3577,27 @@ class QueueGpuWait(UiBase):
         self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
         self.no_problems()
 
+    def test_waiting_for_ollama_names_the_models_as_text_without_bar_or_estimate(self):
+        queue.set_ollama_wait(self.entry, {"models": ["<b>x</b>", "llama3:8b", 7], "sinceS": 75, "limitS": 1800})
+        self.drawer()
+        self.page.wait("%s.includes('esperando a que Ollama descargue <b>x</b>, llama3:8b, 1:15')" % self.WHAT, timeout=10)
+        self.assertFalse(self.js(self.CARD + ".querySelector('b')"))
+        self.assertNotRegex(self.js(self.WHAT), r"quedan|sin estimación")
+        self.assertFalse(self.js(self.CARD + ".querySelector('progress').hasAttribute('value')"))
+        queue.set_ollama_wait(self.entry, None)
+        queue.set_progress(self.entry, {"step": 2, "steps": 4, "etaS": 30})
+        self.page.wait("%s.includes('paso 2 de 4') && !%s.includes('esperando')" % (self.WHAT, self.WHAT), timeout=10)
+        self.assertEqual(self.js(self.CARD + ".querySelector('progress').value"), 2)
+        self.no_problems()
+
+    def test_the_order_card_says_it_waits_for_ollama_in_english(self):
+        queue.set_ollama_wait(self.entry, {"models": [], "sinceS": 5, "limitS": 1800})
+        self.set_language("en")
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block')")
+        self.page.wait("document.querySelector('.status-block').textContent.includes('waiting for Ollama to unload its models, 0:05')", timeout=10)
+        self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
+        self.no_problems()
+
     def send_back(self):
         queue.requeue(self.entry, queue.make_error("engine.gpu_lock", grun={"code": "machine.bad_resources", "params": {
             "path": "/home/user/.local/state/galivelop/resources.json", "field": "json"}}))

@@ -189,7 +189,9 @@ for writes. `GIMG_PORT` changes the port and `GIMG_AUTOSTART=0` turns off on-dem
 The Galivelop applications of one machine take turns on the GPU through a shared lock (a copy of `galivelop-runtime`,
 `grun`, inside the package: nothing to install). gimg takes it for each image and frees it when the engine ends. While
 another application has the GPU, the running entry waits without a time limit and says who has it, in
-`gimg queue list` and in the interface; pausing or cancelling ends the wait. `gimg doctor` says whether the GPU is free
+`gimg queue list` and in the interface; pausing or cancelling ends the wait. If the GPU is free but Ollama
+still has models in memory, the entry waits for them too, up to 30 minutes (`lowMemoryWaitS` of the machine profile), and then
+the queue pauses; gimg only unloads them with `engine.ollama: unload`. `gimg doctor` says whether the GPU is free
 or who holds it. The shared state is in `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` moves it, for all of them
 alike).
 

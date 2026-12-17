@@ -32,12 +32,14 @@ Decisions:
   ``{"step", "steps", "etaS"}`` (``etaS`` from ``mm:ss`` or ``hh:mm:ss``; ``None`` without ETA, as in the last bar) only when
   ``(step, steps)`` changes, and an exception in it is ignored: progress never fails a generation.
 - **Guards before the process (F2.3, D33):** after the argv is built and before the log exists, so a refusal leaves
-  nothing behind. (1) ``MemAvailable`` >= ``minFreeMemoryMb`` (the model's, else the profile's; `models.resolve`), else
-  ``engine.low_memory``. The reader is ``read_meminfo`` (constructor argument; default `read_meminfo_mb`, which reads
-  ``GIMG_MEMINFO`` or ``/proc/meminfo`` and returns ``None`` where there is none or it is unparseable: the check is then
-  skipped and a line in the attempt's log says so). (2) Ollama, by ``engine.ollama`` (``abort`` by default, ``unload``,
+  nothing behind. (1) Ollama, by ``engine.ollama`` (``abort`` by default, ``unload``,
   ``ignore``): ``GET <url>/api/ps``; a service that is off, slow, unreachable or answers nonsense counts as "nothing
-  loaded". The URL is ``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else ``http://localhost:11434`` (http/https only).
+  loaded". Models that stay loaded are ``engine.ollama_loaded`` (the worker waits and tries again; ``unload`` drops them
+  first, so (2) measures the memory after that). The URL is ``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else
+  ``http://localhost:11434`` (http/https only). (2) ``MemAvailable`` >= ``minFreeMemoryMb`` (the model's, else the
+  profile's; `models.resolve`), else ``engine.low_memory``. The reader is ``read_meminfo`` (constructor argument; default `read_meminfo_mb`, which reads
+  ``GIMG_MEMINFO`` or ``/proc/meminfo`` and returns ``None`` where there is none or it is unparseable: the check is then
+  skipped and a line in the attempt's log says so).
 - **The GPU of the machine (0.13.0):** the guards, `sd-cli` and its loop run holding the ``gpu`` slot of `grun`
   (`slots.hold`), taken before the guards (what they read is only true for who holds it) and released when `sd-cli` ends,
   however it ends. The child inherits the descriptor, so the slot stays taken while `sd-cli` lives even if this process is
@@ -69,7 +71,7 @@ from typing import Callable, Optional
 from . import models, paths
 from ._vendor.grun import slots
 from ._vendor.grun.errors import GrunError
-from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout, GpuLockError
+from .engine import Cancelled, Engine, EngineError, EngineJob, EngineResult, EngineTimeout, GpuLockError, OllamaLoadedError
 from .errors import GimgError
 
 RELEASE = "master-1000-95ff762"
@@ -452,8 +454,7 @@ class SdCppEngine(Engine):
                 notes.append("ollama: unloaded " + ", ".join(loaded))
             loaded = still
         if loaded:
-            raise GimgError("engine.ollama_loaded", models=", ".join(loaded),
-                            hint="; ".join("ollama stop " + name for name in loaded))
+            raise OllamaLoadedError(loaded)
 
     @staticmethod
     def _new_log_text(log_path, run: _Run) -> str:
@@ -555,8 +556,9 @@ class SdCppEngine(Engine):
         self._run = _Run(watch_mb=machine.get("watchMemoryMb"), steps=self.effective(job, resolved)["steps"])
         notes = []
         with self._holding(should_cancel):
+            self._check_ollama(machine, notes)  # before the memory: the models of Ollama hold it, and `unload` frees it
             self._check_memory(resolved, notes)  # a refusal leaves no log, no image and no process
-            self._check_ollama(machine, notes)
+            job.started()
             out = Path(job.output)
             log_path = self.log_path(out)
             out.parent.mkdir(parents=True, exist_ok=True)

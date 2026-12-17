@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, appinstall, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
+from . import __version__, appinstall, brand, brandsheet, check, compose, crop, delivery, doctor, engine, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -1354,6 +1354,16 @@ def _queue_running_lines(out: _Out, entry: dict) -> None:
             out.line("cli.out.queue_gpu_wait", app=app, pid=note, time=since)
         else:
             out.line("cli.out.queue_gpu_wait_other", time=since)
+    wait = entry.get("ollamaWait")
+    if isinstance(wait, dict):
+        since = wait.get("sinceS")
+        since = _eta_text(since) if isinstance(since, (int, float)) and not isinstance(since, bool) and since >= 0 else "0:00"
+        models = wait.get("models")
+        names = ", ".join(engine.shown_models(models if isinstance(models, list) else []))
+        if names:
+            out.line("cli.out.queue_ollama_wait", models=names, time=since)
+        else:
+            out.line("cli.out.queue_ollama_wait_other", time=since)
     preview = entry.get("preview")
     if isinstance(preview, str) and os.path.isfile(preview):
         out.line("cli.out.queue_preview", path=preview)

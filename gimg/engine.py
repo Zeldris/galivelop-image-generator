@@ -4,6 +4,7 @@ Engine choice (D36): ``GIMG_ENGINE``, else ``"engine"`` of ``<config>/config.jso
 ``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message), ``GIMG_FAKE_HOLD`` (a path: wait until that file exists, at most ``HOLD_MAX_S``)."""
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import tempfile
@@ -14,12 +15,14 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from . import fsutil, i18n, paths
+from ._vendor.grun import doctor as grun_doctor
 from ._vendor.grun import i18n as grun_i18n
 from .png import png_bytes  # noqa: F401  (re-exported: the fake engine and the tests use it from here)
 from .errors import GimgError
 
 FAKE_VERSION = "fake-1"
 _TICK_S = 0.02
+MODELS_MAX, MODEL_NAME_MAX = 20, 200  # models of Ollama named in a message, and characters kept of each name
 HOLD_MAX_S = 120.0  # the longest the fake engine waits for its GIMG_FAKE_HOLD file
 
 
@@ -42,6 +45,13 @@ class EngineJob:
     timeout_s: Optional[float] = None
     on_progress: Optional[Callable[[dict], None]] = None  # called with ``{"step", "steps", "etaS"}`` when the step changes (F2.4)
     negative: Optional[str] = None  # negative prompt; sd-cli gets ``--negative-prompt`` only when it is not empty (the fake engine ignores it)
+    on_start: Optional[Callable[[], None]] = None  # called once the engine's checks have passed, just before it draws
+
+    def started(self) -> None:
+        """The engine calls it when nothing is left to wait for; an error in `on_start` never fails a generation."""
+        if self.on_start is not None:
+            with contextlib.suppress(Exception):
+                self.on_start()
 
 
 @dataclass
@@ -106,6 +116,20 @@ def gpu_lock_reason(params: dict, lang: Optional[str] = None) -> str:
     return grun_i18n.t("error." + grun["code"], lang or i18n.default_lang(), **(inner if isinstance(inner, dict) else {}))
 
 
+def shown_models(names) -> list:
+    """The names of Ollama's models as short texts safe to print: they are whatever the service answered."""
+    return [grun_doctor._plain(name[:MODEL_NAME_MAX]) for name in names if isinstance(name, str) and name][:MODELS_MAX]
+
+
+class OllamaLoadedError(GimgError):
+    """``engine.ollama_loaded``: Ollama has `models` (a list of names) in memory and they are not going to be unloaded."""
+
+    def __init__(self, names):
+        self.models = shown_models(names)
+        super().__init__("engine.ollama_loaded", models=", ".join(self.models),
+                         hint="; ".join("ollama stop " + name for name in self.models))
+
+
 class Engine:
     provider = ""
     resources = ()  # resources of the machine (`grun` slots) the engine needs while it runs; empty: it never waits for one
@@ -148,6 +172,7 @@ class FakeEngine(Engine):
             time.sleep(_TICK_S)
 
     def generate(self, job: EngineJob, should_cancel: Callable[[], bool]) -> EngineResult:
+        job.started()
         if self.hold:
             self._wait_for_hold(job, should_cancel)
         start = time.monotonic()
