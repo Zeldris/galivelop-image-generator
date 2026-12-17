@@ -4,6 +4,7 @@ import hashlib
 import io
 import itertools
 import shutil
+import stat
 import json
 import os
 import shlex
@@ -16,7 +17,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from gimg import appinstall as A, fsutil, models, paths
+from gimg import appinstall as A, fsutil, models, paths, queue
 from gimg.errors import GimgError
 
 
@@ -630,8 +631,9 @@ class LeveTests(Base):
             return real_symlink(src, dst, *a, **k)
         with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")), \
                 mock.patch.object(A.os, "symlink", side_effect=flaky):
-            with self.assertRaises(OSError):
+            with self.assertRaises(OSError) as ctx:
                 A.update(fetch=self.net, home=self.home)
+        self.assertIn("disk full", str(ctx.exception))
         self.assertTrue(os.path.lexists(launcher))  # the old code unlinked first and left nothing
 
     def test_a_fifo_or_folder_where_a_user_file_goes_does_not_hang(self):
@@ -650,13 +652,33 @@ class LeveTests(Base):
         out = self.install()  # the FIFO is a foreign launcher: skipped, never opened
         self.assertTrue(out.get("launcherSkipped"))
 
+    def test_a_fifo_where_the_icon_goes_is_left_alone(self):
+        self.net.add("0.12.0")
+        icon = A.icon_path(self.home)
+        icon.parent.mkdir(parents=True)
+        os.mkfifo(icon)
+        out = self.install()
+        self.assertTrue(stat.S_ISFIFO(os.lstat(icon).st_mode))
+        self.assertIsNone(out["icon"])
+
+    def test_a_real_failure_opening_the_worker_lock_is_reported_with_its_cause(self):
+        self.net.add("0.12.0")
+        self.install()
+        lock = queue.worker_lock_path()
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.symlink_to(lock.name)  # a symlink loop: opening it fails with ELOOP, root or not
+        result = A.uninstall(home=self.home)
+        self.assertTrue(result.get("serviceRunning"))
+        self.assertIn("Too many levels of symbolic links", result.get("serviceProbeError", ""))
+
     def test_a_failed_first_install_keeps_the_folders_that_were_already_there(self):
         self.net.add("0.12.0")
         keep = self.home / ".local" / "share"
         keep.mkdir(parents=True)
         with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
-            with self.assertRaises(OSError):
+            with self.assertRaises(OSError) as ctx:
                 self.install()
+        self.assertIn("disk full", str(ctx.exception))
         self.assertTrue(keep.is_dir())
         self.assertFalse(os.path.lexists(self.home / ".local" / "bin"))
         self.assertFalse(os.path.lexists(A.icon_path(self.home).parent))

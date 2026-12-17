@@ -115,11 +115,19 @@ class FakeHoldTests(unittest.TestCase):
 
     def test_waits_for_the_file_then_generates(self):
         hold = self.tmp / "release"
-        threading.Timer(0.3, hold.touch).start()
-        t0 = time.monotonic()
-        engine.FakeEngine(hold=str(hold)).generate(self.job(), lambda: False)
-        self.assertGreaterEqual(time.monotonic() - t0, 0.25)
-        self.assertTrue((self.tmp / "sub" / "a.png").exists())
+        out = self.tmp / "sub" / "a.png"
+        calls, before = [], []
+
+        def cancel():  # the polling loop itself releases the hold after 3 checks: no clock involved
+            calls.append(1)
+            before.append(out.exists())
+            if len(calls) == 3:
+                hold.touch()
+            return False
+        engine.FakeEngine(hold=str(hold)).generate(self.job(), cancel)
+        self.assertGreaterEqual(len(calls), 3)
+        self.assertFalse(any(before))  # nothing was written while it waited
+        self.assertTrue(out.exists())
 
     def test_a_hold_nobody_releases_ends_in_a_clear_error(self):
         hold = self.tmp / "never"

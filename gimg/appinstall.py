@@ -435,6 +435,15 @@ def versions_in_use():
     """Versions a running ``gimg serve`` may be using: a set (empty: nothing runs), or None when a worker is (or may
     be) alive or the service does not say its version, so any version may be in use."""
     from . import queue, service
+    # `held` and `read_state` turn an unreadable lock or state into "unknown"; the uninstall wants the cause, so probe first
+    try:
+        os.close(os.open(str(queue.worker_lock_path()), os.O_RDONLY))
+    except FileNotFoundError:
+        pass
+    try:
+        fsutil.read_json(service.state_path(), None)
+    except ValueError:
+        pass
     if queue.worker_alive() is not False:
         return None
     state = service.status()
@@ -550,7 +559,7 @@ def _remember(path: Path, saved: list) -> None:
     bytes and mode of a file. A file that cannot be read raises before anything is overwritten."""
     if path.is_symlink():
         saved.append((path, os.readlink(path), None, None))
-    elif os.path.lexists(path) and stat.S_ISREG(os.lstat(path).st_mode):  # a FIFO or folder has nothing to keep (and would hang)
+    elif os.path.lexists(path) and stat.S_ISREG(os.lstat(path).st_mode):  # anything else has nothing to keep
         saved.append((path, None, path.read_bytes(), os.stat(path).st_mode & 0o7777))
 
 
@@ -570,6 +579,8 @@ def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: lis
         _write_executable(launcher, launcher_text(current))
     svg = _icon_source(app, folder)
     has_icon = svg is not None
+    if has_icon and os.path.lexists(icon) and not icon.is_symlink() and not stat.S_ISREG(os.lstat(icon).st_mode):
+        has_icon = False  # a FIFO, socket or folder is not ours to replace (a rollback could not bring it back)
     if has_icon:
         if not os.path.lexists(icon):
             created.append(icon)
@@ -722,7 +733,8 @@ def uninstall(purge=False, confirm=False, home=None) -> dict:
     projects, configuration and models stay unless ``purge=True`` and ``confirm=True`` (see `_purge_plan`: an unsafe
     folder refuses the whole uninstall before anything changes). A launcher or ``.desktop`` that gimg did not write
     is left alone. Returns ``{"removed": [...], "kept": [...]}``, plus ``serviceRunning`` when a service or worker may
-    run from the removed app or, with a purge, from anywhere (its data goes). Raises ``app.remove_failed`` on a file error."""
+    run from the removed app or, with a purge, from anywhere (its data goes), and ``serviceProbeError`` (the cause) when
+    the probe itself failed. Raises ``app.remove_failed`` on a file error."""
     if purge and not confirm:
         raise GimgError("app.purge_unconfirmed")
     plan = _purge_plan(home) if purge else None

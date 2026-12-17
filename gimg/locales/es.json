@@ -1876,6 +1876,7 @@
   "error.app.rate_limited": "GitHub rechazó la petición a {url} (límite de uso o acceso denegado); prueba más tarde",
   "error.app.write_failed": "no se pudo escribir «{path}»: {reason}",
   "error.app.bad_path": "la ruta «{path}» tiene un salto de línea y no cabe en un .desktop",
+  "cli.out.app_service_probe": "  (la sonda del servicio falló: {reason})",
   "cli.out.app_service_running": "aviso: había un servicio o worker en marcha con esa app; páralo (gimg serve --stop)",
   "error.app.remove_failed": "no se pudo borrar «{path}»: {reason}",
   "error.app.not_installed": "este servidor corre desde el repositorio, no desde la aplicación instalada, y no se actualiza a sí mismo: actualiza la copia con git o instala la aplicación con «gimg app install»",
