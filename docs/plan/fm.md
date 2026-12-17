@@ -181,6 +181,11 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
    - Mientras espera, la entrada lleva `gpuWait` `{app, pid, entry, sinceS}` (como `memoryWait`; se quita al tomarla).
    - Si el candado no se puede tomar por un error (`resources.json` roto, carpeta de estado sin permiso), no se genera
      sin él: `engine.gpu_lock` con el motivo, la entrada vuelve a la cola y la cola se pausa, como con la memoria.
+   - **Ollama ocupado** (decisión de la persona, 2026-12-17): si otra aplicación suelta la GPU con modelos cargados en
+     Ollama, el worker espera y reintenta como con la memoria (mismos plazos, un solo reloj, GPU suelta entre intentos,
+     `ollamaWait` `{models, sinceS, limitS}`), y nunca los descarga con `engine.ollama: abort`. Al agotarse, la entrada
+     vuelve a la cola con `engine.ollama_loaded` y la cola se pausa. Se descartó descargar el modelo (regla 4 de
+     `docs/protocol/ollama.md` de runtime) para no quitar el narrador del juego.
 3. **GR.3, registro y doctor (hecho, 2026-12-17):** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
    mientras sirve, y lo quita también con la segunda señal (`os._exit`). `gimg doctor` añade la comprobación `grun`
    (`grun.doctor.diagnose(<datos>, app="gimg")`): libre u ocupada y por quién; problemas y avisos, en `warn`, salvo
