@@ -1009,6 +1009,44 @@ class ReviewTests(Base):
             with mock.patch("gimg.queue.worker_alive", return_value=alive), mock.patch("gimg.service.status", return_value=None):
                 self.assertIsNone(A.versions_in_use())
 
+    def _probe_bounded(self):
+        """versions_in_use() in a thread: a hang fails the test instead of blocking the suite."""
+        out = {}
+
+        def run():
+            try:
+                out["value"] = A.versions_in_use()
+            except BaseException as exc:  # noqa: BLE001
+                out["error"] = exc
+        t = threading.Thread(target=run, daemon=True)
+        t.start()
+        t.join(5)
+        self.assertFalse(t.is_alive(), "versions_in_use blocked")
+        return out
+
+    def test_versions_in_use_probe_never_blocks_on_a_fifo(self):
+        for name, path in (("lock", queue.worker_lock_path()), ("state", __import__("gimg.service", fromlist=["x"]).state_path())):
+            with self.subTest(name):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if path.exists():
+                    path.unlink()
+                os.mkfifo(path)
+                self.addCleanup(lambda p=path: p.exists() and p.unlink())
+                out = self._probe_bounded()
+                self.assertIsInstance(out.get("error"), OSError)
+                self.assertIn("not a regular file", str(out["error"]))
+                path.unlink()
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root ignores permissions")
+    def test_versions_in_use_probe_reports_an_unwritable_lock(self):
+        path = queue.worker_lock_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+        os.chmod(path, 0o444)
+        self.addCleanup(os.chmod, path, 0o644)
+        out = self._probe_bounded()
+        self.assertIsInstance(out.get("error"), PermissionError)
+
 
 if __name__ == "__main__":
     unittest.main()
