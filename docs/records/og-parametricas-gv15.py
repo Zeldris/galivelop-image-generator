@@ -67,10 +67,11 @@ def servicios():
             if j - i in (1, 4) or (i, j) in ((0, 2), (1, 3)):
                 b.append(line(*pts[i], *pts[j]))
     b += [circle(x, y, 9, FILL, 0, FILL) for x, y in pts]
-    lx, ly, r = 450, 470, 76
+    lx, ly, r = 455, 470, 76
     b += [circle(lx - 35, ly, r), circle(lx + 35, ly, r), line(lx - 120, ly, lx + 120, ly, LINE, 1.0)]
-    rx, ry, s = 750, 480, 44
-    b += [cube(rx - 46, ry + 23, s), cube(rx + 46, ry + 23, s), cube(rx, ry - 23, s, True)]
+    # Grupo de cubos de la original (s 48, desfase 50 y 75: 184x171 px) escalado x1,13, sin acercar los cubos.
+    k, rx, ry = 1.13, 762, 427
+    b += [cube(rx - 50 * k, ry + 75 * k, 48 * k), cube(rx + 50 * k, ry + 75 * k, 48 * k), cube(rx, ry, 48 * k, True)]
     return svg("".join(b), BG)
 
 
