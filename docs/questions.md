@@ -516,3 +516,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Cerrar: la entrega es un commit en su repo; la compruebo en una línea con gh antes.
 - Answer: a
 - Answered: 2026-12-14
+
+## Q-58
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P1: ¿pongo al día las filas viejas de la bitácora y archivo portal-marca?
+- Recommendation: sí
+
+## Q-59
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P2: ¿el paso 0 de ramas-version.md pide crear la rama de versión en segundo plano al empezar, y se propone al flujo no repetir el check sobre main?
+- Recommendation: sí, las dos partes
+
+## Q-60
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P3: ¿el test del servicio pasa a esperar un archivo en lugar de segundos?
+- Recommendation: sí, como tarea de la versión siguiente, y --wait-load al flujo
+
+## Q-61
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P4: ¿lectura-bash.py avisa del listado entero de pending.md, y se propone al flujo cambiar la orden?
+- Recommendation: sí
+
+## Q-62
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P5: ¿qué leves entran en el barrido FM.K de appinstall.py?
+- Recommendation: a-f dentro, g cerrado, en la versión siguiente junto a otro trabajo
+
+## Q-63
+- Refs: 0.12.2
+- Status: open
+- Asked: 2026-12-17
+- Question: Retro 0.12.2, P6: ¿borro los 7 worktrees ya fusionados (las ramas se quedan) y creo .claude/gw.local.json?
+- Recommendation: sí, si no hay otra sesión usándolos

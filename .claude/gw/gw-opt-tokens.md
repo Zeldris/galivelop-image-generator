@@ -235,3 +235,6 @@ las crea una vez; desde entonces son del proyecto.
   Opus sobre el mismo diff): solo `/code-review`, nunca los dos. Un fallo del check se lee con `ci-status.py --failed`
   o `check.sh --quiet`, no con `grep -A` del log (20k arrastrados). `pending.md`: `grep -n '<id>' | head -3`, sin
   `tail -c`. Línea base: 26 llamadas, contexto medio 67k, subagentes 61 % de la entrada.
+- **Medida de referencia, 2026-12-17 (versión 0.12.2 entera, 4 sesiones):** 9,9 M de entrada, 0 compactaciones;
+  principal 86 llamadas (63-67k de media con Sonnet, 97k la de Opus que cerró el PR #72); subagentes 3,5 M. FM.J con un
+  implementador y un revisor: 1,86 M. Detalle y propuestas: `docs/records/retro-2026-12-17-v-0.12.2.md`.
