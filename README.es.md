@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.12.1**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.12.2**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -218,3 +218,5 @@ python3 -m unittest discover -s tests -t .
 El flujo de trabajo del repo (relevos, ramas, revisión) está en [`AGENTS.md`](AGENTS.md); el vocabulario, en
 [`GLOSSARY.md`](GLOSSARY.md). El código es [MIT](LICENSE); los modelos de
 [`gimg/models.json`](gimg/models.json) tienen cada uno su propia licencia.
+
+Discord de Galivelop: <https://discord.gg/aum5n9UteR>

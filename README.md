@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.12.1**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.12.2**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -216,3 +216,5 @@ python3 -m unittest discover -s tests -t .
 The repo workflow (handoffs, branches, review) is in [`AGENTS.md`](AGENTS.md) (in Spanish); the vocabulary is in
 [`GLOSSARY.md`](GLOSSARY.md). The code is [MIT](LICENSE); each model in
 [`gimg/models.json`](gimg/models.json) has its own license.
+
+Galivelop Discord: <https://discord.gg/aum5n9UteR>

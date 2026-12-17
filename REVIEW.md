@@ -9,6 +9,7 @@ creada.
 
 ## Cómo se informa
 
+- Un diff se revisa una sola vez: `/code-review` desde la principal, sin lanzar además un `gw-reviewer` sobre el mismo diff (duplicó 0,86M de entrada de Opus el 2026-12-16).
 - Antes de dar un hallazgo, intenta refutarlo: busca el código, el test o el gancho que ya lo cubre. Solo se informa
   de lo que sobrevive, con la ruta y la línea. (criterio)
 - Los hallazgos se escriben también en un archivo fuera del árbol (el scratchpad, o

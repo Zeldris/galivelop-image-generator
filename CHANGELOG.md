@@ -9,6 +9,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-17
+
+### Added
+
+- Link to the Galivelop Discord in both READMEs.
+
+### Fixed
+
+- Installer (`gimg app`): `update` orders prerelease numbers as integers (`rc2` < `rc10`) and treats an unreadable installed version as older; the `uninstall` service warning ignores a service running from a repository; a 404/403 on an asset download is no longer reported as a missing release or a rate limit; a failed first install removes the launcher, icon and `.desktop` it wrote and puts back the launcher `instalar.sh` had written. `uninstall --purge` warns (`serviceRunning`) when a service runs from a repository, and an error probing the service is no longer reported as `app.remove_failed`; a failed update puts back the icon, a launcher symlink and the folders it created, and stops before overwriting a file it cannot read; a non-ASCII digit in a prerelease no longer breaks `update`.
+
 ## [0.12.1] - 2026-12-16
 
 ### Fixed
