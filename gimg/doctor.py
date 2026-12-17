@@ -35,6 +35,8 @@ from pathlib import Path
 from typing import Optional
 
 from . import appinstall, brandsheet
+from ._vendor.grun import doctor as grun_doctor
+from ._vendor.grun import i18n as grun_i18n
 from . import compose as compose_mod
 from . import engine, engine_sdcpp, fsutil, i18n, limits, models, paths, projects
 from .errors import GimgError
@@ -60,6 +62,8 @@ class Check:
     fix_params: dict = field(default_factory=dict)
 
     def message(self, lang=None) -> str:
+        if self.key.startswith("doctor.") and self.params.get("grun"):  # grun's own texts, in its locales
+            return grun_i18n.t(self.key, lang or i18n.default_lang(), **self.params["grun"])
         return i18n.t(self.key, lang, **self.params)
 
     def fix(self, lang=None) -> Optional[str]:
@@ -448,6 +452,44 @@ def _ollama(machine: dict, bad: str, ollama_url: Optional[str]) -> Check:
                  "doctor.fix.ollama", {"cmds": "; ".join("ollama stop " + n for n in loaded)})
 
 
+# Codes of `grun.doctor.diagnose` that are not a problem here: the OK line of the check already says who holds the
+# GPU, also when they left no record; Ollama with models is the Ollama check's.
+_GRUN_SKIP = ("machine_holder_unknown", "ollama_without_gpu")  # without the ``doctor.`` of grun
+
+
+def _grun(bad: str) -> list:
+    """The machine lock and registry through `grun.doctor.diagnose`. Its queue part does not apply (gimg's queue is
+    its own), so it is given a folder that never exists. Any failure of the diagnosis is a warning."""
+    try:
+        report = grun_doctor.diagnose(paths.data_dir() / ".grun-no-queue", app="gimg")
+        machine = report["machine"]
+        out = []
+        if machine["busy"] is False:
+            out.append(Check("grun", OK, "doctor.grun.free"))
+        elif machine["busy"]:
+            holder = machine["holder"] or {}
+            if holder:
+                out.append(Check("grun", OK, "doctor.grun.busy", {
+                    "app": holder.get("app") or "?", "pid": holder.get("pid") if holder.get("pid") is not None else "?",
+                    "entry": holder.get("entry") if holder.get("entry") is not None else "?"}))
+            else:
+                out.append(Check("grun", OK, "doctor.grun.busy_unknown"))
+        for item in report["problems"] + report["warnings"]:
+            short = item["code"].split(".", 1)[1]
+            if short in _GRUN_SKIP:
+                continue
+            if short == "bad_resources":
+                out.append(Check("grun:" + item["code"], bad, "doctor.grun.bad_resources",
+                                 {"path": item["params"].get("path"), "field": item["params"].get("field")},
+                                 "doctor.fix.grun_resources", {"path": item["params"].get("path")}))
+            else:
+                out.append(Check("grun:" + item["code"], WARN, item["code"], {"grun": item["params"]}))
+        return out
+    except Exception as exc:  # noqa: BLE001 - a failing diagnosis never breaks `doctor`
+        text = exc.message() if hasattr(exc, "message") and callable(exc.message) else "%s: %s" % (type(exc).__name__, exc)
+        return [Check("grun", WARN, "doctor.grun.error", {"message": text})]
+
+
 def _sheet(name: str) -> list:
     """`sheet.*` rows of one project: sheet present, valid, `extends` resolved, text contrast of the paper roles."""
     project = projects.get(name)
@@ -556,4 +598,5 @@ def run(verify: bool = False, ollama_url: Optional[str] = None) -> list:
     checks += _template_files()
     checks += _folders()
     checks.append(_ollama(machine, bad, ollama_url))
+    checks += _grun(bad)
     return checks
