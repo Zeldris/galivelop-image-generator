@@ -2476,7 +2476,8 @@ class DeliveryList(OrderPages):
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 
-    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7")
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7", "portada/e8",
+            "portada/e9")
     DIALOG = "document.querySelector('dialog.confirm[open]')"
 
     @classmethod
@@ -2542,6 +2543,48 @@ class DeliveryScreen(OrderPages):
         self.press("dialog.confirm[open]", "Sustituir")
         self.waits_count("approved", 1)
         self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def hold(self, ending):
+        """Retains the requests whose path ends in ``ending`` (kept in ``__held``) until ``__release()``."""
+        self.js("""(() => { window.__held = []; let open = false; const real = window.fetch.bind(window);
+            window.fetch = (u, o) => open || !new URL(String(u), location.href).pathname.endsWith(%s) ? real(u, o)
+                : new Promise((ok) => window.__held.push(() => ok(real(u, o))));
+            window.__release = () => { open = true; window.__held.forEach((f) => f()); }; })()""" % json.dumps(ending))
+
+    def test_choosing_another_while_the_first_is_being_delivered_is_not_lost(self):
+        key = "portada/e8"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/choose")
+        self.choose(one)
+        self.page.wait("window.__held.length === 1")
+        self.choose(two)
+        self.choose(one)  # back to the one under way: nothing is left to do after it
+        self.choose(two)
+        self.assertEqual(self.js("window.__held.length"), 1)
+        self.js("window.__release()")
+        self.page.wait(self.DIALOG)
+        self.assertIn("q%d pasa a aprobadas/, q%d pasa a la raíz" % (one, two), self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Sustituir")
+        self.waits_count("approved", 1)
+        self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_choosing_another_does_not_wait_for_the_stale_grades(self):
+        key = "portada/e9"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/scores")
+        self.choose(one)
+        self.waits_count("root", 1)
+        self.page.wait("window.__held.length === 1")  # painted, with the last request of the reload unanswered
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.js("window.__release()")
+        self.assertEqual(self.data(key)["chosen"], one)
         self.no_problems()
 
     def test_replacing_asks_even_if_the_card_has_no_root_file(self):
