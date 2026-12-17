@@ -58,15 +58,6 @@ class Base(unittest.TestCase):
         return proc, int(line.rsplit(":", 1)[1].split()[0].strip("/"))
 
 
-def wait_until(check, seconds=10.0):
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        if check():
-            return True
-        time.sleep(0.05)
-    return bool(check())
-
-
 class ServiceRegistryTests(Base):
     def record(self, pid):
         path = registry.apps_dir() / ("gimg-%d.json" % pid)
@@ -121,12 +112,12 @@ class DoctorGrunTests(Base):
         self.assertIn("entry 7", text)
         self.assertIn("pid %d" % proc.pid, text)
 
-    def test_gpu_held_without_a_record_is_ok_and_says_so(self):
+    def test_gpu_held_without_a_record_is_a_warning_and_has_no_ok_line(self):
         grun_paths.state_dir().mkdir(parents=True, exist_ok=True)
         self.holder(HOLD_QUIET, str(grun_paths.machine_lock_path()))
         found = doctor._grun(doctor.FAIL)
-        self.assertEqual([(c.id, c.status, c.key) for c in found], [("grun", doctor.OK, "doctor.grun.busy_unknown")])
-        self.assertIn("no record", found[0].message("en"))
+        self.assertEqual([(c.id, c.status) for c in found], [("grun:doctor.machine_holder_unknown", doctor.WARN)])
+        self.assertIn("no", found[0].message("en"))
 
     def test_broken_resources_json_is_bad_and_names_the_file(self):
         grun_paths.resources_path().parent.mkdir(parents=True, exist_ok=True)
@@ -142,8 +133,40 @@ class DoctorGrunTests(Base):
         (registry.apps_dir() / "x-1.json").write_text("not json")
         found = [c for c in doctor._grun(doctor.FAIL) if c.id == "grun:doctor.dead_record"]
         self.assertEqual([c.status for c in found], [doctor.WARN])
-        self.assertIn("dead record", found[0].message("en").lower().replace("registro muerto", "dead record"))
+        self.assertIn("dead record", found[0].message("en").lower())
         self.assertIn("registro muerto", found[0].message("es"))
+
+    def test_the_queue_codes_of_a_data_folder_that_cannot_be_opened_are_dropped(self):
+        (self.tmp / "data").mkdir()
+        (self.tmp / "data").chmod(0o000)
+        self.addCleanup((self.tmp / "data").chmod, 0o700)
+        if os.access(self.tmp / "data" / "x", os.R_OK):
+            self.skipTest("permissions are not enforced (root)")
+        codes = {c.id for c in doctor._grun(doctor.FAIL)}
+        self.assertEqual(codes, {"grun"})
+
+    def test_what_other_programs_wrote_is_printable_in_text_and_json(self):
+        registry.apps_dir().mkdir(parents=True, exist_ok=True)
+        os.close(os.open(os.fsencode(str(registry.apps_dir())) + b"/x-\xff.json", os.O_WRONLY | os.O_CREAT, 0o600))
+        for extra in ((), ("--json",)):
+            env = dict(self.env, PYTHONIOENCODING="utf-8", GIMG_ENGINE="fake")
+            done = subprocess.run([sys.executable, "-m", "gimg", "--lang", "en", "doctor", *extra], cwd=ROOT, env=env,
+                                  capture_output=True)
+            err = done.stderr.decode("utf-8", "replace")
+            self.assertNotIn("Traceback", err)
+            self.assertNotIn("Error", err)
+            out = done.stdout.decode("utf-8")
+            self.assertIn("grun", out)
+            self.assertNotIn("\x1b", out)
+            self.assertIn("udcff", out)
+
+    def test_escape_sequences_from_the_registry_do_not_reach_the_terminal(self):
+        registry.apps_dir().mkdir(parents=True, exist_ok=True)
+        (registry.apps_dir() / "x-1.json").write_text(json.dumps({"app": "a\x1b[31mred", "pid": 2 ** 22 + 1}))
+        text = " ".join(c.message("en") for c in doctor._grun(doctor.FAIL))
+        self.assertIn("dead record", text.lower())
+        self.assertNotIn("\x1b", text)
+        self.assertIn("\\x1b", text)
 
     def test_a_diagnosis_that_raises_is_a_warning_not_a_crash(self):
         for exc in (RuntimeError("boom"), grun_errors.GrunError("machine.bad_resources", path="p", field="f")):

@@ -316,7 +316,6 @@
   "doctor.ollama.loaded": "Ollama tiene cargados {models}: gimg se negará a generar (engine.ollama: abort)",
   "doctor.grun.free": "GPU libre (candado de máquina de grun)",
   "doctor.grun.busy": "la GPU la tiene {app} (entrada {entry}, pid {pid})",
-  "doctor.grun.busy_unknown": "la GPU está tomada y su titular no dejó registro",
   "doctor.grun.bad_resources": "el archivo de recursos {path} no es válido ({field}): gimg no generará hasta arreglarlo",
   "doctor.grun.error": "no se pudo comprobar grun: {message}",
   "doctor.fix.grun_resources": "arregla o borra {path}",

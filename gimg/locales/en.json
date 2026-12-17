@@ -316,7 +316,6 @@
   "doctor.ollama.loaded": "Ollama has {models} loaded: gimg will refuse to generate (engine.ollama: abort)",
   "doctor.grun.free": "GPU free (grun machine lock)",
   "doctor.grun.busy": "the GPU is held by {app} (entry {entry}, pid {pid})",
-  "doctor.grun.busy_unknown": "the GPU is held and its holder left no record",
   "doctor.grun.bad_resources": "the resources file {path} is not valid ({field}): gimg will not generate until it is fixed",
   "doctor.grun.error": "grun could not be checked: {message}",
   "doctor.fix.grun_resources": "fix or delete {path}",

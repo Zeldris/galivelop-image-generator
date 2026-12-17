@@ -452,42 +452,48 @@ def _ollama(machine: dict, bad: str, ollama_url: Optional[str]) -> Check:
                  "doctor.fix.ollama", {"cmds": "; ".join("ollama stop " + n for n in loaded)})
 
 
-# Codes of `grun.doctor.diagnose` that are not a problem here: the OK line of the check already says who holds the
-# GPU, also when they left no record; Ollama with models is the Ollama check's.
-_GRUN_SKIP = ("machine_holder_unknown", "ollama_without_gpu")  # without the ``doctor.`` of grun
+# Codes of `grun.doctor.diagnose` (without its ``doctor.``) that are not a warning here: Ollama with models is the
+# Ollama check's; the queue ones are about the queue of grun, and gimg's own is not read (see `_grun`).
+_GRUN_SKIP = ("ollama_without_gpu", "queue_unreadable", "orphans", "lock_unknown")
+
+
+def _plain(value) -> str:
+    """A value that another program wrote (a path, an application, a pid) made printable: no escape sequences, no
+    lone surrogates (non UTF-8 paths), which would fail when printing."""
+    return grun_doctor._plain(value)
 
 
 def _grun(bad: str) -> list:
     """The machine lock and registry through `grun.doctor.diagnose`. Its queue part does not apply (gimg's queue is
-    its own), so it is given a folder that never exists. Any failure of the diagnosis is a warning."""
+    its own: its orphans are recovered by gimg), so it is given a folder that never exists. Any failure of the
+    diagnosis is a warning."""
     try:
         report = grun_doctor.diagnose(paths.data_dir() / ".grun-no-queue", app="gimg")
         machine = report["machine"]
         out = []
         if machine["busy"] is False:
             out.append(Check("grun", OK, "doctor.grun.free"))
-        elif machine["busy"]:
-            holder = machine["holder"] or {}
-            if holder:
-                out.append(Check("grun", OK, "doctor.grun.busy", {
-                    "app": holder.get("app") or "?", "pid": holder.get("pid") if holder.get("pid") is not None else "?",
-                    "entry": holder.get("entry") if holder.get("entry") is not None else "?"}))
-            else:
-                out.append(Check("grun", OK, "doctor.grun.busy_unknown"))
+        elif machine["busy"] and machine["holder"]:  # held without a record: the problem below says so
+            holder = machine["holder"]
+            out.append(Check("grun", OK, "doctor.grun.busy", {
+                "app": _plain(holder.get("app") or "?"),
+                "pid": _plain(holder.get("pid") if holder.get("pid") is not None else "?"),
+                "entry": _plain(holder.get("entry") if holder.get("entry") is not None else "?")}))
         for item in report["problems"] + report["warnings"]:
             short = item["code"].split(".", 1)[1]
             if short in _GRUN_SKIP:
                 continue
+            params = {k: _plain(v) for k, v in item["params"].items()}
             if short == "bad_resources":
                 out.append(Check("grun:" + item["code"], bad, "doctor.grun.bad_resources",
-                                 {"path": item["params"].get("path"), "field": item["params"].get("field")},
-                                 "doctor.fix.grun_resources", {"path": item["params"].get("path")}))
+                                 {"path": params.get("path"), "field": params.get("field")},
+                                 "doctor.fix.grun_resources", {"path": params.get("path")}))
             else:
-                out.append(Check("grun:" + item["code"], WARN, item["code"], {"grun": item["params"]}))
+                out.append(Check("grun:" + item["code"], WARN, item["code"], {"grun": params}))
         return out
     except Exception as exc:  # noqa: BLE001 - a failing diagnosis never breaks `doctor`
         text = exc.message() if hasattr(exc, "message") and callable(exc.message) else "%s: %s" % (type(exc).__name__, exc)
-        return [Check("grun", WARN, "doctor.grun.error", {"message": text})]
+        return [Check("grun", WARN, "doctor.grun.error", {"message": _plain(text)})]
 
 
 def _sheet(name: str) -> list:

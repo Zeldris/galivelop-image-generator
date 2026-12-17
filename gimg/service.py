@@ -297,12 +297,14 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
                  "version": __version__, "build": server_mod.BUILD, "startedAt": _now()}
         launcher = _Launcher(lang)
         thread = None
-        # the machine registry (informative: a failure never stops the service); the server only, not the worker
-        registration = registry.registered("gimg", "server", port=bound, data=paths.data_dir())
-        registration.__enter__()
+        registration = None
         try:
             fsutil.write_json(state_path(), state)
             os.chmod(state_path(), 0o600)
+            # the machine registry (informative: a failure never stops the service), after `serve.json` so that its
+            # writes do not delay `--detach`; the server only, not the worker
+            registration = registry.registered("gimg", "server", port=bound, data=paths.data_dir())
+            registration.__enter__()
             thread = server_mod.start_thread(httpd)
             _launcher = launcher
             if announce:
@@ -326,10 +328,11 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
             httpd.server_close()
             with contextlib.suppress(OSError):
                 os.unlink(state_path())
+            if registration is not None:  # before the handlers go back: a second signal there would leave the record
+                with contextlib.suppress(Exception):
+                    registration.__exit__(None, None, None)
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
-            with contextlib.suppress(Exception):
-                registration.__exit__(None, None, None)
         return state
 
 
