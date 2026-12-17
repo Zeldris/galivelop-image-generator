@@ -101,6 +101,63 @@ class OllamaWaitTests(GpuBase):
         self.assertEqual((entry["state"], entry["error"]), ("done", None))
         self.assertEqual([p for p, _ in server.posts], ["/api/generate", "/api/embed"])
 
+    def _ram_held_by_ollama(self, mode, release_at=None):
+        """The memory is low while the foreign model is loaded and enough without it (what happens on the Deck)."""
+        server = self.serve(models=[loaded("llama3:8b")], unload_path="/api/generate")
+        machine = limits.load_machine("steam-deck")
+        machine["engine"]["ollama"] = mode
+        eng = self.sd(read_meminfo=lambda: 4500 if server.models else 20000)
+        eng.ollama_wait_s = 0
+
+        def on_sleep():
+            if release_at is not None and self.clock.now >= release_at:
+                server.models.clear()
+        with mock.patch.object(limits, "load_machine", lambda *_: machine):
+            entry, _ = self.run_worker(eng, on_sleep)
+        return server, entry
+
+    def test_abort_shows_the_ollama_wait_when_the_models_hold_the_memory(self):
+        self.push()
+        server, entry = self._ram_held_by_ollama("abort", release_at=70)
+        self.assertEqual(self.seen[0]["ollamaWait"]["models"], ["llama3:8b"])
+        self.assertTrue(all("memoryWait" not in e for e in self.seen))
+        self.assertEqual((entry["state"], entry["error"], server.posts), ("done", None, []))
+
+    def test_abort_that_runs_out_of_time_says_ollama_not_memory(self):
+        self.push()
+        server, entry = self._ram_held_by_ollama("abort")
+        self.assertEqual((entry["state"], entry["error"]["code"], server.posts), ("queued", "engine.ollama_loaded", []))
+        self.assertTrue(queue.is_paused())
+
+    def test_unload_frees_the_memory_before_it_is_measured(self):
+        self.push()
+        server, entry = self._ram_held_by_ollama("unload")
+        self.assertEqual((entry["state"], entry["error"]), ("done", None))
+        self.assertEqual([p for p, _ in server.posts], ["/api/generate", "/api/embed"])
+
+    def test_ignore_goes_straight_to_the_memory(self):
+        self.push()
+        server, entry = self._ram_held_by_ollama("ignore")
+        self.assertEqual(self.seen[0]["memoryWait"]["freeMb"], 4500)
+        self.assertEqual((entry["state"], entry["error"], server.posts), ("queued", None, []))
+        self.assertTrue(queue.is_paused())
+
+    def _cancelled_in_the_last_attempt(self, what):
+        self.push()
+
+        def plan(n):
+            if n == 31:  # the attempt that runs out of time
+                queue.cancel(1)
+            return what
+        entry, _ = self.run_worker(ScriptedEngine(plan))
+        self.assertEqual((entry["state"], entry["error"], queue.is_paused()), ("cancelled", None, False))
+
+    def test_cancelled_in_the_attempt_that_ends_the_wait_for_ollama(self):
+        self._cancelled_in_the_last_attempt(OLLAMA)
+
+    def test_cancelled_in_the_attempt_that_ends_the_wait_for_memory(self):
+        self._cancelled_in_the_last_attempt(LOW)
+
     def test_cancel_while_waiting(self):
         self.push()
         entry, _ = self.run_worker(ScriptedEngine(lambda n: OLLAMA), lambda: queue.cancel(1))

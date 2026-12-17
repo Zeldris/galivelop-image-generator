@@ -467,13 +467,19 @@ def _plain(value) -> str:
 
 def _lock_blocker():
     """``(path, denied)`` of what stops `machine_lock.hold` from opening the lock, or ``None``: the lock itself, or the
-    nearest folder that exists, where the missing ones and the lock would be created. `denied`: no permission; else a file
+    nearest folder that exists, where the missing ones and the lock would be created (a broken link needs the folder of its
+    destination to exist and be writable). `denied`: no permission; else a file
     where a folder goes or the opposite. It only looks: it creates nothing and takes no lock."""
     lock = grun_paths.machine_lock_path()
     if os.path.exists(lock):
         if os.path.isdir(lock):
             return lock, False
         return None if os.access(lock, os.R_OK | os.W_OK) else (lock, True)
+    if os.path.islink(lock):  # broken: opening it creates its destination, but not the folders before it
+        folder = Path(os.path.realpath(lock)).parent
+        if not os.path.isdir(folder):
+            return lock, False
+        return None if os.access(folder, os.W_OK | os.X_OK) else (folder, True)
     for folder in lock.parents:
         if os.path.lexists(folder):  # false too under a folder that cannot be entered: the loop gets to that one
             if not os.path.isdir(folder):

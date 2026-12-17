@@ -177,6 +177,21 @@ class DoctorGrunTests(Base):
         grun_paths.machine_lock_path().mkdir(parents=True)
         self.blocked(grun_paths.machine_lock_path(), "doctor.grun.lock_kind")
 
+    def test_a_broken_link_to_a_folder_that_does_not_exist_is_bad(self):
+        grun_paths.state_dir().mkdir()
+        grun_paths.machine_lock_path().symlink_to(self.tmp / "nodir" / "x")
+        self.assertFalse((self.tmp / "nodir").exists())
+        self.assertEqual([(c.id, c.status, c.key) for c in doctor._grun(doctor.FAIL) if c.id == "grun:lock"],
+                         [("grun:lock", doctor.FAIL, "doctor.grun.lock_kind")])
+        self.assertFalse((self.tmp / "nodir").exists())  # it only looks
+
+    def test_a_broken_link_whose_destination_can_be_created_is_free(self):
+        grun_paths.state_dir().mkdir()
+        (self.tmp / "target").mkdir()
+        grun_paths.machine_lock_path().symlink_to(self.tmp / "target" / "x")
+        self.assertEqual([c.key for c in doctor._grun(doctor.FAIL)], ["doctor.grun.free"])
+        self.assertFalse((self.tmp / "target" / "x").exists())
+
     def test_a_missing_state_folder_that_can_be_created_is_free_and_stays_missing(self):
         with mock.patch.dict(os.environ, {"GALIVELOP_STATE_HOME": str(self.tmp / "a" / "b")}):
             self.assertEqual([c.key for c in doctor._grun(doctor.FAIL)], ["doctor.grun.free"])

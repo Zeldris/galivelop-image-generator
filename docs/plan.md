@@ -396,8 +396,8 @@ cabecera `x-linked-etag` de Hugging Face y contra `sha256sum` de los archivos de
 **Motor** (`gimg/engine_sdcpp.py`, `provider` = `stable-diffusion.cpp`, D26). `SdCppEngine(machine, catalog).generate(job,
 should_cancel)` con el `EngineJob` de F1 más `draft: bool`, `init_image: str | None` y `strength: float | None` (img2img; con
 FLUX.3 añade `--extra-sample-args strength_as_noise_level=true`, sin él cualquier fuerza es casi ruido). Orden: 1) resolver el
-modelo (catálogo + `engine.models`), comprobar archivos; 2) protecciones previas: `MemAvailable` ≥ mínimo (`engine.low_memory`,
-con los MB libres y los que pide), Ollama (`engine.ollama_loaded`, con los modelos cargados y `ollama stop <modelo>`); 3) argv:
+modelo (catálogo + `engine.models`), comprobar archivos; 2) protecciones previas, en este orden: Ollama (`engine.ollama_loaded`, con los modelos cargados y `ollama stop <modelo>`; con `unload` descarga primero) y `MemAvailable` ≥ mínimo (`engine.low_memory`,
+con los MB libres y los que pide: se mide tras Ollama, que es quien suele ocuparla); 3) argv:
 `sd-cli --diffusion-model … --llm … --vae … -p <prompt> --cfg-scale … --steps … --sampling-method … -W … -H … --seed …
 --params-backend disk --max-vram vulkan0=2 <args del modelo y de la máquina> [-r <ref>]… [-i <init> --strength …] --preview proj
 --preview-interval 1 --preview-path <pending>.preview.png -o <output> -v`; 4) `subprocess.Popen(start_new_session=True)`, stdout y
@@ -437,9 +437,9 @@ estricto: `MemAvailable: <n> kB`), da `None`: la comprobación y el vigilante se
 existe para que los tests (también los de un `gimg work` en subproceso) no dependan de la memoria de la máquina. *Espera de memoria* (P1 de
 gw-opt-ai, 2026-11-30; el 28-11 se fallaron 35 pedidos en 4 s con 4,6 GB libres): un `engine.low_memory` al arrancar no falla el pedido; el
 trabajador lo deja `running` en cabeza con `memoryWait` (`freeMb`, `neededMb`, `sinceS`, `limitS`, lo que ve la cola: espera memoria, no está colgado)
-y reintenta cada `lowMemoryRetryS` (perfil de máquina, 60 por defecto) hasta `lowMemoryWaitS` (1800). Cancelar la entrada la cancela, pausar la cola
+y reintenta cada `lowMemoryRetryS` (perfil de máquina, 60 por defecto) hasta `lowMemoryWaitS` (1800); lo mismo hace con `engine.ollama_loaded` (`ollamaWait`, con los modelos), con el mismo reloj y los mismos plazos. Cancelar la entrada la cancela, pausar la cola
 la devuelve a `queued` y una señal corta como siempre. Agotado el tope, la entrada vuelve a `queued` intacta, la cola se pausa (la misma marca que
-`gimg queue pause`) y sale `worker.low_memory_paused` por stderr. `engine.watch_memory` (a mitad de generación) sigue fallando el pedido. (3) *Ollama:* `engine.ollama` (`abort` por defecto, también si el valor
+`gimg queue pause`) y sale `worker.low_memory_paused` (o el aviso de Ollama) por stderr. `engine.watch_memory` (a mitad de generación) sigue fallando el pedido. (3) *Ollama (se mira antes que la memoria):* `engine.ollama` (`abort` por defecto, también si el valor
 no se reconoce, `unload`, `ignore`); URL de `GIMG_OLLAMA_URL`, si no `engine.ollamaUrl` (campo nuevo del esquema), si no `http://localhost:11434`; solo `http`/`https` (`engine.ollama_url`),
 sin proxy. `GET /api/ps` con 2 s; servicio apagado, lento, error HTTP, JSON inválido, sin `models` o con entradas raras = nada cargado; solo cuentan los `size` numéricos > 0 (un
 booleano o una cadena no). `unload` hace `POST /api/generate` y `/api/embed` con `keep_alive: 0` por modelo (10 s) y vuelve a mirar hasta 15 s cada 1 s (la descarga

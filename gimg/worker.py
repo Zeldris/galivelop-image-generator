@@ -244,6 +244,8 @@ def _generate_waiting_memory(eng, job, entry_id, machine: dict):
             start = now if start is None else start
             waited = now - start
             if waited >= limit:
+                if should_cancel():  # cancelled during the attempt that ran out of time: cancelled, the queue not paused
+                    raise engine_mod.Cancelled()
                 raise _Requeued(True, queue.make_error(exc.code, **exc.params))
             _show_engine_wait(entry_id, exc, waited, limit)
             shown = now
