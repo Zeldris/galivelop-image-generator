@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Copy of `grun` 0.1.0 (`galivelop-runtime`, MIT) in `gimg/_vendor/grun`, pinned by a test: the base to share the machine's GPU with the other Galivelop applications.
 - The service registers in the machine's application registry while it runs, and `gimg doctor` has a `grun` check: whether the GPU is free or which application holds it, and the problems of the shared lock.
+- The engine takes the machine's GPU lock before it looks at the memory and frees it when the image is drawn, so gimg and the other Galivelop applications take turns. A waiting entry says which application has the GPU and for how long (`gimg queue list`, the interface, `gpuWait` in the API); the wait never expires, does not count for the time limit and can be paused or cancelled. If the lock cannot be taken because of an error, nothing is generated without it: the entry goes back to the queue with the reason (`engine.gpu_lock`) and the queue pauses.
 
 ### Fixed
 
