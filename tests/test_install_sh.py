@@ -15,6 +15,8 @@ import threading
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "install.sh"
 VERSION = "1.2.3"

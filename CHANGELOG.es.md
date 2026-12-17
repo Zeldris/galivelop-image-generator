@@ -9,6 +9,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Copia de `grun` 0.1.0 (`galivelop-runtime`, MIT) en `gimg/_vendor/grun`, fijada por un test: la base para compartir la GPU de la máquina con las demás aplicaciones de Galivelop.
+- El servicio se apunta en el registro de aplicaciones de la máquina mientras corre, y `gimg doctor` tiene una comprobación `grun`: si la GPU está libre o qué aplicación la tiene, y los problemas del candado compartido.
+
+### Corregido
+
+- Instalador (`gimg app`): un 429 de GitHub también se da como límite de peticiones; deshacer una instalación fallida repone un enlace simbólico sin dejar hueco; un FIFO, un socket o una carpeta donde van el lanzador, el `.desktop` o el icono se deja como está y ya no cuelga la instalación; las versiones con dígitos que no son ASCII se rechazan; `uninstall` dice por qué no pudo comprobar el servicio (`serviceProbeError` con `--json`).
+- Pantalla del pedido: una pulsación en «Elegir» mientras se guarda otra elección ya no se pierde, y un doble clic en «Deshacer» deshace una sola elección.
+
 ## [0.12.2] - 2026-12-17
 
 ### Añadido

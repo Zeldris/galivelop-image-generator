@@ -7,6 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import check, cli, png, schema as S
 from gimg.errors import GimgError
 

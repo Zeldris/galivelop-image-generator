@@ -4,6 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import cli
 
 ROOT = Path(__file__).resolve().parent.parent

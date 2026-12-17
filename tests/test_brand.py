@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import brand, cli, png
 from gimg.errors import GimgError
 
@@ -1198,9 +1199,9 @@ class SquareTests(BrandBase):
     def test_thousands_of_unclosed_groups_are_fast(self):
         import time
         self._draw('<g opacity="1">' * 20000 + '<path fill="#f00" d="M0 0L40 0L40 20Z"/>')
-        start = time.monotonic()
+        start = time.process_time()  # CPU, not the clock: a loaded machine is not a slow parser
         brand._paint_colors(*(lambda p: (p["inner"], p["root"]))(brand._read_svg(self.draw)))
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.process_time() - start, 5)
 
     def test_a_stroke_only_root_or_group_keeps_the_implicit_black_of_a_shape_without_fill(self):
         shape = '<path d="M0 0h1v1z"/>'

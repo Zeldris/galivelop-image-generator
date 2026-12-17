@@ -770,6 +770,8 @@ def _app(args, out: _Out) -> None:
             out.line("cli.out.app_kept", path=path)
         if res.get("serviceRunning"):
             out.line("cli.out.app_service_running")
+            if res.get("serviceProbeError"):
+                out.line("cli.out.app_service_probe", reason=res["serviceProbeError"])
         out.line("cli.out.app_purged" if args.purge else "cli.out.app_data_kept")
 
 

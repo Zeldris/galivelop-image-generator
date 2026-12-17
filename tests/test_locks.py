@@ -6,6 +6,8 @@ import ast
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 GIMG = Path(__file__).resolve().parent.parent / "gimg"
 # (archivo, función): quien toma el cerrojo para quedárselo, no para mirar si otro lo tiene
 OWNERS = {

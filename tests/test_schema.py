@@ -1,5 +1,6 @@
 import unittest
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import schema as S
 
 

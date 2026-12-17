@@ -2,6 +2,7 @@
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import server
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
