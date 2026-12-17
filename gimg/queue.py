@@ -592,15 +592,17 @@ def set_memory_wait(entry_id, wait) -> dict:
 def set_gpu_wait(entry_id, wait) -> dict:
     """Store ``{"app", "pid", "entry", "sinceS"}`` in a running entry while the worker waits for the GPU of the machine
     (who holds it, ``None`` where it is not known, and the seconds waited), or remove it with ``None``. It takes the place
-    of a ``memoryWait``: the entry waits for one thing at a time."""
-    return _set_wait(entry_id, "gpuWait", wait, drop="memoryWait")
+    of a ``memoryWait``: the entry waits for one thing at a time. Removing it starts ``startedAt`` again: the time left and
+    the duration shown are those of the generation, not of the wait."""
+    return _set_wait(entry_id, "gpuWait", wait, drop="memoryWait", restart=True)
 
 
-def _set_wait(entry_id, field: str, wait, drop=None) -> dict:
+def _set_wait(entry_id, field: str, wait, drop=None, restart=False) -> dict:
     if wait is None:
         def change(data):
             entry = _find(data, entry_id)
-            entry.pop(field, None)
+            if entry.pop(field, None) is not None and restart and entry["state"] == "running":
+                entry["startedAt"] = _now()
             return entry
         return _txn(change)
     return _set_running(entry_id, field, dict(wait), drop)

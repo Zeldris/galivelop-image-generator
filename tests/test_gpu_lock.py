@@ -278,6 +278,19 @@ class WorkerWaitTests(GpuBase):
         self.assertEqual(self.show({"app": "other"}), ("other", None, None))
         self.assertNotIn("memoryWait", queue.get(1))
 
+    def test_getting_the_gpu_starts_the_time_of_the_entry_again(self):
+        self.push()
+        with mock.patch.object(queue, "_now", lambda: "2026-01-01T10:00:00Z"):
+            queue.claim()
+        self.hold_worker_lock()
+        with mock.patch.object(queue, "_now", lambda: "2026-01-01T10:40:00Z"):
+            queue.set_gpu_wait(1, None)  # it did not wait: nothing to leave out
+            self.assertEqual(queue.get(1)["startedAt"], "2026-01-01T10:00:00Z")
+            queue.set_gpu_wait(1, {"app": "other", "pid": None, "entry": None, "sinceS": 2400})
+            self.assertEqual(queue.get(1)["startedAt"], "2026-01-01T10:00:00Z")
+            queue.set_gpu_wait(1, None)
+        self.assertEqual(queue.get(1)["startedAt"], "2026-01-01T10:40:00Z")
+
     def test_recovery_removes_the_wait_of_a_dead_worker(self):
         self.push()
         queue.claim()
