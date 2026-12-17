@@ -1,0 +1,32 @@
+{
+  "files": {
+    "__init__.py": "aab18425ed78b4418b86121f4409dc180686b95e782b9533ef3b1701954974a3",
+    "__main__.py": "166c149cec97c9115c5f49e973b8c0bde9ce3375364e4bd9a94f4f5901b6616f",
+    "doctor.py": "2c6bdf0dda7bed68705c7d1afad979a045311b3d3292d6d950ecf887025468c5",
+    "engine.py": "5ded8b962243c4927678e6b0fc5f8ca7ecd31ed72ed5dce0f603fe04dea43f02",
+    "errors.py": "6103067e6b00e29c5fcce6558fbfc18f28f26f2284ca55dfc493fde43c8dbd50",
+    "fsutil.py": "f2e0f5e9007b7e75e72b981f2f16657c450670712da0cabdec293608a7ab5433",
+    "hold.py": "9988919d7208b3405c335b12b64340ac6485721964c452db5888f53feeb658cc",
+    "i18n.py": "da04a873abd41b1b8ce3fc20df6b9bba00c30c12872467a3f778f12f72d2ccc0",
+    "launcher.py": "9a5ae2a2783e22bb70d5ded4a53732401560f0da0417dcacc89f546ab1a8ee4e",
+    "limits.py": "54a6e7fead8dc7cb999691a60900567a8e9e0d6af2a3c6d867f69ff94d96b1a4",
+    "locales/en.json": "676be641d6af70e3996e540cc4e7660f1c06375f5aaa318caa892d373689dc10",
+    "locales/es.json": "2a2fa52b43e883f84b57f68ac14fda985f6d74d559e5e58a57e397407b7fca22",
+    "log.py": "7e026e2d3c7aefbb60a13d5aa79db121ee6b9653a51de4c1813a01bac894d435",
+    "machine_lock.py": "86ad79ac889a43ac24927ca7933ecdaf727d3f0a85f242f91ceff3e251b6dab6",
+    "ollama.py": "120995c75f1a14e75101210606748b48d72e8b357a8e45abcba573a8e1ecf90d",
+    "paths.py": "68e651b468ffd446d4643f2ce291d1b3c4ac86d52081e3b08176b5b6d6b8b4b1",
+    "profile.py": "08be02e6bb665123236fc51f1e2d2ca6413c0778085db3f2cc4316126cbeddba",
+    "queue.py": "200e0948f54ab31787c03660eda17b1e95192e1b33a67b924b07de842ac15f37",
+    "registry.py": "9b06cad8aa9da23266c08072fdfce569136b5ec3a998c2284365fc4f01e5df07",
+    "server.py": "5f96ee77b4fe1f38ce02860041b22a4191e54ee816b6f6c5c79c396b00d79bd7",
+    "slots.py": "57970266d74096dd94f156026b1ca9d18c7c0eae81cde6870a372cfdc4c88208",
+    "status.py": "16c18ba36e183320cb21d764f3635fa25ed76bbf9d6eb5ad7447fc29f53b5541",
+    "vendor.py": "7b37ccec5c29b2dd9a003d85ff3a28e0fc951c4d871c91c28dfaae2eaa6e48c8",
+    "worker.py": "d3c956c7876157fb6a4a91ec6cafbfe387dcd419b21fcb0071108619b5560685"
+  },
+  "fingerprint": "9063b9fd184c10895967e7191dcbc483f81bc763c83602cef993fa49542f3fb7",
+  "schema": "grun.vendor/0",
+  "source": "bb11404d365b",
+  "version": "0.1.0"
+}

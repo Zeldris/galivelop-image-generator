@@ -21,6 +21,8 @@ def exclusive_locks():
     """{(archivo, función más interna)} de cada uso de `LOCK_EX` en gimg/."""
     found = set()
     for path in sorted(GIMG.rglob("*.py")):
+        if "_vendor" in path.relative_to(GIMG).parts:  # grun's own locks follow its protocol, not this rule
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
 
         def visit(node, owner):

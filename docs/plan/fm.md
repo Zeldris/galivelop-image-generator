@@ -161,6 +161,33 @@ Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `gali
 5. **Docs y release:** README es/en, CHANGELOG, `docs/api.md`, plan; revisión, retro y release.
 6. **Después (0.12.x):** instalador gráfico Rust como asset (AppImage/.deb), solo CI + prueba manual.
 
+### 0.13.0 en pasos (2026-12-17)
+
+Elegida por la persona el 2026-12-17: puntos 1, 2 y 3 de P-9b9n0p (`galivelop-runtime`), más FM.K y FM.L (apartado
+siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada paso, con sus tests y su commit; PR a
+`v/0.13.0`.
+
+1. **GR.1, copia de `grun`:** `gimg/_vendor/grun` entera (fuente `bb11404d365b`, `main` de runtime), fijada por
+   `tests/test_grun_vendor.py`. Los tests usan su propio `GALIVELOP_STATE_HOME` y un Ollama cerrado
+   (`tests/__init__.py`). **Hecho (2026-12-17).**
+2. **GR.2, el recurso `gpu`:**
+   - El motor declara qué recursos usa: `SdCppEngine.resources = ("gpu",)`; el falso, `()` (nunca espera a la GPU).
+   - `SdCppEngine.generate` lo toma **antes** de mirar la memoria y Ollama y lo suelta al acabar `sd-cli`; el hijo lo
+     hereda (`pass_fds=slots.thread_fds()`), así que un worker matado no deja la GPU «libre» con `sd-cli` vivo. La copia
+     de la imagen, la composición y la nota van sin la GPU tomada.
+   - El worker lo toma por fuera en cada intento de `_generate_waiting_memory` (el del motor es reentrante): así la
+     espera atiende a cancelar y a la pausa (la entrada vuelve a la cola en su sitio), y entre reintentos por falta de
+     memoria la GPU queda suelta. Esperar a la GPU **no caduca ni pausa la cola** y no cuenta para `timeoutS`.
+   - Mientras espera, la entrada lleva `gpuWait` `{app, pid, entry, sinceS}` (como `memoryWait`; se quita al tomarla).
+   - Si el candado no se puede tomar por un error (`resources.json` roto, carpeta de estado sin permiso), no se genera
+     sin él: `engine.gpu_lock` con el motivo, la entrada vuelve a la cola y la cola se pausa, como con la memoria.
+3. **GR.3, registro y doctor:** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
+   mientras sirve, y lo quita también con la segunda señal (`os._exit`). `gimg doctor` añade la comprobación `grun`
+   (`grun.doctor.diagnose(<datos>, app="gimg")`): libre u ocupada y por quién; problemas y avisos, en `warn`, salvo
+   `bad_resources`, que no deja generar (`fail` con el motor real). Un fallo del propio diagnóstico nunca rompe `doctor`.
+4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
+   de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
+
 ### Versión siguiente a 0.12.2 · FM.K y FM.L (retro 0.12.2, 2026-12-17)
 
 Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test rojo sin él.
