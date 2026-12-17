@@ -2,6 +2,7 @@ import math
 import unittest
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import matte
 
 BG = (0, 160, 0)

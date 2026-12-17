@@ -12,6 +12,8 @@ from pathlib import Path
 
 import releases
 
+import tests  # noqa: F401  (isolates the environment)
+
 ROOT = Path(__file__).resolve().parent.parent
 FILES = {"es": "CHANGELOG.es.md", "en": "CHANGELOG.md"}
 _HEADING = re.compile(r"^## \[([^\]]+)\]")

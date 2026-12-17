@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import paths, queue, service, worker
 from gimg.errors import GimgError
 
