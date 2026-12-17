@@ -238,3 +238,5 @@ las crea una vez; desde entonces son del proyecto.
 - **Medida de referencia, 2026-12-17 (versión 0.12.2 entera, 4 sesiones):** 9,9 M de entrada, 0 compactaciones;
   principal 86 llamadas (63-67k de media con Sonnet, 97k la de Opus que cerró el PR #72); subagentes 3,5 M. FM.J con un
   implementador y un revisor: 1,86 M. Detalle y propuestas: `docs/records/retro-2026-12-17-v-0.12.2.md`.
+- `lectura-bash.py` avisa también del listado entero de `docs/records/pending.md` (148k arrastrados en `0cb3d69a`;
+  aprobado el 2026-12-17, Q-61).

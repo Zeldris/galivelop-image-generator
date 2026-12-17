@@ -239,6 +239,16 @@ class LecturaBashTests(unittest.TestCase):
         self.assertIsNone(self.aviso("python3 - <<'EOF'\nprint('cat docs/handoff.md')\nEOF\necho ok"))
         self.assertIsNone(lectura_bash.decision({'tool_name': 'Read', 'tool_input': {'file_path': 'docs/handoff.md'}}))
 
+    def test_avisa_del_listado_entero_de_pendientes(self):
+        for orden in ("grep -n '^- ' docs/records/pending.md", "git fetch; grep -n '^- ' docs/records/pending.md | cut -c1-260",
+                      'grep "^- " docs/records/pending.md; ls'):
+            with self.subTest(orden=orden):
+                self.assertIn("grep -n '<id o archivo>'", self.aviso(orden))
+        for orden in ("grep -n 'FM.J' docs/records/pending.md", "grep -c '^- ' docs/records/pending.md",
+                      "grep -n '^- ' docs/records/pending.md | grep -i leve | cut -c1-200"):
+            with self.subTest(orden=orden):
+                self.assertIsNone(self.aviso(orden))
+
     def test_la_rubrica_acaba_antes_de_la_linea_24(self):
         lineas = (R / 'docs' / 'records' / 'nota-marca-autoaprobacion.md').read_text(encoding='utf-8').splitlines()
         self.assertEqual(lineas[23], '## Notas')
