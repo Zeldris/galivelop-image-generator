@@ -2406,3 +2406,5 @@
 {"agent":"gw-worker","branch":"claude/grun-gpu","cacheRead":492864,"cacheWrite":53690,"date":"2026-12-17","input":12,"model":"claude-opus-5-5","output":10791,"recorded":"2026-12-17T18:10:21Z","refs":["FM.K","FM.L"],"session":"604ff116"}
 {"agent":"gw-worker","branch":"claude/grun-gpu","cacheRead":1399890,"cacheWrite":96711,"date":"2026-12-17","input":44,"model":"claude-sonnet-5-5","output":14887,"recorded":"2026-12-17T18:10:21Z","refs":["FM.K","FM.L"],"session":"604ff116"}
 {"agent":"main","branch":"claude/grun-gpu","cacheRead":1989378,"cacheWrite":40730,"date":"2026-12-17","input":30,"model":"claude-opus-5-5","output":11809,"recorded":"2026-12-17T18:10:21Z","refs":["FM.K","FM.L"],"session":"604ff116"}
+{"agent":"gw-worker","branch":"claude/grun-gpu","cacheRead":203184,"cacheWrite":49471,"date":"2026-12-17","input":8,"model":"claude-opus-5-5","output":5899,"recorded":"2026-12-17T18:14:12Z","refs":["GR.3"],"session":"604ff116"}
+{"agent":"main","branch":"claude/grun-gpu","cacheRead":435758,"cacheWrite":65460,"date":"2026-12-17","input":12,"model":"claude-opus-5-5","output":3545,"recorded":"2026-12-17T18:14:12Z","refs":["GR.3"],"session":"604ff116"}
