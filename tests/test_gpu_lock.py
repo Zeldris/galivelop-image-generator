@@ -403,6 +403,11 @@ class BrokenLockTests(GpuBase):
 
 
 class EngineTests(GpuBase):
+    def test_an_error_looking_for_a_cancel_is_not_one_of_the_lock_for_the_engine_alone(self):
+        self.hold_gpu()
+        with self.assertRaisesRegex(OSError, "Too many open files"):
+            self.generate(mock.Mock(side_effect=OSError(24, "Too many open files")))
+
     def generate(self, should_cancel=lambda: False, **kw):
         job = engine.EngineJob(prompt="a", width=64, height=32, seed=1, model=MODEL, output=str(self.tmp / "o.png"), **kw)
         return self.sd(machine={"minFreeMemoryMb": 1}).generate(job, should_cancel)

@@ -534,10 +534,22 @@ class SdCppEngine(Engine):
     @contextlib.contextmanager
     def _holding(self, should_cancel: Callable[[], bool]):
         """The `resources` of the machine for the ``with`` block (see the module docstring)."""
+        broken = None  # the error of looking for a cancel: raised inside `hold` it would pass for one of the lock
+
+        def stop():
+            nonlocal broken
+            try:
+                return should_cancel()
+            except OSError as exc:
+                broken = exc
+                return True
+
         try:
-            with slots.hold(self.resources, should_cancel, app="gimg"):
+            with slots.hold(self.resources, stop, app="gimg"):
                 yield
         except slots.WaitCancelled:
+            if broken is not None:
+                raise broken
             raise Cancelled()
         except GrunError as exc:
             raise GpuLockError(exc)
