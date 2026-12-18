@@ -285,7 +285,7 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
                 with contextlib.suppress(OSError):
                     os.unlink(state_path())
                 with contextlib.suppress(Exception):  # `os._exit` skips the `finally`: the record goes here
-                    os.unlink(str(registry.apps_dir() / ("gimg-%d.json" % os.getpid())))
+                    os.unlink(str(registry._record_path("gimg")))
                 os._exit(130)
             stop_event.set()
 

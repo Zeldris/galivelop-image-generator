@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Espera de la GPU: un error al mirar si hay que cancelar ya no se da como fallo del candado de la GPU; un proceso `gimg` huérfano que retiene la GPU se nombra como resto de gimg (`gpuWait`); la espera de memoria se quita cuando el motor empieza a dibujar, así que el tiempo de dibujo ya no cuenta como espera; `gimg queue list` imprime el nombre de la aplicación que tiene la GPU sin caracteres de control y con tope de longitud. `ronda.sh` del piloto toma el candado de la GPU alrededor de `generar.sh`.
+
 ## [0.13.0] - 2026-12-18
 
 ### Añadido

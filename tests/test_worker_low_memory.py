@@ -58,6 +58,20 @@ class LowMemoryTests(QueueBase):
         self.assertNotIn("memoryWait", queue.get(1))
         self.assertFalse(queue.is_paused())
 
+    def test_the_memory_wait_is_gone_when_the_engine_starts_to_draw(self):
+        self.push()
+        clock = Clock()
+        seen = []
+
+        class Drawing(LowMemoryEngine):
+            def generate(self, job, should_cancel):
+                if self.clock.now >= self.free_at:
+                    job.started()
+                    seen.append(queue.get(1).get("memoryWait"))
+                return super().generate(job, should_cancel)
+        self.run_worker(Drawing(clock, free_at=150), clock)
+        self.assertEqual(seen, [None])
+
     def test_wait_limit_pauses_queue_and_keeps_entries(self):
         self.push(count=3)
         clock = Clock()

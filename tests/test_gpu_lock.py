@@ -251,6 +251,16 @@ class WorkerWaitTests(GpuBase):
         wait = queue.get(1)["gpuWait"]
         return wait["app"], wait["pid"], wait["entry"]
 
+    def test_a_dead_holder_of_gimg_is_named_a_leftover(self):
+        self.push()
+        queue.claim()
+        self.hold_worker_lock()
+        proc = subprocess.Popen([sys.executable, "-c", "pass"])
+        proc.wait()
+        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gimg", "pid": os.getpid(), "entry": 1}), ("gimg", os.getpid(), 1))
+        self.assertEqual(self.show({"app": "gvoice", "pid": proc.pid, "entry": 1}), ("gvoice", proc.pid, 1))
+
     def test_the_record_of_the_holder_is_checked(self):
         self.push()
         queue.claim()
@@ -403,6 +413,11 @@ class BrokenLockTests(GpuBase):
 
 
 class EngineTests(GpuBase):
+    def test_an_error_looking_for_a_cancel_is_not_one_of_the_lock_for_the_engine_alone(self):
+        self.hold_gpu()
+        with self.assertRaisesRegex(OSError, "Too many open files"):
+            self.generate(mock.Mock(side_effect=OSError(24, "Too many open files")))
+
     def generate(self, should_cancel=lambda: False, **kw):
         job = engine.EngineJob(prompt="a", width=64, height=32, seed=1, model=MODEL, output=str(self.tmp / "o.png"), **kw)
         return self.sd(machine={"minFreeMemoryMb": 1}).generate(job, should_cancel)

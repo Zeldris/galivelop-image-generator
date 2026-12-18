@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Waiting for the GPU: an error while looking for a cancel is no longer reported as a failure of the GPU lock; an orphaned `gimg` process that keeps the GPU is named as a leftover of gimg (`gpuWait`); the memory wait is cleared when the engine starts to draw, so the drawing time no longer counts as waiting; `gimg queue list` prints the name of the application holding the GPU without control characters and with a length limit. The pilot's `ronda.sh` takes the GPU lock around `generar.sh`.
+
 ## [0.13.0] - 2026-12-18
 
 ### Added

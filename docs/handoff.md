@@ -9,11 +9,11 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/grun-gpu` (sale de `claude/fm-i`, `dda42efa`). Su PR va a `v/0.13.0` (creada desde `main` `72f91959`). Presupuesto de compactaciones: 1. |
-| **Fase / tarea** | 0.13.0 completa, elegida por la persona el 2026-12-17: grun puntos 1-3 (P-9b9n0p; el 4, opcional, fuera), FM.K y FM.L. Plan: `docs/plan/fm.md`. |
-| **Último punto estable** | `main` en `72f91959` (PR #73, CI verde, fusión confirmada por la persona 2026-12-17), release `v0.12.2` con sus cuatro archivos comprobados. |
-| **Siguiente paso** | Retro de 0.13.0 aprobada y aplicada (2026-12-18, Q-64 a Q-68) y versión subida a 0.13.0. Fusión de `claude/grun-gpu` en `v/0.13.0` y check completo en curso; luego `reviewed.sh` en `v/0.13.0`, PR a `main` (descripción con la skill `pr`), CI verde y **confirmación de la persona para fusionar**; después release, README/docs revisados y `gvsd deliver P-9b9n0p`. |
+| **Fase / tarea** | 0.13.1 = barrido GR.4 (`docs/plan/fm.md`), elegida por la persona (Q-69, 2026-12-18). `v/0.13.1` creada desde `main` `e85bc246`. 0.13.0 cerrada y anunciada (`gvsd announce`, N-2bzv3g, Q-70). |
+| **Último punto estable** | `main` en `e85bc246` (PR #75, CI verde, fusión confirmada por la persona 2026-12-18), release `v0.13.0` con sus cuatro archivos comprobados (`releases.py check`). |
+| **Siguiente paso** | GR.4: siete puntos hechos y subidos en `claude/gr4-barrido`; check completo en verde salvo el CHANGELOG (arreglado, `tests.test_changelog` en verde); fase 1: dos leves, apuntados en `pending.md`. Falta abrir el PR a `v/0.13.1` (CI) y, con la persona, la retro/fase 2 al cerrar la versión. Pendiente de la persona: GPU compartida en la Deck y `ronda.sh` con el candado. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
-| **Buzón gvsd** | P-fary9y (GV-15) entregada el 2026-12-17 (`delivered`). Abierta: P-9b9n0p (grun, en 0.13.0). FC: `docs/plan/fc.md`. Cola del motor en pausa, sin encolar. |
+| **Buzón gvsd** | P-9b9n0p (grun, puntos 1-3) entregada el 2026-12-18 con la versión 0.13.0 (`delivered`); el punto 4, opcional, fuera. P-fary9y (GV-15) entregada el 2026-12-17. Sin peticiones abiertas. FC: `docs/plan/fc.md`. Cola del motor en pausa, sin encolar. |
 | **Tarea en curso · `hojas-repos`** | Nota ≥ 9 se autoaprueba; un intento por pedido. **Cola del motor en pausa**: banco #1984-1986 (P3 gw-opt-ai) y 20 mapas de Tarkor. En `tarkor-final/pendiente/` para la persona: trampa q1653, gema q1836 y antiguas; UX-41 metal, piedra y piel a rediseñar. 2026-12-05: fusionadas `main` (0.10.1) y la cola del Portal del 12-04 (9 piezas sin encolar, `cola-portal-2026-12-04.md`). Pedidos 60, 38, 39, 57, 58, 63 encolados (#1987-1994) y primeros de la cola, en pausa; GVT y GVA (de Artifacts) aprobados; ADE lleva GVADE en dos líneas (62c, aprobado). 12-06: `/gvig-portal` cerrada: elegidas 64 (q2004), 49 (q2006), 51 (q2003) y 38 (q1995); 39 = recorte de q1995. Todo entregado. Siguiente: el Portal copia lo entregado; luego fase 2 de nota-090. |
 
 Aquí `logRows` está apagado en `.claude/gw.json`: las filas se editan a mano (`handoff.py set-row` no escribe) y no
