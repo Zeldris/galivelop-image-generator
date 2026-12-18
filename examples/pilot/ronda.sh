@@ -50,7 +50,9 @@ for p in $PIEZAS; do
     VAE=flux2-vae.safetensors TOPE=${R3_TOPE:-7200}); EXTRA=(--backend diffusion=cpu -t 8); }
   [ -s "$OUT/$proy/intentos/$nombre.png" ] && { echo "ya está: $proy/$nombre"; continue; }
   echo "== $proy $nombre ($W×$H, $PASOS pasos${MOD:+, $MOD})"
-  env ${ENTORNO[@]+"${ENTORNO[@]}"} "$GEN" "$OUT/$proy" "$nombre" "$pf" $W $H "$semilla" $PASOS ${EXTRA[@]+"${EXTRA[@]}"} | sed -u "s|^|$proy |" | tee -a "$OUT/resumen.txt"
+  # sd-cli de generar.sh usa la GPU: el candado «gpu» de grun (el de gimg) lo serializa con gimg y el resto de programas
+  # (grun hold devuelve el código de generar.sh, y 125 si el fallo es de grun).
+  env ${ENTORNO[@]+"${ENTORNO[@]}"} PYTHONPATH="$R${PYTHONPATH:+:$PYTHONPATH}" python3 -m gimg._vendor.grun hold gpu -- "$GEN" "$OUT/$proy" "$nombre" "$pf" $W $H "$semilla" $PASOS ${EXTRA[@]+"${EXTRA[@]}"} | sed -u "s|^|$proy |" | tee -a "$OUT/resumen.txt"
   rc=${PIPESTATUS[0]}
   [ "$rc" = 3 ] && { echo "Ronda parada: generar.sh abortó antes de arrancar (arriba, el motivo)"; exit 3; }
   [ "$rc" -ne 0 ] && { echo "FALLO: $proy $nombre (generar.sh devolvió $rc)"; FALLOS=$((FALLOS + 1)); }
