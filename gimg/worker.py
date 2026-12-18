@@ -149,13 +149,29 @@ def _holder_text(value):
     return grun_doctor._plain(value[:HOLDER_TEXT_MAX]).strip()[:HOLDER_TEXT_MAX] or None if isinstance(value, str) else None
 
 
+LEFTOVER_APP = "gimg (leftover)"  # a holder of ours whose process is gone: an orphan `sd-cli` keeps the GPU on purpose
+
+
+def _pid_is_gone(pid) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except OSError:  # PermissionError: it exists
+        return False
+    return False
+
+
 def _show_gpu_wait(entry_id, waited: float) -> None:
     """``gpuWait`` with who holds the GPU now; best effort."""
     with contextlib.suppress(Exception):
         holder = slots.probe("gpu", 0)[1] or {}
         entry = holder.get("entry")
+        app, pid = _holder_text(holder.get("app")), _holder_int(holder.get("pid"), 1)
+        if app == "gimg" and pid is not None and _pid_is_gone(pid):
+            app = LEFTOVER_APP
         queue.set_gpu_wait(entry_id, {
-            "app": _holder_text(holder.get("app")), "pid": _holder_int(holder.get("pid"), 1),
+            "app": app, "pid": pid,
             "entry": _holder_text(entry) if isinstance(entry, str) else _holder_int(entry, 0), "sinceS": int(waited)})
 
 
