@@ -5,4 +5,8 @@
 La fase 1 de «Antes de ir a `main`» (`AGENTS.md`) va en cada PR de trabajo a la rama de versión; las fases 2 y 3, la
 etiqueta y el release, en el PR de la rama de versión a `main` (el gancho de PR solo vigila `main`).
 
-**Paso 0 de cada versión (retro 0.12.0, 2026-12-15):** al empezar el plan «X.Y.Z en pasos», crear `v/X.Y.Z` desde `origin/main` y subirla **en segundo plano, como primera orden de la versión** (el `pre-push` corre ahí el check completo, unos 30 min; retro 0.12.2), y apuntar en la fila de la rama de la bitácora a qué rama de versión va su PR. Sin ella, el diff de la fase 1 contra `origin/main` mezcla todo lo de la rama de trabajo.
+**Paso 0 de cada versión (retro 0.12.0, 2026-12-15):** al empezar el plan «X.Y.Z en pasos», crear `v/X.Y.Z` desde `origin/main` y subirla **en segundo plano, como primera orden de la versión** (el `pre-push` corre ahí el check completo, unos 30 min; retro 0.12.2), y apuntar en la fila de la rama de la bitácora a qué rama de versión va su PR.
+
+**Cada paso de «X.Y.Z en pasos» se cierra con commit, bitácora y `/clear` (retro 0.13.0, Q-64):** la sesión no encadena
+dos pasos. 0.13.0 se hizo en una sola sesión: 162 llamadas a 122k de media y 5 compactaciones con presupuesto de 1.
+Si `recover.py --state` avisa de presupuesto superado, se para y se pide `/clear`. Sin ella, el diff de la fase 1 contra `origin/main` mezcla todo lo de la rama de trabajo.

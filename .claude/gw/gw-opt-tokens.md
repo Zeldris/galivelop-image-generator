@@ -240,3 +240,9 @@ las crea una vez; desde entonces son del proyecto.
   implementador y un revisor: 1,86 M. Detalle y propuestas: `docs/records/retro-2026-12-17-v-0.12.2.md`.
 - `lectura-bash.py` avisa también del listado entero de `docs/records/pending.md` (148k arrastrados en `0cb3d69a`;
   aprobado el 2026-12-17, Q-61).
+- **Medida de referencia, 2026-12-17/18 (versión 0.13.0, sesión `604ff116`):** principal Opus 162 llamadas, 19,8 M
+  (122k de media, suelo 78k, 5 compactaciones con presupuesto 1); 23 subagentes, 21,5 M (revisores de trozo 4,5 M y
+  `/code-review` 5,6 M sobre las mismas líneas). Aprobado el 2026-12-18 (Q-64, Q-65, Q-68): `/clear` al cerrar cada
+  paso de una versión (`docs/ramas-version.md`), sin revisor de trozo si la revisión de bloque viene después
+  (`.claude/gw/gw-orchestrate-dealer.md`) y la sesión que reparte en `sonnet medium` (`.claude/gw/gw-selector.md`).
+  Detalle: `docs/records/retro-2026-12-18-v-0.13.0.md`.
