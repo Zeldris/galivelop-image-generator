@@ -158,6 +158,12 @@ class GpuWaitListTests(QueueBase):
         text = self.listing({"app": "blender", "pid": 4242, "entry": None, "sinceS": 75})
         self.assertIn("waiting for the GPU: blender is using it (pid 4242), 1:15", text)
 
+    def test_app_with_escapes_and_very_long_is_clean_and_short(self):
+        text = self.listing({"app": "\x1b[31m" + "x" * 500, "pid": 1, "entry": None, "sinceS": 5})
+        self.assertNotIn("\x1b", text)
+        line = [l for l in text.splitlines() if "waiting for the GPU" in l][0]
+        self.assertLess(len(line), 200)
+
     def test_unknown_app(self):
         text = self.listing({"app": None, "pid": None, "entry": None, "sinceS": 5})
         self.assertIn("waiting for the GPU: another program is using it, 0:05", text)
