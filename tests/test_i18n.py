@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import i18n, schema as S
 
 LOCALES = Path(__file__).resolve().parent.parent / "gimg" / "locales"

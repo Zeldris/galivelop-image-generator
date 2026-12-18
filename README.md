@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.12.2**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.13.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -41,6 +41,7 @@ what is published ship first, as a patch:
 | 0.10.0 | **Workshop, resources and delivery**: workshop steps per piece type, project resources, edit the sheet and delivery by folders |
 | 0.10.3 | **Brand rule check**: `gimg check` with per-rule report and evidence, soft cover rule for the Portal; not yet wired to the worker (FC.5 deferred) |
 | 0.11.0 | **Tray**: the agent tray (`todo`/`answer`), API and Tray tab |
+| 0.13.0 | **Shared GPU**: gimg takes turns on the GPU with the other Galivelop applications |
 | later | F5 WMF pilot, F6, F7 and, last, gamepad and touch, up to 1.0.0 |
 
 ## How a project connects
@@ -182,6 +183,17 @@ Data goes to `$GIMG_DATA_HOME` (default `~/.local/share/gimg`) and the project r
 starts it if needed and opens the browser. It listens on localhost only and requires `Content-Type: application/json`
 for writes. `GIMG_PORT` changes the port and `GIMG_AUTOSTART=0` turns off on-demand start. Routes, bodies, errors and
 `curl` examples are in [`docs/en/api.md`](docs/en/api.md).
+
+### Sharing the GPU (0.13.0)
+
+The Galivelop applications of one machine take turns on the GPU through a shared lock (a copy of `galivelop-runtime`,
+`grun`, inside the package: nothing to install). gimg takes it for each image and frees it when the engine ends. While
+another application has the GPU, the running entry waits without a time limit and says who has it, in
+`gimg queue list` and in the interface; pausing or cancelling ends the wait. If the GPU is free but Ollama
+still has models in memory, the entry waits for them too, up to 30 minutes (`lowMemoryWaitS` of the machine profile), and then
+the queue pauses; gimg only unloads them with `engine.ollama: unload`. `gimg doctor` says whether the GPU is free
+or who holds it. The shared state is in `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` moves it, for all of them
+alike).
 
 ## Installation
 

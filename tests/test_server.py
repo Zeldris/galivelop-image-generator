@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import __version__, i18n, queue, server
 from gimg.errors import GimgError
 
@@ -18,7 +19,7 @@ INTENDED_500 = {
     "project.registry_corrupt", "project.config_missing", "project.config_unreadable", "project.version_too_new",
     "project.forbidden_git", "project.forbidden_config", "project.root_not_dir", "project.name_taken",
     "order.corrupt", "machine.config_unreadable", "machine.missing", "machine.unreadable",
-    "engine.binary_missing", "engine.binary_not_executable", "engine.low_memory",
+    "engine.binary_missing", "engine.binary_not_executable", "engine.low_memory", "engine.gpu_lock",
     "engine.ollama_loaded", "engine.ollama_url", "engine.watch_memory", "engine.driver_no_memory",
     "engine.timeout", "engine.failed", "check.unreadable",
     "queue.corrupt", "queue.not_running",

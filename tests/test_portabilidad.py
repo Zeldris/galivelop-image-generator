@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 R = Path(__file__).resolve().parents[1]
 
 # Lo que bash 3.2 o las herramientas BSD de macOS no tienen, o donde dan otra salida (wc mete espacios).

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import cli, doctor
+from gimg import appinstall, cli, doctor
 from tests.test_appinstall import FakeNet
 
 
@@ -210,6 +210,12 @@ class Uninstall(AppCli):
         self.assertEqual(code, 1)
         self.assertIn("needs explicit confirmation", err)
         self.assertTrue((self.data / "projects" / "p").is_dir())
+
+    def test_a_failed_service_probe_shows_its_cause(self):
+        with mock.patch.object(appinstall, "versions_in_use", side_effect=OSError(13, "Permission denied", "/run/x")):
+            code, out, _ = self.run_cli("app", "uninstall")
+        self.assertEqual(code, 0)
+        self.assertIn("probe failed: [Errno 13] Permission denied", out)
 
     def test_json(self):
         code, out, _ = self.run_cli("app", "uninstall", "--json")

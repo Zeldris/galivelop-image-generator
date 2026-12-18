@@ -161,6 +161,62 @@ Deck no tiene `cargo`) y probado a mano por la persona. La release ya sube `gali
 5. **Docs y release:** README es/en, CHANGELOG, `docs/api.md`, plan; revisión, retro y release.
 6. **Después (0.12.x):** instalador gráfico Rust como asset (AppImage/.deb), solo CI + prueba manual.
 
+### 0.13.0 en pasos (2026-12-17)
+
+Elegida por la persona el 2026-12-17: puntos 1, 2 y 3 de P-9b9n0p (`galivelop-runtime`), más FM.K y FM.L (apartado
+siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada paso, con sus tests y su commit; PR a
+`v/0.13.0`.
+
+1. **GR.1, copia de `grun`:** `gimg/_vendor/grun` entera (fuente `bb11404d365b`, `main` de runtime), fijada por
+   `tests/test_grun_vendor.py`. Los tests usan su propio `GALIVELOP_STATE_HOME` y un Ollama cerrado
+   (`tests/__init__.py`). **Hecho (2026-12-17).**
+2. **GR.2, el recurso `gpu`:** **Hecho (2026-12-17).**
+   - El motor declara qué recursos usa: `SdCppEngine.resources = ("gpu",)`; el falso, `()` (nunca espera a la GPU).
+   - `SdCppEngine.generate` lo toma **antes** de mirar la memoria y Ollama y lo suelta al acabar `sd-cli`; el hijo lo
+     hereda (`pass_fds=slots.thread_fds()`), así que un worker matado no deja la GPU «libre» con `sd-cli` vivo. La copia
+     de la imagen, la composición y la nota van sin la GPU tomada.
+   - El worker lo toma por fuera en cada intento de `_generate_waiting_memory` (el del motor es reentrante): así la
+     espera atiende a cancelar y a la pausa (la entrada vuelve a la cola en su sitio), y entre reintentos por falta de
+     memoria la GPU queda suelta. Esperar a la GPU **no caduca ni pausa la cola** y no cuenta para `timeoutS`.
+   - Mientras espera, la entrada lleva `gpuWait` `{app, pid, entry, sinceS}` (como `memoryWait`; se quita al tomarla).
+   - Si el candado no se puede tomar por un error (`resources.json` roto, carpeta de estado sin permiso), no se genera
+     sin él: `engine.gpu_lock` con el motivo, la entrada vuelve a la cola y la cola se pausa, como con la memoria.
+   - **Ollama ocupado** (decisión de la persona, 2026-12-17): si otra aplicación suelta la GPU con modelos cargados en
+     Ollama, el worker espera y reintenta como con la memoria (mismos plazos, un solo reloj, GPU suelta entre intentos,
+     `ollamaWait` `{models, sinceS, limitS}`), y nunca los descarga con `engine.ollama: abort`. Ollama se mira antes
+     que la memoria: si sus modelos la ocupan, la causa que se dice es Ollama. Al agotarse, la entrada
+     vuelve a la cola con `engine.ollama_loaded` y la cola se pausa. Se descartó descargar el modelo (regla 4 de
+     `docs/protocol/ollama.md` de runtime) para no quitar el narrador del juego.
+3. **GR.3, registro y doctor (hecho, 2026-12-17):** `service.run` se registra (`registry.registered("gimg", "server", port=<el real>)`)
+   mientras sirve, y lo quita también con la segunda señal (`os._exit`). `gimg doctor` añade la comprobación `grun`
+   (`grun.doctor.diagnose(<datos>, app="gimg")`): libre u ocupada y por quién; problemas y avisos, en `warn`, salvo
+   `bad_resources`, que no deja generar (`fail` con el motor real). Un fallo del propio diagnóstico nunca rompe `doctor`.
+   Decisiones: `diagnose` no recibe la cola de gimg sino una carpeta que no existe (`<datos>/.grun-no-queue`), y se
+   descartan `queue_unreadable`, `orphans` y `lock_unknown` (los candados de la cola no son de grun; gimg recupera sus
+   huérfanas solo); `ollama_without_gpu` también, porque lo cubre la comprobación de Ollama (y con `engine.ollama:
+   ignore` no se mira). `machine_holder_unknown` sale como WARN, sin línea OK. Todo valor que viene de grun se limpia
+   (`_plain`) antes de llegar al `Check`.
+4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
+   de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
+
+### GR.4, barrido de la espera de la GPU (versión siguiente)
+
+Aprobado en la retro de 0.13.0 (Q-67, 2026-12-18): los siete leves que dejó la versión, en un paso con sus tests.
+
+1. `gimg/engine_sdcpp.py`: si el motor espera solo a la GPU (`_holding`, sin el worker por fuera), un `OSError` al
+   mirar si hay que cancelar sale como fallo del candado.
+2. Un `sd-cli` huérfano y colgado retiene la GPU (lo pide el contrato) y la espera lo nombra con la aplicación `gimg`
+   y el pid muerto: decir en el texto que es un resto de gimg.
+3. `gimg/worker.py`: `memoryWait` sigue puesto mientras se genera tras la espera, y esa espera cuenta en la barra
+   (`ollamaWait` lo evita con `EngineJob.on_start`).
+4. `gimg/cli.py` ~L1354: `gpuWait.app` de `queue.json` se imprime sin `_plain` ni tope de longitud (secuencias de
+   escape a la terminal).
+5. `gimg/service.py` ~L288: la segunda señal rehace a mano el nombre del registro de grun (`gimg-<pid>.json`) en vez
+   de usar el de `registry` vendorizado.
+6. `examples/pilot/ronda.sh` ~L15 lanza `generar.sh` de Tarkor (`sd-cli`) sin el candado: envolverlo en
+   `grun hold gpu --` o anotar por qué no.
+7. `README.md`/`README.es.md` ~L193 repiten «hasta 30 minutos» de `LOW_MEMORY_WAIT_S` (1800, también en el esquema).
+
 ### Versión siguiente a 0.12.2 · FM.K y FM.L (retro 0.12.2, 2026-12-17)
 
 Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test rojo sin él.
@@ -172,6 +228,9 @@ Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test roj
 - **FM.L, test sin reloj** (Q-60): el motor falso espera a un archivo (`GIMG_FAKE_HOLD=<ruta>`) y
   `test_stopping_the_service_does_not_kill_the_worker` lo suelta tras parar el servicio, en lugar de
   `GIMG_FAKE_DELAY="10"`.
+- **FM.M, pulsación perdida** (2026-12-17, hecho): en la pantalla de un pedido, «Elegir» con otra elección en curso se
+  perdía sin aviso. La última espera su turno, solo corre con el pedido releído (nunca sustituye sin preguntar) y
+  «Deshacer» la olvida; un doble clic en «Deshacer» deshace una sola.
 
 ### 0.12.1 · FM.I barrido de `gimg/appinstall.py` (retro 0.12.0, 2026-12-15)
 

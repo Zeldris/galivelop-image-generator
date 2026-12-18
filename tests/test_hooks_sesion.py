@@ -9,6 +9,8 @@ import time
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 R = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location('leer_entero', R / '.claude' / 'hooks' / 'leer-entero.py')
 leer_entero = importlib.util.module_from_spec(_spec)

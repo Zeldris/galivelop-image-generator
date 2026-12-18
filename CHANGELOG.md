@@ -9,6 +9,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-18
+
+### Added
+
+- Copy of `grun` 0.1.0 (`galivelop-runtime`, MIT) in `gimg/_vendor/grun`, pinned by a test: the base to share the machine's GPU with the other Galivelop applications.
+- The service registers in the machine's application registry while it runs, and `gimg doctor` has a `grun` check: whether the GPU is free or which application holds it, and the problems of the shared lock.
+- The engine takes the machine's GPU lock before it looks at the memory and frees it when the image is drawn, so gimg and the other Galivelop applications take turns. A waiting entry says which application has the GPU and for how long (`gimg queue list`, the interface, `gpuWait` in the API); the wait never expires, does not count for the time limit and can be paused or cancelled. If the lock cannot be taken because of an error, nothing is generated without it: the entry goes back to the queue with the reason (`engine.gpu_lock`) and the queue pauses.
+- If Ollama still has models in memory, the entry waits and tries again instead of failing (and every queued one after it): it says which models (`gimg queue list`, the interface, `ollamaWait` in the API) and, after `lowMemoryWaitS`, it goes back to the queue with the reason and the queue pauses. `gimg doctor` also detects a GPU lock that cannot be opened for lack of permission.
+
+### Fixed
+
+- Installer (`gimg app`): a 429 from GitHub is also reported as a rate limit; undoing a failed install puts a symlink back without leaving a gap; a FIFO, a socket or a folder where the launcher, the `.desktop` or the icon goes is left alone and no longer hangs the install; versions with non-ASCII digits are rejected; `uninstall` says why it could not check the service (`serviceProbeError` with `--json`).
+- Order screen: a click on "Choose" while another choice is being saved is no longer lost, and a double click on "Undo" undoes only one choice.
+
 ## [0.12.2] - 2026-12-17
 
 ### Added

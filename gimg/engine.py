@@ -1,9 +1,10 @@
 """Image engines: the fake one here, the real `sd-cli` wrapper in `engine_sdcpp`.
 
 Engine choice (D36): ``GIMG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``; the values are ``fake`` and
-``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message)."""
+``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message), ``GIMG_FAKE_HOLD`` (a path: wait until that file exists, at most ``HOLD_MAX_S``)."""
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import tempfile
@@ -13,12 +14,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import fsutil, paths
+from . import fsutil, i18n, paths
+from ._vendor.grun import doctor as grun_doctor
+from ._vendor.grun import i18n as grun_i18n
 from .png import png_bytes  # noqa: F401  (re-exported: the fake engine and the tests use it from here)
 from .errors import GimgError
 
 FAKE_VERSION = "fake-1"
 _TICK_S = 0.02
+MODELS_MAX, MODEL_NAME_MAX = 20, 200  # models of Ollama named in a message, and characters kept of each name
+HOLD_MAX_S = 120.0  # the longest the fake engine waits for its GIMG_FAKE_HOLD file
 
 
 @dataclass
@@ -40,6 +45,13 @@ class EngineJob:
     timeout_s: Optional[float] = None
     on_progress: Optional[Callable[[dict], None]] = None  # called with ``{"step", "steps", "etaS"}`` when the step changes (F2.4)
     negative: Optional[str] = None  # negative prompt; sd-cli gets ``--negative-prompt`` only when it is not empty (the fake engine ignores it)
+    on_start: Optional[Callable[[], None]] = None  # called once the engine's checks have passed, just before it draws
+
+    def started(self) -> None:
+        """The engine calls it when nothing is left to wait for; an error in `on_start` never fails a generation."""
+        if self.on_start is not None:
+            with contextlib.suppress(Exception):
+                self.on_start()
 
 
 @dataclass
@@ -84,8 +96,43 @@ class Cancelled(Exception):
     """`should_cancel()` returned true while generating."""
 
 
+class GpuLockError(GimgError):
+    """``engine.gpu_lock``: the machine's resources could not be taken. `params` keep the `GrunError` behind it as
+    ``{"grun": {"code", "params"}}``, with no text of any language: the reason is put in words when it is read."""
+
+    def __init__(self, exc):
+        super().__init__("engine.gpu_lock", grun={"code": exc.code, "params": exc.params})
+
+    def message(self, lang: Optional[str] = None) -> str:
+        return i18n.t("error." + self.code, lang, reason=gpu_lock_reason(self.params, lang))
+
+
+def gpu_lock_reason(params: dict, lang: Optional[str] = None) -> str:
+    """Why the resources could not be taken (the `params` of an ``engine.gpu_lock``), with grun's own texts in `lang`."""
+    grun = params.get("grun")
+    if not isinstance(grun, dict) or not isinstance(grun.get("code"), str):
+        return str(params.get("reason", "?"))
+    inner = grun.get("params")
+    return grun_i18n.t("error." + grun["code"], lang or i18n.default_lang(), **(inner if isinstance(inner, dict) else {}))
+
+
+def shown_models(names) -> list:
+    """The names of Ollama's models as short texts safe to print: they are whatever the service answered."""
+    return [grun_doctor._plain(name[:MODEL_NAME_MAX]) for name in names if isinstance(name, str) and name][:MODELS_MAX]
+
+
+class OllamaLoadedError(GimgError):
+    """``engine.ollama_loaded``: Ollama has `models` (a list of names) in memory and they are not going to be unloaded."""
+
+    def __init__(self, names):
+        self.models = shown_models(names)
+        super().__init__("engine.ollama_loaded", models=", ".join(self.models),
+                         hint="; ".join("ollama stop " + name for name in self.models))
+
+
 class Engine:
     provider = ""
+    resources = ()  # resources of the machine (`grun` slots) the engine needs while it runs; empty: it never waits for one
 
     @staticmethod
     def preview_path(output: Path) -> Optional[Path]:
@@ -105,11 +152,29 @@ def seed_color(seed: int) -> tuple:
 class FakeEngine(Engine):
     provider = "fake"
 
-    def __init__(self, delay_s: float = 0, fail_with: Optional[str] = None):
+    def __init__(self, delay_s: float = 0, fail_with: Optional[str] = None, hold: Optional[str] = None):
         self.delay_s = delay_s
         self.fail_with = fail_with
+        self.hold = hold
+
+    def _wait_for_hold(self, job: EngineJob, should_cancel: Callable[[], bool]) -> None:
+        """Waits until the file `hold` exists (a test releases the engine by creating it). Bounded by ``HOLD_MAX_S``
+        (and by the job's timeout): a hold nobody releases ends in an error, never in a worker waiting for ever."""
+        start = time.monotonic()
+        while not os.path.exists(self.hold):
+            if should_cancel():
+                raise Cancelled()
+            waited = time.monotonic() - start
+            if job.timeout_s is not None and waited >= job.timeout_s:
+                raise EngineTimeout()
+            if waited >= HOLD_MAX_S:
+                raise EngineError("GIMG_FAKE_HOLD was never released: %s did not appear in %g s" % (self.hold, HOLD_MAX_S))
+            time.sleep(_TICK_S)
 
     def generate(self, job: EngineJob, should_cancel: Callable[[], bool]) -> EngineResult:
+        job.started()
+        if self.hold:
+            self._wait_for_hold(job, should_cancel)
         start = time.monotonic()
         end = start + self.delay_s
         limit = None if job.timeout_s is None else start + job.timeout_s
@@ -182,4 +247,5 @@ def get_engine() -> Engine:
         raise GimgError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
     if not math.isfinite(delay) or delay < 0:
         raise GimgError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
-    return FakeEngine(delay_s=delay, fail_with=os.environ.get("GIMG_FAKE_FAIL") or None)
+    return FakeEngine(delay_s=delay, fail_with=os.environ.get("GIMG_FAKE_FAIL") or None,
+                      hold=os.environ.get("GIMG_FAKE_HOLD") or None)

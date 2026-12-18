@@ -4,6 +4,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "docs" / "marcas" / "galivelop-image-generator" / "logos"
 UI = ROOT / "gimg" / "ui" / "assets"

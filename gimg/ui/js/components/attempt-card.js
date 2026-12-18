@@ -10,7 +10,7 @@ import { paths } from '../api.js';
 import { to } from '../router.js';
 import { measureChip } from './measure-chip.js';
 import { templateSlot, editorSlot, measureFor } from './slots.js';
-import { progressOf, remainingMs } from './queue-bar.js';
+import { progressOf, remainingMs, waitText } from './queue-bar.js';
 import { openLightbox } from './lightbox.js';
 import { imageVersion } from './attempt-util.js';
 import { openCropEditor } from './crop-editor.js';
@@ -120,13 +120,14 @@ export function queueCard(ctx, entry) {
     block.append(h('img.preview', { src: paths.preview(entry.id), alt: '', onerror: (e) => e.target.remove() }));
     const rem = remainingMs(entry);
     block.append(h('b', {}, t('ui.state.running'), '…'),
-      h('span', {}, entry.progress && entry.progress.steps ? t('ui.queue.step', { step: entry.progress.step, steps: entry.progress.steps }) : null, ' ', rem === null ? t('ui.queue.noEstimate') : t('ui.queue.eta', { t: mmss(rem) })),
+      h('span', {}, entry.progress && entry.progress.steps ? t('ui.queue.step', { step: entry.progress.step, steps: entry.progress.steps }) : null, ' ', waitText(entry) !== null ? waitText(entry) : rem === null ? t('ui.queue.noEstimate') : t('ui.queue.eta', { t: mmss(rem) })),
       progressOf(entry),
       h('button.btn.btn-danger', { type: 'button', onclick: () => ctx.actions.cancel(entry) }, t('ui.queue.cancel')));
   } else if (entry.state === 'queued') {
     const pos = ctx.queuedIds.indexOf(entry.id) + 1;
     const rem = remainingMs(entry);
     block.append(h('b', {}, t('ui.state.queued')), h('span', {}, t('ui.queue.position', { n: pos }), rem === null ? '' : ` · ${t('ui.queue.eta', { t: mmss(rem) })}`),
+      entry.errorText ? h('div.why', {}, entry.errorText) : null,
       h('button.btn.btn-danger', { type: 'button', onclick: () => ctx.actions.cancel(entry) }, t('ui.queue.cancel')));
   } else {
     block.append(h('b', {}, t(`ui.state.${entry.state}`)), h('div.err', {}, entry.errorText || (entry.error && entry.error.code) || ''),

@@ -35,6 +35,9 @@ from pathlib import Path
 from typing import Optional
 
 from . import appinstall, brandsheet
+from ._vendor.grun import doctor as grun_doctor
+from ._vendor.grun import i18n as grun_i18n
+from ._vendor.grun import paths as grun_paths
 from . import compose as compose_mod
 from . import engine, engine_sdcpp, fsutil, i18n, limits, models, paths, projects
 from .errors import GimgError
@@ -60,6 +63,8 @@ class Check:
     fix_params: dict = field(default_factory=dict)
 
     def message(self, lang=None) -> str:
+        if self.key.startswith("doctor.") and self.params.get("grun"):  # grun's own texts, in its locales
+            return grun_i18n.t(self.key, lang or i18n.default_lang(), **self.params["grun"])
         return i18n.t(self.key, lang, **self.params)
 
     def fix(self, lang=None) -> Optional[str]:
@@ -441,11 +446,86 @@ def _ollama(machine: dict, bad: str, ollama_url: Optional[str]) -> Check:
     loaded = engine_sdcpp.ollama_loaded(url)
     if not loaded:
         return Check("ollama", OK, "doctor.ollama.ok", {"url": url})
+    loaded = engine.shown_models(loaded)
     names = ", ".join(loaded)
     if mode == "unload":
         return Check("ollama", WARN, "doctor.ollama.loaded_unload", {"models": names})
     return Check("ollama", bad, "doctor.ollama.loaded", {"models": names},
                  "doctor.fix.ollama", {"cmds": "; ".join("ollama stop " + n for n in loaded)})
+
+
+# Codes of `grun.doctor.diagnose` (without its ``doctor.``) that are not a warning here: Ollama with models is the
+# Ollama check's; the queue ones are about the queue of grun, and gimg's own is not read (see `_grun`).
+_GRUN_SKIP = ("ollama_without_gpu", "queue_unreadable", "orphans", "lock_unknown")
+
+
+def _plain(value) -> str:
+    """A value that another program wrote (a path, an application, a pid) made printable: no escape sequences, no
+    lone surrogates (non UTF-8 paths), which would fail when printing."""
+    return grun_doctor._plain(value)
+
+
+def _lock_blocker():
+    """``(path, denied)`` of what stops `machine_lock.hold` from opening the lock, or ``None``: the lock itself, or the
+    nearest folder that exists, where the missing ones and the lock would be created (a broken link needs the folder of its
+    destination to exist and be writable). `denied`: no permission; else a file
+    where a folder goes or the opposite. It only looks: it creates nothing and takes no lock."""
+    lock = grun_paths.machine_lock_path()
+    if os.path.exists(lock):
+        if os.path.isdir(lock):
+            return lock, False
+        return None if os.access(lock, os.R_OK | os.W_OK) else (lock, True)
+    if os.path.islink(lock):  # broken: opening it creates its destination, but not the folders before it
+        folder = Path(os.path.realpath(lock)).parent
+        if not os.path.isdir(folder):
+            return lock, False
+        return None if os.access(folder, os.W_OK | os.X_OK) else (folder, True)
+    for folder in lock.parents:
+        if os.path.lexists(folder):  # false too under a folder that cannot be entered: the loop gets to that one
+            if not os.path.isdir(folder):
+                return folder, False
+            return None if os.access(folder, os.W_OK | os.X_OK) else (folder, True)
+    return None
+
+
+def _grun(bad: str) -> list:
+    """The machine lock and registry through `grun.doctor.diagnose`. Its queue part does not apply (gimg's queue is
+    its own: its orphans are recovered by gimg), so it is given a folder that never exists. A lock that cannot be opened
+    (`_lock_blocker`) has the status `bad`: the worker generates nothing without it. Any failure of the diagnosis is a
+    warning."""
+    try:
+        report = grun_doctor.diagnose(paths.data_dir() / ".grun-no-queue", app="gimg")
+        machine = report["machine"]
+        out = []
+        blocker = _lock_blocker() if not machine["busy"] else None
+        if blocker is not None:
+            path, denied = blocker
+            out.append(Check("grun:lock", bad, "doctor.grun.lock_denied" if denied else "doctor.grun.lock_kind",
+                             {"path": _plain(path)}, "doctor.fix.grun_lock_denied" if denied else "doctor.fix.grun_lock_kind",
+                             {"path": _plain(shlex.quote(str(path)))}))
+        elif machine["busy"] is False:
+            out.append(Check("grun", OK, "doctor.grun.free"))
+        elif machine["busy"] and machine["holder"]:  # held without a record: the problem below says so
+            holder = machine["holder"]
+            out.append(Check("grun", OK, "doctor.grun.busy", {
+                "app": _plain(holder.get("app") or "?"),
+                "pid": _plain(holder.get("pid") if holder.get("pid") is not None else "?"),
+                "entry": _plain(holder.get("entry") if holder.get("entry") is not None else "?")}))
+        for item in report["problems"] + report["warnings"]:
+            short = item["code"].split(".", 1)[1]
+            if short in _GRUN_SKIP or (blocker is not None and short == "machine_busy_undetermined"):  # said above, with its fix
+                continue
+            params = {k: _plain(v) for k, v in item["params"].items()}
+            if short == "bad_resources":
+                out.append(Check("grun:" + item["code"], bad, "doctor.grun.bad_resources",
+                                 {"path": params.get("path"), "field": params.get("field")},
+                                 "doctor.fix.grun_resources", {"path": params.get("path")}))
+            else:
+                out.append(Check("grun:" + item["code"], WARN, item["code"], {"grun": params}))
+        return out
+    except Exception as exc:  # noqa: BLE001 - a failing diagnosis never breaks `doctor`
+        text = exc.message() if hasattr(exc, "message") and callable(exc.message) else "%s: %s" % (type(exc).__name__, exc)
+        return [Check("grun", WARN, "doctor.grun.error", {"message": _plain(text)})]
 
 
 def _sheet(name: str) -> list:
@@ -556,4 +636,5 @@ def run(verify: bool = False, ollama_url: Optional[str] = None) -> list:
     checks += _template_files()
     checks += _folders()
     checks.append(_ollama(machine, bad, ollama_url))
+    checks += _grun(bad)
     return checks

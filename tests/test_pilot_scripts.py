@@ -11,6 +11,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 PILOTO = Path(__file__).resolve().parent.parent / "examples" / "pilot"
 sys.path.insert(0, str(PILOTO))
 

@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.12.2**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.13.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -42,6 +42,7 @@ los arreglos de lo publicado salen antes, como parche:
 | 0.10.0 | **Taller, recursos y entrega**: pasos al taller por tipo de pieza, recursos del proyecto, editar la hoja y entrega por carpetas |
 | 0.10.3 | **Comprobación de reglas de marca**: `gimg check` con informe por regla y evidencia, regla blanda de portada del Portal; aún sin enganchar al trabajador (FC.5 aplazada) |
 | 0.11.0 | **Bandeja**: la bandeja del agente (`todo`/`answer`), API y pestaña Bandeja |
+| 0.13.0 | **GPU compartida**: gimg se turna en la GPU con las demás aplicaciones de Galivelop |
 | después | F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
 
 ## Cómo se conecta un proyecto
@@ -184,6 +185,17 @@ Los datos van a `$GIMG_DATA_HOME` (por defecto `~/.local/share/gimg`) y el regis
 `gimg ui` la arranca si hace falta y abre el navegador. Solo escucha en local y exige `Content-Type: application/json`
 al escribir. `GIMG_PORT` cambia el puerto y `GIMG_AUTOSTART=0` apaga el arranque bajo demanda. Rutas, cuerpos, errores y
 ejemplos `curl` en [`docs/api.md`](docs/api.md).
+
+### Compartir la GPU (0.13.0)
+
+Las aplicaciones de Galivelop de una misma máquina se turnan en la GPU con un candado compartido (una copia de
+`galivelop-runtime`, `grun`, dentro del paquete: no hay que instalar nada). gimg lo toma para cada imagen y lo suelta
+cuando el motor termina. Mientras otra aplicación tiene la GPU, la entrada en marcha espera sin tiempo límite y dice
+quién la tiene, en `gimg queue list` y en la interfaz; pausar o cancelar termina la espera. Si la GPU está libre pero Ollama
+sigue con modelos en memoria, la entrada también los espera, hasta 30 minutos (`lowMemoryWaitS` del perfil de máquina), y
+luego la cola se pausa; gimg solo los descarga con `engine.ollama: unload`. `gimg doctor` dice si la GPU
+está libre o quién la tiene. El estado compartido está en `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` lo cambia,
+igual para todas).
 
 ## Instalación
 

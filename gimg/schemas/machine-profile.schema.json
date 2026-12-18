@@ -32,12 +32,12 @@
     "lowMemoryRetryS": {
       "type": "integer",
       "minimum": 1,
-      "description": "While there is not enough free memory to start an entry, retry every this many seconds (default 60)."
+      "description": "While there is not enough free memory to start an entry, or Ollama still has models loaded, retry every this many seconds (default 60)."
     },
     "lowMemoryWaitS": {
       "type": "integer",
       "minimum": 0,
-      "description": "Give up waiting for free memory after this many seconds: the entry goes back to the queue and the queue is paused (default 1800)."
+      "description": "Give up waiting for free memory or for Ollama to release its models after this many seconds: the entry goes back to the queue and the queue is paused (default 1800)."
     },
     "maxReferences": {
       "type": "integer",
@@ -88,7 +88,7 @@
             "unload",
             "ignore"
           ],
-          "description": "What to do when Ollama has models loaded: abort the generation, unload them or ignore them."
+          "description": "What to do when Ollama has models loaded: abort (the entry waits for Ollama to let go, up to lowMemoryWaitS, and the queue then pauses), unload them (the same wait if they stay loaded) or ignore them."
         },
         "ollamaUrl": {
           "type": "string",

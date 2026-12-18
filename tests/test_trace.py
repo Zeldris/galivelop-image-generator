@@ -6,6 +6,7 @@ import zlib
 from pathlib import Path
 from xml.etree import ElementTree
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import png, trace
 from gimg.errors import GimgError
 

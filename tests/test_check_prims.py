@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import check, png
 from gimg.errors import GimgError
 
