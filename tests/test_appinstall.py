@@ -4,6 +4,7 @@ import hashlib
 import io
 import itertools
 import shutil
+import stat
 import json
 import os
 import shlex
@@ -16,7 +17,8 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from gimg import appinstall as A, fsutil, models, paths
+import tests  # noqa: F401  (isolates the environment)
+from gimg import appinstall as A, fsutil, models, paths, queue
 from gimg.errors import GimgError
 
 
@@ -454,7 +456,7 @@ class LeveTests(Base):
 
     def test_http_404_and_403_have_their_own_errors(self):
         url = "https://api.github.com/x"
-        for code, want in ((404, "app.release_not_found"), (403, "app.rate_limited"), (500, "app.no_network")):
+        for code, want in ((404, "app.release_not_found"), (403, "app.rate_limited"), (429, "app.rate_limited"), (500, "app.no_network")):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
             self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
@@ -464,7 +466,7 @@ class LeveTests(Base):
 
     def test_asset_404_and_403_are_not_release_errors(self):
         url = "https://github.com/x/y/releases/download/v1/a"
-        for code in (404, 403):
+        for code in (404, 403, 429):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
             self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
@@ -479,6 +481,9 @@ class LeveTests(Base):
         self.assertLess(key("0.13.0-rc10"), key("0.13.0"))
         self.assertLess(key("garbage"), key("0.0.1"))
         self.assertLess(key(None), key("0.0.1"))
+        for odd in ("0.1_0.0", "0.\u0661\u0660.0", "0..1", "1.2.", "", "-rc1"):  # not numbers: sort before every readable one
+            self.assertEqual(key(odd), key("garbage"), odd)
+        self.assertLess(key("0.9.0"), key("0.10.0"))
         self.net.add("0.12.0")
         self.install()
         (self.data / "install.json").write_text(json.dumps({"version": "oops"}))
@@ -566,6 +571,7 @@ class LeveTests(Base):
         with mock.patch.object(A, "versions_in_use", side_effect=OSError(13, "Permission denied", "/run/x")):
             result = A.uninstall(home=self.home)
         self.assertTrue(result.get("serviceRunning"))
+        self.assertIn("Permission denied", result.get("serviceProbeError", ""))
         self.assertFalse((self.data / "app").exists())
 
     def test_version_key_ignores_non_ascii_digits(self):
@@ -602,12 +608,92 @@ class LeveTests(Base):
         launcher.unlink()
         launcher.symlink_to(real)
         self.net.add("0.12.1")
-        with mock.patch.object(A, "_launcher_is_ours", return_value=True), \
-                mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+        self.assertTrue(A._launcher_is_ours(launcher, self.data / "app" / "current"))  # ours for real, not by a patch
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 A.update(fetch=self.net, home=self.home)
         self.assertTrue(launcher.is_symlink())
         self.assertEqual(os.readlink(launcher), str(real))
+
+    def test_a_rollback_that_cannot_recreate_a_symlink_does_not_unlink_first(self):
+        self.net.add("0.12.0")
+        self.install()
+        launcher = A.launcher_path(self.home)
+        real = self.tmp / "real-launcher"
+        real.write_bytes(launcher.read_bytes())
+        launcher.unlink()
+        launcher.symlink_to(real)
+        self.net.add("0.12.1")
+        real_symlink = os.symlink
+
+        def flaky(src, dst, *a, **k):
+            if os.path.dirname(str(dst)) == str(launcher.parent):  # the temporary name and the launcher itself
+                raise OSError(1, "Operation not permitted")
+            return real_symlink(src, dst, *a, **k)
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")), \
+                mock.patch.object(A.os, "symlink", side_effect=flaky):
+            with self.assertRaises(OSError) as ctx:
+                A.update(fetch=self.net, home=self.home)
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertTrue(os.path.lexists(launcher))  # the old code unlinked first and left nothing
+
+    def test_a_fifo_or_folder_where_a_user_file_goes_does_not_hang(self):
+        self.net.add("0.12.0")
+        launcher = A.launcher_path(self.home)
+        desktop = A.desktop_path(self.home)
+        launcher.parent.mkdir(parents=True)
+        desktop.parent.mkdir(parents=True)
+        os.mkfifo(launcher)
+        desktop.mkdir()
+        self.assertIsNone(A._read_text(launcher))
+        saved = []
+        A._remember(launcher, saved)
+        A._remember(desktop, saved)
+        self.assertEqual(saved, [])
+        out = self.install()  # the FIFO is a foreign launcher: skipped, never opened
+        self.assertTrue(out.get("launcherSkipped"))
+
+    def test_a_fifo_where_the_icon_goes_is_left_alone(self):
+        self.net.add("0.12.0")
+        icon = A.icon_path(self.home)
+        icon.parent.mkdir(parents=True)
+        os.mkfifo(icon)
+        out = self.install()
+        self.assertTrue(stat.S_ISFIFO(os.lstat(icon).st_mode))
+        self.assertIsNone(out["icon"])
+
+    def test_a_real_failure_opening_the_worker_lock_is_reported_with_its_cause(self):
+        self.net.add("0.12.0")
+        self.install()
+        lock = queue.worker_lock_path()
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.symlink_to(lock.name)  # a symlink loop: opening it fails with ELOOP, root or not
+        result = A.uninstall(home=self.home)
+        self.assertTrue(result.get("serviceRunning"))
+        self.assertIn("Too many levels of symbolic links", result.get("serviceProbeError", ""))
+
+    def test_an_unreadable_worker_lock_does_not_fail_an_install_already_done(self):
+        self.net.add("0.12.0")
+        self.install()
+        lock = queue.worker_lock_path()
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.symlink_to(lock.name)
+        self.net.add("0.12.1")
+        result = A.update(fetch=self.net, home=self.home)
+        self.assertTrue(result["restartService"])
+        self.assertTrue((A.app_dir() / "0.12.1").is_dir())
+
+    def test_a_failed_first_install_keeps_the_folders_that_were_already_there(self):
+        self.net.add("0.12.0")
+        keep = self.home / ".local" / "share"
+        keep.mkdir(parents=True)
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError) as ctx:
+                self.install()
+        self.assertIn("disk full", str(ctx.exception))
+        self.assertTrue(keep.is_dir())
+        self.assertFalse(os.path.lexists(self.home / ".local" / "bin"))
+        self.assertFalse(os.path.lexists(A.icon_path(self.home).parent))
 
     def test_an_unreadable_desktop_entry_fails_before_it_is_overwritten(self):
         self.net.add("0.12.0")
@@ -922,6 +1008,44 @@ class ReviewTests(Base):
         for alive in (True, None):
             with mock.patch("gimg.queue.worker_alive", return_value=alive), mock.patch("gimg.service.status", return_value=None):
                 self.assertIsNone(A.versions_in_use())
+
+    def _probe_bounded(self):
+        """versions_in_use() in a thread: a hang fails the test instead of blocking the suite."""
+        out = {}
+
+        def run():
+            try:
+                out["value"] = A.versions_in_use()
+            except BaseException as exc:  # noqa: BLE001
+                out["error"] = exc
+        t = threading.Thread(target=run, daemon=True)
+        t.start()
+        t.join(5)
+        self.assertFalse(t.is_alive(), "versions_in_use blocked")
+        return out
+
+    def test_versions_in_use_probe_never_blocks_on_a_fifo(self):
+        for name, path in (("lock", queue.worker_lock_path()), ("state", __import__("gimg.service", fromlist=["x"]).state_path())):
+            with self.subTest(name):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if path.exists():
+                    path.unlink()
+                os.mkfifo(path)
+                self.addCleanup(lambda p=path: p.exists() and p.unlink())
+                out = self._probe_bounded()
+                self.assertIsInstance(out.get("error"), OSError)
+                self.assertIn("not a regular file", str(out["error"]))
+                path.unlink()
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root ignores permissions")
+    def test_versions_in_use_probe_reports_an_unwritable_lock(self):
+        path = queue.worker_lock_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+        os.chmod(path, 0o444)
+        self.addCleanup(os.chmod, path, 0o644)
+        out = self._probe_bounded()
+        self.assertIsInstance(out.get("error"), PermissionError)
 
 
 if __name__ == "__main__":

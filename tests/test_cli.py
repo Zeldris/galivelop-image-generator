@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import __version__, cli, compose, engine, i18n
 
 # As in tests/__init__.py, which a discover with top_level_dir=tests (test-run.py, the fast related tests) does not

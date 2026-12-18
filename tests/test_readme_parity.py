@@ -3,6 +3,8 @@ import re
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 ROOT = Path(__file__).resolve().parent.parent
 ES, EN = "README.es.md", "README.md"
 

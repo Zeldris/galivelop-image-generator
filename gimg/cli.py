@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import __version__, appinstall, brand, brandsheet, check, compose, crop, delivery, doctor, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
+from . import __version__, appinstall, brand, brandsheet, check, compose, crop, delivery, doctor, engine, export, failures, grade, i18n, measure, orders, projects, queue, resources, service, sheet, sheetedit, tile, tray, worker
 from .errors import GimgError
 from . import fsutil, paths, schema
 
@@ -770,6 +770,8 @@ def _app(args, out: _Out) -> None:
             out.line("cli.out.app_kept", path=path)
         if res.get("serviceRunning"):
             out.line("cli.out.app_service_running")
+            if res.get("serviceProbeError"):
+                out.line("cli.out.app_service_probe", reason=res["serviceProbeError"])
         out.line("cli.out.app_purged" if args.purge else "cli.out.app_data_kept")
 
 
@@ -1342,6 +1344,26 @@ def _queue_running_lines(out: _Out, entry: dict) -> None:
             out.line("cli.out.queue_progress_eta", step=progress["step"], steps=progress["steps"], eta=_eta_text(eta))
         else:
             out.line("cli.out.queue_progress", step=progress["step"], steps=progress["steps"])
+    wait = entry.get("gpuWait")
+    if isinstance(wait, dict):
+        since = wait.get("sinceS")
+        since = _eta_text(since) if isinstance(since, (int, float)) and not isinstance(since, bool) and since >= 0 else "0:00"
+        app, pid = wait.get("app"), wait.get("pid")
+        if isinstance(app, str) and app:
+            note = " (pid %d)" % pid if isinstance(pid, int) and not isinstance(pid, bool) else ""
+            out.line("cli.out.queue_gpu_wait", app=app, pid=note, time=since)
+        else:
+            out.line("cli.out.queue_gpu_wait_other", time=since)
+    wait = entry.get("ollamaWait")
+    if isinstance(wait, dict):
+        since = wait.get("sinceS")
+        since = _eta_text(since) if isinstance(since, (int, float)) and not isinstance(since, bool) and since >= 0 else "0:00"
+        models = wait.get("models")
+        names = ", ".join(engine.shown_models(models if isinstance(models, list) else []))
+        if names:
+            out.line("cli.out.queue_ollama_wait", models=names, time=since)
+        else:
+            out.line("cli.out.queue_ollama_wait_other", time=since)
     preview = entry.get("preview")
     if isinstance(preview, str) and os.path.isfile(preview):
         out.line("cli.out.queue_preview", path=preview)

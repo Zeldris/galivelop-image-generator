@@ -6,6 +6,8 @@ import ast
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 GIMG = Path(__file__).resolve().parent.parent / "gimg"
 # (archivo, función): quien toma el cerrojo para quedárselo, no para mirar si otro lo tiene
 OWNERS = {
@@ -21,6 +23,8 @@ def exclusive_locks():
     """{(archivo, función más interna)} de cada uso de `LOCK_EX` en gimg/."""
     found = set()
     for path in sorted(GIMG.rglob("*.py")):
+        if "_vendor" in path.relative_to(GIMG).parts:  # grun's own locks follow its protocol, not this rule
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
 
         def visit(node, owner):

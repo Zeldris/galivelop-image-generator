@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import tests  # noqa: F401  (isolates the environment)
+
 R = Path(__file__).resolve().parents[1]
 SCRIPT = R / 'examples' / 'pilot' / 'reemplaza.sh'
 

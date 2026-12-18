@@ -200,9 +200,9 @@ class MemoryBeforeStartTests(ProtBase):
         del zero["watchMemoryMb"]  # 1 MB free would also trip the watch
         self.assertEqual(self.go(zero, free=1).min_free_mb, 1)
 
-    def test_a_refusal_before_the_start_needs_no_ollama(self):
-        self.env(GIMG_OLLAMA_URL="ftp://nope")  # would be engine.ollama_url, but the memory comes first
-        self.refused("engine.low_memory", free=1)
+    def test_ollama_is_looked_at_before_the_memory(self):
+        self.env(GIMG_OLLAMA_URL="ftp://nope")  # engine.ollama_url, though the memory is low too
+        self.refused("engine.ollama_url", free=1)
 
 
 class OllamaTests(ProtBase):
@@ -511,12 +511,6 @@ class WorkerTests(QueueBase):
         self.assertEqual(self.lines(), [])
         self.assertIn("2500 MB", err.getvalue())
         self.assertIn("7000 MB", err.getvalue())
-
-    def test_ollama_loaded_fails_the_entry_with_the_models(self):
-        server = FakeOllama(self, models=[loaded("llama3:8b")])
-        entry = self.run_with(lambda: 20000, GIMG_OLLAMA_URL=server.url)
-        text = self.assert_clean_failure(entry, "engine.ollama_loaded")
-        self.assertIn("llama3:8b", text)
 
     def test_watch_memory_fails_the_entry_and_removes_the_log_of_the_attempt(self):
         pid_file = self.tmp / "child.pid"

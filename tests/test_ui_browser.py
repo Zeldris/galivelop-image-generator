@@ -5,6 +5,7 @@ error, no CSP violation and no failed load. The browser is chosen by tests/brows
 ``GIMG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
+import fcntl
 import http.server
 import io
 import json
@@ -19,7 +20,7 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import __version__, appinstall, cli, orders, paths, png, server, worker
+from gimg import __version__, appinstall, cli, orders, paths, png, queue, server, worker
 from gimg.errors import GimgError
 from tests import browser
 from tests.test_appinstall import FakeNet
@@ -199,6 +200,15 @@ class UiBase(unittest.TestCase):
         self.page.goto("http://127.0.0.1:%d/ui/index.html#%s" % (self.port, route))
         self.page.wait(wait)
 
+    def set_language(self, lang):
+        """Loads the interface and picks `lang` in its selector. Writing the saved language by hand loses a race: the
+        page saves its own once its texts arrive."""
+        self.open("/")
+        self.js("(() => { const s = document.getElementById('lang'); s.value = %s;"
+                " s.dispatchEvent(new Event('change')); })()" % json.dumps(lang))
+        self.page.wait("document.documentElement.lang === %s && localStorage.getItem('gvig.lang') === %s"
+                       % (json.dumps(lang), json.dumps(lang)))
+
     def js(self, expression):
         return self.page.evaluate(expression)
 
@@ -326,6 +336,13 @@ class OrderPages(UiBase):
 
     def pressed(self, n, cls):
         return "document.querySelector(\"%s %s\").getAttribute('aria-pressed') === 'true'" % (self.card(n), cls)
+
+    def hold(self, ending):
+        """Retains the requests whose path ends in ``ending`` (kept in ``__held``) until ``__release()``."""
+        self.js("""(() => { window.__held = []; let open = false; const real = window.fetch.bind(window);
+            window.fetch = (u, o) => open || !new URL(String(u), location.href).pathname.endsWith(%s) ? real(u, o)
+                : new Promise((ok) => window.__held.push(() => ok(real(u, o))));
+            window.__release = () => { open = true; window.__held.forEach((f) => f()); }; })()""" % json.dumps(ending))
 
     def press(self, selector, text=None):
         """Clicks the button inside ``selector`` whose text contains ``text``."""
@@ -605,12 +622,13 @@ class OrderScreen(OrderPages):
     """The order: attempts, verdicts, choosing, retouching, compare, lightbox, texts, editor. One order per scenario."""
 
     KEYS = ("fondos/voto", "fondos/elegir", "fondos/comparar", "fondos/retoque", "fondos/textos", "fondos/editor",
-            "fondos/volver", "fondos/plantilla", "fondos/guardar", "fondos/atajos", "fondos/estrecho")
+            "fondos/volver", "fondos/plantilla", "fondos/guardar", "fondos/atajos", "fondos/estrecho",
+            "fondos/deshacer")
 
     @classmethod
     def prepare(cls):
         for key in cls.KEYS:
-            cls.submit(key, count=2, work=False, text={"title1": "Titulo", "subtitle": "Sub"})
+            cls.submit(key, count=3 if key == "fondos/deshacer" else 2, work=False, text={"title1": "Titulo", "subtitle": "Sub"})
         run_cli("work")
 
     def test_cards_show_images_and_metadata(self):
@@ -651,6 +669,30 @@ class OrderScreen(OrderPages):
         self.page.wait("!document.querySelector('.delivered')")
         self.assertIsNone(self.data(key)["chosen"])
         self.no_problems()
+
+    def test_undo_forgets_the_waiting_choice_and_a_double_click_undoes_one(self):
+        key = "fondos/deshacer"
+        self.order(key)
+        shown = "document.querySelector('.delivered b') && document.querySelector('.delivered b').textContent === 'q%d'"
+        for n in (1, 2):
+            self.press(self.card(n), "Elegir")
+            self.page.wait(shown % n)
+        self.hold("/choose")
+        self.press(self.card(3), "Elegir")
+        self.page.wait("window.__held.length === 1")
+        self.press(self.card(1), "Elegir")  # waits for its turn
+        self.js("""(() => { const prev = window.fetch; window.__undo = [];
+            window.fetch = (u, o) => new URL(String(u), location.href).pathname.endsWith('/undo')
+                ? new Promise((ok) => window.__undo.push(() => ok(prev(u, o)))) : prev(u, o); })()""")
+        self.press(".delivered", "Deshacer")
+        self.press(".delivered", "Deshacer")
+        self.assertEqual(self.js("window.__undo.length"), 1)
+        self.js("window.__release()")
+        self.page.wait(shown % 3)
+        self.js("window.__undo[0]()")
+        self.page.wait(shown % 2)
+        self.assertEqual(self.data(key)["chosen"], 2)
+        self.assertEqual(self.js("window.__held.length"), 1)  # the waiting choice was never sent
 
     def test_keyboard_shortcuts(self):
         self.order("fondos/atajos")
@@ -2476,7 +2518,8 @@ class DeliveryList(OrderPages):
 class DeliveryScreen(OrderPages):
     """0.10.0 §2.8: delivery by folders in the order view of a project with a brand sheet. One order per scenario."""
 
-    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7")
+    KEYS = ("portada/e1", "portada/e2", "portada/e3", "portada/e4", "portada/e5", "portada/e6", "portada/e7", "portada/e8",
+            "portada/e9", "portada/e10")
     DIALOG = "document.querySelector('dialog.confirm[open]')"
 
     @classmethod
@@ -2542,6 +2585,60 @@ class DeliveryScreen(OrderPages):
         self.press("dialog.confirm[open]", "Sustituir")
         self.waits_count("approved", 1)
         self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_choosing_another_while_the_first_is_being_delivered_is_not_lost(self):
+        key = "portada/e8"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/choose")
+        self.choose(one)
+        self.page.wait("window.__held.length === 1")
+        self.choose(two)
+        self.choose(one)  # back to the one under way: nothing is left to do after it
+        self.choose(two)
+        self.assertEqual(self.js("window.__held.length"), 1)
+        self.js("window.__release()")
+        self.page.wait(self.DIALOG)
+        self.assertIn("q%d pasa a aprobadas/, q%d pasa a la raíz" % (one, two), self.js(self.DIALOG + ".textContent"))
+        self.press("dialog.confirm[open]", "Sustituir")
+        self.waits_count("approved", 1)
+        self.assertEqual(self.data(key)["chosen"], two)
+        self.no_problems()
+
+    def test_the_waiting_choice_asks_even_if_the_order_could_not_be_read_again(self):
+        key = "portada/e10"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/choose")
+        self.choose(one)
+        self.page.wait("window.__held.length === 1")
+        self.choose(two)
+        self.js("""(() => { const prev = window.fetch; window.__cut = 0;
+            window.fetch = (u, o) => window.__cut || (o && o.method && o.method !== 'GET')
+                || !/\\/orders\\/[^/]+\\/[^/]+$/.test(new URL(String(u), location.href).pathname) ? prev(u, o)
+                : (window.__cut = 1, Promise.reject(new TypeError('cut'))); })()""")
+        self.js("window.__release()")
+        self.page.wait(self.DIALOG)
+        self.assertEqual(self.js("window.__cut"), 1)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.assertEqual(self.data(key)["chosen"], one)
+
+    def test_choosing_another_does_not_wait_for_the_stale_grades(self):
+        key = "portada/e9"
+        self.order(key)
+        one, two = self.ids(key)
+        self.hold("/scores")
+        self.choose(one)
+        self.waits_count("root", 1)
+        self.page.wait("window.__held.length === 1")  # painted, with the last request of the reload unanswered
+        self.choose(two)
+        self.page.wait(self.DIALOG)
+        self.press("dialog.confirm[open]", "Cancelar")
+        self.page.wait("!" + self.DIALOG)
+        self.js("window.__release()")
+        self.assertEqual(self.data(key)["chosen"], one)
         self.no_problems()
 
     def test_replacing_asks_even_if_the_card_has_no_root_file(self):
@@ -3189,8 +3286,7 @@ class AppScreen(UiBase):
         appinstall.install(fetch=self.net, home=self.home)
 
     def open_app(self, route, wait):
-        self.page.goto("http://127.0.0.1:%d/ui/index.html" % self.port)
-        self.js("localStorage.setItem('gvig.lang', 'es')")  # a tab of another test may have left English
+        self.set_language("es")  # a tab of another test may have left English
         self.open(route, wait)
 
     def text(self, slot):
@@ -3405,6 +3501,124 @@ class TrayAskSheet(UiBase):
         self.assertEqual([x["type"] for x in got], ["sheet"])
         self.open("/p/tarkor/marca?s=hoja", "document.querySelector('[data-card=no-sheet] [data-slot=in-tray]')")
         self.assertFalse(self.js("!!document.querySelector('[data-act=tray-ask]')"))
+        self.no_problems()
+
+
+class QueueGpuWait(UiBase):
+    """GR.2: a running entry that waits for another application's GPU says so (no bar, no estimate), and a queued
+    entry shows why the worker put it back."""
+
+    CARD = "document.querySelector('#queue-drawer .queue-entry')"
+    WHAT = CARD + ".querySelector('.what').textContent"
+
+    def setUp(self):
+        run_cli("queue", "clear")
+        self.submit("fila/gpu", count=1, work=False)
+        queue.worker_lock_path().parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(queue.worker_lock_path()), os.O_RDWR | os.O_CREAT, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # a live worker: the entry is not recovered as an orphan
+        self.addCleanup(os.close, fd)
+        self.addCleanup(self.finish_entry)
+        self.entry = queue.claim()["id"]
+        super().setUp()
+        self.addCleanup(lambda: self.page.evaluate("localStorage.removeItem('gvig.lang')"))
+
+    def finish_entry(self):
+        state = queue.get(self.entry)["state"]
+        if state == "running":
+            queue.finish(self.entry, "cancelled")
+        elif state == "queued":
+            queue.cancel(self.entry)
+
+    def drawer(self):
+        self.open("/", "document.querySelector('.queue-pill')")
+        self.click(".queue-pill")
+        self.page.wait(self.CARD)
+
+    def wait(self, **wait):
+        queue.set_gpu_wait(self.entry, wait)
+
+    def test_named_app_without_bar_or_estimate_then_the_bar_comes_back(self):
+        self.wait(app="blender", pid=4242, entry=None, sinceS=75)
+        self.drawer()
+        self.page.wait("%s.includes('esperando a la GPU: la usa blender (pid 4242), 1:15')" % self.WHAT, timeout=10)
+        self.assertNotRegex(self.js(self.WHAT), r"quedan|sin estimación")
+        self.assertFalse(self.js(self.CARD + ".querySelector('progress').hasAttribute('value')"))  # indeterminate
+        queue.set_gpu_wait(self.entry, None)  # it got the GPU
+        queue.set_progress(self.entry, {"step": 2, "steps": 4, "etaS": 30})
+        self.page.wait("%s.includes('paso 2 de 4') && !%s.includes('esperando')" % (self.WHAT, self.WHAT), timeout=10)
+        self.assertEqual(self.js(self.CARD + ".querySelector('progress').value"), 2)
+        self.no_problems()
+
+    def test_unknown_app(self):
+        self.wait(app=None, pid=None, entry=None, sinceS=5)
+        self.drawer()
+        self.page.wait("%s.includes('esperando a la GPU: la usa otro programa, 0:05')" % self.WHAT, timeout=10)
+        self.no_problems()
+
+    def test_the_name_of_the_app_is_text_never_html(self):
+        self.wait(app="<b>x</b>", pid=7, entry=None, sinceS=1)
+        self.drawer()
+        self.page.wait("%s.includes('la usa <b>x</b> (pid 7)')" % self.WHAT, timeout=10)
+        self.assertFalse(self.js(self.CARD + ".querySelector('b')"))
+        self.no_problems()
+
+    def test_english(self):
+        self.wait(app="blender", pid=4242, entry=None, sinceS=75)
+        self.set_language("en")
+        self.drawer()
+        self.page.wait("%s.includes('waiting for the GPU: blender is using it (pid 4242), 1:15')" % self.WHAT, timeout=10)
+        self.no_problems()
+
+    def test_the_order_card_says_it_too(self):
+        self.wait(app=None, pid=None, entry=None, sinceS=0)
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block')")
+        self.page.wait("document.querySelector('.status-block').textContent.includes('esperando a la GPU: la usa otro programa')", timeout=10)
+        self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
+        self.no_problems()
+
+    def test_waiting_for_ollama_names_the_models_as_text_without_bar_or_estimate(self):
+        queue.set_ollama_wait(self.entry, {"models": ["<b>x</b>", "llama3:8b", 7], "sinceS": 75, "limitS": 1800})
+        self.drawer()
+        self.page.wait("%s.includes('esperando a que Ollama descargue <b>x</b>, llama3:8b, 1:15')" % self.WHAT, timeout=10)
+        self.assertFalse(self.js(self.CARD + ".querySelector('b')"))
+        self.assertNotRegex(self.js(self.WHAT), r"quedan|sin estimación")
+        self.assertFalse(self.js(self.CARD + ".querySelector('progress').hasAttribute('value')"))
+        queue.set_ollama_wait(self.entry, None)
+        queue.set_progress(self.entry, {"step": 2, "steps": 4, "etaS": 30})
+        self.page.wait("%s.includes('paso 2 de 4') && !%s.includes('esperando')" % (self.WHAT, self.WHAT), timeout=10)
+        self.assertEqual(self.js(self.CARD + ".querySelector('progress').value"), 2)
+        self.no_problems()
+
+    def test_the_order_card_says_it_waits_for_ollama_in_english(self):
+        queue.set_ollama_wait(self.entry, {"models": [], "sinceS": 5, "limitS": 1800})
+        self.set_language("en")
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block')")
+        self.page.wait("document.querySelector('.status-block').textContent.includes('waiting for Ollama to unload its models, 0:05')", timeout=10)
+        self.assertFalse(self.js("document.querySelector('.status-block progress').hasAttribute('value')"))
+        self.no_problems()
+
+    def send_back(self):
+        queue.requeue(self.entry, queue.make_error("engine.gpu_lock", grun={"code": "machine.bad_resources", "params": {
+            "path": "/home/user/.local/state/galivelop/resources.json", "field": "json"}}))
+
+    def test_a_long_reason_leaves_the_cancel_button_inside_the_card(self):
+        self.send_back()
+        self.open("/p/tarkor/o/og/fila%2Fgpu", "document.querySelector('.status-block button')")
+        self.assertIn("resources.json", self.js("document.querySelector('.status-block').textContent"))
+        self.assertTrue(self.js("""(() => {
+            const block = document.querySelector('.status-block'), box = block.closest('figure').getBoundingClientRect();
+            return [...block.querySelectorAll('b, button')].every((x) => {
+              const r = x.getBoundingClientRect(); return r.top >= box.top && r.bottom <= box.bottom; });
+          })()"""), "the state or the button is cut by the card")
+        self.no_problems()
+
+    def test_a_queued_entry_shows_why_it_went_back_without_looking_failed(self):
+        self.send_back()
+        self.drawer()
+        self.page.wait("%s.textContent.includes('/state/galivelop/resources.json')" % self.CARD, timeout=10)
+        self.assertTrue(self.js(self.CARD + ".classList.contains('is-queued')"))
+        self.assertFalse(self.js("!!document.querySelector('#queue-drawer [data-fid^=go-]')"))
         self.no_problems()
 
 

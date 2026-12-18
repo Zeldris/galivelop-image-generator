@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import brandsheet as B, projects, schema as S
 from gimg.errors import GimgError
 

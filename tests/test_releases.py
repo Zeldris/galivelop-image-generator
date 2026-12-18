@@ -7,6 +7,8 @@ from pathlib import Path
 
 import releases
 
+import tests  # noqa: F401  (isolates the environment)
+
 R = Path(__file__).resolve().parents[1]
 
 CHANGELOG = """# Changelog

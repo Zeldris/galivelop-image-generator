@@ -88,7 +88,7 @@ export async function orderView(host, route) {
     if (hasSheet) { try { ctx.sheet = await api.brandSheet(project); } catch { /* se queda la que había */ } }
     await loadProposal();
     paint();
-    if (regrade) await regrade.refresh();
+    if (regrade) regrade.refresh(); // sin esperarlo: solo pinta su aviso, y quien recarga no puede quedar ocupado por él
     return true;
   };
   const staleForm = () => {
@@ -117,7 +117,26 @@ export async function orderView(host, route) {
     const d = ctx.order.delivery;
     ctx.deliveryProblem = res && res.deliveryError && d ? t('ui.delivery.syncFailed', { path: d.paths.root, code: res.deliveryError, command: `gimg delivery sync ${project} ${key} ${profile}` }) : null;
   };
-  let choosing = false;
+  let choosing = null; // el id que se está eligiendo
+  let chooseNext = null; // el último pulsado mientras tanto: se atiende al acabar, no se pierde
+  let undoing = false;
+  const chooseOne = async (id) => {
+    const a = byId(ctx.order.attempts || [], id);
+    if (!a) return;
+    const opener = document.activeElement;
+    const current = byId(ctx.order.attempts || [], ctx.order.chosen);
+    // basta con que haya elegida: un proyecto con entrega por carpetas pregunta aunque la tarjeta no conozca el archivo
+    if (ctx.order.delivery && current && current.id !== a.id && !(await confirmReplace(ctx, current, a, opener))) return;
+    try {
+      if (!(await deliver((force) => api.choose(project, profile, key, a.id, force), opener))) return;
+      toastOk(t('ui.order.chosenToast', { id: a.id }));
+    } catch (e) {
+      if (e instanceof ApiError && e.code && e.code.startsWith('compose.')) toastError(`${describeError(e, t)} — ${t('ui.order.composeFailedHint')}`);
+      else throw e;
+    }
+    invalidateMeasure(`${project}/${profile}/${key}/${a.id}@`);
+    await reload();
+  };
 
   Object.assign(ctx.actions, {
     score: guard(async (a) => {
@@ -197,31 +216,29 @@ export async function orderView(host, route) {
       await reload();
     },
     note: guard(async (a, text) => { await api.note(project, profile, key, a.id, text); a.note = text; }),
-    choose: guard(async (a) => {
-      if (choosing) return;
-      choosing = true;
-      try {
-        const opener = document.activeElement;
-        const current = byId(ctx.order.attempts || [], ctx.order.chosen);
-        // basta con que haya elegida: un proyecto con entrega por carpetas pregunta aunque la tarjeta no conozca el archivo
-        if (ctx.order.delivery && current && current.id !== a.id && !(await confirmReplace(ctx, current, a, opener))) return;
+    choose: async (a) => {
+      if (choosing !== null) { chooseNext = a.id === choosing ? null : a.id; return; } // repetir la misma (doble clic) no la elige dos veces
+      for (let id = a.id; id !== null && host.isConnected; id = chooseNext) {
+        chooseNext = null;
+        choosing = id;
         try {
-          if (!(await deliver((force) => api.choose(project, profile, key, a.id, force), opener))) return;
-          toastOk(t('ui.order.chosenToast', { id: a.id }));
-        } catch (e) {
-          if (e instanceof ApiError && e.code && e.code.startsWith('compose.')) toastError(`${describeError(e, t)} — ${t('ui.order.composeFailedHint')}`);
-          else throw e;
-        }
-        invalidateMeasure(`${project}/${profile}/${key}/${a.id}@`);
-        await reload();
-      } finally { choosing = false; }
-    }),
+          await guard(chooseOne)(id);
+          // con datos sin releer la siguiente podría sustituir sin preguntar: se relee, y si no se puede se olvida (reload() ya avisa)
+          if (chooseNext !== null && !(await reload())) chooseNext = null;
+        } finally { choosing = null; }
+      }
+    },
     undo: guard(async () => {
-      const res = await deliver((force) => api.undo(project, profile, key, force), document.activeElement);
-      if (!res) return;
-      const r = res.value;
-      toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' }));
-      await reload();
+      chooseNext = null; // quien deshace ya no quiere la que esperaba turno
+      if (undoing) return; // un doble clic desharía dos elecciones: la segunda, cuando ya se ve qué deshace
+      undoing = true;
+      try {
+        const res = await deliver((force) => api.undo(project, profile, key, force), document.activeElement);
+        if (!res) return;
+        const r = res.value;
+        toast(t('ui.order.undone', { id: r && r.new !== null && r.new !== undefined ? `q${r.new}` : '—' }));
+        await reload();
+      } finally { undoing = false; }
     }),
     /** «Aprobar sin elegir»: a aprobadas/ sin tocar la raíz. */
     approve: guard(async (a) => {

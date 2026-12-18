@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+import tests  # noqa: F401  (isolates the environment)
 from gimg import paths, queue, service, worker
 from gimg.errors import GimgError
 
@@ -270,9 +271,9 @@ class Worker(Env):
 
     def test_stopping_the_service_does_not_kill_the_worker(self):
         self.project()
-        # long enough for the service to stop first on a loaded machine (2.5 s was not, with a load of 30)
-        env = dict(self.env, GIMG_FAKE_DELAY="10")
-        self.env = env
+        hold = self.tmp / "release-worker"  # the fake engine waits for this file: no clock decides the order
+        self.addCleanup(lambda: hold.touch())  # a hold nobody releases would leave a worker waiting
+        self.env = dict(self.env, GIMG_FAKE_HOLD=str(hold))
         state = self.start()
         self.call(state, "/api/projects/%s/orders" % NAME, self.order())
         running = wait_until(lambda: next((e for e in self.entries() if e["state"] == "running"), None), 15)
@@ -284,6 +285,7 @@ class Worker(Env):
         self.assertTrue(wait_until(self.stopped, 5))
         self.assertTrue(alive(pid))
         self.assertEqual(self.states(), ["running"])
+        hold.touch()
         self.assertTrue(wait_until(lambda: self.states() == ["done"], 60), self.states())
 
 
@@ -372,9 +374,15 @@ class Races(Env):
                                    "--json"], cwd=ROOT, env=self.env, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True) for _ in range(2)]
         outs = [p.communicate(timeout=30) for p in procs]
-        self.assertEqual([p.returncode for p in procs], [0, 0], outs)
-        states = [json.loads(out) for out, _ in outs]
-        self.assertEqual(states[0]["pid"], states[1]["pid"])
+        self.assertIn(0, [p.returncode for p in procs], outs)
+        urls = []
+        for proc, (out, err) in zip(procs, outs):
+            if proc.returncode == 0:
+                urls.append(json.loads(out)["url"])
+            else:  # on a loaded machine the second one may start when the service is already up: it says so and where
+                self.assertIn("the service is already running at ", err)
+                urls.append(err.strip().rsplit(" ", 1)[1])
+        self.assertEqual(urls[0], urls[1], outs)
 
     def test_worker_survives_a_momentary_lock_holder(self):
         queue.worker_lock_path().parent.mkdir(parents=True, exist_ok=True)
