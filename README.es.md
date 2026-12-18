@@ -192,7 +192,7 @@ Las aplicaciones de Galivelop de una misma máquina se turnan en la GPU con un c
 `galivelop-runtime`, `grun`, dentro del paquete: no hay que instalar nada). gimg lo toma para cada imagen y lo suelta
 cuando el motor termina. Mientras otra aplicación tiene la GPU, la entrada en marcha espera sin tiempo límite y dice
 quién la tiene, en `gimg queue list` y en la interfaz; pausar o cancelar termina la espera. Si la GPU está libre pero Ollama
-sigue con modelos en memoria, la entrada también los espera, hasta 30 minutos (`lowMemoryWaitS` del perfil de máquina), y
+sigue con modelos en memoria, la entrada también los espera, hasta el tiempo que fija `lowMemoryWaitS` del perfil de máquina, y
 luego la cola se pausa; gimg solo los descarga con `engine.ollama: unload`. `gimg doctor` dice si la GPU
 está libre o quién la tiene. El estado compartido está en `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` lo cambia,
 igual para todas).
