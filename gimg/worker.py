@@ -228,7 +228,12 @@ def _generate_waiting_memory(eng, job, entry_id, machine: dict):
     limit = _seconds(machine, "lowMemoryWaitS", LOW_MEMORY_WAIT_S)
     start = None
     should_cancel = lambda: queue.is_cancel_requested(entry_id)  # noqa: E731
-    job.on_start = lambda: start is not None and queue.set_ollama_wait(entry_id, None)
+
+    def on_start():
+        if start is not None:  # what it waited for is over: the time it draws is not time of waiting
+            queue.set_memory_wait(entry_id, None)
+            queue.set_ollama_wait(entry_id, None)
+    job.on_start = on_start
     while True:
         try:
             with _holding(eng, entry_id, should_cancel) as gpu_waited:
