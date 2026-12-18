@@ -570,3 +570,38 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí, si no hay otra sesión usándolos
 - Answer: sí
 - Answered: 2026-12-17
+
+## Q-64
+- Refs: 0.13.0
+- Status: open
+- Asked: 2026-12-18
+- Question: Retro 0.13.0, P1: ¿cada paso de «X.Y.Z en pasos» acaba con commit, bitácora y /clear en el plan, y propongo al flujo que el presupuesto de compactaciones superado sea una parada?
+- Recommendation: sí, las dos partes
+
+## Q-65
+- Refs: 0.13.0
+- Status: open
+- Asked: 2026-12-18
+- Question: Retro 0.13.0, P2: ¿quito el gw-reviewer de cada trozo cuando la revisión de bloque viene después (salvo ganchos, guardas y concurrencia), y un rango se revisa una sola vez?
+- Recommendation: sí
+
+## Q-66
+- Refs: 0.13.0
+- Status: open
+- Asked: 2026-12-18
+- Question: Retro 0.13.0, P3: ¿propongo al flujo que merge-branch.sh haga commit del ledger de métricas o lo ignore al exigir árbol limpio?
+- Recommendation: sí, al flujo
+
+## Q-67
+- Refs: 0.13.0
+- Status: open
+- Asked: 2026-12-18
+- Question: Retro 0.13.0, P4: ¿creo GR.4, barrido de los 7 leves de la espera de la GPU (worker, engine_sdcpp, cli, service, ronda.sh, README), para la versión siguiente? ¿Cuáles entran?
+- Recommendation: sí, los 7 en la versión siguiente
+
+## Q-68
+- Refs: 0.13.0
+- Status: open
+- Asked: 2026-12-18
+- Question: Retro 0.13.0, P5: ¿el selector recomienda sonnet medium para la sesión que reparte una versión por pasos, salvo diseño o causa no evidente?
+- Recommendation: sí
