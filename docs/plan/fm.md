@@ -199,6 +199,24 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
    de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
 
+### GR.4, barrido de la espera de la GPU (versión siguiente)
+
+Aprobado en la retro de 0.13.0 (Q-67, 2026-12-18): los siete leves que dejó la versión, en un paso con sus tests.
+
+1. `gimg/engine_sdcpp.py`: si el motor espera solo a la GPU (`_holding`, sin el worker por fuera), un `OSError` al
+   mirar si hay que cancelar sale como fallo del candado.
+2. Un `sd-cli` huérfano y colgado retiene la GPU (lo pide el contrato) y la espera lo nombra con la aplicación `gimg`
+   y el pid muerto: decir en el texto que es un resto de gimg.
+3. `gimg/worker.py`: `memoryWait` sigue puesto mientras se genera tras la espera, y esa espera cuenta en la barra
+   (`ollamaWait` lo evita con `EngineJob.on_start`).
+4. `gimg/cli.py` ~L1354: `gpuWait.app` de `queue.json` se imprime sin `_plain` ni tope de longitud (secuencias de
+   escape a la terminal).
+5. `gimg/service.py` ~L288: la segunda señal rehace a mano el nombre del registro de grun (`gimg-<pid>.json`) en vez
+   de usar el de `registry` vendorizado.
+6. `examples/pilot/ronda.sh` ~L15 lanza `generar.sh` de Tarkor (`sd-cli`) sin el candado: envolverlo en
+   `grun hold gpu --` o anotar por qué no.
+7. `README.md`/`README.es.md` ~L193 repiten «hasta 30 minutos» de `LOW_MEMORY_WAIT_S` (1800, también en el esquema).
+
 ### Versión siguiente a 0.12.2 · FM.K y FM.L (retro 0.12.2, 2026-12-17)
 
 Van junto a otro trabajo, no como versión propia. Cada arreglo, con un test rojo sin él.

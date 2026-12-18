@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.13.0] - 2026-12-18
+
 ### Añadido
 
 - Copia de `grun` 0.1.0 (`galivelop-runtime`, MIT) en `gimg/_vendor/grun`, fijada por un test: la base para compartir la GPU de la máquina con las demás aplicaciones de Galivelop.
