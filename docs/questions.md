@@ -615,3 +615,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí
 - Answer: sí
 - Answered: 2026-12-18
+
+## Q-69
+- Refs:
+- Status: open
+- Asked: 2026-12-18
+- Question: ¿Qué versión sigue? a) 0.13.1 con el barrido GR.4 (docs/plan/fm.md); b) 0.14.0 con el punto 4 de P-9b9n0p (base del servidor y lanzador de grun); c) otra cosa.
+- Recommendation: a) GR.4 como 0.13.1: son siete leves de la espera de la GPU ya aprobados (Q-67), y los parches sobre la versión publicada van antes que lo nuevo
+
+## Q-70
+- Refs:
+- Status: open
+- Asked: 2026-12-18
+- Question: ¿Anuncio 0.13.0 a los demás repos con `gvsd announce 0.13.0`?
+- Recommendation: Sí, ahora: la entrega de P-9b9n0p ya está en main y el aviso no cuesta nada
