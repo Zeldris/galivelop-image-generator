@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.13.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.13.1**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -190,7 +190,7 @@ The Galivelop applications of one machine take turns on the GPU through a shared
 `grun`, inside the package: nothing to install). gimg takes it for each image and frees it when the engine ends. While
 another application has the GPU, the running entry waits without a time limit and says who has it, in
 `gimg queue list` and in the interface; pausing or cancelling ends the wait. If the GPU is free but Ollama
-still has models in memory, the entry waits for them too, up to 30 minutes (`lowMemoryWaitS` of the machine profile), and then
+still has models in memory, the entry waits for them too, up to the time set by `lowMemoryWaitS` of the machine profile, and then
 the queue pauses; gimg only unloads them with `engine.ollama: unload`. `gimg doctor` says whether the GPU is free
 or who holds it. The shared state is in `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` moves it, for all of them
 alike).

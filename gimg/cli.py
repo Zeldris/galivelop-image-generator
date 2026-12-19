@@ -1348,7 +1348,7 @@ def _queue_running_lines(out: _Out, entry: dict) -> None:
     if isinstance(wait, dict):
         since = wait.get("sinceS")
         since = _eta_text(since) if isinstance(since, (int, float)) and not isinstance(since, bool) and since >= 0 else "0:00"
-        app, pid = wait.get("app"), wait.get("pid")
+        app, pid = worker._holder_text(wait.get("app")), wait.get("pid")
         if isinstance(app, str) and app:
             note = " (pid %d)" % pid if isinstance(pid, int) and not isinstance(pid, bool) else ""
             out.line("cli.out.queue_gpu_wait", app=app, pid=note, time=since)
