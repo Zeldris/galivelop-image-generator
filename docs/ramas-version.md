@@ -10,3 +10,5 @@ etiqueta y el release, en el PR de la rama de versión a `main` (el gancho de PR
 **Cada paso de «X.Y.Z en pasos» se cierra con commit, bitácora y `/clear` (retro 0.13.0, Q-64):** la sesión no encadena
 dos pasos. 0.13.0 se hizo en una sola sesión: 162 llamadas a 122k de media y 5 compactaciones con presupuesto de 1.
 Si `recover.py --state` avisa de presupuesto superado, se para y se pide `/clear`. Sin ella, el diff de la fase 1 contra `origin/main` mezcla todo lo de la rama de trabajo.
+
+**Al fusionar un PR de trabajo a `v/X.Y.Z` (retro 0.13.1):** el último commit de la rama de trabajo deja el «Siguiente paso» de la bitácora en «fusionado, falta …», para que la sesión siguiente no tenga que comprobar si el PR sigue abierto.
