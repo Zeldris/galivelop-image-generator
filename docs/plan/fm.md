@@ -199,7 +199,7 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
    de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
 
-### GR.4, barrido de la espera de la GPU (versión siguiente)
+### GR.4, barrido de la espera de la GPU (hecho, 2026-12-19, PR #76)
 
 Aprobado en la retro de 0.13.0 (Q-67, 2026-12-18): los siete leves que dejó la versión, en un paso con sus tests.
 
