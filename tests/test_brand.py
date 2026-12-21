@@ -1,4 +1,4 @@
-"""`gimg brand` (gimg/brand.py): matte, trace and wordmark on tiny synthetic PNGs; the wordmark needs rsvg-convert and a font."""
+"""`gvig brand` (gvig/brand.py): matte, trace and wordmark on tiny synthetic PNGs; the wordmark needs rsvg-convert and a font."""
 import contextlib
 import hashlib
 import io
@@ -16,8 +16,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import brand, cli, png
-from gimg.errors import GimgError
+from gvig import brand, cli, png
+from gvig.errors import GvigError
 
 
 def _font():
@@ -50,7 +50,7 @@ class BrandBase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_LANG": "en"})
+        env = mock.patch.dict(os.environ, {"GVIG_LANG": "en"})
         env.start()
         self.addCleanup(env.stop)
 
@@ -100,15 +100,15 @@ class MatteTests(BrandBase):
     def test_a_border_of_zero_says_why(self):
         src = self.tmp / "a.png"
         square_png(src)
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             brand.matte(str(src), border=0)
         self.assertEqual(ctx.exception.code, "brand.bad_option")
         self.assertIn("border must be at least 1", str(ctx.exception.params))
 
-    def test_bad_tolerance_is_a_gimg_error(self):
+    def test_bad_tolerance_is_a_gvig_error(self):
         src = self.tmp / "a.png"
         square_png(src)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.matte(src, tol=90, soft=10)
         self.assertEqual(cm.exception.code, "brand.bad_option")
         code, _, err = self.run_cli("brand", "matte", str(src), "--tol", "90", "--soft", "10")
@@ -125,7 +125,7 @@ class MatteTests(BrandBase):
     def test_a_file_that_is_no_png_is_refused_with_its_reason(self):
         src = self.tmp / "roto.png"
         src.write_bytes(b"not a png at all")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.matte(src)
         self.assertEqual(cm.exception.code, "png.invalid")
         code, _, err = self.run_cli("brand", "matte", str(src))
@@ -154,11 +154,11 @@ class WriteTests(BrandBase):
         os.umask(mask)
         self.assertEqual((self.tmp / "logo-alpha.png").stat().st_mode & 0o777, 0o666 & ~mask)
 
-    def test_a_write_that_fails_is_a_gimg_error_with_its_reason(self):
+    def test_a_write_that_fails_is_a_gvig_error_with_its_reason(self):
         src = self.tmp / "logo.png"
         square_png(src)
         (self.tmp / "afile").write_text("x")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.matte(str(src), str(self.tmp / "afile" / "out.png"))
         self.assertEqual(cm.exception.code, "brand.write_failed")
         self.assertIn("afile", cm.exception.params["path"])
@@ -215,7 +215,7 @@ class TraceTests(BrandBase):
     def test_zero_colors_with_a_palette_is_still_exclusive(self):
         src = self.tmp / "logo.png"
         square_png(src)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.trace(str(src), palette="#fff", colors=0)
         self.assertIn("exclude each other", cm.exception.params["reason"])
 
@@ -262,7 +262,7 @@ class TraceWarningTests(BrandBase):
     def test_the_cli_prints_the_warning_on_stderr(self):
         code, out, err = self.run_cli("brand", "trace", str(self._frame()), "--mode", "mono", "--colors", "2")
         self.assertEqual(code, 0)
-        self.assertIn("the inside or the background may have been taken for ink", err)  # GIMG_LANG=en
+        self.assertIn("the inside or the background may have been taken for ink", err)  # GVIG_LANG=en
         code, out, err = self.run_cli("brand", "trace", str(self._frame()), "--mode", "mono", "--colors", "2", "--json")
         self.assertEqual(json.loads(out)["warnings"][0][:5], "mono:")
 
@@ -321,14 +321,14 @@ class WordmarkTests(BrandBase):
         self.assertIn("the name text is missing", err)
 
     def test_bad_weight_is_refused_with_its_reason(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.wordmark("X", __file__, weight=5000)
         self.assertEqual(cm.exception.code, "brand.bad_option")
         self.assertIn("weight", cm.exception.params["reason"])
 
     def test_non_numeric_spacing_is_refused_like_an_out_of_range_one(self):
         for spacing in (True, "1", 5):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 brand._check_weight_spacing(400, spacing)
             self.assertEqual(cm.exception.code, "brand.bad_option", spacing)
             self.assertIn("spacing", cm.exception.params["reason"])
@@ -365,27 +365,27 @@ class WordmarkTests(BrandBase):
 
     def test_a_font_cannot_be_overwritten_as_the_output(self):
         font = self._tiny_path()
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.wordmark("X", font, font)
         self.assertEqual(cm.exception.code, "brand.out_is_input")
         self.assertEqual(Path(font).read_bytes(), self._tiny_font())
 
     def test_text_that_cannot_fit_the_pixel_limit_is_refused(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.wordmark("A" * brand.MAX_TEXT, self._tiny_path(), str(self.tmp / "o.svg"), spacing=2)
         self.assertEqual(cm.exception.code, "brand.wordmark_no_fit")
         self.assertFalse((self.tmp / "o.svg").exists())
 
     def test_ink_on_the_edge_of_the_drawing_is_refused(self):
         self._fake_rsvg((0, 0, 0, 255))  # every pixel inked, so the text was cut off
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.wordmark("X", self._tiny_path(), str(self.tmp / "o.svg"))
         self.assertEqual(cm.exception.code, "brand.wordmark_no_fit")
         self.assertIn("edge", cm.exception.params["reason"])
 
     def test_a_font_without_those_letters_is_empty_wordmark(self):
         self._fake_rsvg((0, 0, 0, 0))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.wordmark("X", self._tiny_path(), str(self.tmp / "o.svg"))
         self.assertEqual(cm.exception.code, "brand.empty_wordmark")
         self.assertEqual(cm.exception.params["family"], "Tiny")
@@ -394,7 +394,7 @@ class WordmarkTests(BrandBase):
         done = subprocess.CompletedProcess([], 1, b"", b"warning\nCould not open the thing\n")
         with mock.patch.object(brand.shutil, "which", return_value="/bin/rsvg-convert"), \
                 mock.patch.object(brand.subprocess, "run", return_value=done):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 brand.wordmark("X", self._tiny_path(), str(self.tmp / "o.svg"))
         self.assertEqual(cm.exception.code, "brand.tool_failed")
         self.assertEqual(cm.exception.params["reason"], "Could not open the thing")
@@ -406,7 +406,7 @@ class WordmarkTests(BrandBase):
             Path(argv[-2]).write_bytes(png.rgba_bytes(3, 3, bytes(36)))
         with mock.patch.object(brand.shutil, "which", return_value="/bin/rsvg-convert"), \
                 mock.patch.object(brand, "_rsvg", fake):
-            with self.assertRaises(GimgError):  # empty ink: only the text sent to the tool matters here
+            with self.assertRaises(GvigError):  # empty ink: only the text sent to the tool matters here
                 brand.wordmark("A\x00\x1bB\tC\n", self._tiny_path(), str(self.tmp / "o.svg"))
         self.assertIn(">AB C<", seen["svg"])
         self.assertNotIn("\x00", seen["svg"])
@@ -518,7 +518,7 @@ class LockupTests(BrandBase):
         ns = "{http://www.w3.org/2000/svg}"
         for name in ("A one = b", "x id = y", "R&D onload = 1 <text>"):
             for piece in (self.emblem, self.word):
-                piece.write_text(path_svg(100, 50, title=escape(name)))  # as gimg writes a title
+                piece.write_text(path_svg(100, 50, title=escape(name)))  # as gvig writes a title
             brand.lockup(self.emblem, self.word, self.tmp / "l.svg", title=name, force=True)
             self.assertEqual(ElementTree.fromstring((self.tmp / "l.svg").read_text()).find(ns + "title").text, name)
 
@@ -582,7 +582,7 @@ class LockupTests(BrandBase):
         self.assertEqual(code, 1)
         self.assertIn("l.svg", err)
         self.assertEqual(out.read_text(), "mine")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.lockup(self.emblem, self.word, out)
         self.assertEqual(cm.exception.code, "brand.exists")
         code, _, _ = self.lock("--force")
@@ -599,7 +599,7 @@ class LockupTests(BrandBase):
                 raise OSError(28, "No space left on device")
             return real(src, dst, *a, **kw)
 
-        with mock.patch("gimg.brand.os.replace", failing), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.brand.os.replace", failing), self.assertRaises(GvigError) as cm:
             brand.lockup(self.emblem, self.word, out, force=True)
         self.assertEqual(cm.exception.code, "brand.write_failed")
         self.assertIn("No space left", str(cm.exception.params["reason"]))
@@ -616,7 +616,7 @@ class LockupTests(BrandBase):
             fh.write = mock.Mock(side_effect=OSError(5, "Input/output error"))
             return fh
 
-        with mock.patch("gimg.brand.os.fdopen", failing), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.brand.os.fdopen", failing), self.assertRaises(GvigError) as cm:
             brand.lockup(self.emblem, self.word, out, force=True)
         self.assertEqual(cm.exception.code, "brand.write_failed")
         self.assertIn("Input/output error", str(cm.exception.params["reason"]))
@@ -628,7 +628,7 @@ class LockupTests(BrandBase):
         brand.lockup(self.emblem, self.word, fresh)
         out = self.tmp / "l.svg"
         out.write_text("mine")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             brand.lockup(self.emblem, self.word, out)
         self.assertEqual((cm.exception.code, cm.exception.params["files"]), ("brand.exists", "l.svg"))
         self.assertEqual(out.read_text(), "mine")
@@ -809,20 +809,20 @@ class SystemTests(BrandBase):
                 raise ValueError("mono: no ink left")
             return real(w, h, rgba, mode, **kw)
 
-        with mock.patch("gimg.brand._trace.to_svg", no_ink):
+        with mock.patch("gvig.brand._trace.to_svg", no_ink):
             res = brand.system(self.src, "Tarkor", FONT, self.out)
             self.assertIn("<path", (self.out / "tarkor-emblema-mono.svg").read_text())  # its silhouette
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 brand.system(self.src, "Tarkor", FONT, self.tmp / "m", mono=True)
         self.assertEqual(res["paths"]["mono"], 1)
         self.assertIn("no ink left", cm.exception.params["reason"])
 
     @unittest.skipUnless(HAS_WORDMARK, "needs rsvg-convert and a .ttf/.otf font")
     def test_system_reads_the_font_family_once(self):
-        with mock.patch("gimg.brand._font_family", wraps=brand._font_family) as read:
+        with mock.patch("gvig.brand._font_family", wraps=brand._font_family) as read:
             brand.system(self.src, "Tarkor", FONT, self.out)
         self.assertEqual(read.call_count, 1)
-        with mock.patch("gimg.brand._font_family", wraps=brand._font_family) as read:
+        with mock.patch("gvig.brand._font_family", wraps=brand._font_family) as read:
             brand.wordmark("AVE", FONT, str(self.tmp / "w.svg"))
         self.assertEqual(read.call_count, 1)
 
@@ -837,7 +837,7 @@ class SystemTests(BrandBase):
                     raise OSError(28, "No space left on device")
             return real(src, dst, *a, **kw)
 
-        with mock.patch("gimg.brand.os.replace", failing), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.brand.os.replace", failing), self.assertRaises(GvigError) as cm:
             brand.system(self.src, "Tarkor", FONT, self.out)
         self.assertEqual(cm.exception.code, "brand.write_failed")
         self.assertIn("No space left", str(cm.exception.params["reason"]))
@@ -911,7 +911,7 @@ class SystemTests(BrandBase):
         bad.write_bytes(b"this is not a font at all")
         with mock.patch.object(brand, "matte", side_effect=AssertionError("matte ran")), \
                 mock.patch.object(brand.shutil, "which", return_value=None):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 brand.system(self.src, "Tarkor", str(bad), self.out)
         self.assertEqual(cm.exception.code, "brand.font_unreadable")
         self.assertIn("not a TrueType or OpenType font", cm.exception.params["reason"])
@@ -929,7 +929,7 @@ class SystemTests(BrandBase):
             for x in range(32):
                 rgba += bytes(((x * 8) % 256, (y * 8) % 256, (x * y) % 256, 255))
         self.src.write_bytes(png.rgba_bytes(32, 32, rgba))
-        with mock.patch("gimg.brand.shutil.which", return_value="/usr/bin/rsvg-convert"):
+        with mock.patch("gvig.brand.shutil.which", return_value="/usr/bin/rsvg-convert"):
             code, _, err = self.system()
         self.assertEqual(code, 1)
         self.assertIn("no flat background to cut out", err)
@@ -953,7 +953,7 @@ class SystemTests(BrandBase):
         self.assertEqual(target.read_bytes(), before)
 
     def test_palette_and_colors_exclude_each_other(self):
-        with mock.patch("gimg.brand.shutil.which", return_value="/usr/bin/rsvg-convert"):
+        with mock.patch("gvig.brand.shutil.which", return_value="/usr/bin/rsvg-convert"):
             code, _, err = self.system("--palette", "#fac81e", "--colors", "3")
         self.assertEqual(code, 1)
         self.assertIn("exclude each other", err)
@@ -989,7 +989,7 @@ class SquareTests(BrandBase):
         return brand.square(self.draw, kw.pop("out", self.out), **{k: v for k, v in args.items() if k != "out"})
 
     def code(self, **kw):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.make(**kw)
         return cm.exception
 
@@ -1338,7 +1338,7 @@ class SquareTests(BrandBase):
         def flaky(argv, env):
             calls.append(argv)
             if len(calls) == 2:
-                raise GimgError("brand.tool_failed", tool="rsvg-convert", reason="boom")
+                raise GvigError("brand.tool_failed", tool="rsvg-convert", reason="boom")
             return real(argv, env)
 
         with mock.patch.object(brand, "_rsvg", flaky):

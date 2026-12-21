@@ -31,7 +31,7 @@ las notas: lo de ≥ 9 se autoaprueba (`docs/records/nota-marca-autoaprobacion.m
    prompts siguen la hoja de marca del proyecto (`docs/marcas/<marca>/hoja.md`) y el estilo del Portal: grabado sobre el
    mar, acento del proyecto, sin texto en la imagen. Se envían con `gimg order submit portal <archivo.json>`. Hecho cuando
    cada petición nueva tiene su pedido en gimg.
-4. **Cola.** Con `python3 -m gimg serve --status` el servicio vive. **Memoria antes de encolar:** `free -m` (columna
+4. **Cola.** Con `python3 -m gvig serve --status` el servicio vive. **Memoria antes de encolar:** `free -m` (columna
    `available`) pasa de 7000 MB para arrancar una generación y de 1500 MB mientras corre (el vigilante la mata por debajo).
    Si no llega, pide a la persona que cierre sesiones de Claude, WezTerm o Firefox, y comprueba el arranque: una entrada
    `running` con `memoryWait` (`gimg queue list --json`) está esperando memoria, no generando; la GPU

@@ -54,7 +54,7 @@ Gravedad: **C** contradice (dos fuentes dicen cosas distintas), **D** desfasado 
 4. Sin perfiles para LinkedIn 1584×396, Discord 960×540 y tarjeta 16:9 1600×900.
 5. ~~`gimg measure` no reparte los píxeles por familia~~ **Resuelto:** `gimg measure --family NOMBRE=#hex,...` (repetible)
    reparte los píxeles por familia y el resto a `otros`. Para 60/30/10 de Tarkor:
-   `python3 -m gimg measure pieza.png --family "madera-noche=#1b130c,#332415,#46311d,#5c4126,#0f1428,#1a2140" --family "hierro-piedra=#0e0b08,#171310,#221c16,#3a342d,#6b6257" --family "oro=#ffe9a8,#f2c45a,#b8862b,#7a5a1e,#5a3a14"`.
+   `python3 -m gvig measure pieza.png --family "madera-noche=#1b130c,#332415,#46311d,#5c4126,#0f1428,#1a2140" --family "hierro-piedra=#0e0b08,#171310,#221c16,#3a342d,#6b6257" --family "oro=#ffe9a8,#f2c45a,#b8862b,#7a5a1e,#5a3a14"`.
 6. Sin comprobación de luminancia media (I4 pide < 40 de 255) ni de contraste WCAG entre un texto y su fondo.
 7. `piezas.py` no centra el lockup en un tercio dado de la imagen (I1: tercio superior).
 

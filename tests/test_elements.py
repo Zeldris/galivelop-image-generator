@@ -6,21 +6,21 @@ import json
 import unittest
 from unittest import mock
 
-from gimg import compose, orders
-from gimg.errors import GimgError
+from gvig import compose, orders
+from gvig.errors import GvigError
 from tests import test_cli, test_compose, test_compose_worker, test_recompose
 
 SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
-       '<!-- <g id="gimg-ghost" data-gimg-box="0 0 1 1"/> -->'
-       '<text id="gimg-title" data-gimg-box="100 200 400 80" data-gimg-color="#ffffff" x="100" y="260">{{title}}</text>'
-       "<g id='gimg-logo' data-gimg-box='1000 20 160 60' transform='rotate(0)'><rect width='10' height='10'/></g>"
-       '<rect id="gimg-ornament1" data-gimg-box="0 600 1200 30"/>'
+       '<!-- <g id="gvig-ghost" data-gvig-box="0 0 1 1"/> -->'
+       '<text id="gvig-title" data-gvig-box="100 200 400 80" data-gvig-color="#ffffff" x="100" y="260">{{title}}</text>'
+       "<g id='gvig-logo' data-gvig-box='1000 20 160 60' transform='rotate(0)'><rect width='10' height='10'/></g>"
+       '<rect id="gvig-ornament1" data-gvig-box="0 600 1200 30"/>'
        '<rect id="plain" width="5" height="5"/></svg>')
 TARGET = (1200, 630)
 
 
 def code_of(call, *args):
-    with unittest.TestCase().assertRaises(GimgError) as cm:
+    with unittest.TestCase().assertRaises(GvigError) as cm:
         call(*args)
     return cm.exception.code
 
@@ -42,12 +42,12 @@ class ElementsTests(unittest.TestCase):
 
     def test_a_repeated_id_or_a_bad_box_is_bad_element_and_says_which(self):
         for svg, reason in ((SVG + SVG.replace("<svg", "<g"), "repeated"),
-                            (SVG.replace('data-gimg-box="100 200 400 80"', 'data-gimg-box="100 200 0 80"'), "data-gimg-box"),
-                            (SVG.replace('data-gimg-box="100 200 400 80"', 'data-gimg-box="a b c d"'), "data-gimg-box"),
-                            (SVG.replace('data-gimg-box="100 200 400 80" ', ""), "data-gimg-box"),
-                            (SVG.replace("#ffffff", "white"), "data-gimg-color"),
-                            (SVG.replace("gimg-title", "gimg-Title"), "name")):
-            with self.assertRaises(GimgError) as cm:
+                            (SVG.replace('data-gvig-box="100 200 400 80"', 'data-gvig-box="100 200 0 80"'), "data-gvig-box"),
+                            (SVG.replace('data-gvig-box="100 200 400 80"', 'data-gvig-box="a b c d"'), "data-gvig-box"),
+                            (SVG.replace('data-gvig-box="100 200 400 80" ', ""), "data-gvig-box"),
+                            (SVG.replace("#ffffff", "white"), "data-gvig-color"),
+                            (SVG.replace("gvig-title", "gvig-Title"), "name")):
+            with self.assertRaises(GvigError) as cm:
                 compose.elements(svg, TARGET)
             self.assertEqual((cm.exception.code, cm.exception.params["reason"]), ("compose.bad_element", reason))
 
@@ -55,7 +55,7 @@ class ElementsTests(unittest.TestCase):
 class ApplyLayoutTests(unittest.TestCase):
     def test_a_moved_element_gets_a_transform_in_front_and_a_new_box_and_nothing_else_changes(self):
         out = compose.apply_layout(SVG, {"title": {"x": 50, "y": 100, "w": 200, "h": 40}}, TARGET)
-        self.assertIn('<text id="gimg-title" data-gimg-box="50 100 200 40" data-gimg-color="#ffffff" x="100" y="260"'
+        self.assertIn('<text id="gvig-title" data-gvig-box="50 100 200 40" data-gvig-color="#ffffff" x="100" y="260"'
                       ' transform="translate(50 100) scale(0.5 0.5) translate(-100 -200)">{{title}}</text>', out)
         self.assertEqual(out.replace(out[out.index("<text"):out.index("</text>")], ""),
                          SVG.replace(SVG[SVG.index("<text"):SVG.index("</text>")], ""))
@@ -63,7 +63,7 @@ class ApplyLayoutTests(unittest.TestCase):
     def test_an_existing_transform_stays_behind_the_new_one_with_its_own_quotes(self):
         out = compose.apply_layout(SVG, {"logo": {"x": 0, "y": 0, "w": 160, "h": 60}}, TARGET)
         self.assertIn("transform='translate(0 0) scale(1 1) translate(-1000 -20) rotate(0)'", out)
-        self.assertIn("data-gimg-box='0 0 160 60'", out)
+        self.assertIn("data-gvig-box='0 0 160 60'", out)
         self.assertEqual(out.count("transform="), 1)
 
     def test_a_box_equal_to_the_original_and_an_empty_layout_change_nothing(self):
@@ -73,15 +73,15 @@ class ApplyLayoutTests(unittest.TestCase):
     def test_two_elements_and_a_self_closing_tag(self):
         out = compose.apply_layout(SVG, {"ornament1": {"x": 0, "y": 10, "w": 600, "h": 30},
                                          "title": {"x": 1, "y": 2, "w": 3, "h": 4}}, TARGET)
-        self.assertIn('data-gimg-box="0 10 600 30" transform="translate(0 10) scale(0.5 1) translate(0 -600)"/>', out)
-        self.assertIn('data-gimg-box="1 2 3 4"', out)
+        self.assertIn('data-gvig-box="0 10 600 30" transform="translate(0 10) scale(0.5 1) translate(0 -600)"/>', out)
+        self.assertIn('data-gvig-box="1 2 3 4"', out)
 
     def test_an_unknown_name_is_element_unknown_and_lists_the_known_ones(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.apply_layout(SVG, {"ghost": {"x": 0, "y": 0, "w": 1, "h": 1}}, TARGET)
         self.assertEqual((cm.exception.code, cm.exception.params["allowed"]),
                          ("compose.element_unknown", "title, logo, ornament1"))
-        with self.assertRaises(GimgError) as cm:  # the viewBox does not match: the template has no elements at all
+        with self.assertRaises(GvigError) as cm:  # the viewBox does not match: the template has no elements at all
             compose.apply_layout(SVG, {"title": {"x": 0, "y": 0, "w": 1, "h": 1}}, (1280, 640))
         self.assertEqual(cm.exception.code, "compose.element_unknown")
 
@@ -90,10 +90,10 @@ class ApplyLayoutTests(unittest.TestCase):
                     {"x": 1100, "y": 0, "w": 101, "h": 5}, {"x": 0, "y": 626, "w": 5, "h": 5},
                     {"x": 0.5, "y": 0, "w": 5, "h": 5}, {"x": True, "y": 0, "w": 5, "h": 5},
                     {"x": 0, "y": 0, "w": 5}, {"x": 0, "y": 0, "w": 5, "h": 5, "z": 1}, "box", None):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose.apply_layout(SVG, {"title": box}, TARGET)
             self.assertEqual((cm.exception.code, cm.exception.params["element"]), ("compose.bad_layout", "title"), box)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.apply_layout(SVG, ["title"], TARGET)
         self.assertEqual(cm.exception.code, "compose.bad_layout")
 
@@ -121,13 +121,13 @@ class ZoneToRawTests(unittest.TestCase):
         self.assertEqual((x, w), (0, 1280))
         self.assertLessEqual(abs(y - 100 * 640 / 600), 1)
         self.assertLessEqual(abs(h - 100 * 640 / 600), 1.5)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.zone_to_raw(cfg, 1280, 640, (0, 0, 1200, 10))
         self.assertEqual(cm.exception.code, "measure.zone_outside")
 
     def test_a_zone_beyond_the_target_is_cut_and_one_entirely_outside_fails(self):
         self.assertEqual(compose.zone_to_raw(self.cfg("cover"), 1200, 630, (1100, 600, 500, 500)), (1100, 600, 100, 30))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.zone_to_raw(self.cfg("cover"), 1200, 630, (1300, 0, 5, 5))
         self.assertEqual(cm.exception.code, "measure.zone_outside")
 
@@ -185,8 +185,8 @@ class RecomposeLayoutTests(test_recompose.RecomposeBase):
     def test_a_failed_composition_keeps_the_layout_in_the_error_and_the_next_one_uses_it(self):
         self.made()
         self.go(layout={"title": TITLE})
-        with self.assertRaises(GimgError):
-            self.recompose(render=LayoutFakeRender(fail=GimgError("compose.tool_failed", tool="ffmpeg", reason="x")))
+        with self.assertRaises(GvigError):
+            self.recompose(render=LayoutFakeRender(fail=GvigError("compose.tool_failed", tool="ffmpeg", reason="x")))
         att = self.attempt("og")
         self.assertEqual(att["composeError"]["layout"], {"title": TITLE})
         self.assertNotIn("compose", att)
@@ -199,7 +199,7 @@ class RecomposeLayoutTests(test_recompose.RecomposeBase):
         for layout, code in (({"ghost": TITLE}, "compose.element_unknown"),
                              ({"title": dict(TITLE, w=5000)}, "compose.bad_layout")):
             render = LayoutFakeRender()
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.recompose(layout=layout, render=render)
             self.assertEqual(cm.exception.code, code)
             self.assertEqual(render.calls, [])
@@ -216,7 +216,7 @@ class RenderLayoutTests(test_compose_worker.ComposeWorkerBase):
         # is that of black on gray, over the composed image it would be 1
         (self.root / "t.svg").write_text(
             '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
-            '<rect id="gimg-title" data-gimg-box="400 200 300 100" x="400" y="200" width="300" height="100"'
+            '<rect id="gvig-title" data-gvig-box="400 200 300 100" x="400" y="200" width="300" height="100"'
             ' fill="#000000"/></svg>', encoding="utf-8")
         self.profiles({"og": dict(test_compose_worker.BASE, targetWidth=1200, targetHeight=630, compose={
             "template": "t.svg", "fields": ["title"], "textColor": "#000000"})})
@@ -245,11 +245,11 @@ class RenderLayoutTests(test_compose_worker.ComposeWorkerBase):
 
     def test_a_template_without_elements_has_no_contrast_and_a_malformed_one_still_composes(self):
         (self.root / "t.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">'
-                                         '<g id="gimg-a" data-gimg-box="0 0 5 5"/><g id="gimg-a" data-gimg-box="0 0 5 5"/>'
+                                         '<g id="gvig-a" data-gvig-box="0 0 5 5"/><g id="gvig-a" data-gvig-box="0 0 5 5"/>'
                                          '</svg>', encoding="utf-8")
         info, _ = self.render()
         self.assertNotIn("contrast", info)
-        with self.assertRaises(GimgError) as cm:  # ... but a layout asks for the elements
+        with self.assertRaises(GvigError) as cm:  # ... but a layout asks for the elements
             self.render(layout={"a": {"x": 0, "y": 0, "w": 5, "h": 5}})
         self.assertEqual(cm.exception.code, "compose.bad_element")
 

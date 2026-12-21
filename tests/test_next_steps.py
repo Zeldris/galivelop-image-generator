@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 
-from gimg import orders, paths, png
+from gvig import orders, paths, png
 from tests.test_brand import square_png
 from tests.test_brand_orders import SHEET, brand_order
 from tests.test_server_brand import BASE, SLUG

@@ -4,8 +4,8 @@ import stat
 import unittest
 from unittest import mock
 
-from gimg.errors import GimgError
-from gimg import delivery, engine, orders, worker
+from gvig.errors import GvigError
+from gvig import delivery, engine, orders, worker
 from tests.test_queue import QueueBase
 
 
@@ -161,7 +161,7 @@ class DeliveryFailureTests(DeliveryBase):
         """The schema already forbids `..` in the template; the guard must hold even if it did not."""
         real = delivery.projects.get("proj")
         real["config"]["delivery"].update(delivery_fields)
-        return mock.patch("gimg.delivery.projects.get", return_value=real)
+        return mock.patch("gvig.delivery.projects.get", return_value=real)
 
     def test_template_escapes_delivery_dir(self):
         one, _ = self.attempts()
@@ -257,7 +257,7 @@ class DeliveryFailureTests(DeliveryBase):
     def test_failure_after_order_change_reverts_choose(self):
         one, two = self.attempts()
         delivery.choose("proj", "a", "banner", one)
-        with mock.patch("gimg.delivery._copy", side_effect=delivery.GimgError("delivery.write_failed",
+        with mock.patch("gvig.delivery._copy", side_effect=delivery.GvigError("delivery.write_failed",
                                                                                 path="x", reason="boom")):
             self.assertEqual(self.code(delivery.choose, "proj", "a", "banner", two), "delivery.write_failed")
         self.assertEqual(self.state(), (one, [None]))
@@ -266,7 +266,7 @@ class DeliveryFailureTests(DeliveryBase):
         one, two = self.attempts()
         delivery.choose("proj", "a", "banner", one)
         delivery.choose("proj", "a", "banner", two)
-        with mock.patch("gimg.delivery._copy", side_effect=delivery.GimgError("delivery.write_failed",
+        with mock.patch("gvig.delivery._copy", side_effect=delivery.GvigError("delivery.write_failed",
                                                                                 path="x", reason="boom")):
             self.assertEqual(self.code(delivery.undo, "proj", "a", "banner"), "delivery.write_failed")
         self.assertEqual(self.state(), (two, [None, one]))
@@ -288,7 +288,7 @@ class DeliveryRollbackTests(DeliveryBase):
             if str(path).endswith("galivelop-images.manifest.json"):
                 raise OSError("boom")
             return real(path, data)
-        return mock.patch("gimg.delivery.fsutil.write_json", side_effect=write)
+        return mock.patch("gvig.delivery.fsutil.write_json", side_effect=write)
 
     def image(self, attempt_id):
         att = [a for a in orders.get("proj", "a", "banner")["attempts"] if a["id"] == attempt_id][0]
@@ -342,9 +342,9 @@ class DeliveryRollbackTests(DeliveryBase):
         def copy(source, target):
             calls.append(source)
             if len(calls) > 1:
-                raise delivery.GimgError("delivery.write_failed", path="x", reason="second")
+                raise delivery.GvigError("delivery.write_failed", path="x", reason="second")
             return real(source, target)
-        with self.fail_manifest_write(), mock.patch("gimg.delivery._copy", side_effect=copy):
+        with self.fail_manifest_write(), mock.patch("gvig.delivery._copy", side_effect=copy):
             self.assertEqual(self.code(delivery.choose, "proj", "a", "banner", two), "delivery.write_failed")
         self.assertEqual(len(calls), 2)
         self.assertEqual(self.state(), (one, [None]))
@@ -372,7 +372,7 @@ class DeliveryRollbackTests(DeliveryBase):
         src = orders.attempt_image("proj", "a", "banner", orders.get("proj", "a", "banner")["attempts"][0])
         out = self.projects["proj"] / "uploads" / "images"
         fds = len(os.listdir("/proc/self/fd"))
-        with mock.patch("gimg.delivery.fsutil.honour_umask", side_effect=KeyboardInterrupt):
+        with mock.patch("gvig.delivery.fsutil.honour_umask", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 delivery._copy(src, out / "a-banner.png")
         self.assertEqual(list(out.iterdir()), [])
@@ -406,7 +406,7 @@ class DeliveryFixesTests(DeliveryBase):
         one, = self.attempts(1, key="a", profile="banner")
         other, = self.attempts(1, key="ra", profile="banne")
         delivery.choose("proj", "a", "banner", one)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             delivery.choose("proj", "ra", "banne", other)
         self.assertEqual((cm.exception.code, cm.exception.params["otherKey"], cm.exception.params["otherProfile"]),
                          ("delivery.target_taken", "a", "banner"))
@@ -508,7 +508,7 @@ class DeliveryUndoComposeTests(DeliveryBase):
         before = (self.delivered().read_bytes(), self.manifest(), orders.get("proj", "a", "banner"))
         orders.set_compose_error("proj", "a", "banner", one, {"code": "compose.tool_failed", "params": {"tool": "ffmpeg"}})
         before = before[:2] + (orders.get("proj", "a", "banner"),)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             delivery.undo("proj", "a", "banner")
         self.assertEqual((cm.exception.code, cm.exception.params), ("order.undo_uncomposed", {"attempt": one}))
         self.assertEqual((self.delivered().read_bytes(), self.manifest(), orders.get("proj", "a", "banner")), before)

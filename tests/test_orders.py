@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import orders, paths, projects
-from gimg.errors import GimgError
+from gvig import orders, paths, projects
+from gvig.errors import GvigError
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -20,7 +20,7 @@ class OrderTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
         env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(self.tmp / "cfg"), "GIMG_DATA_HOME": str(self.tmp / "data")})
+            "GVIG_CONFIG_HOME": str(self.tmp / "cfg"), "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
         root = self.tmp / "proj"
@@ -41,7 +41,7 @@ class OrderTests(unittest.TestCase):
         return data
 
     def code(self, fn, *args, **kwargs):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*args, **kwargs)
         return cm.exception.code
 
@@ -106,7 +106,7 @@ class OrderTests(unittest.TestCase):
         err = None
         try:
             orders.submit("proj", self.order(seed=-1))
-        except GimgError as exc:
+        except GvigError as exc:
             err = exc
         self.assertTrue(err.errors)
 
@@ -146,7 +146,7 @@ class OrderTests(unittest.TestCase):
         limit = 4000
         style = self.cfg["profiles"]["banner"]["style"]
         self.new_order(prompt="x" * (limit - 3))  # fits alone, not with ", " + style
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.attempt_specs("proj", "a", "banner")
         self.assertEqual(cm.exception.code, "order.prompt_too_long")
         self.assertEqual(cm.exception.params, {"length": limit - 3 + 2 + len(style), "max": limit})
@@ -230,7 +230,7 @@ class OrderTests(unittest.TestCase):
         spec = {"seed": 1, "prompt": "p", "params": {"width": 64, "height": 64, "steps": 8, "tileable": "xy"}}
         orders.add_attempt("proj", "a", "banner", spec)
         self.assertEqual(orders.get("proj", "a", "banner")["attempts"][0]["params"]["tileable"], "xy")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.add_attempt("proj", "a", "banner", dict(spec, params={"tileable": "z"}))
         self.assertEqual((cm.exception.code, cm.exception.errors[0].path), ("order.invalid", "/tileable"))
 
@@ -300,7 +300,7 @@ class OrderTests(unittest.TestCase):
         orders.choose("proj", "a", "banner", 2)
         orders.mark("proj", "a", "banner", 1, "discarded")
         before = orders.get("proj", "a", "banner")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.undo("proj", "a", "banner")
         self.assertEqual((cm.exception.code, cm.exception.params), ("order.undo_discarded", {"attempt": 1}))
         self.assertEqual(orders.get("proj", "a", "banner"), before)
@@ -382,7 +382,7 @@ class OrderTests(unittest.TestCase):
         for lang in ("es", "en"):
             try:
                 orders.undo("proj", "zz", "banner")
-            except GimgError as exc:
+            except GvigError as exc:
                 self.assertNotIn("error.", exc.message(lang))
 
 
@@ -401,7 +401,7 @@ class ComposeOrderTests(unittest.TestCase):
         return self.order(profile="og", **changes)
 
     def reason(self, fn, *args):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*args)
         return cm.exception
 
@@ -636,12 +636,12 @@ class ComposeOrderTests(unittest.TestCase):
 
     def test_the_new_messages_exist_in_both_languages_and_use_their_params(self):
         for lang in ("es", "en"):
-            exc = GimgError("order.text_unknown_field", field="headline", profile="og", fields="title")
+            exc = GvigError("order.text_unknown_field", field="headline", profile="og", fields="title")
             self.assertTrue(all(w in exc.message(lang) for w in ("headline", "og", "title")), lang)
-            self.assertIn("7", GimgError("order.choose_uncomposed", attempt=7).message(lang))
-            self.assertNotIn("error.", GimgError("order.choose_uncomposed", attempt=7).message(lang))
-            self.assertIn("7", GimgError("order.undo_uncomposed", attempt=7).message(lang))
-            self.assertNotIn("error.", GimgError("order.undo_uncomposed", attempt=7).message(lang))
+            self.assertIn("7", GvigError("order.choose_uncomposed", attempt=7).message(lang))
+            self.assertNotIn("error.", GvigError("order.choose_uncomposed", attempt=7).message(lang))
+            self.assertIn("7", GvigError("order.undo_uncomposed", attempt=7).message(lang))
+            self.assertNotIn("error.", GvigError("order.undo_uncomposed", attempt=7).message(lang))
 
 
 if __name__ == "__main__":

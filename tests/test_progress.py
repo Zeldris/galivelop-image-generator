@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import engine, engine_sdcpp, log, orders, png, projects, queue, worker
-from gimg.engine_sdcpp import SdCppEngine, parse_progress
-from gimg.errors import GimgError
+from gvig import engine, engine_sdcpp, log, orders, png, projects, queue, worker
+from gvig.engine_sdcpp import SdCppEngine, parse_progress
+from gvig.errors import GvigError
 from tests.test_cli import CliBase
 from tests import test_engine_sdcpp as sdcpp_tests  # the module, not WorkerTests: an imported TestCase runs twice
 from tests.test_engine_sdcpp import Base
@@ -181,7 +181,7 @@ class SetProgressTests(QueueBase):
         entry = self.running()
         progress = {"step": 2, "steps": 6, "etaS": 90}
         queue.set_progress(entry["id"], progress)
-        with mock.patch("gimg.queue.fsutil.write_json") as write:
+        with mock.patch("gvig.queue.fsutil.write_json") as write:
             queue.set_progress(entry["id"], dict(progress))
         write.assert_not_called()
 
@@ -298,7 +298,7 @@ class WorkerProgressAndMetadataTests(sdcpp_tests.WorkerTests):
             return result
 
         with mock.patch.dict(os.environ, {"FAKE_SD_GATE": str(gate), "FAKE_SD_GATE_AFTER": "3"}), \
-                mock.patch("gimg.queue.set_progress", side_effect=spy):
+                mock.patch("gvig.queue.set_progress", side_effect=spy):
             self.assertEqual(worker.run(), 1)
         entry = seen["entry"]
         self.assertEqual(entry["progress"], {"step": 3, "steps": 6, "etaS": 3})
@@ -308,7 +308,7 @@ class WorkerProgressAndMetadataTests(sdcpp_tests.WorkerTests):
         self.assertNotIn("progress", done)
         self.assertNotIn("preview", done)
 
-    def test_png_of_the_attempt_has_the_gimg_chunk(self):
+    def test_png_of_the_attempt_has_the_gvig_chunk(self):
         self.push()
         worker.run()
         text = png.read_text_chunks(self.attempts_dir() / "q1.png")["gimg"]
@@ -345,7 +345,7 @@ class WorkerProgressAndMetadataTests(sdcpp_tests.WorkerTests):
 
     def test_a_damaged_png_does_not_fail_the_attempt(self):
         self.push()
-        with mock.patch("gimg.worker.png.add_text_chunk", side_effect=GimgError("png.invalid", path="p", reason="bad CRC")):
+        with mock.patch("gvig.worker.png.add_text_chunk", side_effect=GvigError("png.invalid", path="p", reason="bad CRC")):
             self.assertEqual(worker.run(), 1)
         self.assertEqual(queue.get(1)["state"], "done")
         self.assertEqual(png.read_text_chunks(self.attempts_dir() / "q1.png"), {})

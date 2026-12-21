@@ -1,10 +1,10 @@
-"""0.11.0 step 2: `gimg agent todo` and `gimg agent answer`."""
+"""0.11.0 step 2: `gvig agent todo` and `gvig agent answer`."""
 import contextlib
 import io
 import json
 import unittest
 
-from gimg import cli, tray
+from gvig import cli, tray
 from tests.test_brandsheet import Env, SUBJECT, ZONE
 
 ORDER = {"key": "portada/uno", "profile": "banner"}
@@ -153,7 +153,7 @@ class Answer(AgentCli):
 class Ask(AgentCli):
     def setUp(self):
         super().setUp()
-        from gimg import orders
+        from gvig import orders
         self.orders = orders
         orders.submit("one", {"key": "portada/dos", "profile": "banner", "prompt": "x"})
 

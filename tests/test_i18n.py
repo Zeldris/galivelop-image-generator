@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import i18n, schema as S
+from gvig import i18n, schema as S
 
-LOCALES = Path(__file__).resolve().parent.parent / "gimg" / "locales"
+LOCALES = Path(__file__).resolve().parent.parent / "gvig" / "locales"
 
 
 def load(lang):
@@ -21,14 +21,14 @@ def placeholders(text):
 
 
 def raised_codes():
-    """Literal error codes raised in gimg/: first argument of GimgError/PathError/make_error and `code` defaults."""
+    """Literal error codes raised in gvig/: first argument of GvigError/PathError/make_error and `code` defaults."""
     import ast
     found = set()
     for path in sorted((LOCALES.parent).glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call):
                 name = getattr(node.func, "id", getattr(node.func, "attr", ""))
-                if name in ("GimgError", "PathError", "make_error") and node.args \
+                if name in ("GvigError", "PathError", "make_error") and node.args \
                         and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
                     found.add(node.args[0].value)
             elif isinstance(node, ast.FunctionDef):
@@ -97,8 +97,8 @@ class DefaultLangTests(unittest.TestCase):
             self.assertEqual(i18n.default_lang(), expected)
 
     def test_explicit_wins(self):
-        self.check({"GIMG_LANG": "en", "LANG": "es_ES.UTF-8"}, "en")
-        self.check({"GIMG_LANG": "es", "LANG": "en_US.UTF-8"}, "es")
+        self.check({"GVIG_LANG": "en", "LANG": "es_ES.UTF-8"}, "en")
+        self.check({"GVIG_LANG": "es", "LANG": "en_US.UTF-8"}, "es")
 
     def test_from_lang(self):
         self.check({"LANG": "es_ES.UTF-8"}, "es")
@@ -109,9 +109,9 @@ class DefaultLangTests(unittest.TestCase):
         self.check({"LC_ALL": "en_US.UTF-8", "LANG": "es_ES.UTF-8"}, "en")
 
     def test_full_precedence_order(self):
-        env = {"GIMG_LANG": "en", "LC_ALL": "es", "LC_MESSAGES": "es", "LANG": "es"}
+        env = {"GVIG_LANG": "en", "LC_ALL": "es", "LC_MESSAGES": "es", "LANG": "es"}
         self.check(env, "en")
-        del env["GIMG_LANG"]
+        del env["GVIG_LANG"]
         self.check(env, "es")
         self.check({"LC_ALL": "en_US", "LC_MESSAGES": "es_ES", "LANG": "es_ES"}, "en")
         self.check({"LC_MESSAGES": "es_ES", "LANG": "en_US"}, "es")

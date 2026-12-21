@@ -6,7 +6,7 @@ import os
 import unittest
 from unittest import mock
 
-from gimg import models, queue
+from gvig import models, queue
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase
 
@@ -24,7 +24,7 @@ class F4dBase(WriteBase):
         profile = self.tmp / "m.json"
         profile.write_text(json.dumps(dict({"name": "m", "minFreeMemoryMb": 1, "watchMemoryMb": 1, "maxReferences": 1,
                                             "timeoutS": 5, "maxSteps": 50, "maxPixels": 1048576}, **limits)))
-        env = mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": str(profile)})
+        env = mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": str(profile)})
         env.start()
         self.addCleanup(env.stop)
 

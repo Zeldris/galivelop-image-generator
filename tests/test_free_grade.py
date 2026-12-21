@@ -4,7 +4,7 @@ import json
 import os
 from unittest import mock
 
-from gimg import failures, grade, orders, queue, worker
+from gvig import failures, grade, orders, queue, worker
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase
 from tests.test_worker_grade import result
@@ -13,7 +13,7 @@ from tests.test_worker_grade import result
 class FreeGrade(CoreBase):
     def run_worker(self, score):
         with mock.patch.object(grade, "grade", lambda *a, **kw: result(score)), \
-                mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+                mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             worker.run()
 
     def attempts(self):

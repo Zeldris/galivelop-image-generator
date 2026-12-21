@@ -5,8 +5,8 @@ import json
 import unittest
 from unittest import mock
 
-from gimg.errors import GimgError
-from gimg import brandsheet, cli, failures, orders, queue, worker
+from gvig.errors import GvigError
+from gvig import brandsheet, cli, failures, orders, queue, worker
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase, SHEET, brand_order
 from tests.test_brandsheet import SUBJECT
@@ -418,7 +418,7 @@ class Extend(FailBase):
 
 class Derived(FailBase):
     def test_a_derived_attempt_inherits_mode_and_sheet_version(self):
-        from gimg import crop
+        from gvig import crop
         self.made()
         order = orders.get(P, K, PR)
         w, h = order["attempts"][0]["params"]["width"], order["attempts"][0]["params"]["height"]
@@ -427,7 +427,7 @@ class Derived(FailBase):
         self.assertEqual((made["mode"], made["sheetVersion"]), ("brand", order["sheetVersion"]))
 
     def test_a_derived_attempt_of_a_free_one_stays_free(self):
-        from gimg import crop
+        from gvig import crop
         self.submit(free(count=1))
         worker.run()
         a = orders.get(P, "libre", PR)["attempts"][0]
@@ -500,7 +500,7 @@ class FailuresApi(WriteBase):
     def test_routes_start_the_worker(self):
         for _ in range(3):
             orders._modify(NAME, "portada/uno", "banner", lambda o: orders.add_failure(o, NAME, batch=0, reason=REASON))
-        with mock.patch("gimg.server._after_enqueue") as after:
+        with mock.patch("gvig.server._after_enqueue") as after:
             self.ok("POST", self.order_url("portada/uno", "banner", "/troubleshooting/extend"), {})
             self.assertEqual(after.call_count, 1)
             self.ok("POST", "/api/projects/%s/troubleshooting" % NAME,
@@ -588,9 +588,9 @@ class ReviewFixes(FailBase):
         self.assertEqual(self.order()["troubleshooting"]["state"], "blocked")
 
     def test_markdown_failures_do_not_fail_the_row(self):
-        from gimg.errors import PathError
+        from gvig.errors import PathError
         self.made()
-        for exc in (GimgError("order.corrupt", path="x"), PathError("path.outside", path="x")):
+        for exc in (GvigError("order.corrupt", path="x"), PathError("path.outside", path="x")):
             with self.subTest(exc=type(exc).__name__), mock.patch.object(failures, "markdown", side_effect=exc):
                 self.assertEqual(failures.add_row(P, dict(self.ROW))["problem"], "flat")
         self.assertEqual(len(failures.list_rows(P)), 2)
@@ -636,7 +636,7 @@ class ReviewFixes(FailBase):
     def test_extension_is_not_lost_when_the_enqueue_fails(self):
         self.block()
         failures.extend(P, K, PR)
-        with mock.patch.object(queue, "enqueue", side_effect=GimgError("queue.corrupt", path="x")):
+        with mock.patch.object(queue, "enqueue", side_effect=GvigError("queue.corrupt", path="x")):
             self.assertEqual(self.err(queue.new_attempts_checked, P, K, PR, 1).code, "queue.corrupt")
         self.assertEqual(self.order()["troubleshooting"]["state"], "extended")
 

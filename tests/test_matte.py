@@ -3,7 +3,7 @@ import unittest
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import matte
+from gvig import matte
 
 BG = (0, 160, 0)
 FG = (200, 40, 40)
@@ -285,7 +285,7 @@ class ChromaKeyTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
 
-        from gimg import brand, png
+        from gvig import brand, png
         for cname, bg in self.CHROMA.items():
             with self.subTest(chroma=cname), tempfile.TemporaryDirectory() as d:
                 w, h, px = disc(bg=bg)

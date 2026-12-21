@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import compose, png, schema as S
+from gvig import compose, png, schema as S
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -47,7 +47,7 @@ class ExampleTests(unittest.TestCase):
     def test_examples_valid(self):
         self.assertEqual(S.validate(self.project, self.project_schema), [])
         self.assertEqual(S.validate(self.order, self.order_schema), [])
-        steam = read("gimg/machine_profiles/steam-deck.json")
+        steam = read("gvig/machine_profiles/steam-deck.json")
         self.assertEqual(S.validate(steam, self.machine_schema), [])
 
     def test_order_bad_keys(self):
@@ -202,7 +202,7 @@ class ExampleTests(unittest.TestCase):
                           ("/profiles/banner/width", "minimum")])
 
     def test_machine_profile_errors(self):
-        steam = read("gimg/machine_profiles/steam-deck.json")
+        steam = read("gvig/machine_profiles/steam-deck.json")
         steam["engine"]["paramsBackend"] = "ram"
         steam["engine"]["maxVram"] = "bad"
         del steam["timeoutS"]
@@ -229,8 +229,8 @@ class PilotExampleTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": tmp.name + "/cfg",
-                                           "GIMG_DATA_HOME": tmp.name + "/data"})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": tmp.name + "/cfg",
+                                           "GVIG_DATA_HOME": tmp.name + "/data"})
         env.start()
         self.addCleanup(env.stop)
 
@@ -241,7 +241,7 @@ class PilotExampleTests(unittest.TestCase):
         self.assertEqual(found, sorted(PILOT_PROJECTS + ("galivelop-evaluator", "galivelop")))
 
     def test_pilot_configs_load_and_fit_the_deck(self):
-        from gimg import limits, models, projects
+        from gvig import limits, models, projects
         deck = limits.load_machine("steam-deck")
         known = models.ids()
         for name in PILOT_PROJECTS:
@@ -260,7 +260,7 @@ class PilotExampleTests(unittest.TestCase):
                 self.assertIn(cfg["model"], known, (name, profile))
 
     def test_r1_orders_reproduce_ronda_r1(self):
-        from gimg import orders, projects
+        from gvig import orders, projects
         for name in OG_PROJECTS:
             root = ROOT / "examples" / name
             order = read("examples/%s/orders/r1-og.json" % name)
@@ -277,7 +277,7 @@ class PilotExampleTests(unittest.TestCase):
             self.assertEqual(specs[0]["references"], [], name)
 
     def test_r2_orders_use_their_prompt_files_and_seeds(self):
-        from gimg import orders, projects
+        from gvig import orders, projects
         cases = [(name, "r2-luz", "r2-luz.txt", 3) for name in OG_PROJECTS]
         cases += [(name, "r2-control", "estilo.txt", 7) for name in OG_PROJECTS]
         cases.append(("tarkor", "r2-luz-r1", "r2-luz-r1.txt", 3))
@@ -298,7 +298,7 @@ class PilotExampleTests(unittest.TestCase):
             self.assertEqual([s["seed"] for s in specs], [seed], (name, stem))
             self.assertEqual(specs[0]["params"],
                              og_params(root), (name, stem))
-            # The second seed of R1 comes from `gimg attempt new --seed 7`, not from count.
+            # The second seed of R1 comes from `gvig attempt new --seed 7`, not from count.
             extra = orders.attempt_specs(name, order["key"], order["profile"], 1, seed=7)
             self.assertEqual([s["seed"] for s in extra], [7], (name, stem))
 
@@ -381,7 +381,7 @@ class ComposeExampleTests(unittest.TestCase):
             text = read("examples/%s/textos/og.json" % name)
             self.assertEqual(set(text), set(cfg["compose"]["fields"]), name)
             for el in svg.iter("{http://www.w3.org/2000/svg}text"):
-                field = el.get("id").removeprefix(compose.ELEMENT_PREFIX)  # `gimg-<campo>`: editable (F4c)
+                field = el.get("id").removeprefix(compose.ELEMENT_PREFIX)  # `gvig-<campo>`: editable (F4c)
                 factor = FACTOR_TITULO if field.startswith("title") else FACTOR_SUB
                 size = float(el.get("font-size"))
                 self.assertLessEqual(len(text[field]) * size * factor, col, (name, field, text[field]))
@@ -403,7 +403,7 @@ class TarkorOgE3Tests(unittest.TestCase):
 
     ROOT_T = ROOT / "examples" / "tarkor"
     NS = "{http://www.w3.org/2000/svg}"
-    EMBLEMA_ALTO, LOCKUP_ALTO = 902.0, 1336.31  # viewBox de tarkor-lockup-v.svg (gimg brand lockup)
+    EMBLEMA_ALTO, LOCKUP_ALTO = 902.0, 1336.31  # viewBox de tarkor-lockup-v.svg (gvig brand lockup)
 
     def setUp(self):
         self.cfg = read("examples/tarkor/galivelop-images.json")["profiles"]["og"]["compose"]
@@ -421,12 +421,12 @@ class TarkorOgE3Tests(unittest.TestCase):
             self.assertNotIn(forbidden, self.source, forbidden)
         self.assertEqual(self.svg.get("viewBox"), "0 0 1200 630")
         texts = list(self.svg.iter(self.NS + "text"))
-        self.assertEqual([t.get("id") for t in texts], ["gimg-lema"])
+        self.assertEqual([t.get("id") for t in texts], ["gvig-lema"])
         self.assertNotIn("Tarkor", "".join(t.text or "" for t in texts))  # el wordmark va en el lockup
 
     def test_lockup_is_centred_with_the_emblem_at_45_percent(self):
         (image,) = list(self.svg.iter(self.NS + "image"))
-        self.assertEqual(image.get("id"), "gimg-logo")
+        self.assertEqual(image.get("id"), "gvig-logo")
         self.assertEqual(image.get("href"), "{{logo}}")
         x, y, w, h = (float(image.get(k)) for k in ("x", "y", "width", "height"))
         self.assertEqual(x + w / 2, 600)
@@ -446,7 +446,7 @@ class TarkorOgE3Tests(unittest.TestCase):
         self.assertEqual(lema.get("font-weight"), "400")
         self.assertEqual(lema.get("fill"), "#f1e4d0")
         self.assertEqual(lema.get("fill-opacity"), "0.82")
-        self.assertEqual(lema.get("data-gimg-color"), "#f1e4d0")
+        self.assertEqual(lema.get("data-gvig-color"), "#f1e4d0")
 
     def test_lockups_carry_the_gold_instead_of_currentcolor(self):
         # Embebido por `<image>` (data URI), `currentColor` sale negro: el oro va dentro del SVG (hoja §4, wordmark en oro).

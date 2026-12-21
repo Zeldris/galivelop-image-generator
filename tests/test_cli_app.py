@@ -1,4 +1,4 @@
-"""0.12.0 step 2: `gimg app install|update|uninstall|status` and the installation line of `gimg doctor`.
+"""0.12.0 step 2: `gvig app install|update|uninstall|status` and the installation line of `gvig doctor`.
 Fake network (the default fetch is patched), HOME and the data folders in a temporary folder."""
 import contextlib
 import io
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import appinstall, cli, doctor
+from gvig import appinstall, cli, doctor
 from tests.test_appinstall import FakeNet
 
 
@@ -21,14 +21,14 @@ class AppCli(unittest.TestCase):
         self.home = self.tmp / "home"
         self.home.mkdir()
         self.data = self.tmp / "data"
-        env = {"HOME": str(self.home), "GIMG_DATA_HOME": str(self.data), "GIMG_CONFIG_HOME": str(self.tmp / "config"),
-               "GIMG_MODELS_HOME": str(self.tmp / "models")}
+        env = {"HOME": str(self.home), "GVIG_DATA_HOME": str(self.data), "GVIG_CONFIG_HOME": str(self.tmp / "config"),
+               "GVIG_MODELS_HOME": str(self.tmp / "models")}
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
         os.environ.pop("XDG_DATA_HOME", None)
         self.net = FakeNet()
-        fetch = mock.patch("gimg.appinstall.fetch_url", side_effect=self.net)
+        fetch = mock.patch("gvig.appinstall.fetch_url", side_effect=self.net)
         fetch.start()
         self.addCleanup(fetch.stop)
 
@@ -119,14 +119,14 @@ class InstallUpdate(AppCli):
         # review M9
         self.installed()
         self.net.add("0.12.1")
-        with mock.patch("gimg.appinstall.versions_in_use", return_value={"0.12.0"}):
+        with mock.patch("gvig.appinstall.versions_in_use", return_value={"0.12.0"}):
             _, out, _ = self.run_cli("app", "update")
             self.assertIn('stop it ("gimg serve --stop") when the queue is empty so it uses 0.12.1', out)
             self.net.add("0.12.2")
             self.assertTrue(json.loads(self.run_cli("app", "update", "--json")[1])["restartService"])
         self.net.add("0.12.3")
         _, out, _ = self.run_cli("app", "update")
-        self.assertNotIn("gimg serve --stop", out)
+        self.assertNotIn("gvig serve --stop", out)
 
     def test_install_error_is_the_translated_message_and_exit_1(self):
         self.net.offline = True
@@ -182,7 +182,7 @@ class Uninstall(AppCli):
         self.assertTrue((self.tmp / "models" / "m.gguf").is_file())  # review G1: not a catalog file
 
     def test_unsafe_purge_is_refused_with_its_message(self):
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(self.home / ".local" / "share")}):
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(self.home / ".local" / "share")}):
             code, out, err = self.run_cli("app", "uninstall", "--purge", "--yes")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("is not deleted, and nothing was", err)

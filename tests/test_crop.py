@@ -1,12 +1,12 @@
-"""`gimg crop` (0.6.0): recorte de un intento a un intento derivado, por la función, la CLI y la API, y el remuestreo
+"""`gvig crop` (0.6.0): recorte de un intento a un intento derivado, por la función, la CLI y la API, y el remuestreo
 (`export.resize`) con valores conocidos. Los errores se comprueban por su código."""
 import json
 import os
 import unittest
 from unittest import mock
 
-from gimg import crop, export, orders, png
-from gimg.errors import GimgError
+from gvig import crop, export, orders, png
+from gvig.errors import GvigError
 from tests.test_server_read import EXAMPLE, NAME, ReadBase
 
 W, H = 40, 20
@@ -40,7 +40,7 @@ class CropBase(ReadBase):
         return orders._order_dir(NAME, key, profile)
 
     def code(self, *args, **kw):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             crop.crop(NAME, *args, **kw)
         return cm.exception.code
 
@@ -97,7 +97,7 @@ class CropTests(CropBase):
         (self.folder("hoja", "tiny") / draft["image"]).write_bytes(png.rgba_bytes(W, H, imagen()))
         made = crop.crop(NAME, "hoja", "tiny", draft["id"], [0, 0, 40, 20])["attempt"]
         self.assertIs(made["draft"], True)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.choose(NAME, "hoja", "tiny", made["id"])
         self.assertEqual(cm.exception.code, "order.choose_draft")
 
@@ -162,10 +162,10 @@ class ErrorTests(CropBase):
         self.assertEqual(sorted(p.name for p in (self.folder("hoja", "tiny") / "attempts").iterdir()), ["1.png"])
 
     def test_el_error_nombra_el_tamano_y_las_proporciones(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 41, 20])
         self.assertEqual((cm.exception.params["width"], cm.exception.params["height"]), (W, H))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 20, 20])
         self.assertEqual((cm.exception.params["box_ratio"], cm.exception.params["ratio"]), ("1.000", "2.000"))
 
@@ -185,14 +185,14 @@ class ErrorTests(CropBase):
 
     def test_si_falla_al_guardar_no_queda_ni_archivo_ni_registro(self):
         before = orders.get(NAME, "hoja", "tiny")
-        with mock.patch("gimg.fsutil.write_json", side_effect=OSError("disco lleno")):
+        with mock.patch("gvig.fsutil.write_json", side_effect=OSError("disco lleno")):
             self.assertEqual(self.code("hoja", "tiny", 1, [0, 0, 40, 20]), "crop.write_failed")
         self.assertEqual(orders.get(NAME, "hoja", "tiny"), before)
         self.assertEqual(sorted(p.name for p in (self.folder("hoja", "tiny") / "attempts").iterdir()), ["1.png"])
 
     def test_si_falla_la_imagen_no_queda_registro(self):
         before = orders.get(NAME, "hoja", "tiny")
-        with mock.patch("gimg.orders.os.replace", side_effect=OSError(28, "sin espacio")):
+        with mock.patch("gvig.orders.os.replace", side_effect=OSError(28, "sin espacio")):
             self.assertEqual(self.code("hoja", "tiny", 1, [0, 0, 40, 20]), "crop.write_failed")
         self.assertEqual(orders.get(NAME, "hoja", "tiny"), before)
         self.assertEqual(sorted(p.name for p in (self.folder("hoja", "tiny") / "attempts").iterdir()), ["1.png"])
@@ -218,11 +218,11 @@ class ErrorTests(CropBase):
         (self.root / "galivelop-images.json").write_text(json.dumps(cfg))
         for to in ({"profile": "og", "key": "hoja"}, {"profile": "og", "key": "nuevo"}):
             with self.subTest(to=to):
-                with self.assertRaises(GimgError) as cm:
+                with self.assertRaises(GvigError) as cm:
                     crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 40, 20], lock_ratio=False, to=to)
                 self.assertEqual(cm.exception.code, "crop.compose_unsupported")
                 self.assertEqual(cm.exception.params["profile"], to["profile"])
-                with self.assertRaises(GimgError) as gone:
+                with self.assertRaises(GvigError) as gone:
                     orders.get(NAME, to["key"], to["profile"])
                 self.assertEqual(gone.exception.code, "order.unknown")
         self.assertEqual(len(orders.get(NAME, "hoja", "tiny")["attempts"]), 1)
@@ -233,27 +233,27 @@ class ErrorTests(CropBase):
 
         def stale(project, key, profile):
             if key == "otro":
-                raise GimgError("order.unknown", project=project, order=key, profile=profile)
+                raise GvigError("order.unknown", project=project, order=key, profile=profile)
             return real(project, key, profile)
 
-        with mock.patch("gimg.orders.get", side_effect=stale):
+        with mock.patch("gvig.orders.get", side_effect=stale):
             res = crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 20, 20], to={"profile": "sq", "key": "otro"})
         self.assertFalse(res["created"])
         self.assertEqual(real(NAME, "otro", "sq")["prompt"], "ajeno")
 
     def test_si_add_derived_falla_se_deshace_el_pedido_nuevo(self):
         to = {"profile": "sq", "key": "nuevo"}
-        with mock.patch("gimg.orders.add_derived", side_effect=GimgError("order.spec_invalid", missing="x")):
-            with self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.orders.add_derived", side_effect=GvigError("order.spec_invalid", missing="x")):
+            with self.assertRaises(GvigError) as cm:
                 crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 20, 20], to=to)
         self.assertEqual(cm.exception.code, "order.spec_invalid")
-        with self.assertRaises(GimgError) as gone:
+        with self.assertRaises(GvigError) as gone:
             orders.get(NAME, "nuevo", "sq")
         self.assertEqual(gone.exception.code, "order.unknown")
 
     def test_oserror_al_crear_el_pedido_es_write_failed(self):
-        with mock.patch("gimg.fsutil.write_json", side_effect=OSError("disco lleno")):
-            with self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.fsutil.write_json", side_effect=OSError("disco lleno")):
+            with self.assertRaises(GvigError) as cm:
                 crop.crop(NAME, "hoja", "tiny", 1, [0, 0, 20, 20], to={"profile": "sq", "key": "nuevo"})
         self.assertEqual(cm.exception.code, "crop.write_failed")
         self.assertEqual(cm.exception.params["reason"], "disco lleno")
@@ -308,7 +308,7 @@ class CliTests(CropBase):
     def run_cli(self, *argv):
         import contextlib
         import io
-        from gimg import cli
+        from gvig import cli
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cli.main(["--lang", "es", *argv])
@@ -394,7 +394,7 @@ class ApiTests(CropBase):
         self.err(resp, payload, 404, "order.unknown")
 
     def test_es_una_tarea_pesada(self):
-        from gimg import server
+        from gvig import server
         with mock.patch.object(server, "HEAVY_WAIT_S", 0.05):
             self.assertTrue(server._HEAVY.acquire(timeout=1))
             try:

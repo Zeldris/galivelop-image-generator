@@ -3,8 +3,8 @@ import contextlib
 import io
 from unittest import mock
 
-from gimg import engine, queue, worker
-from gimg.errors import GimgError
+from gvig import engine, queue, worker
+from gvig.errors import GvigError
 from tests.test_queue import QueueBase
 
 
@@ -33,7 +33,7 @@ class LowMemoryEngine(engine.FakeEngine):
         if self.clock.now < self.free_at:
             self.waits.append(queue.list_entries()[0].get("memoryWait"))
             if self.code == "engine.low_memory":
-                raise GimgError("engine.low_memory", free_mb=4600, needed_mb=7000)
+                raise GvigError("engine.low_memory", free_mb=4600, needed_mb=7000)
             raise engine.EngineError("memory ran out", code=self.code)
         return super().generate(job, should_cancel)
 

@@ -1,10 +1,10 @@
-"""gimg brand init | prompt | lint (0.7.0 step 2A)."""
+"""gvig brand init | prompt | lint (0.7.0 step 2A)."""
 import contextlib
 import io
 import json
 import unittest
 
-from gimg import brandsheet as B, cli, projects, schema
+from gvig import brandsheet as B, cli, projects, schema
 from tests.test_brandsheet import PORTAL, SUBJECT, ZONE, Env
 
 

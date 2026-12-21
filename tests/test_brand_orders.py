@@ -7,7 +7,7 @@ import os
 import unittest
 from unittest import mock
 
-from gimg import brandsheet as B, cli, orders, queue, server
+from gvig import brandsheet as B, cli, orders, queue, server
 from tests.test_brandsheet import PORTAL, SUBJECT, ZONE, Env
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase
@@ -25,10 +25,10 @@ def brand_order(**changes):
 class CoreBase(Env):
     def setUp(self):
         super().setUp()
-        env = mock.patch.dict(os.environ, {"GIMG_ENGINE": "fake"})
+        env = mock.patch.dict(os.environ, {"GVIG_ENGINE": "fake"})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("GIMG_MACHINE_PROFILE", None)
+        os.environ.pop("GVIG_MACHINE_PROFILE", None)
         self.project("proj", SHEET)
 
     def submit(self, order, **kw):

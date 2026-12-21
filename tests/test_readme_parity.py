@@ -58,7 +58,7 @@ class ReadmeParityTest(unittest.TestCase):
         self.assertIn("prompt", fields(text))
 
     def test_compare_names_missing_item_and_file(self):
-        es = "- `key`: a\n- `prompt`: b\nUsa `gimg x --seed 3` y `--dry-run`.\n"
+        es = "- `key`: a\n- `prompt`: b\nUsa `gvig x --seed 3` y `--dry-run`.\n"
         en = "- `key`: a\nUse `--seed` only.\n"
         text = "\n".join(compare(es, en, "A.md", "B.md", exceptions={}))
         self.assertIn("field `prompt` is in A.md but missing from B.md", text)

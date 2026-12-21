@@ -1,4 +1,4 @@
-"""`gimg tile`: una textura sin costura (media pieza desplazada y la cruz fundida) y su vista 4x4."""
+"""`gvig tile`: una textura sin costura (media pieza desplazada y la cruz fundida) y su vista 4x4."""
 import io
 import json
 import os
@@ -10,8 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli, png, tile
-from gimg.errors import GimgError
+from gvig import cli, png, tile
+from gvig.errors import GvigError
 
 
 OLD = 1_000_000_000  # ns since the epoch: far older than the grace period
@@ -168,12 +168,12 @@ class TileCommandTests(unittest.TestCase):
         self.assertEqual(json.loads(text)["size"], [96, 64])
 
     def test_will_not_overwrite_the_input_or_an_existing_output(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=self.src)
         self.assertEqual(cm.exception.code, "tile.out_is_input")
         out = os.path.join(self.dir.name, "o.png")
         tile.tile(self.src, out=out)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out)
         self.assertEqual(cm.exception.code, "tile.exists")
         tile.tile(self.src, out=out, force=True)
@@ -184,13 +184,13 @@ class TileCommandTests(unittest.TestCase):
         out = os.path.join(self.dir.name, "o.png")
         Path(out).write_bytes(b"")
         os.symlink(out, link)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, preview=link, force=True)
         self.assertEqual(cm.exception.code, "tile.same_outputs")
         blocked = os.path.join(self.dir.name, "nofolder")
         Path(blocked).write_text("a file where a folder should be")
         fresh = os.path.join(self.dir.name, "fresh.png")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=fresh, preview=os.path.join(blocked, "v.png"))
         self.assertEqual(cm.exception.code, "tile.write_failed")
         self.assertFalse(os.path.exists(fresh), "the texture must not be left without its view")
@@ -202,11 +202,11 @@ class TileCommandTests(unittest.TestCase):
         real = os.replace
 
         def flaky(a, b):
-            if b == view and ".gimg-tile-" in a:  # the new view taking its place; the error names the source, as real ones do
+            if b == view and ".gvig-tile-" in a:  # the new view taking its place; the error names the source, as real ones do
                 raise OSError(28, "No space left on device", a)
             return real(a, b)
 
-        with mock.patch("gimg.tile.os.replace", flaky), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.tile.os.replace", flaky), self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, preview=view, preview_side=32, force=True)
         self.assertEqual(cm.exception.code, "tile.write_failed")
         self.assertIn("No space", cm.exception.params["reason"])
@@ -219,7 +219,7 @@ class TileCommandTests(unittest.TestCase):
         out, view = os.path.join(self.dir.name, "o.png"), os.path.join(self.dir.name, "v.png")
         os.makedirs(os.path.join(out, "inner"))
         Path(view).write_bytes(b"old view")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, preview=view, preview_side=32, force=True)
         self.assertEqual(cm.exception.code, "tile.write_failed")
         self.assertIn("directory", cm.exception.params["reason"].lower())
@@ -233,11 +233,11 @@ class TileCommandTests(unittest.TestCase):
         real = os.replace
 
         def flaky(a, b):
-            if b == view and ".gimg-tile-" in a:  # the new view taking its place; the error names the source, as real ones do
+            if b == view and ".gvig-tile-" in a:  # the new view taking its place; the error names the source, as real ones do
                 raise OSError(28, "No space left on device", a)
             return real(a, b)
 
-        with mock.patch("gimg.tile.os.replace", flaky), self.assertRaises(GimgError):
+        with mock.patch("gvig.tile.os.replace", flaky), self.assertRaises(GvigError):
             tile.tile(self.src, out=out, preview=view, preview_side=32)
         self.assertEqual(sorted(os.listdir(self.dir.name)), ["tex.png"])
 
@@ -251,11 +251,11 @@ class TileCommandTests(unittest.TestCase):
         real = os.replace
 
         def flaky(a, b):
-            if b == view and ".gimg-tile-" in a:
+            if b == view and ".gvig-tile-" in a:
                 raise OSError(28, "No space left on device", a)
             return real(a, b)
 
-        with mock.patch("gimg.tile.os.replace", flaky), self.assertRaises(GimgError):
+        with mock.patch("gvig.tile.os.replace", flaky), self.assertRaises(GvigError):
             tile.tile(self.src, out=out, preview=view, preview_side=32, force=True)
         self.assertTrue(os.path.islink(out))
         self.assertEqual(Path(out).read_bytes(), b"old texture")
@@ -269,7 +269,7 @@ class TileCommandTests(unittest.TestCase):
         def denied(a, b):
             raise PermissionError(13, "Permission denied", a)
 
-        with mock.patch("gimg.tile.os.path.samefile", denied), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.tile.os.path.samefile", denied), self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, force=True)
         self.assertEqual(cm.exception.code, "tile.write_failed")
         self.assertEqual(cm.exception.params["path"], out)
@@ -280,7 +280,7 @@ class TileCommandTests(unittest.TestCase):
         out = os.path.join(self.dir.name, "o.png")
         orphan = tile._backup_name(out, pid=2 ** 22 + 5, stamp=OLD)
         Path(self.dir.name, orphan).write_bytes(b"the original")
-        with self.assertRaises(GimgError) as cm:  # the original is back, so it is not overwritten without --force
+        with self.assertRaises(GvigError) as cm:  # the original is back, so it is not overwritten without --force
             tile.tile(self.src, out=out)
         self.assertEqual(cm.exception.code, "tile.exists")
         self.assertEqual(Path(out).read_bytes(), b"the original")
@@ -309,13 +309,13 @@ class TileCommandTests(unittest.TestCase):
         real = os.replace
 
         def flaky(a, b):
-            if b == view and ".gimg-tile-" in a:
+            if b == view and ".gvig-tile-" in a:
                 raise OSError(28, "No space left on device", a)
-            if ".gimg-bak-" in a:  # the rollback cannot put the old file back
+            if ".gvig-bak-" in a:  # the rollback cannot put the old file back
                 raise OSError(5, "Input/output error", a)
             return real(a, b)
 
-        with mock.patch("gimg.tile.os.replace", flaky), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.tile.os.replace", flaky), self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, preview=view, preview_side=32, force=True)
         reason = cm.exception.params["reason"]
         self.assertIn("No space left", reason)
@@ -323,7 +323,7 @@ class TileCommandTests(unittest.TestCase):
         self.assertIn("Input/output error", reason)
         self.assertIn("the copy keeps the original", reason)
         self.assertIn(out, reason)
-        baks = [n for n in os.listdir(self.dir.name) if n.startswith(".gimg-bak-")]
+        baks = [n for n in os.listdir(self.dir.name) if n.startswith(".gvig-bak-")]
         self.assertEqual(len(baks), 2, "the old files stay on disk for the next run")
         self.assertEqual(Path(self.dir.name, [n for n in baks if n.startswith(tile._backup_prefix(out))][0]).read_bytes(),
                          b"old texture")
@@ -334,7 +334,7 @@ class TileCommandTests(unittest.TestCase):
             parts = n.split("-")
             os.rename(os.path.join(self.dir.name, n), os.path.join(self.dir.name, "-".join(parts[:3] + ["%d" % (2 ** 22 + 5), str(OLD), parts[-1]])))
         os.unlink(out)  # the new file in place was lost too: the next run restores the original first
-        with self.assertRaises(GimgError) as cm2:
+        with self.assertRaises(GvigError) as cm2:
             tile.tile(self.src, out=out)
         self.assertEqual(cm2.exception.code, "tile.exists")
         self.assertEqual(Path(out).read_bytes(), b"old texture")
@@ -343,7 +343,7 @@ class TileCommandTests(unittest.TestCase):
         for w, h in ((1, 1), (3, 5), (7, 7), (7, 64)):
             src = os.path.join(self.dir.name, "s%dx%d.png" % (w, h))
             Path(src).write_bytes(png.rgba_bytes(w, h, bytes((9, 9, 9, 255)) * (w * h)))
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 tile.tile(src)
             self.assertEqual(cm.exception.code, "tile.bad_option")
             self.assertIn("at least %d px" % tile.MIN_SIDE, cm.exception.params["reason"])
@@ -382,11 +382,22 @@ class TileCommandTests(unittest.TestCase):
         self.assertEqual([i["action"] for i in items], ["restored", "kept"])
         self.assertEqual(Path(out).read_bytes(), b"the original")
 
+    def test_pre_015_backups_are_restored_and_stale_ones_deleted(self):
+        out = os.path.join(self.dir.name, "o.png")
+        name = tile._backup_name(out, pid=2 ** 22 + 5, stamp=OLD).replace(".gvig-bak-", ".gimg-bak-")
+        Path(self.dir.name, name).write_bytes(b"the original")
+        stale = Path(self.dir.name, tile._stale_prefix(out).replace(".gvig-stale-", ".gimg-stale-") + "1-2-x")
+        stale.write_bytes(b"leftover")
+        items = tile.recover_backups([out])
+        self.assertEqual([i["action"] for i in items], ["restored"])
+        self.assertEqual(Path(out).read_bytes(), b"the original")
+        self.assertFalse(stale.exists())
+
     def test_nothing_is_recovered_when_the_call_fails_validation(self):
         out = os.path.join(self.dir.name, "o.png")
         orphan = Path(self.dir.name, tile._backup_name(out, pid=2 ** 22 + 5, stamp=OLD))
         orphan.write_bytes(b"the original")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, blend=0.9)
         self.assertEqual(cm.exception.code, "tile.bad_option")
         self.assertTrue(orphan.exists())
@@ -421,7 +432,7 @@ class TileCommandTests(unittest.TestCase):
                 raise OSError(13, "Permission denied", a)
             return real(a, b)
 
-        with mock.patch("gimg.tile.os.replace", flaky), self.assertRaises(GimgError) as cm:
+        with mock.patch("gvig.tile.os.replace", flaky), self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out, preview=view, force=True)
         self.assertEqual(cm.exception.code, "tile.write_failed")
         self.assertIn("cannot recover", cm.exception.params["reason"])
@@ -434,18 +445,18 @@ class TileCommandTests(unittest.TestCase):
         real = os.unlink
 
         def flaky(p, *a, **k):
-            if ".gimg-bak-" in os.fspath(p):
+            if ".gvig-bak-" in os.fspath(p):
                 raise OSError(16, "Device or resource busy", p)
             return real(p, *a, **k)
 
-        with mock.patch("gimg.tile.os.unlink", flaky):
+        with mock.patch("gvig.tile.os.unlink", flaky):
             res = tile.tile(self.src, out=out, force=True)
         [item] = res["stale_backups"]
         self.assertEqual(item["path"], out)
         self.assertIn("Device or resource busy", item["reason"])
         self.assertEqual(Path(item["backup"]).read_bytes(), b"old texture")
         self.assertNotEqual(Path(out).read_bytes(), b"old texture")
-        with mock.patch("gimg.tile.os.unlink", flaky):
+        with mock.patch("gvig.tile.os.unlink", flaky):
             code, so, se = self.run_cli("--lang", "es", "tile", self.src, "-o", out, "--force")
         self.assertEqual(code, 0)
         self.assertIn("no se pudo borrar", so)
@@ -457,24 +468,24 @@ class TileCommandTests(unittest.TestCase):
         real = os.unlink
 
         def flaky(p, *a, **k):
-            if ".gimg-bak-" in os.fspath(p) or ".gimg-stale-" in os.fspath(p):
+            if ".gvig-bak-" in os.fspath(p) or ".gvig-stale-" in os.fspath(p):
                 raise OSError(16, "Device or resource busy", p)
             return real(p, *a, **k)
 
-        with mock.patch("gimg.tile.os.unlink", flaky):
+        with mock.patch("gvig.tile.os.unlink", flaky):
             res = tile.tile(self.src, out=out, force=True)
         [item] = res["stale_backups"]
-        self.assertTrue(os.path.basename(item["backup"]).startswith(".gimg-stale-"))
+        self.assertTrue(os.path.basename(item["backup"]).startswith(".gvig-stale-"))
         self.assertEqual(Path(item["backup"]).read_bytes(), b"old texture")
-        self.assertEqual([n for n in os.listdir(self.dir.name) if n.startswith(".gimg-bak-")], [])
+        self.assertEqual([n for n in os.listdir(self.dir.name) if n.startswith(".gvig-bak-")], [])
         new = Path(out).read_bytes()
         os.utime(item["backup"], (0, 0))
-        with mock.patch("gimg.tile.os.unlink", flaky):  # still busy: said as stale, not as a possible original
+        with mock.patch("gvig.tile.os.unlink", flaky):  # still busy: said as stale, not as a possible original
             [rec] = tile.recover_backups([out])
         self.assertEqual((rec["action"], rec["backup"]), ("stale", item["backup"]))
         self.assertIn("sobrante", tile.describe_recovery(rec, "es"))
         os.unlink(out)  # even with the target missing, a marked copy is not put back
-        with mock.patch("gimg.tile.os.unlink", flaky):
+        with mock.patch("gvig.tile.os.unlink", flaky):
             [rec] = tile.recover_backups([out])
         self.assertEqual(rec["action"], "stale")
         self.assertFalse(os.path.exists(out))
@@ -495,33 +506,33 @@ class TileCommandTests(unittest.TestCase):
         real_unlink, real_replace = os.unlink, os.replace
 
         def busy(p, *a, **k):
-            if ".gimg-bak-" in os.fspath(p):
+            if ".gvig-bak-" in os.fspath(p):
                 raise OSError(16, "Device or resource busy", p)
             return real_unlink(p, *a, **k)
 
         def no_rename(a, b):
-            if ".gimg-stale-" in os.fspath(b):
+            if ".gvig-stale-" in os.fspath(b):
                 raise OSError(13, "Permission denied", a)
             return real_replace(a, b)
 
-        with mock.patch("gimg.tile.os.unlink", busy), mock.patch("gimg.tile.os.replace", no_rename):
+        with mock.patch("gvig.tile.os.unlink", busy), mock.patch("gvig.tile.os.replace", no_rename):
             res = tile.tile(self.src, out=out, force=True)
         [item] = res["stale_backups"]
-        self.assertTrue(os.path.basename(item["backup"]).startswith(".gimg-bak-"))
+        self.assertTrue(os.path.basename(item["backup"]).startswith(".gvig-bak-"))
         self.assertEqual(Path(item["backup"]).read_bytes(), b"old texture")
 
     def test_an_existing_output_without_force_is_refused_before_decoding_or_blending(self):
         out = os.path.join(self.dir.name, "o.png")
         Path(out).write_bytes(b"keep me")
         with mock.patch.object(png, "read_rgba", side_effect=AssertionError("decoded")), mock.patch.object(
-                tile, "tileable", side_effect=AssertionError("blended")), self.assertRaises(GimgError) as cm:
+                tile, "tileable", side_effect=AssertionError("blended")), self.assertRaises(GvigError) as cm:
             tile.tile(self.src, out=out)
         self.assertEqual(cm.exception.code, "tile.exists")
         self.assertEqual(Path(out).read_bytes(), b"keep me")
 
     def test_an_input_over_the_pixel_limit_is_refused_with_its_reason(self):
         with mock.patch.object(tile, "MAX_PIXELS", 96 * 64 - 1), mock.patch.object(
-                png, "read_rgba", side_effect=AssertionError("decoded")) as read, self.assertRaises(GimgError) as cm:
+                png, "read_rgba", side_effect=AssertionError("decoded")) as read, self.assertRaises(GvigError) as cm:
             tile.tile(self.src)
         read.assert_not_called()
         self.assertEqual(cm.exception.code, "tile.too_big")

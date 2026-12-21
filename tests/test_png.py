@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import png
-from gimg.errors import GimgError
+from gvig import png
+from gvig.errors import GvigError
 
 
 class PngTextTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class PngTextTests(unittest.TestCase):
         self.path.write_bytes(png.png_bytes(3, 2, (1, 2, 3)))
 
     def reason(self, path=None):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             png.read_text_chunks(path or self.path)
         self.assertEqual(cm.exception.code, "png.invalid")
         return cm.exception.params["reason"]
@@ -101,7 +101,7 @@ class PngTextTests(unittest.TestCase):
     def test_corrupt_file_is_not_modified_by_add(self):
         data = self.path.read_bytes()[:-3]
         self.path.write_bytes(data)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             png.add_text_chunk(self.path, "gimg", "x")
         self.assertEqual(cm.exception.code, "png.invalid")
         self.assertEqual(self.path.read_bytes(), data)
@@ -109,14 +109,14 @@ class PngTextTests(unittest.TestCase):
 
     def test_bad_keys(self):
         for key in ("", " a", "a ", "a\nb", "a\x00b", "x" * 80, "猫"):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 png.add_text_chunk(self.path, key, "v")
             self.assertEqual((cm.exception.code, cm.exception.params["key"]), ("png.bad_key", key))
         png.add_text_chunk(self.path, "x" * 79, "v")  # the longest one is fine
 
     def test_write_is_atomic_a_failure_leaves_the_original_and_no_temporary(self):
         original = self.path.read_bytes()
-        with mock.patch("gimg.png.os.replace", side_effect=OSError("disk gone")):
+        with mock.patch("gvig.png.os.replace", side_effect=OSError("disk gone")):
             with self.assertRaises(OSError):
                 png.add_text_chunk(self.path, "gimg", "x")
         self.assertEqual(self.path.read_bytes(), original)
@@ -130,7 +130,7 @@ class PngTextTests(unittest.TestCase):
             seen.append(png.read_text_chunks(src))  # what is about to become the file is already complete and valid
             return real(src, dst)
 
-        with mock.patch("gimg.png.os.replace", side_effect=spy):
+        with mock.patch("gvig.png.os.replace", side_effect=spy):
             png.add_text_chunk(self.path, "gimg", "x")
         self.assertEqual(seen, [{"gimg": "x"}])
 
@@ -149,7 +149,7 @@ class PngSizeTests(unittest.TestCase):
         self.path = self.dir / "a.png"
 
     def reason(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             png.size(self.path)
         self.assertEqual(cm.exception.code, "png.invalid")
         return cm.exception.params["reason"]

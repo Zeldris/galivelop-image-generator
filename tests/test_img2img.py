@@ -2,9 +2,9 @@
 import json
 import unittest
 
-from gimg import engine, orders, png, queue, schema, worker
-from gimg.engine_sdcpp import SdCppEngine
-from gimg.errors import GimgError
+from gvig import engine, orders, png, queue, schema, worker
+from gvig.engine_sdcpp import SdCppEngine
+from gvig.errors import GvigError
 from tests.test_cli import ORDER, CliBase
 from tests.test_delivery import DeliveryBase
 from tests.test_engine_sdcpp import Base as SdBase
@@ -44,7 +44,7 @@ class FlowTests(DeliveryBase):
         return target
 
     def test_strength_without_init_is_rejected_with_its_code(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.submit(strength=0.5)
         self.assertEqual(cm.exception.code, "order.invalid")
         self.assertEqual([(e.path, e.code) for e in cm.exception.errors], [("", "dependentRequired")])
@@ -99,7 +99,7 @@ class FlowTests(DeliveryBase):
         self.assertEqual((record["initImage"], record["strength"]), (None, None))
 
     def test_delivery_manifest_carries_init_image_only_for_img2img(self):
-        from gimg import delivery
+        from gvig import delivery
         self.make_init()
         self.submit(initImage="refs/base.png", strength=0.4)
         self.submit_key("b")
@@ -132,7 +132,7 @@ class FlowTests(DeliveryBase):
         self.assertEqual((meta["initImage"], meta["strength"]), ("base.png", 0.4))
 
     def test_submit_order_refuses_a_missing_init_image_and_stores_nothing(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             queue.submit_order("proj", dict(SPEC, initImage="refs/nope.png"))
         self.assertEqual((cm.exception.code, cm.exception.params["path"]), ("order.init_image_missing", "refs/nope.png"))
         self.assertIn("refs/nope.png", cm.exception.message("en"))
@@ -170,7 +170,7 @@ class FlowTests(DeliveryBase):
 
 class LogTests(DeliveryBase):
     def test_record_carries_init_image_name_and_strength_only_for_img2img(self):
-        from gimg import log
+        from gvig import log
         spec = {"seed": 1, "prompt": "p", "params": {}}
         rec = log.record_for("k", "banner", dict(spec, initImage="refs/base.png", strength=0.4), {}, "fake")
         self.assertEqual((rec["app.image.initImage"], rec["app.image.strength"]), ("base.png", 0.4))
@@ -179,7 +179,7 @@ class LogTests(DeliveryBase):
         self.assertNotIn("app.image.strength", rec)
 
     def test_estimates_group_by_img2img(self):
-        from gimg import log
+        from gvig import log
         base = {"gen_ai.provider.name": "fake", "app.task": "banner", "app.image.steps": 6, "app.image.references": 0}
         log.append("proj", dict(base, **{"app.duration_ms": 100, "app.image.initImage": "i.png", "app.image.strength": 0.5}))
         log.append("proj", dict(base, **{"app.duration_ms": 1000}))  # an old line: not img2img

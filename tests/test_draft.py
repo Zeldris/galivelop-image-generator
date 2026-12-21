@@ -3,8 +3,8 @@ import copy
 import json
 import unittest
 
-from gimg import delivery, engine, log, orders, png, projects, queue, schema, worker
-from gimg.errors import GimgError
+from gvig import delivery, engine, log, orders, png, projects, queue, schema, worker
+from gvig.errors import GvigError
 from tests.test_cli import EXAMPLE, ORDER, CliBase
 from tests.test_delivery import DeliveryBase
 
@@ -87,7 +87,7 @@ class DraftFlowTests(DeliveryBase):
 
     def test_unknown_draft_model_is_rejected(self):
         self.set_draft({"model": "no-such-model"})
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             projects.get("proj")
         self.assertEqual(cm.exception.code, "model.unknown")
 
@@ -140,7 +140,7 @@ class DraftFlowTests(DeliveryBase):
         self.assertEqual([x["app.image.draft"] for x in lines], [True, False])
 
     def test_failed_draft_is_marked_in_the_log(self):
-        from gimg import log as log_mod
+        from gvig import log as log_mod
         self.submit()
         entry = dict(self.specs(draft=True)[0], project="proj", key="a", profile="banner")
         worker._log_failure(entry, {}, "fake", {"code": "engine.failed"})

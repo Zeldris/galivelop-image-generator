@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import limits, models, paths, projects, schema
-from gimg.errors import GimgError
+from gvig import limits, models, paths, projects, schema
+from gvig.errors import GvigError
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -142,7 +142,7 @@ class LoadCatalogTests(unittest.TestCase):
     def test_invalid_catalog_reports_the_schema_errors(self):
         cat = small_catalog()
         del cat["models"]["m-one"]["files"]["vae"]
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             models.load_catalog(self.write(json.dumps(cat)))
         self.assertEqual(cm.exception.code, "model.catalog_invalid")
         self.assertEqual([(e.path, e.code) for e in cm.exception.errors], [("/models/m-one/files", "required")])
@@ -150,7 +150,7 @@ class LoadCatalogTests(unittest.TestCase):
 
     def test_not_json_and_missing_file(self):
         for path in (self.write("{"), self.tmp / "nope.json"):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 models.load_catalog(path)
             self.assertEqual(cm.exception.code, "model.catalog_invalid")
             self.assertTrue(cm.exception.params["reason"])
@@ -158,19 +158,19 @@ class LoadCatalogTests(unittest.TestCase):
 
 class ModelsDirTests(unittest.TestCase):
     def env(self, **kw):
-        base = {k: "" for k in ("GIMG_MODELS_HOME", "GIMG_DATA_HOME", "XDG_DATA_HOME")}
+        base = {k: "" for k in ("GVIG_MODELS_HOME", "GVIG_DATA_HOME", "XDG_DATA_HOME")}
         base.update(kw)
         return mock.patch.dict(os.environ, base)
 
     def test_explicit_wins(self):
-        with self.env(GIMG_MODELS_HOME="/sd/models", GIMG_DATA_HOME="/d"):
+        with self.env(GVIG_MODELS_HOME="/sd/models", GVIG_DATA_HOME="/d"):
             self.assertEqual(paths.models_dir(), Path("/sd/models"))
 
     def test_default_is_inside_the_data_folder(self):
-        with self.env(GIMG_DATA_HOME="/d"):
+        with self.env(GVIG_DATA_HOME="/d"):
             self.assertEqual(paths.models_dir(), Path("/d/models"))
         with self.env(XDG_DATA_HOME="/x"):
-            self.assertEqual(paths.models_dir(), Path("/x/gimg/models"))
+            self.assertEqual(paths.models_dir(), Path("/x/gimg/models"))  # gvig in step 3
 
 
 class ResolveTests(unittest.TestCase):
@@ -178,13 +178,13 @@ class ResolveTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        env = mock.patch.dict(os.environ, {"GIMG_MODELS_HOME": str(self.tmp / "models")})
+        env = mock.patch.dict(os.environ, {"GVIG_MODELS_HOME": str(self.tmp / "models")})
         env.start()
         self.addCleanup(env.stop)
         self.deck = limits.load_machine("steam-deck")
 
     def test_unknown_model_names_it_and_lists_the_known_ones(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             models.resolve("nope", self.deck)
         self.assertEqual(cm.exception.code, "model.unknown")
         self.assertEqual(cm.exception.params["model"], "nope")
@@ -194,7 +194,7 @@ class ResolveTests(unittest.TestCase):
 
     def test_ids_are_exact_no_case_folding_no_blank(self):
         for bad in ("FLUX2-KLEIN-4B-Q8", "Flux3-Klein-Q8", " flux3-klein-q8", "", None, 3):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 models.resolve(bad, self.deck)
             self.assertEqual(cm.exception.code, "model.unknown", repr(bad))
 
@@ -233,7 +233,7 @@ class ResolveTests(unittest.TestCase):
                    "engine": {"models": {"ghost": {"args": ["--x"], "timeoutS": 1}}}}
         r = models.resolve("m-one", machine, small_catalog())
         self.assertEqual((r["timeoutS"], r["args"]), (100, ["--a", "1"]))
-        with self.assertRaises(GimgError) as cm:  # and asking for it is still an error
+        with self.assertRaises(GvigError) as cm:  # and asking for it is still an error
             models.resolve("ghost", machine, small_catalog())
         self.assertEqual(cm.exception.code, "model.unknown")
 
@@ -267,7 +267,7 @@ class ResolveTests(unittest.TestCase):
 
 class MachineProfileTests(unittest.TestCase):
     def test_steam_deck_matches_the_contract(self):
-        deck = json.loads((ROOT / "gimg" / "machine_profiles" / "steam-deck.json").read_text())
+        deck = json.loads((ROOT / "gvig" / "machine_profiles" / "steam-deck.json").read_text())
         self.assertEqual(deck["engine"], {
             "maxVram": "vulkan0=2", "paramsBackend": "disk", "ollama": "abort",
             "models": {"flux3-klein-q8": {"args": ["--backend", "diffusion=cpu", "-t", "8"],
@@ -319,7 +319,7 @@ class ProjectModelTests(unittest.TestCase):
 
     def test_unknown_model_fails_with_model_unknown(self):
         for bad in ("flux9", "FLUX2-KLEIN-4B-Q8"):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.load(bad)
             self.assertEqual(cm.exception.code, "model.unknown")
             self.assertEqual(cm.exception.params["model"], bad)
@@ -344,11 +344,11 @@ class InstallDefaultTests(unittest.TestCase):
         self.assertEqual([i for i in models.ids(catalog) if catalog["models"][i].get("installDefault")],
                          ["flux2-klein-4b-q8"])
 
-    def test_gimg_catalog_points_the_loader_to_another_file(self):
+    def test_gvig_catalog_points_the_loader_to_another_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             other = Path(tmp) / "c.json"
             other.write_text(json.dumps(small_catalog()), encoding="utf-8")
-            with mock.patch.dict(os.environ, {"GIMG_CATALOG": str(other)}):
+            with mock.patch.dict(os.environ, {"GVIG_CATALOG": str(other)}):
                 self.assertEqual(models.ids(), ["m-one"])
                 self.assertEqual(models.ids(models.load_catalog(models.CATALOG)), ["flux2-klein-4b-q8", "flux3-klein-q8", "zimage-turbo-q6"])
 

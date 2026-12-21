@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import limits
-from gimg.errors import GimgError
+from gvig import limits
+from gvig.errors import GvigError
 
 STEAM = {"name": "steam-deck", "minFreeMemoryMb": 1, "maxReferences": 1, "timeoutS": 9,
          "maxSteps": 50, "maxPixels": 1048576}
@@ -19,21 +19,21 @@ class LoadTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("GIMG_MACHINE_PROFILE", None)
+        os.environ.pop("GVIG_MACHINE_PROFILE", None)
 
     def code(self, *args):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             limits.load_machine(*args)
         return cm.exception.code
 
     def test_corrupt_config_json_is_translated(self):
         (self.tmp / "cfg").mkdir()
         (self.tmp / "cfg" / "config.json").write_text("{nope")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             limits.load_machine()
         self.assertEqual(cm.exception.code, "machine.config_unreadable")
         self.assertIn(str(self.tmp / "cfg" / "config.json"), cm.exception.message("en"))
@@ -62,12 +62,12 @@ class LoadTests(unittest.TestCase):
 
     def test_env_preset_beats_config(self):
         self.write(self.tmp / "cfg" / "config.json", {"machineProfile": "nope"})
-        with mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": "steam-deck"}):
+        with mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": "steam-deck"}):
             self.assertEqual(limits.load_machine()["name"], "steam-deck")
 
     def test_env_path(self):
         p = self.write(self.tmp / "m.json", MIN)
-        with mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": p}):
+        with mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": p}):
             self.assertEqual(limits.load_machine()["name"], "tiny")
 
     def test_config_used_when_no_env(self):
@@ -103,7 +103,7 @@ class LoadTests(unittest.TestCase):
         for lang in ("es", "en"):
             try:
                 limits.load_machine("nope")
-            except GimgError as exc:
+            except GvigError as exc:
                 self.assertNotIn("error.", exc.message(lang))
 
 
@@ -114,7 +114,7 @@ class CheckTests(unittest.TestCase):
     def code(self, spec, machine=STEAM):
         with self.assertRaises(limits.LimitError) as cm:
             limits.check(spec, machine)
-        self.assertIsInstance(cm.exception, GimgError)
+        self.assertIsInstance(cm.exception, GvigError)
         return cm.exception.code
 
     def test_references(self):

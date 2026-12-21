@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba de concepto de `gimg compose` (D28): fondo + velo + logo + texto, en un SVG que rsvg-convert rasteriza.
+"""Prueba de concepto de `gvig compose` (D28): fondo + velo + logo + texto, en un SVG que rsvg-convert rasteriza.
 
     componer.py fondo.png salida.png --ancho 1200 --alto 630 --logo lockup.svg --titulo "..." [--subtitulo "..."]
         [--zona izquierda|derecha|abajo|arriba] [--color-texto #hex] [--velo #hex:opacidad]

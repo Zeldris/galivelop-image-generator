@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import compose, delivery, orders, server
-from gimg.errors import GimgError
+from gvig import compose, delivery, orders, server
+from gvig.errors import GvigError
 from tests.test_brand_orders import SHEET
 from tests.test_delivery import DeliveryBase
 
@@ -40,7 +40,7 @@ class Folders(DeliveryBase):
         return delivery.choose("proj", "a", "banner", attempt, **kw)
 
     def fails(self, call, *args, **kw):
-        with self.assertRaises(GimgError) as caught:
+        with self.assertRaises(GvigError) as caught:
             call(*args, **kw)
         return caught.exception
 

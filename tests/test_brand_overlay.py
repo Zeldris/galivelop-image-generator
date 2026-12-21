@@ -1,10 +1,10 @@
-"""`gimg brand trace --ink-only` and `gimg brand overlay` (gimg/brand.py, gimg/trace.py) on tiny synthetic inputs."""
+"""`gvig brand trace --ink-only` and `gvig brand overlay` (gvig/brand.py, gvig/trace.py) on tiny synthetic inputs."""
 import json
 import re
 import unittest
 from xml.etree import ElementTree as ET
 
-from gimg import png
+from gvig import png
 from tests.test_brand import BrandBase, path_svg
 
 NS = "{http://www.w3.org/2000/svg}"

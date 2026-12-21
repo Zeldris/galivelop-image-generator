@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import quote
 
-from gimg import brand, orders, paths, png
+from gvig import brand, orders, paths, png
 from tests.test_brand import FONT, HAS_WORDMARK, square_png
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase

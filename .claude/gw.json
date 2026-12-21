@@ -77,13 +77,13 @@
   "testMap": {
     "rules": [
       {
-        "paths": "^gimg/(?P<m>\\w+)\\.py$",
+        "paths": "^gvig/(?P<m>\\w+)\\.py$",
         "tests": [
           "tests/test_{m}.py"
         ]
       },
       {
-        "paths": "^gimg/server\\.py$",
+        "paths": "^gvig/server\\.py$",
         "tests": [
           "tests/test_server_read.py",
           "tests/test_server_write.py",
@@ -92,13 +92,13 @@
         ]
       },
       {
-        "paths": "^gimg/locales/",
+        "paths": "^gvig/locales/",
         "tests": [
           "tests/test_i18n.py"
         ]
       },
       {
-        "paths": "^gimg/ui/",
+        "paths": "^gvig/ui/",
         "tests": [
           "tests/test_ui.py",
           "tests/test_ui_browser.py"

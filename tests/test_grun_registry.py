@@ -1,4 +1,4 @@
-"""GR.3: the service registers itself in the machine registry and `gimg doctor` checks `grun`.
+"""GR.3: the service registers itself in the machine registry and `gvig doctor` checks `grun`.
 
 Cases: registry present with the real port while serving, absent after a normal stop and after the second signal
 (`os._exit`); a state folder that cannot be written does not stop the service; doctor with the GPU free, held by a
@@ -17,15 +17,15 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from gimg import doctor, paths
-from gimg._vendor.grun import errors as grun_errors
-from gimg._vendor.grun import machine_lock
-from gimg._vendor.grun import paths as grun_paths
-from gimg._vendor.grun import registry
+from gvig import doctor, paths
+from gvig._vendor.grun import errors as grun_errors
+from gvig._vendor.grun import machine_lock
+from gvig._vendor.grun import paths as grun_paths
+from gvig._vendor.grun import registry
 
 ROOT = Path(__file__).resolve().parent.parent
 HOLD = ("import sys, time\n"
-        "from gimg._vendor.grun import machine_lock\n"
+        "from gvig._vendor.grun import machine_lock\n"
         "with machine_lock.hold(app='other', entry=7):\n"
         "    print('held', flush=True); time.sleep(60)\n")
 HOLD_QUIET = ("import fcntl, os, sys, time\n"
@@ -39,10 +39,10 @@ class Base(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        self.env = dict(os.environ, GIMG_CONFIG_HOME=str(self.tmp / "config"), GIMG_DATA_HOME=str(self.tmp / "data"),
+        self.env = dict(os.environ, GVIG_CONFIG_HOME=str(self.tmp / "config"), GVIG_DATA_HOME=str(self.tmp / "data"),
                         GALIVELOP_STATE_HOME=str(self.tmp / "state"),
-                        GIMG_ENGINE="fake", GIMG_SERVE_IDLE_S="0", GIMG_AUTOSTART="0", PYTHONPATH=str(ROOT))
-        patcher = mock.patch.dict(os.environ, {k: self.env[k] for k in ("GIMG_CONFIG_HOME", "GIMG_DATA_HOME", "GALIVELOP_STATE_HOME")})
+                        GVIG_ENGINE="fake", GVIG_SERVE_IDLE_S="0", GVIG_AUTOSTART="0", PYTHONPATH=str(ROOT))
+        patcher = mock.patch.dict(os.environ, {k: self.env[k] for k in ("GVIG_CONFIG_HOME", "GVIG_DATA_HOME", "GALIVELOP_STATE_HOME")})
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -53,7 +53,7 @@ class Base(unittest.TestCase):
         return proc
 
     def serve(self, env=None):
-        proc = self.spawn([sys.executable, "-m", "gimg", "--lang", "en", "serve", "--port", "0"], env)
+        proc = self.spawn([sys.executable, "-m", "gvig", "--lang", "en", "serve", "--port", "0"], env)
         line = proc.stdout.readline()
         self.assertIn("Service at http://127.0.0.1:", line)
         return proc, int(line.rsplit(":", 1)[1].split()[0].strip("/"))
@@ -212,7 +212,7 @@ class DoctorGrunTests(Base):
         self.assertIn(str(grun_paths.resources_path()), found[0].message("es"))
         self.assertIn(str(grun_paths.resources_path()), found[0].fix("es"))
 
-    def test_a_dead_record_is_a_warning_in_the_language_of_gimg(self):
+    def test_a_dead_record_is_a_warning_in_the_language_of_gvig(self):
         registry.apps_dir().mkdir(parents=True, exist_ok=True)
         (registry.apps_dir() / "x-1.json").write_text("not json")
         found = [c for c in doctor._grun(doctor.FAIL) if c.id == "grun:doctor.dead_record"]
@@ -233,8 +233,8 @@ class DoctorGrunTests(Base):
         registry.apps_dir().mkdir(parents=True, exist_ok=True)
         os.close(os.open(os.fsencode(str(registry.apps_dir())) + b"/x-\xff.json", os.O_WRONLY | os.O_CREAT, 0o600))
         for extra in ((), ("--json",)):
-            env = dict(self.env, PYTHONIOENCODING="utf-8", GIMG_ENGINE="fake")
-            done = subprocess.run([sys.executable, "-m", "gimg", "--lang", "en", "doctor", *extra], cwd=ROOT, env=env,
+            env = dict(self.env, PYTHONIOENCODING="utf-8", GVIG_ENGINE="fake")
+            done = subprocess.run([sys.executable, "-m", "gvig", "--lang", "en", "doctor", *extra], cwd=ROOT, env=env,
                                   capture_output=True)
             err = done.stderr.decode("utf-8", "replace")
             self.assertNotIn("Traceback", err)

@@ -1,4 +1,4 @@
-"""Composition (F2.8, D28): `gimg/compose.py`.
+"""Composition (F2.8, D28): `gvig/compose.py`.
 
 The first half needs no tool: geometry, escaping, the path guard, the exact argument lists and the failures that come
 before any tool runs (or because there is no tool). The second half runs `rsvg-convert` and `ffmpeg` on synthetic images
@@ -18,8 +18,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import compose, png
-from gimg.errors import GimgError, PathError
+from gvig import compose, png
+from gvig.errors import GvigError, PathError
 
 TIENE_FFMPEG = shutil.which("ffmpeg") is not None
 TIENE_RSVG = shutil.which("rsvg-convert") is not None
@@ -87,7 +87,7 @@ class LocaleTests(unittest.TestCase):
         "no_attempts": {"order": "hero", "profile": "og"}, "busy": {"attempt": 3}, "unexpected": {"reason": "KeyError: 'x'"},
         "element_unknown": {"element": "ghost", "allowed": "title, logo"},
         "bad_layout": {"element": "title", "reason": "outside 1200x630"},
-        "bad_element": {"id": "gimg-title", "reason": "data-gimg-box"}, "templates_dir_missing": {"profile": "og"},
+        "bad_element": {"id": "gvig-title", "reason": "data-gvig-box"}, "templates_dir_missing": {"profile": "og"},
         "template_exists": {"template": "claro"}, "bad_name": {"name": "Mal Nombre"},
         "bad_dest": {"dest": "nube", "allowed": "local, project"},
     }
@@ -99,15 +99,15 @@ class LocaleTests(unittest.TestCase):
         self.assertEqual(used, set(self.PARAMS))  # a new code has to be added here, with its parameters
         for lang in ("es", "en"):
             for code, params in self.PARAMS.items():
-                text = GimgError("compose." + code, **params).message(lang)
+                text = GvigError("compose." + code, **params).message(lang)
                 self.assertNotEqual(text, "error.compose." + code, (lang, code))
                 for value in params.values():
                     self.assertIn(str(value), text, (lang, code))
 
     def test_the_two_languages_say_different_things(self):
         for code, params in self.PARAMS.items():
-            self.assertNotEqual(GimgError("compose." + code, **params).message("es"),
-                                GimgError("compose." + code, **params).message("en"), code)
+            self.assertNotEqual(GvigError("compose." + code, **params).message("es"),
+                                GvigError("compose." + code, **params).message("en"), code)
 
 
 class FitGeometryTests(unittest.TestCase):
@@ -151,14 +151,25 @@ class FitGeometryTests(unittest.TestCase):
 
     def test_sizes_zero_or_negative_are_refused(self):
         for args in ((0, 640, 1200, 630), (1280, 0, 1200, 630), (1280, 640, 0, 630), (1280, 640, 1200, -1)):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose.fit_geometry(*args, "cover")
             self.assertEqual(cm.exception.code, "compose.bad_size", args)
 
     def test_unknown_fit_is_refused_with_its_name(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.fit_geometry(10, 10, 10, 10, "stretch")
         self.assertEqual((cm.exception.code, cm.exception.params["fit"]), ("compose.bad_fit", "stretch"))
+
+
+class OldTemplateTests(unittest.TestCase):
+    def test_pre_015_ids_and_attributes_are_read(self):
+        svg = ('<svg viewBox="0 0 100 50"><text id="gimg-title" data-gimg-box="1 2 30 10" data-gimg-color="#112233">x</text></svg>')
+        [el] = compose.elements(svg)
+        self.assertEqual(el["id"], "title")
+        self.assertEqual(el["box"], {"x": 1, "y": 2, "w": 30, "h": 10})
+        self.assertEqual(el["color"], "#112233")
+        out = compose.apply_layout(svg, {"title": {"x": 5, "y": 5, "w": 30, "h": 10}}, (100, 50))
+        self.assertIn("5 5 30 10", out)
 
 
 class SubstituteTests(unittest.TestCase):
@@ -187,7 +198,7 @@ class SubstituteTests(unittest.TestCase):
         self.assertEqual(compose.substitute("{{title}}", {"title": "{{logo}}", "logo": "data:x"}), "{{logo}}")
 
     def test_unknown_hole_names_the_field(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.substitute("<a>{{title}}{{ghost}}</a>", {"title": "x"})
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.field_unknown", {"field": "ghost"}))
 
@@ -279,7 +290,7 @@ class AssetGuardTests(ProjectBase):
     def refused(self, field, rel):
         cfg = {"template": "brand/t.svg", "logo": "brand/l.svg"}
         cfg[field] = rel
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.resolve_assets(self.root, cfg)
         return cm.exception
 
@@ -360,13 +371,13 @@ class AssetGuardTests(ProjectBase):
         # the file grows between the check and the read: the read itself is capped
         self.write("brand/grows.svg", "x" * 60)
         with mock.patch.object(compose, "MAX_SVG_BYTES", 50):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose._read_svg(self.root / "brand" / "grows.svg")
         self.assertEqual(cm.exception.code, "compose.svg_too_big")
 
     def test_a_file_that_is_not_utf8(self):
         (self.root / "brand" / "latin.svg").write_bytes("<svg>ñ</svg>".encode("latin-1"))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose._read_svg(self.root / "brand" / "latin.svg")
         self.assertEqual((cm.exception.code, cm.exception.params["reason"]), ("compose.svg_unreadable", "not UTF-8"))
 
@@ -393,7 +404,7 @@ class FailuresBeforeToolsTests(ProjectBase):
         link.symlink_to(self.raw)  # a link to the raw image is the same file too
         for out in (self.raw, link):
             with mock.patch.object(compose, "_run", side_effect=AssertionError("a tool was called")):
-                with self.assertRaises(GimgError) as cm:
+                with self.assertRaises(GvigError) as cm:
                     compose.render(self.root, {"width": 1280, "height": 640, "targetWidth": 1200, "targetHeight": 630},
                                    self.raw, out, {})
             self.assertEqual((cm.exception.code, cm.exception.params["reason"]), ("compose.write_failed", "it is the raw image"))
@@ -401,46 +412,46 @@ class FailuresBeforeToolsTests(ProjectBase):
 
     def test_the_template_uses_logo_but_the_profile_has_none(self):
         self.write("t.svg", '<svg xmlns="http://www.w3.org/2000/svg"><image href="{{logo}}"/></svg>')
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.render(self.profile(compose={"template": "t.svg"}))
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.no_logo", {"template": "t.svg"}))
         self.no_leftovers()
 
     def test_a_hole_that_is_not_a_field(self):
         self.write("t.svg", "<svg>{{title}}{{ghost}}</svg>")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.render(self.profile(compose={"template": "t.svg", "fields": ["title"]}), {"title": "x"})
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.field_unknown", {"field": "ghost"}))
         self.no_leftovers()
 
     def test_a_text_that_is_not_a_string(self):
         self.write("t.svg", "<svg>{{title}}</svg>")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.render(self.profile(compose={"template": "t.svg", "fields": ["title"]}), {"title": 3})
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.bad_text", {"field": "title"}))
 
     def test_a_bad_path_in_the_configuration_is_refused_before_anything_runs(self):
         for rel, code in (("../x.svg", "path.dotdot"), ("/x.svg", "path.absolute"), ("~/x.svg", "path.tilde"),
                           ("t\n.svg", "path.control"), ("t\x00.svg", "path.nul")):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.render(self.profile(compose={"template": rel}))
             self.assertEqual(cm.exception.code, code, rel)
         self.no_leftovers()
 
     def test_nothing_to_do_names_the_profile(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.render(self.root, {"width": 1280, "height": 640}, self.raw, self.out, {}, profile="og")
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.nothing_to_do", {"profile": "og"}))
 
     def test_the_raw_image_has_to_be_a_png(self):
         self.raw.write_bytes(b"not a png")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.render(self.profile())
         self.assertEqual(cm.exception.code, "png.invalid")
 
     def test_a_missing_output_folder_is_a_write_failure_not_an_oserror(self):
         out = self.work / "nope" / "q1.png"
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.render(self.root, self.profile(), self.raw, out, {})
         self.assertEqual(cm.exception.code, "compose.write_failed")
         self.assertEqual(cm.exception.params["path"], str(out))
@@ -449,7 +460,7 @@ class FailuresBeforeToolsTests(ProjectBase):
     def test_a_write_that_fails_midway_is_a_write_failure(self):
         self.write("t.svg", "<svg/>")
         with mock.patch.object(Path, "write_text", side_effect=OSError(28, "No space left on device")):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.render(self.profile(compose={"template": "t.svg"}))
         self.assertEqual((cm.exception.code, cm.exception.params["reason"]),
                          ("compose.write_failed", "No space left on device"))
@@ -457,14 +468,14 @@ class FailuresBeforeToolsTests(ProjectBase):
     def test_without_rsvg_nothing_is_written(self):
         self.write("t.svg", "<svg/>")
         with mock.patch.dict(os.environ, {"PATH": ""}):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.render(self.profile(compose={"template": "t.svg"}))
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.tool_missing", {"tool": "rsvg-convert"}))
         self.no_leftovers()
 
     def test_without_ffmpeg_a_scale_alone_names_ffmpeg(self):
         with mock.patch.dict(os.environ, {"PATH": ""}):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.render(self.profile())
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.tool_missing", {"tool": "ffmpeg"}))
         self.no_leftovers()
@@ -473,7 +484,7 @@ class FailuresBeforeToolsTests(ProjectBase):
         import subprocess as sp
         with mock.patch.object(compose.shutil, "which", return_value="/bin/x"), \
                 mock.patch.object(compose.subprocess, "run", side_effect=sp.TimeoutExpired("ffmpeg", 120)):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose._run(["ffmpeg"], "ffmpeg")
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.timeout", {"tool": "ffmpeg", "seconds": 120}))
 
@@ -481,7 +492,7 @@ class FailuresBeforeToolsTests(ProjectBase):
         failed = subprocess.CompletedProcess(["x"], 1, b"", b"first\n\n" + b"y" * 400 + b"\n \n")
         with mock.patch.object(compose.shutil, "which", return_value="/bin/x"), \
                 mock.patch.object(compose.subprocess, "run", return_value=failed):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose._run(["x"], "rsvg-convert")
         self.assertEqual(cm.exception.code, "compose.tool_failed")
         self.assertEqual(cm.exception.params, {"tool": "rsvg-convert", "reason": "y" * 300})
@@ -490,7 +501,7 @@ class FailuresBeforeToolsTests(ProjectBase):
         failed = subprocess.CompletedProcess(["x"], 3, b"", b"")
         with mock.patch.object(compose.shutil, "which", return_value="/bin/x"), \
                 mock.patch.object(compose.subprocess, "run", return_value=failed):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose._run(["x"], "ffmpeg")
         self.assertEqual(cm.exception.params["reason"], "exit code 3")
 
@@ -566,7 +577,7 @@ class RenderTests(ProjectBase):
         self.assertEqual(info["text"], {"title": "{{logo}} {{title}}"})
         self.assertEqual(png.size(self.out), (1200, 630))
 
-    def test_the_gimg_chunk_survives_with_compose(self):
+    def test_the_gvig_chunk_survives_with_compose(self):
         self.write("t.svg", self.TEMPLATE)
         meta = {"seed": 7, "prompt": "un gato 猫", "width": 1280, "height": 640}
         png.add_text_chunk(self.raw, "gimg", json.dumps(meta, ensure_ascii=False))
@@ -615,7 +626,7 @@ class RenderTests(ProjectBase):
 
     def test_a_broken_template_names_the_tool_and_leaves_nothing(self):
         self.write("t.svg", "<svg><not closed")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.render(self.root, self.profile(compose={"template": "t.svg"}), self.raw, self.out, {})
         self.assertEqual(cm.exception.code, "compose.tool_failed")
         self.assertEqual(cm.exception.params["tool"], "rsvg-convert")
@@ -628,7 +639,7 @@ class RenderTests(ProjectBase):
         good = self.raw.read_bytes()
         # the header is fine, the pixels are cut: png.size reads it, ffmpeg cannot
         self.raw.write_bytes(good[:33] + png.chunk(b"IDAT", b"garbage") + png.chunk(b"IEND", b""))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.render(self.root, self.profile(compose={"template": "t.svg", "fields": ["title"]}),
                            self.raw, self.out, {})
         self.assertEqual((cm.exception.code, cm.exception.params["tool"]), ("compose.tool_failed", "ffmpeg"))

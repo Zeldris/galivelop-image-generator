@@ -1,4 +1,4 @@
-"""Brand measurement (F2.9, D31): `gimg/measure.py` and `gimg measure`.
+"""Brand measurement (F2.9, D31): `gvig/measure.py` and `gvig measure`.
 
 The pure parts (colour maths, parsing, errors that come before any tool) need nothing; the rest runs `ffmpeg` on
 synthetic images of known colour and is skipped without it, except in the CI (same pattern as `tests/test_compose.py`).
@@ -15,8 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli, measure, projects
-from gimg.errors import GimgError
+from gvig import cli, measure, projects
+from gvig.errors import GvigError
 
 TIENE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
 EN_CI = os.environ.get("CI") == "true"
@@ -41,7 +41,7 @@ class Base(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def code(self, fn, *a, **kw):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*a, **kw)
         return cm.exception.code
 
@@ -145,11 +145,11 @@ class SinHerramientasTests(Base):
         img = self.tmp / "a.png"
         img.write_bytes(b"x")
         real = shutil.which
-        with mock.patch("gimg.measure.shutil.which", lambda n: None if n == "ffprobe" else real(n)):
+        with mock.patch("gvig.measure.shutil.which", lambda n: None if n == "ffprobe" else real(n)):
             e = None
             try:
                 measure.image_size(str(img))
-            except GimgError as exc:
+            except GvigError as exc:
                 e = exc
         self.assertEqual(e.code, "measure.tool_missing")
         self.assertEqual(e.params["tool"], "ffprobe")
@@ -157,8 +157,8 @@ class SinHerramientasTests(Base):
     def test_timeout(self):
         img = self.tmp / "a.png"
         img.write_bytes(b"x")
-        with mock.patch("gimg.measure.shutil.which", return_value="/usr/bin/ffmpeg"), \
-                mock.patch("gimg.measure.subprocess.run", side_effect=subprocess.TimeoutExpired("ffmpeg", 1)):
+        with mock.patch("gvig.measure.shutil.which", return_value="/usr/bin/ffmpeg"), \
+                mock.patch("gvig.measure.subprocess.run", side_effect=subprocess.TimeoutExpired("ffmpeg", 1)):
             self.assertEqual(self.code(measure.measure, str(img)), "measure.timeout")
 
     def test_imagen_que_no_existe(self):
@@ -168,7 +168,7 @@ class SinHerramientasTests(Base):
     def test_ffmpeg_da_menos_bytes(self):
         img = self.tmp / "a.png"
         img.write_bytes(b"x")
-        with mock.patch("gimg.measure._ffmpeg", return_value=b"\x00" * 10):
+        with mock.patch("gvig.measure._ffmpeg", return_value=b"\x00" * 10):
             self.assertEqual(self.code(measure.yuv_planes, str(img)), "measure.unreadable")
 
 
@@ -275,12 +275,12 @@ class ImagenesTests(Base):
 
 
 class ProyectoTests(Base):
-    """`gimg measure --project` (F2.10 E1): la paleta sale de `brand.palette` del proyecto registrado."""
+    """`gvig measure --project` (F2.10 E1): la paleta sale de `brand.palette` del proyecto registrado."""
 
     def setUp(self):
         super().setUp()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
 
@@ -322,13 +322,13 @@ class ProyectoTests(Base):
         self.assertNotIn("brand.palette", err)
 
     def test_palette_gana_y_no_consulta_el_proyecto(self):
-        with mock.patch.object(measure, "measure", side_effect=GimgError("measure.unreadable", path="x")) as m:
+        with mock.patch.object(measure, "measure", side_effect=GvigError("measure.unreadable", path="x")) as m:
             self.run_cli("measure", "x.png", "--project", "nadie", "--palette", "#000000")
         self.assertEqual(m.call_args.args[1], ["#000000"])
 
     def test_project_pasa_la_paleta_del_proyecto(self):
         self.registrar("conmarca", brand={"palette": ["#06121c", "#E0703A"]})
-        with mock.patch.object(measure, "measure", side_effect=GimgError("measure.unreadable", path="x")) as m:
+        with mock.patch.object(measure, "measure", side_effect=GvigError("measure.unreadable", path="x")) as m:
             self.run_cli("measure", "x.png", "--project", "conmarca")
         self.assertEqual(m.call_args.args[1], ["#06121c", "#E0703A"])
 
@@ -378,8 +378,8 @@ class CliTests(Base):
         self.assertIn("«solo-nombre» no es una familia", err)
 
     def test_project_mide_con_la_paleta_de_la_marca(self):
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
         root = self.tmp / "marca"

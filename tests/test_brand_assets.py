@@ -8,7 +8,7 @@ import tests  # noqa: F401  (isolates the environment)
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGOS = ROOT / "docs" / "marcas" / "galivelop-image-generator" / "logos"
-UI = ROOT / "gimg" / "ui" / "assets"
+UI = ROOT / "gvig" / "ui" / "assets"
 SVG = "{http://www.w3.org/2000/svg}"
 P = "galivelop-image-generator-b"
 SYMBOLS = {  # archivo -> (tinta de las líneas, relleno de la celda encendida)

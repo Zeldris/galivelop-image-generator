@@ -1,8 +1,8 @@
 """F4a: the web interface run for real in a headless Firefox (WebDriver BiDi) or Chrome (DevTools protocol), against a
-real `gimg serve` (in a thread) on the fake engine, temporary folders and an example project. Nothing is generated: the
+real `gvig serve` (in a thread) on the fake engine, temporary folders and an example project. Nothing is generated: the
 fake engine writes placeholder images. Every scenario ends by asserting the page reported no exception, no console
 error, no CSP violation and no failed load. The browser is chosen by tests/browser.py (the system's default; see
-``GIMG_TEST_BROWSER``); skipped when none is found."""
+``GVIG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
 import fcntl
@@ -20,8 +20,8 @@ from pathlib import Path
 from unittest import mock
 from urllib.parse import quote
 
-from gimg import __version__, appinstall, cli, orders, paths, png, queue, server, worker
-from gimg.errors import GimgError
+from gvig import __version__, appinstall, cli, orders, paths, png, queue, server, worker
+from gvig.errors import GvigError
 from tests import browser
 from tests.test_appinstall import FakeNet
 from tests.test_brandsheet import PORTAL, SUBJECT
@@ -31,9 +31,9 @@ TOOLS = shutil.which("ffmpeg") is not None and shutil.which("rsvg-convert") is n
 ELEMENTS_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'>"
     "<rect width='1200' height='630' fill='#102030' fill-opacity='0.2'/>"
-    "<text id='gimg-title1' data-gimg-box='40 40 500 60' data-gimg-color='#FFFFFF' x='40' y='90' font-size='40' fill='#ffffff'>{{title1}}</text>"
-    "<text id='gimg-subtitle' data-gimg-box='40 140 500 40' data-gimg-color='#FFFFFF' x='40' y='170' font-size='20' fill='#ffffff'>{{subtitle}}</text>"
-    "<g id='gimg-logo' data-gimg-box='40 500 200 60'><image href='{{logo}}' x='40' y='500' width='200' height='60'/></g>"
+    "<text id='gvig-title1' data-gvig-box='40 40 500 60' data-gvig-color='#FFFFFF' x='40' y='90' font-size='40' fill='#ffffff'>{{title1}}</text>"
+    "<text id='gvig-subtitle' data-gvig-box='40 140 500 40' data-gvig-color='#FFFFFF' x='40' y='170' font-size='20' fill='#ffffff'>{{subtitle}}</text>"
+    "<g id='gvig-logo' data-gvig-box='40 500 200 60'><image href='{{logo}}' x='40' y='500' width='200' height='60'/></g>"
     "</svg>")
 CLARO_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'>"
              "<text x='40' y='90' font-size='40' fill='#000000'>{{title1}}</text></svg>")
@@ -50,11 +50,11 @@ def run_cli(*argv):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
         code = cli.main(list(argv))
     if code != 0:
-        raise AssertionError("gimg %s exited %s" % (" ".join(argv), code))
+        raise AssertionError("gvig %s exited %s" % (" ".join(argv), code))
     return out.getvalue()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class BrowserLifetime(unittest.TestCase):
     def test_close_shuts_the_browser_down_even_outside_our_process_group(self):
         # A flatpak or host browser is not in our process group: killpg alone left it running. After close(), its
@@ -69,7 +69,7 @@ class BrowserLifetime(unittest.TestCase):
 
     def test_the_page_reports_exceptions_csp_violations_and_failed_loads(self):
         # every UI test ends with «no problems»: that only means something if this browser does report them
-        class Strict(http.server.BaseHTTPRequestHandler):  # a page of our own: no gimg data involved
+        class Strict(http.server.BaseHTTPRequestHandler):  # a page of our own: no gvig data involved
             def do_GET(self):
                 self.send_response(200 if self.path == "/" else 404)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -90,13 +90,13 @@ class BrowserLifetime(unittest.TestCase):
         page.goto("http://127.0.0.1:%d/" % srv.server_port)
         page.wait("document.querySelector('h1')")
         b.take_problems()
-        page.evaluate("""(() => { setTimeout(() => { throw new Error('gimg-boom') }, 0);
+        page.evaluate("""(() => { setTimeout(() => { throw new Error('gvig-boom') }, 0);
             const i = new Image(); i.src = 'http://example.invalid/csp.png';
-            return fetch('/nope-gimg').then(r => r.status) })()""")
+            return fetch('/nope-gvig').then(r => r.status) })()""")
         page.pump(1)
         problems = b.take_problems()
         found = "\n".join(problems)
-        for expected in ("gimg-boom", "nope-gimg"):
+        for expected in ("gvig-boom", "nope-gvig"):
             self.assertIn(expected, found)
         # a DNS or network failure of that URL is not enough: one line must name the policy and the URL
         self.assertTrue([p for p in problems if "example.invalid" in p
@@ -104,16 +104,16 @@ class BrowserLifetime(unittest.TestCase):
         page.close()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class UiBase(unittest.TestCase):
     """One server and one browser for the whole class; each test opens a fresh tab."""
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = Path(browser.scratch_dir("gimg-ui-")).resolve()  # never in /tmp (a small tmpfs)
+        cls.tmp = Path(browser.scratch_dir("gvig-ui-")).resolve()  # never in /tmp (a small tmpfs)
         cls.env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(cls.tmp / "cfg"), "GIMG_DATA_HOME": str(cls.tmp / "data"),
-            "GIMG_LANG": "es", "GIMG_ENGINE": "fake", "GIMG_AUTOSTART": "0"})
+            "GVIG_CONFIG_HOME": str(cls.tmp / "cfg"), "GVIG_DATA_HOME": str(cls.tmp / "data"),
+            "GVIG_LANG": "es", "GVIG_ENGINE": "fake", "GVIG_AUTOSTART": "0"})
         cls.env.start()
         cls.nograde = mock.patch.object(worker, "_grade_attempt")  # the fake engine's image grades low: it would count failures
         cls.nograde.start()
@@ -133,7 +133,7 @@ class UiBase(unittest.TestCase):
 
     @classmethod
     def customize_project(cls):
-        """The copied example gets a template with editable elements (``gimg-*``), a second plain template and a
+        """The copied example gets a template with editable elements (``gvig-*``), a second plain template and a
         ``templatesDir`` so a template can be saved into the project."""
         (cls.root / "plantillas" / "og.svg").write_text(ELEMENTS_SVG)
         (cls.root / "plantillas" / "claro.svg").write_text(CLARO_SVG)
@@ -2075,7 +2075,7 @@ class BrandScores(OrderPages):
     @classmethod
     def prepare(cls):
         cls.submit(cls.KEY, count=4, seed=800, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
-        from gimg import failures
+        from gvig import failures
         config = cls.root / "galivelop-images.json"
         cfg = json.loads(config.read_text(encoding="utf-8"))
         cfg.setdefault("brand", {})["gradeCalibrated"] = True  # only then does a low grade count
@@ -2283,7 +2283,7 @@ class FreeScores(OrderPages):
             finally:
                 server._HEAVY.release()
         self.assertIn("otra tarea pesada", self.js(notice + ".textContent"))
-        with mock.patch.object(orders, "regrade", side_effect=GimgError("grade.no_score", attempt=3)):
+        with mock.patch.object(orders, "regrade", side_effect=GvigError("grade.no_score", attempt=3)):
             self.page.wait("!document.querySelector('[data-action=regrade]').disabled")
             self.click("[data-action=regrade]")
             self.page.wait("document.querySelector('[data-slot=regrade-failed]')")
@@ -2481,7 +2481,7 @@ class DeliveryList(OrderPages):
     def prepare(cls):
         for key in ("portada/l1", "portada/l2", "portada/l3"):
             cls.submit(key, count=2, mode="brand", piece="cover", subject=SUBJECT, prompt=None)
-        from gimg import delivery, failures
+        from gvig import delivery, failures
         config = cls.root / "galivelop-images.json"
         cfg = json.loads(config.read_text(encoding="utf-8"))
         cfg["brand"].update(gradeCalibrated=True, failureLimit=1)
@@ -2693,7 +2693,7 @@ class DeliveryScreen(OrderPages):
         self.assertEqual([p for p in self.browser.take_problems() if "409" not in p], [])
 
     def test_delivering_from_resources_asks_before_replacing_a_foreign_file(self):
-        from gimg import orders
+        from gvig import orders
         key = "portada/e7"
         self.order(key)
         one = self.ids(key)[0]
@@ -2778,7 +2778,7 @@ class BrandResources(UiBase):
     GONE = '[data-resource="marca/gone.png"]'
 
     def setUp(self):
-        from gimg import sheetedit
+        from gvig import sheetedit
         self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
         shutil.rmtree(sheetedit._history_dir(PROJECT), ignore_errors=True)
         super().setUp()
@@ -2934,7 +2934,7 @@ class BrandSheetEdit(UiBase):
         run_cli("project", "add", str(cls.base))
 
     def setUp(self):
-        from gimg import sheetedit
+        from gvig import sheetedit
         self.sheet.write_text(json.dumps(CHILD_SHEET), encoding="utf-8")
         (self.base / "marca.json").write_text(self.parent_text, encoding="utf-8")
         for name in (PROJECT, "base"):
@@ -2978,7 +2978,7 @@ class BrandSheetEdit(UiBase):
         self.assertIn("(sin valor propio)", change)
         self.assertIn("#fafafa", change)
         self.assertIn("tarkor: marca.json", self.text("dialog [data-plan=files]"))
-        self.assertIn("gimg brand md --write", self.text("dialog [data-plan=no-markdown]"))
+        self.assertIn("gvig brand md --write", self.text("dialog [data-plan=no-markdown]"))
         self.assertIn("desactualizadas en: tarkor", self.text("dialog [data-plan=stale]"))
         self.assertFalse(self.js("!!" + q("dialog [data-plan=children]")))  # nobody inherits from tarkor
         self.assertEqual(self.own(), CHILD_SHEET)  # the dry run wrote nothing
@@ -3205,7 +3205,7 @@ class BrandSheetEdit(UiBase):
         self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayScreen(UiBase):
     """0.11.0 step 4a: the Bandeja tab, its filters, Aplicar and Responder yo, and the header pill."""
 
@@ -3228,7 +3228,7 @@ class TrayScreen(UiBase):
         self.open("/p/tarkor/bandeja", "document.querySelector('.tray-card')")
         self.assertEqual(self.js("document.querySelectorAll('.tray-card').length"), 1)
         self.assertEqual(self.js("document.querySelector('.tray-card').dataset.type"), "judgment")
-        self.assertTrue(self.js("document.querySelector('[data-slot=last-read]').textContent.includes('gimg agent todo')"))
+        self.assertTrue(self.js("document.querySelector('[data-slot=last-read]').textContent.includes('gvig agent todo')"))
         self.click("[data-filter=answered]")
         self.page.wait("document.querySelector('.tray-card[data-state=answered]')")
         self.assertTrue(self.js("document.querySelector('.tray-card [data-act=apply]') !== null"))
@@ -3268,7 +3268,7 @@ class AppScreen(UiBase):
         shutil.rmtree(appinstall.app_dir(), ignore_errors=True)  # the data folder is shared by the class: no install yet
         appinstall.manifest_path().unlink(missing_ok=True)
         self.net = FakeNet()
-        fetch = mock.patch("gimg.appinstall.fetch_url", side_effect=self.net)
+        fetch = mock.patch("gvig.appinstall.fetch_url", side_effect=self.net)
         fetch.start()
         self.addCleanup(fetch.stop)
         self.addCleanup(self.reset_language)
@@ -3352,7 +3352,7 @@ class AppScreen(UiBase):
         self.page.wait("document.querySelector('[data-slot=restart]')")
         self.assertEqual(self.focused_act(), "recheck")
         notice = self.text("restart")
-        for needle in ("Hay que reiniciar el servicio", self.NEWER, "gimg serve --stop", "gimg ui"):
+        for needle in ("Hay que reiniciar el servicio", self.NEWER, "gvig serve --stop", "gvig ui"):
             self.assertIn(needle, notice)
         self.assertTrue(self.text("installed").startswith(self.NEWER))
         self.assertEqual(self.text("state"), "Al día")
@@ -3390,7 +3390,7 @@ class AppScreen(UiBase):
         self.expected_failure()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayAskButtons(OrderPages):
     """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
 
@@ -3489,7 +3489,7 @@ class TrayAskButtons(OrderPages):
         self.no_problems()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayAskSheet(UiBase):
     """0.11.0 step 4b: «Pedir hoja inicial a la bandeja» in the Marca tab of a project without a sheet."""
 

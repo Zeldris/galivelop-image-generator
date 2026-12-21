@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import server
+from gvig import server
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 DOCS = {"es": (DOCS_DIR / "api.md").read_text(encoding="utf-8"), "en": (DOCS_DIR / "en" / "api.md").read_text(encoding="utf-8")}
