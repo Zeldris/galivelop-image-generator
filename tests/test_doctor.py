@@ -1,5 +1,5 @@
-"""`gvig doctor` (F2.5): each check green and red, with its reason, on fake folders (`GIMG_*_HOME`, `GIMG_SD_CLI`,
-`GIMG_CATALOG`, a trimmed `PATH`). Nothing here starts a real `sd-cli`, reads the real Ollama or touches the real folders."""
+"""`gvig doctor` (F2.5): each check green and red, with its reason, on fake folders (`GVIG_*_HOME`, `GVIG_SD_CLI`,
+`GVIG_CATALOG`, a trimmed `PATH`). Nothing here starts a real `sd-cli`, reads the real Ollama or touches the real folders."""
 import contextlib
 import hashlib
 import io
@@ -77,12 +77,12 @@ class DoctorBase(unittest.TestCase):
         self.dead = dead_ollama_url()
         env = mock.patch.dict(os.environ, {
             "HOME": str(self.home), "PATH": "%s:%s" % (self.bin, self.home / ".local" / "bin"),
-            "GIMG_CONFIG_HOME": str(self.config), "GIMG_DATA_HOME": str(self.data),
-            "GIMG_CATALOG": str(self.catalog_file), "GIMG_MEMINFO": str(self.meminfo),
-            "GIMG_OLLAMA_URL": self.dead, "GIMG_LANG": "en"})
+            "GVIG_CONFIG_HOME": str(self.config), "GVIG_DATA_HOME": str(self.data),
+            "GVIG_CATALOG": str(self.catalog_file), "GVIG_MEMINFO": str(self.meminfo),
+            "GVIG_OLLAMA_URL": self.dead, "GVIG_LANG": "en"})
         env.start()
         self.addCleanup(env.stop)
-        for name in ("GIMG_ENGINE", "GIMG_SD_CLI", "GIMG_MODELS_HOME", "GIMG_MACHINE_PROFILE", "XDG_DATA_HOME",
+        for name in ("GVIG_ENGINE", "GVIG_SD_CLI", "GVIG_MODELS_HOME", "GVIG_MACHINE_PROFILE", "XDG_DATA_HOME",
                      "XDG_CONFIG_HOME"):
             os.environ.pop(name, None)
 
@@ -105,7 +105,7 @@ class DoctorBase(unittest.TestCase):
         profile["engine"].update(engine)
         path = self.tmp / "machine.json"
         path.write_text(json.dumps(profile), encoding="utf-8")
-        os.environ["GIMG_MACHINE_PROFILE"] = str(path)
+        os.environ["GVIG_MACHINE_PROFILE"] = str(path)
 
     def checks(self, **kwargs):
         return {c.id: c for c in doctor.run(**kwargs)}
@@ -172,11 +172,11 @@ class ConfigTests(DoctorBase):
         self.assertEqual((check.status, check.key, check.params["engine"]), (doctor.FAIL, "doctor.engine.unknown", "cuda"))
 
     def test_gvig_engine_wins_over_the_file(self):
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("engine").key, "doctor.engine.fake")
 
     def test_invalid_machine_profile_fails_with_its_message(self):
-        os.environ["GIMG_MACHINE_PROFILE"] = "no-such-machine"
+        os.environ["GVIG_MACHINE_PROFILE"] = "no-such-machine"
         check = self.one("machine")
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.machine.error"))
         self.assertIn("no-such-machine", check.params["message"])
@@ -189,7 +189,7 @@ class BinaryTests(DoctorBase):
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.binary.missing"))
         self.assertIn(engine_sdcpp.RELEASE, check.params["path"])
         self.assertNotIn("libs", self.checks())  # nothing to look next to
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("binary").status, doctor.WARN)
 
     def test_binary_without_the_exec_bit_fails_with_chmod(self):
@@ -209,7 +209,7 @@ class BinaryTests(DoctorBase):
         other = self.tmp / "elsewhere"
         other.mkdir()
         script(other / "sd-cli", "exit 0")
-        os.environ["GIMG_SD_CLI"] = str(other / "sd-cli")
+        os.environ["GVIG_SD_CLI"] = str(other / "sd-cli")
         self.assertEqual(self.one("libs").status, doctor.FAIL)
         (other / "libggml-base.so.0").write_bytes(b"")
         libs = self.one("libs")
@@ -222,7 +222,7 @@ class ModelTests(DoctorBase):
             self.remove_model(kind, name)
         check = self.one("model:m-default")
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.model.absent"))
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("model:m-default").status, doctor.WARN)
 
     def test_a_partial_model_fails_and_names_the_missing_files(self):
@@ -230,7 +230,7 @@ class ModelTests(DoctorBase):
         check = self.one("model:m-default")
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.model.partial"))
         self.assertEqual(check.params["files"], "text/t.gguf")
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("model:m-default").status, doctor.FAIL)  # a half-installed model is never fine
 
     def test_a_partial_optional_model_fails_and_the_fix_asks_for_it_by_id(self):
@@ -264,7 +264,7 @@ class ModelTests(DoctorBase):
 
     def test_gvig_models_home_moves_where_the_models_are_looked_for(self):
         elsewhere = self.tmp / "sdcard"
-        os.environ["GIMG_MODELS_HOME"] = str(elsewhere)
+        os.environ["GVIG_MODELS_HOME"] = str(elsewhere)
         self.assertEqual(self.one("model:m-default").key, "doctor.model.absent")
         for kind, name in (("diffusion", "d.gguf"), ("text", "t.gguf"), ("vae", "v.safetensors")):
             (elsewhere / kind).mkdir(parents=True)
@@ -336,7 +336,7 @@ class VramTests(DoctorBase):
 
 class FolderTests(DoctorBase):
     def test_a_data_folder_that_does_not_exist_yet_warns_with_mkdir(self):
-        os.environ["GIMG_DATA_HOME"] = str(self.tmp / "later")
+        os.environ["GVIG_DATA_HOME"] = str(self.tmp / "later")
         check = self.one("data")
         self.assertEqual((check.status, check.key), (doctor.WARN, "doctor.data.missing"))
         self.assertTrue(check.fix("en").startswith("mkdir -p "))
@@ -349,23 +349,23 @@ class FolderTests(DoctorBase):
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.data.unwritable"))
 
     def test_xdg_into_flatpak_warns_and_says_how_to_pin_the_folders(self):
-        del os.environ["GIMG_DATA_HOME"]
+        del os.environ["GVIG_DATA_HOME"]
         os.environ["XDG_DATA_HOME"] = str(self.home / ".var" / "app" / "com.example.Editor" / "data")
         check = self.one("flatpak")
         self.assertEqual((check.status, check.key), (doctor.WARN, "doctor.flatpak.warn"))
         self.assertIn("XDG_DATA_HOME=", check.params["vars"])
         self.assertIn(".var/app/com.example.Editor/data/gvig", check.params["data"])  # the XDG is honoured, not ignored
-        self.assertIn('export GIMG_DATA_HOME="$HOME/.local/share/gvig"', check.fix("en"))
-        self.assertNotIn("GIMG_CONFIG_HOME", check.fix("en"))
+        self.assertIn('export GVIG_DATA_HOME="$HOME/.local/share/gvig"', check.fix("en"))
+        self.assertNotIn("GVIG_CONFIG_HOME", check.fix("en"))
 
     def test_a_pinned_folder_silences_the_flatpak_warning_for_that_variable(self):
-        os.environ["XDG_DATA_HOME"] = str(self.home / ".var" / "app" / "x" / "data")  # GIMG_DATA_HOME is set
+        os.environ["XDG_DATA_HOME"] = str(self.home / ".var" / "app" / "x" / "data")  # GVIG_DATA_HOME is set
         self.assertNotIn("flatpak", self.checks())
-        del os.environ["GIMG_CONFIG_HOME"]
+        del os.environ["GVIG_CONFIG_HOME"]
         os.environ["XDG_CONFIG_HOME"] = str(self.home / ".var" / "app" / "x" / "config")
         check = self.one("flatpak")
-        self.assertIn('GIMG_CONFIG_HOME="$HOME/.config/gvig"', check.fix("en"))
-        self.assertNotIn("GIMG_DATA_HOME", check.fix("en"))
+        self.assertIn('GVIG_CONFIG_HOME="$HOME/.config/gvig"', check.fix("en"))
+        self.assertNotIn("GVIG_DATA_HOME", check.fix("en"))
 
     def test_no_flatpak_warning_on_a_normal_xdg(self):
         os.environ["XDG_DATA_HOME"] = str(self.home / ".local" / "share")
@@ -380,7 +380,7 @@ class OllamaTests(DoctorBase):
         self.assertEqual(check.fix("en"), "ollama stop llama3:8b; ollama stop nomic-embed")
         self.assertIn("gimg will wait", check.message("en"))
         self.assertIn("gimg esperará", check.message("es"))
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("ollama", ollama_url=server.url).status, doctor.WARN)
 
     def test_the_names_of_the_models_are_printable(self):
@@ -391,7 +391,7 @@ class OllamaTests(DoctorBase):
 
     def test_the_url_comes_from_gvig_ollama_url_when_it_is_not_injected(self):
         server = FakeOllama(self, models=[loaded("a")])
-        os.environ["GIMG_OLLAMA_URL"] = server.url
+        os.environ["GVIG_OLLAMA_URL"] = server.url
         self.assertEqual(self.one("ollama").key, "doctor.ollama.loaded")
 
     def test_unload_mode_only_warns_because_gvig_unloads_them(self):
@@ -411,7 +411,7 @@ class OllamaTests(DoctorBase):
         self.assertEqual((check.status, check.key, check.params["url"]), (doctor.OK, "doctor.ollama.ok", self.dead))
 
     def test_a_bad_ollama_url_fails(self):
-        os.environ["GIMG_OLLAMA_URL"] = "ftp://nope"
+        os.environ["GVIG_OLLAMA_URL"] = "ftp://nope"
         check = self.one("ollama")
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.ollama.bad_url"))
         self.assertIn("ftp://nope", check.params["message"])
@@ -440,7 +440,7 @@ class CliTests(DoctorBase):
         self.assertIn("something failed".lower(), lines[-1].lower())
 
     def test_only_warnings_still_exit_0(self):
-        os.environ["GIMG_ENGINE"] = "fake"
+        os.environ["GVIG_ENGINE"] = "fake"
         code, text = self.doctor()
         self.assertEqual(code, 0)
         self.assertIn("[WARN  ] configured engine: fake", text)

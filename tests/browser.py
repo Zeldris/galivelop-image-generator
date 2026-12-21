@@ -4,8 +4,8 @@ Two protocols behind one API (``Browser``, ``Page``): Chrome over the DevTools p
 WebDriver BiDi. Used by ``tests/test_ui_browser.py``; docs in ``docs/interfaz/f4a.md``.
 
 Which browser (``find_browser()`` returns ``(kind, command)``, ``kind`` being ``"firefox"`` or ``"chrome"``, or ``None``
-and the tests then skip), in order: ``GIMG_TEST_BROWSER`` (a full command, split with ``shlex``; the kind comes from its
-text), ``GIMG_TEST_CHROME`` (legacy: a Chrome command), the system's default browser (``xdg-settings``/``xdg-mime``,
+and the tests then skip), in order: ``GVIG_TEST_BROWSER`` (a full command, split with ``shlex``; the kind comes from its
+text), ``GVIG_TEST_CHROME`` (legacy: a Chrome command), the system's default browser (``xdg-settings``/``xdg-mime``,
 through ``flatpak-spawn --host`` inside a flatpak sandbox) when it is Firefox or Chrome/Chromium, else whichever of
 Firefox or Chrome is installed (PATH or the host's flatpak). On GitHub Actions (``GITHUB_ACTIONS``), with nothing
 forced, Chrome goes first: its runners carry both and the CI check has always run over CDP.
@@ -79,7 +79,7 @@ def find_firefox():
 
 
 def find_chrome():
-    custom = os.environ.get("GIMG_TEST_CHROME", "").strip()
+    custom = os.environ.get("GVIG_TEST_CHROME", "").strip()
     if custom:
         return shlex.split(custom)
     for name in ("google-chrome", "chromium", "chromium-browser", "google-chrome-stable"):
@@ -92,11 +92,11 @@ def find_chrome():
 
 
 def find_browser():
-    custom = os.environ.get("GIMG_TEST_BROWSER", "").strip()
+    custom = os.environ.get("GVIG_TEST_BROWSER", "").strip()
     if custom:
         return (kind_of(custom) or "chrome"), shlex.split(custom)
-    if os.environ.get("GIMG_TEST_CHROME", "").strip():
-        return "chrome", shlex.split(os.environ["GIMG_TEST_CHROME"])
+    if os.environ.get("GVIG_TEST_CHROME", "").strip():
+        return "chrome", shlex.split(os.environ["GVIG_TEST_CHROME"])
     finders = {"firefox": find_firefox, "chrome": find_chrome}
     if os.environ.get("GITHUB_ACTIONS") == "true":
         order = ["chrome", "firefox"]
@@ -111,9 +111,9 @@ def find_browser():
 
 
 def scratch_dir(prefix):
-    """A fresh temporary folder that is never in a small tmpfs: ``GIMG_TEST_TMP``, else ``~/.cache/gvig-tests``
+    """A fresh temporary folder that is never in a small tmpfs: ``GVIG_TEST_TMP``, else ``~/.cache/gvig-tests``
     (Chrome and the test data can weigh hundreds of MB and /tmp is often a 1.5 GB tmpfs)."""
-    base = os.environ.get("GIMG_TEST_TMP", "").strip() or os.path.join(os.path.expanduser("~"), ".cache", "gvig-tests")
+    base = os.environ.get("GVIG_TEST_TMP", "").strip() or os.path.join(os.path.expanduser("~"), ".cache", "gvig-tests")
     os.makedirs(base, exist_ok=True)
     return tempfile.mkdtemp(prefix=prefix, dir=base)
 
@@ -312,7 +312,7 @@ class CdpBrowser:
     def __init__(self, command=None, lang=None):
         # the UI takes its language from `navigator.languages`: pinned, so the run does not depend on the machine's
         # locale (the CI runner is in English and the tests look buttons up by their Spanish text)
-        lang = lang or os.environ.get("GIMG_TEST_LANG") or "es"
+        lang = lang or os.environ.get("GVIG_TEST_LANG") or "es"
         self.command = command or find_chrome()
         if not self.command:
             raise CdpError("no browser")
@@ -546,7 +546,7 @@ class BidiBrowser:
     """Headless Firefox over WebDriver BiDi, with a throwaway profile."""
 
     def __init__(self, command=None, lang=None):
-        lang = lang or os.environ.get("GIMG_TEST_LANG") or "es"
+        lang = lang or os.environ.get("GVIG_TEST_LANG") or "es"
         self.command = command or find_firefox()
         if not self.command:
             raise CdpError("no browser")

@@ -59,32 +59,32 @@ class PureLogic(unittest.TestCase):
     FULL = "# C\n\n## [Unreleased]\n\n### Added\n\n- Algo.\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
     EMPTY = "# C\n\n## [Unreleased]\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
     BUMPED = "# C\n\n## [Unreleased]\n\n## [0.5.0] - 2026-11-12\n\n- Nuevo.\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
-    GIMG = ["gvig/ui/app.js"]
+    GVIG = ["gvig/ui/app.js"]
 
     def test_entry_passes(self):
-        self.assertIsNone(unreleased_problem(self.FULL, self.FULL, self.GIMG))
+        self.assertIsNone(unreleased_problem(self.FULL, self.FULL, self.GVIG))
 
     def test_empty_section_fails_with_its_reason(self):
-        problem = unreleased_problem(self.EMPTY, self.EMPTY, self.GIMG)
+        problem = unreleased_problem(self.EMPTY, self.EMPTY, self.GVIG)
         self.assertIn("no tiene ninguna entrada", problem)
         self.assertIn("[Unreleased]", problem)
 
     def test_entries_of_the_next_version_do_not_count(self):
-        self.assertIn("ninguna entrada", unreleased_problem(self.EMPTY, self.FULL, self.GIMG))
+        self.assertIn("ninguna entrada", unreleased_problem(self.EMPTY, self.FULL, self.GVIG))
 
     def test_without_gvig_changes_passes(self):
         self.assertIsNone(unreleased_problem(self.EMPTY, self.EMPTY, ["docs/x.md", "tests/test_x.py"]))
         self.assertIsNone(unreleased_problem(self.EMPTY, self.EMPTY, []))
 
     def test_fresh_release_passes_only_if_version_is_new_in_base(self):
-        self.assertIsNone(unreleased_problem(self.BUMPED, self.EMPTY, self.GIMG))
-        self.assertIn("ninguna entrada", unreleased_problem(self.BUMPED, self.BUMPED, self.GIMG))
+        self.assertIsNone(unreleased_problem(self.BUMPED, self.EMPTY, self.GVIG))
+        self.assertIn("ninguna entrada", unreleased_problem(self.BUMPED, self.BUMPED, self.GVIG))
 
     def test_missing_section_fails(self):
-        self.assertIn("no tiene la sección", unreleased_problem("# C\n\n## [0.4.0]\n\n- x\n", None, self.GIMG))
+        self.assertIn("no tiene la sección", unreleased_problem("# C\n\n## [0.4.0]\n\n- x\n", None, self.GVIG))
 
     def test_spanish_heading(self):
-        self.assertIn("[Sin publicar]", unreleased_problem(self.EMPTY.replace("Unreleased", "Sin publicar"), None, self.GIMG))
+        self.assertIn("[Sin publicar]", unreleased_problem(self.EMPTY.replace("Unreleased", "Sin publicar"), None, self.GVIG))
 
 
 class RepoChangelogs(unittest.TestCase):

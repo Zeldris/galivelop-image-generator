@@ -7,7 +7,7 @@
 
 Decisions:
 
-- **Binary:** ``GIMG_SD_CLI`` > ``engine.sdCli`` of the machine profile > ``<data>/engine/<RELEASE>/sd-cli``.
+- **Binary:** ``GVIG_SD_CLI`` > ``engine.sdCli`` of the machine profile > ``<data>/engine/<RELEASE>/sd-cli``.
   ``LD_LIBRARY_PATH`` is *replaced* by the binary's folder (D33: Ollama's libraries take the GPU from `sd-cli`).
 - **Timeout:** the model's ``timeoutS`` (``engine.models.<id>.timeoutS``, else the profile's ``timeoutS``, resolved by
   `models.resolve`) wins; ``job.timeout_s`` is the fallback when the profile has none. The worker passes the profile's
@@ -35,10 +35,10 @@ Decisions:
   nothing behind. (1) Ollama, by ``engine.ollama`` (``abort`` by default, ``unload``,
   ``ignore``): ``GET <url>/api/ps``; a service that is off, slow, unreachable or answers nonsense counts as "nothing
   loaded". Models that stay loaded are ``engine.ollama_loaded`` (the worker waits and tries again; ``unload`` drops them
-  first, so (2) measures the memory after that). The URL is ``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else
+  first, so (2) measures the memory after that). The URL is ``GVIG_OLLAMA_URL``, else ``engine.ollamaUrl``, else
   ``http://localhost:11434`` (http/https only). (2) ``MemAvailable`` >= ``minFreeMemoryMb`` (the model's, else the
   profile's; `models.resolve`), else ``engine.low_memory``. The reader is ``read_meminfo`` (constructor argument; default `read_meminfo_mb`, which reads
-  ``GIMG_MEMINFO`` or ``/proc/meminfo`` and returns ``None`` where there is none or it is unparseable: the check is then
+  ``GVIG_MEMINFO`` or ``/proc/meminfo`` and returns ``None`` where there is none or it is unparseable: the check is then
   skipped and a line in the attempt's log says so).
 - **The GPU of the machine (0.13.0):** the guards, `sd-cli` and its loop run holding the ``gpu`` slot of `grun`
   (`slots.hold`), taken before the guards (what they read is only true for who holds it) and released when `sd-cli` ends,
@@ -59,6 +59,8 @@ import contextlib
 import http.client
 import json
 import os
+
+from .envvars import env
 import re
 import signal
 import subprocess
@@ -101,8 +103,8 @@ _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a lo
 
 
 def binary_path(machine: dict) -> Path:
-    """``GIMG_SD_CLI``, else ``engine.sdCli`` of the profile, else ``<data>/engine/<RELEASE>/sd-cli``."""
-    explicit = os.environ.get("GIMG_SD_CLI") or (machine.get("engine") or {}).get("sdCli")
+    """``GVIG_SD_CLI``, else ``engine.sdCli`` of the profile, else ``<data>/engine/<RELEASE>/sd-cli``."""
+    explicit = env("SD_CLI") or (machine.get("engine") or {}).get("sdCli")
     if explicit:
         return Path(explicit).expanduser()
     return paths.data_dir() / "engine" / RELEASE / "sd-cli"
@@ -186,10 +188,10 @@ def parse_meminfo(text: str) -> Optional[int]:
 
 
 def read_meminfo_mb() -> Optional[int]:
-    """Free memory in MB: ``MemAvailable`` of ``GIMG_MEMINFO`` (tests) or ``/proc/meminfo``; ``None`` where it cannot
+    """Free memory in MB: ``MemAvailable`` of ``GVIG_MEMINFO`` (tests) or ``/proc/meminfo``; ``None`` where it cannot
     be read (no ``/proc``) or parsed."""
     try:
-        with open(os.environ.get("GIMG_MEMINFO") or MEMINFO, encoding="utf-8", errors="replace") as fh:
+        with open(env("MEMINFO") or MEMINFO, encoding="utf-8", errors="replace") as fh:
             return parse_meminfo(fh.read())
     except OSError:
         return None
@@ -197,8 +199,8 @@ def read_meminfo_mb() -> Optional[int]:
 
 def find_gpu_hwmon(sysfs_root: Optional[str] = None) -> Optional[Path]:
     """The ``amdgpu`` hwmon folder (``<root>/class/drm/card*/device/hwmon/hwmon*``, whose ``name`` is ``amdgpu``), or
-    ``None``. The root is ``sysfs_root``, else ``GIMG_SYSFS`` (tests), else ``/sys``."""
-    root = Path(sysfs_root or os.environ.get("GIMG_SYSFS") or "/sys")
+    ``None``. The root is ``sysfs_root``, else ``GVIG_SYSFS`` (tests), else ``/sys``."""
+    root = Path(sysfs_root or env("SYSFS") or "/sys")
     try:
         for hw in sorted(root.glob("class/drm/card*/device/hwmon/hwmon*")):
             if (hw / "name").read_text(encoding="utf-8", errors="replace").strip() == "amdgpu":
@@ -217,8 +219,8 @@ def _read_num(path: Path) -> Optional[float]:
 
 
 def ollama_url(machine: dict) -> str:
-    """``GIMG_OLLAMA_URL``, else ``engine.ollamaUrl``, else `OLLAMA_URL`, without a trailing ``/``; http or https only."""
-    url = (os.environ.get("GIMG_OLLAMA_URL") or (machine.get("engine") or {}).get("ollamaUrl") or OLLAMA_URL)
+    """``GVIG_OLLAMA_URL``, else ``engine.ollamaUrl``, else `OLLAMA_URL`, without a trailing ``/``; http or https only."""
+    url = (env("OLLAMA_URL") or (machine.get("engine") or {}).get("ollamaUrl") or OLLAMA_URL)
     if not isinstance(url, str) or not _URL.fullmatch(url):
         raise GvigError("engine.ollama_url", url=str(url))
     return url.rstrip("/")
@@ -302,7 +304,7 @@ class SdCppEngine(Engine):
         self.poll_s = poll_s
         self.kill_grace_s = kill_grace_s
         self.read_meminfo = read_meminfo  # free MB or None; None here means `read_meminfo_mb`
-        self.sysfs_root = sysfs_root  # where the GPU's hwmon is looked for; None means ``GIMG_SYSFS`` or ``/sys``
+        self.sysfs_root = sysfs_root  # where the GPU's hwmon is looked for; None means ``GVIG_SYSFS`` or ``/sys``
         self.ollama_ps_timeout_s = OLLAMA_PS_TIMEOUT_S
         self.ollama_unload_timeout_s = OLLAMA_UNLOAD_TIMEOUT_S
         self.ollama_wait_s = OLLAMA_WAIT_S
@@ -576,8 +578,8 @@ class SdCppEngine(Engine):
             out.parent.mkdir(parents=True, exist_ok=True)
             with contextlib.suppress(OSError):
                 out.unlink()  # a stale image must not pass for the new one
-            env = dict(os.environ)
-            env["LD_LIBRARY_PATH"] = str(binary.parent)
+            penv = dict(os.environ)
+            penv["LD_LIBRARY_PATH"] = str(binary.parent)
             popen_kw = {"start_new_session": True} if _POSIX else {
                 "creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
             limit_s = self._timeout(resolved, job)
@@ -589,7 +591,7 @@ class SdCppEngine(Engine):
                 self._run.log_pos = len(header)
                 try:
                     proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=log_fh, stderr=subprocess.STDOUT,
-                                            env=env, pass_fds=slots.thread_fds(), **popen_kw)
+                                            env=penv, pass_fds=slots.thread_fds(), **popen_kw)
                 except OSError as exc:
                     raise GvigError("engine.binary_not_executable", path="%s (%s)" % (binary, exc))
                 try:

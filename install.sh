@@ -18,7 +18,7 @@
 # If the download is cut short nothing runs: all the work is in `main`, called on the last line inside `{ ...; }` (cut
 # anywhere, it is a syntax error, not a call without arguments).
 #
-# GIMG_RELEASE_BASE: SOLO PARA TESTS. Sustituye https://github.com/Zeldris/galivelop-image-generator/releases (el
+# GVIG_RELEASE_BASE: SOLO PARA TESTS. Sustituye https://github.com/Zeldris/galivelop-image-generator/releases (el
 # servidor de los tests la apunta a uno local, y entonces se admite http); si está puesta, la salida lo avisa con
 # «MODO DE PRUEBA». TESTS ONLY: replaces that base URL; the tests point it at a local server, and then plain http is
 # accepted; when it is set the output says «TEST MODE».
@@ -31,7 +31,7 @@
 REPO_URL="https://github.com/Zeldris/galivelop-image-generator/releases"
 ARCHIVE_PREFIX="galivelop-image-generator"
 
-case "${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+case "${GVIG_LANG:-${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}" in
   es*) LANG_UI=es ;;
   *) LANG_UI=en ;;
 esac
@@ -54,16 +54,16 @@ cleanup() {
   if [ -n "${WORK:-}" ]; then rm -rf "$WORK"; fi
 }
 
-# fetch <url> <destino>: curl o wget, con reintentos; solo https salvo con GIMG_RELEASE_BASE.
+# fetch <url> <destino>: curl o wget, con reintentos; solo https salvo con GVIG_RELEASE_BASE.
 fetch() {
   if have curl; then
-    if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
+    if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
       curl -fsSL --retry 3 -o "$2" "$1" </dev/null
     else
       curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$2" "$1" </dev/null
     fi
   else
-    if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
+    if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
       wget -q -t 3 -O "$2" "$1" </dev/null
     else
       wget -q -t 3 --https-only -O "$2" "$1" </dev/null
@@ -156,11 +156,11 @@ main() {
     done
   fi
 
-  BASE=${GIMG_RELEASE_BASE:-$REPO_URL}
+  BASE=${GVIG_RELEASE_BASE:-$REPO_URL}
   BASE=${BASE%/}
-  if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
-    say "MODO DE PRUEBA: GIMG_RELEASE_BASE=$BASE sustituye a GitHub (solo para tests; se admite http)." \
-      "TEST MODE: GIMG_RELEASE_BASE=$BASE replaces GitHub (tests only; plain http is accepted)."
+  if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
+    say "MODO DE PRUEBA: GVIG_RELEASE_BASE=$BASE sustituye a GitHub (solo para tests; se admite http)." \
+      "TEST MODE: GVIG_RELEASE_BASE=$BASE replaces GitHub (tests only; plain http is accepted)."
   fi
   if [ -n "$VERSION" ]; then
     URL_DIR="$BASE/download/v$VERSION"

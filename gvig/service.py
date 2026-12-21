@@ -19,6 +19,8 @@ import contextlib
 import fcntl
 import json
 import os
+
+from .envvars import env
 import signal
 import subprocess
 import sys
@@ -84,17 +86,17 @@ def _number(value, code: str, low: int, high: int, **params) -> int:
 
 
 def resolve_port(arg=None) -> int:
-    """``--port``, else ``GIMG_PORT``, else ``serve.port`` of the config, else 8737 (0 = any free port, for tests)."""
-    for value in (arg, os.environ.get("GIMG_PORT") or None, _config().get("port")):
+    """``--port``, else ``GVIG_PORT``, else ``serve.port`` of the config, else 8737 (0 = any free port, for tests)."""
+    for value in (arg, env("PORT") or None, _config().get("port")):
         if value is not None:
             return _number(value, "serve.bad_port", 0, 65535)
     return DEFAULT_PORT
 
 
 def resolve_idle_s(arg=None) -> float:
-    """Idle seconds before stopping: ``GIMG_SERVE_IDLE_S`` (tests), else minutes from ``--idle-min``, else
+    """Idle seconds before stopping: ``GVIG_SERVE_IDLE_S`` (tests), else minutes from ``--idle-min``, else
     ``serve.idleMinutes``, else 15. 0 = never."""
-    seconds = os.environ.get("GIMG_SERVE_IDLE_S")
+    seconds = env("SERVE_IDLE_S")
     if seconds:
         try:
             value = float(seconds)
@@ -408,8 +410,8 @@ def detach(port=None, idle_min=None, lang=None) -> dict:
 
 # --- on demand (F3.5) ---
 def autostart_enabled() -> bool:
-    """``GIMG_AUTOSTART=0|false|no|off`` turns the on-demand start off (the test suite sets it)."""
-    return os.environ.get("GIMG_AUTOSTART", "").strip().lower() not in ("0", "false", "no", "off")
+    """``GVIG_AUTOSTART=0|false|no|off`` turns the on-demand start off (the test suite sets it)."""
+    return env("AUTOSTART", "").strip().lower() not in ("0", "false", "no", "off")
 
 
 def ensure_running(lang=None, warn=None) -> dict:

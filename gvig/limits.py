@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+
+from .envvars import env
 import re
 from pathlib import Path
 
@@ -39,13 +41,13 @@ def _preset(name) -> dict:
 
 
 def load_machine(ref: str | None = None) -> dict:
-    """Machine profile: `ref` (a preset name or a JSON path), else ``GIMG_MACHINE_PROFILE``,
+    """Machine profile: `ref` (a preset name or a JSON path), else ``GVIG_MACHINE_PROFILE``,
     else ``machineProfile`` in ``<config>/config.json``, else ``steam-deck``.
 
     A value containing ``/`` or ending in ``.json`` is a file path; anything else is a preset name
     (validated, so it cannot leave `gvig/machine_profiles/`)."""
     if not ref:
-        ref = os.environ.get("GIMG_MACHINE_PROFILE")
+        ref = env("MACHINE_PROFILE")
     if not ref:
         config_file = paths.config_dir() / "config.json"
         try:

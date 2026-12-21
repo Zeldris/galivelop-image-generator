@@ -50,12 +50,12 @@ class Env(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
         self.config, self.data = self.tmp / "config", self.tmp / "data"
-        self.env = dict(os.environ, GIMG_CONFIG_HOME=str(self.config), GIMG_DATA_HOME=str(self.data),
-                        GIMG_ENGINE="fake", GIMG_SERVE_IDLE_S="0", GIMG_AUTOSTART="0")
-        for name in ("GIMG_PORT", "GIMG_FAKE_DELAY", "GIMG_FAKE_FAIL", "GIMG_DEBUG"):
+        self.env = dict(os.environ, GVIG_CONFIG_HOME=str(self.config), GVIG_DATA_HOME=str(self.data),
+                        GVIG_ENGINE="fake", GVIG_SERVE_IDLE_S="0", GVIG_AUTOSTART="0")
+        for name in ("GVIG_PORT", "GVIG_FAKE_DELAY", "GVIG_FAKE_FAIL", "GVIG_DEBUG"):
             self.env.pop(name, None)
         patcher = mock.patch.dict(os.environ, {k: self.env[k] for k in
-                                               ("GIMG_CONFIG_HOME", "GIMG_DATA_HOME", "GIMG_ENGINE")})
+                                               ("GVIG_CONFIG_HOME", "GVIG_DATA_HOME", "GVIG_ENGINE")})
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(self.kill_service)
@@ -196,7 +196,7 @@ class ServeCommand(Env):
 
     def test_bad_values(self):
         self.assertIn("invalid port", self.gvig("serve", "--port", "70000").stderr)
-        env = dict(self.env, GIMG_SERVE_IDLE_S="soon")
+        env = dict(self.env, GVIG_SERVE_IDLE_S="soon")
         self.assertIn("invalid idle time", self.gvig("serve", "--port", "0", env=env).stderr)
 
 
@@ -251,12 +251,12 @@ class Settings(Env):
         self.config.mkdir(parents=True)
         (self.config / "config.json").write_text(json.dumps({"serve": {"port": 9001, "idleMinutes": 3}}))
         self.assertEqual(service.resolve_port(), 9001)
-        with mock.patch.dict(os.environ, {"GIMG_PORT": "9002"}):
+        with mock.patch.dict(os.environ, {"GVIG_PORT": "9002"}):
             self.assertEqual(service.resolve_port(), 9002)
             self.assertEqual(service.resolve_port(0), 0)
         self.assertEqual(service.resolve_idle_s(), 180)
         self.assertEqual(service.resolve_idle_s(7), 420)
-        with mock.patch.dict(os.environ, {"GIMG_SERVE_IDLE_S": "1.5"}):
+        with mock.patch.dict(os.environ, {"GVIG_SERVE_IDLE_S": "1.5"}):
             self.assertEqual(service.resolve_idle_s(7), 1.5)
         (self.config / "config.json").write_text(json.dumps({"serve": {"port": "x"}}))
         with self.assertRaises(GvigError) as ctx:
@@ -267,7 +267,7 @@ class Settings(Env):
 
 class Idle(Env):
     def test_stops_by_itself_when_idle(self):
-        env = dict(self.env, GIMG_SERVE_IDLE_S="1")
+        env = dict(self.env, GVIG_SERVE_IDLE_S="1")
         done = self.gvig("serve", "--detach", "--port", "0", "--json", env=env)
         self.assertEqual(done.returncode, 0, done.stderr)
         state = json.loads(done.stdout)
@@ -275,7 +275,7 @@ class Idle(Env):
         self.assertTrue(wait_until(lambda: not alive(state["pid"]), 3))
 
     def test_requests_keep_it_alive(self):
-        env = dict(self.env, GIMG_SERVE_IDLE_S="1.5")
+        env = dict(self.env, GVIG_SERVE_IDLE_S="1.5")
         state = json.loads(self.gvig("serve", "--detach", "--port", "0", "--json", env=env).stdout)
         end = time.monotonic() + 3
         while time.monotonic() < end:
@@ -294,7 +294,7 @@ class Idle(Env):
         self.addCleanup(lambda: os.close(fd) if fd is not None else None)
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         self.assertEqual(self.gvig("order", "submit", NAME, str(order)).returncode, 0)
-        env = dict(self.env, GIMG_SERVE_IDLE_S="1")
+        env = dict(self.env, GVIG_SERVE_IDLE_S="1")
         state = json.loads(self.gvig("serve", "--detach", "--port", "0", "--json", env=env).stdout)
         # well past the idle time (1 s) and two beats: it is still there because of the worker lock and the entry
         quiet = wait_until(lambda: not alive(state["pid"]) or not service.lock_held(), 3.5)
@@ -324,7 +324,7 @@ class Worker(Env):
         self.project()
         hold = self.tmp / "release-worker"  # the fake engine waits for this file: no clock decides the order
         self.addCleanup(lambda: hold.touch())  # a hold nobody releases would leave a worker waiting
-        self.env = dict(self.env, GIMG_FAKE_HOLD=str(hold))
+        self.env = dict(self.env, GVIG_FAKE_HOLD=str(hold))
         state = self.start()
         self.call(state, "/api/projects/%s/orders" % NAME, self.order())
         running = wait_until(lambda: next((e for e in self.entries() if e["state"] == "running"), None), 15)

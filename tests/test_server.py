@@ -102,8 +102,8 @@ class ServerBase(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
         env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(self.tmp / "cfg"), "GIMG_DATA_HOME": str(self.tmp / "data"),
-            "GIMG_LANG": "es", "GIMG_ENGINE": "fake"})
+            "GVIG_CONFIG_HOME": str(self.tmp / "cfg"), "GVIG_DATA_HOME": str(self.tmp / "data"),
+            "GVIG_LANG": "es", "GVIG_ENGINE": "fake"})
         env.start()
         self.addCleanup(env.stop)
         self.srv = server.make_server(0)

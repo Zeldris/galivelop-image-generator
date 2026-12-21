@@ -83,7 +83,7 @@ class WorkerTests(QueueBase):
 
     def test_engine_from_env(self):
         self.push()
-        with mock.patch.dict(os.environ, {"GIMG_FAKE_FAIL": "out of vram"}):
+        with mock.patch.dict(os.environ, {"GVIG_FAKE_FAIL": "out of vram"}):
             worker.run()
         entry = queue.get(1)
         self.assertEqual((entry["state"], entry["error"]),
@@ -131,7 +131,7 @@ class WorkerTests(QueueBase):
         profile.write_text(json.dumps({"name": "tight", "minFreeMemoryMb": 1, "watchMemoryMb": 1,
                                        "maxReferences": 1, "timeoutS": 5, "maxSteps": 2,
                                        "maxPixels": 1048576}))
-        with mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": str(profile)}):
+        with mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": str(profile)}):
             worker.run()
         entry = queue.get(1)
         self.assertEqual((entry["state"], entry["error"]), ("failed", {"code": "limit.steps", "params": {"steps": 6, "max": 2}}))
@@ -422,8 +422,8 @@ class WorkerSignalTests(QueueBase):
     def stop_worker_with(self, signum):
         self.push()
         pids = {name: self.tmp / (name + ".pid") for name in ("sd", "child")}
-        env = dict(os.environ, GIMG_MODELS_HOME=str(self.tmp / "models"), GIMG_SD_CLI=str(FAKE),
-                   GIMG_ENGINE="sdcpp", FAKE_SD_SLEEP="60", FAKE_SD_PID=str(pids["sd"]),
+        env = dict(os.environ, GVIG_MODELS_HOME=str(self.tmp / "models"), GVIG_SD_CLI=str(FAKE),
+                   GVIG_ENGINE="sdcpp", FAKE_SD_SLEEP="60", FAKE_SD_PID=str(pids["sd"]),
                    FAKE_SD_CHILD_PID=str(pids["child"]), **protections_off_env(self.tmp))
         proc = subprocess.Popen([sys.executable, "-m", "gvig", "work"], env=env, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, cwd=str(Path(__file__).resolve().parent.parent))

@@ -229,8 +229,8 @@ class PilotExampleTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": tmp.name + "/cfg",
-                                           "GIMG_DATA_HOME": tmp.name + "/data"})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": tmp.name + "/cfg",
+                                           "GVIG_DATA_HOME": tmp.name + "/data"})
         env.start()
         self.addCleanup(env.stop)
 

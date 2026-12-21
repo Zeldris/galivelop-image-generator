@@ -8,7 +8,7 @@ from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
 
-GIMG = Path(__file__).resolve().parent.parent / "gvig"
+GVIG = Path(__file__).resolve().parent.parent / "gvig"
 # (archivo, función): quien toma el cerrojo para quedárselo, no para mirar si otro lo tiene
 OWNERS = {
     ("fsutil.py", "lock"),             # lectura-modificación-escritura de un archivo
@@ -22,8 +22,8 @@ OWNERS = {
 def exclusive_locks():
     """{(archivo, función más interna)} de cada uso de `LOCK_EX` en gvig/."""
     found = set()
-    for path in sorted(GIMG.rglob("*.py")):
-        if "_vendor" in path.relative_to(GIMG).parts:  # grun's own locks follow its protocol, not this rule
+    for path in sorted(GVIG.rglob("*.py")):
+        if "_vendor" in path.relative_to(GVIG).parts:  # grun's own locks follow its protocol, not this rule
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
 
@@ -32,7 +32,7 @@ def exclusive_locks():
                 owner = node.name
             if isinstance(node, ast.Attribute) and node.attr == "LOCK_EX" or \
                     isinstance(node, ast.Name) and node.id == "LOCK_EX":
-                found.add((str(path.relative_to(GIMG)), owner))
+                found.add((str(path.relative_to(GVIG)), owner))
             for child in ast.iter_child_nodes(node):
                 visit(child, owner)
 

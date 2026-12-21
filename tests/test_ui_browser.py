@@ -2,7 +2,7 @@
 real `gvig serve` (in a thread) on the fake engine, temporary folders and an example project. Nothing is generated: the
 fake engine writes placeholder images. Every scenario ends by asserting the page reported no exception, no console
 error, no CSP violation and no failed load. The browser is chosen by tests/browser.py (the system's default; see
-``GIMG_TEST_BROWSER``); skipped when none is found."""
+``GVIG_TEST_BROWSER``); skipped when none is found."""
 import contextlib
 import copy
 import fcntl
@@ -54,7 +54,7 @@ def run_cli(*argv):
     return out.getvalue()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class BrowserLifetime(unittest.TestCase):
     def test_close_shuts_the_browser_down_even_outside_our_process_group(self):
         # A flatpak or host browser is not in our process group: killpg alone left it running. After close(), its
@@ -104,7 +104,7 @@ class BrowserLifetime(unittest.TestCase):
         page.close()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class UiBase(unittest.TestCase):
     """One server and one browser for the whole class; each test opens a fresh tab."""
 
@@ -112,8 +112,8 @@ class UiBase(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(browser.scratch_dir("gvig-ui-")).resolve()  # never in /tmp (a small tmpfs)
         cls.env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(cls.tmp / "cfg"), "GIMG_DATA_HOME": str(cls.tmp / "data"),
-            "GIMG_LANG": "es", "GIMG_ENGINE": "fake", "GIMG_AUTOSTART": "0"})
+            "GVIG_CONFIG_HOME": str(cls.tmp / "cfg"), "GVIG_DATA_HOME": str(cls.tmp / "data"),
+            "GVIG_LANG": "es", "GVIG_ENGINE": "fake", "GVIG_AUTOSTART": "0"})
         cls.env.start()
         cls.nograde = mock.patch.object(worker, "_grade_attempt")  # the fake engine's image grades low: it would count failures
         cls.nograde.start()
@@ -3205,7 +3205,7 @@ class BrandSheetEdit(UiBase):
         self.page.wait(q("#subpanel-probar textarea") + " && !" + q("#subpanel-probar .notice-warn"))
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayScreen(UiBase):
     """0.11.0 step 4a: the Bandeja tab, its filters, Aplicar and Responder yo, and the header pill."""
 
@@ -3390,7 +3390,7 @@ class AppScreen(UiBase):
         self.expected_failure()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayAskButtons(OrderPages):
     """0.11.0 step 4b: the «Pedir … a la bandeja» buttons, «Volver a pedir», the blocked Aplicar and the keys."""
 
@@ -3489,7 +3489,7 @@ class TrayAskButtons(OrderPages):
         self.no_problems()
 
 
-@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GIMG_TEST_BROWSER)")
+@unittest.skipUnless(browser.find_browser(), "no Firefox/Chrome found (set GVIG_TEST_BROWSER)")
 class TrayAskSheet(UiBase):
     """0.11.0 step 4b: «Pedir hoja inicial a la bandeja» in the Marca tab of a project without a sheet."""
 

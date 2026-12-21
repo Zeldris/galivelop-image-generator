@@ -44,19 +44,19 @@ class FindBrowser(unittest.TestCase):
         ci = {"GITHUB_ACTIONS": "true"}
         self.assertEqual(choose(ci, "org.mozilla.firefox.desktop"), ("chrome", CH))
         self.assertEqual(choose(ci, chrome=None), ("firefox", FF))
-        self.assertEqual(choose(dict(ci, GIMG_TEST_BROWSER="firefox -x")), ("firefox", ["firefox", "-x"]))
+        self.assertEqual(choose(dict(ci, GVIG_TEST_BROWSER="firefox -x")), ("firefox", ["firefox", "-x"]))
 
     def test_none_found(self):
         self.assertIsNone(choose(firefox=None, chrome=None))
 
     def test_env_command_overrides_everything(self):
-        self.assertEqual(choose({"GIMG_TEST_BROWSER": "flatpak run org.mozilla.firefox"}, "google-chrome.desktop"),
+        self.assertEqual(choose({"GVIG_TEST_BROWSER": "flatpak run org.mozilla.firefox"}, "google-chrome.desktop"),
                          ("firefox", ["flatpak", "run", "org.mozilla.firefox"]))
-        self.assertEqual(choose({"GIMG_TEST_BROWSER": "/opt/br/other --x"}, "org.mozilla.firefox.desktop"),
+        self.assertEqual(choose({"GVIG_TEST_BROWSER": "/opt/br/other --x"}, "org.mozilla.firefox.desktop"),
                          ("chrome", ["/opt/br/other", "--x"]))
 
     def test_legacy_chrome_variable_forces_chrome(self):
-        self.assertEqual(choose({"GIMG_TEST_CHROME": "my chrome"}, "org.mozilla.firefox.desktop"),
+        self.assertEqual(choose({"GVIG_TEST_CHROME": "my chrome"}, "org.mozilla.firefox.desktop"),
                          ("chrome", ["my", "chrome"]))
 
 

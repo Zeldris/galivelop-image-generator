@@ -15,7 +15,7 @@ from tests.test_service import NAME, ROOT, Env, alive, wait_until
 class Autostart(Env):
     def setUp(self):
         super().setUp()
-        self.env["GIMG_AUTOSTART"] = "1"
+        self.env["GVIG_AUTOSTART"] = "1"
         self.project()
         self.order_file = self.tmp / "order.json"
         self.order_file.write_text(json.dumps(self.order()))
@@ -29,7 +29,7 @@ class Autostart(Env):
             return sock.getsockname()[1]
 
     def use_port(self):
-        self.env["GIMG_PORT"] = str(self.port())
+        self.env["GVIG_PORT"] = str(self.port())
 
     def test_submit_starts_the_service_and_the_worker_processes_it(self):
         self.use_port()
@@ -40,7 +40,7 @@ class Autostart(Env):
         state = service.read_state()
         self.assertEqual(view["service"], {"running": True, "autostart": True, "url": state["url"],
                                            "pid": state["pid"]})
-        self.assertEqual(state["port"], int(self.env["GIMG_PORT"]))
+        self.assertEqual(state["port"], int(self.env["GVIG_PORT"]))
         self.assertTrue(wait_until(lambda: self.states() == ["done"], 30), self.states())
         # a second submit (and `attempt new`) reuses the same service
         again = json.loads(self.submit().stdout)
@@ -52,7 +52,7 @@ class Autostart(Env):
 
     def test_autostart_off_starts_nothing(self):
         self.use_port()
-        env = dict(self.env, GIMG_AUTOSTART="0")
+        env = dict(self.env, GVIG_AUTOSTART="0")
         done = self.submit(env=env)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(done.stdout)["service"], {"running": False, "autostart": False})
@@ -67,7 +67,7 @@ class Autostart(Env):
         with socket.socket() as sock:  # something that is not gvig holds the port
             sock.bind(("127.0.0.1", 0))
             sock.listen()
-            self.env["GIMG_PORT"] = str(sock.getsockname()[1])
+            self.env["GVIG_PORT"] = str(sock.getsockname()[1])
             done = self.submit()
             self.assertEqual(done.returncode, 0, done.stderr)
             view = json.loads(done.stdout)
@@ -77,7 +77,7 @@ class Autostart(Env):
             self.assertIn("warning: the entry stays queued", done.stderr)
             self.assertIn("did not start in time", done.stderr)
             self.assertEqual(self.states(), ["queued"])
-            text = self.submit("--draft", env=dict(self.env, GIMG_AUTOSTART="0"))
+            text = self.submit("--draft", env=dict(self.env, GVIG_AUTOSTART="0"))
             self.assertEqual(text.returncode, 0, text.stderr)
             plain = self.gvig("order", "submit", NAME, str(self.order_file))
             self.assertEqual(plain.returncode, 0, plain.stderr)
@@ -88,7 +88,7 @@ class Autostart(Env):
         self.use_port()
         old = subprocess.Popen(
             [sys.executable, "-c", "import sys, gvig; gvig.__version__ = '0.0.0-old'; from gvig.cli import main; "
-             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
+             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GVIG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
         self.addCleanup(old.kill)
@@ -114,7 +114,7 @@ class Autostart(Env):
         self.use_port()
         old = subprocess.Popen(
             [sys.executable, "-c", "import sys, gvig; gvig.build_id = lambda: 'old-code'; from gvig.cli import main; "
-             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
+             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GVIG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
         self.addCleanup(old.kill)
@@ -143,7 +143,7 @@ class Autostart(Env):
         self.use_port()
         old = subprocess.Popen(
             [sys.executable, "-c", "import sys, gvig; gvig.__version__ = '0.0.0-old'; from gvig.cli import main; "
-             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
+             "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GVIG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
         self.addCleanup(old.kill)
@@ -220,7 +220,7 @@ class Autostart(Env):
     def test_autostart_values(self):
         for value, expected in (("0", False), ("FALSE", False), ("no", False), (" Off ", False), ("1", True),
                                 ("", True)):
-            with mock.patch.dict(os.environ, {"GIMG_AUTOSTART": value}):
+            with mock.patch.dict(os.environ, {"GVIG_AUTOSTART": value}):
                 self.assertEqual(service.autostart_enabled(), expected, value)
 
     def test_ui_prints_the_url_and_leaves_the_service_alive(self):

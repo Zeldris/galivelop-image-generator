@@ -97,8 +97,8 @@ class DefaultLangTests(unittest.TestCase):
             self.assertEqual(i18n.default_lang(), expected)
 
     def test_explicit_wins(self):
-        self.check({"GIMG_LANG": "en", "LANG": "es_ES.UTF-8"}, "en")
-        self.check({"GIMG_LANG": "es", "LANG": "en_US.UTF-8"}, "es")
+        self.check({"GVIG_LANG": "en", "LANG": "es_ES.UTF-8"}, "en")
+        self.check({"GVIG_LANG": "es", "LANG": "en_US.UTF-8"}, "es")
 
     def test_from_lang(self):
         self.check({"LANG": "es_ES.UTF-8"}, "es")
@@ -109,9 +109,9 @@ class DefaultLangTests(unittest.TestCase):
         self.check({"LC_ALL": "en_US.UTF-8", "LANG": "es_ES.UTF-8"}, "en")
 
     def test_full_precedence_order(self):
-        env = {"GIMG_LANG": "en", "LC_ALL": "es", "LC_MESSAGES": "es", "LANG": "es"}
+        env = {"GVIG_LANG": "en", "LC_ALL": "es", "LC_MESSAGES": "es", "LANG": "es"}
         self.check(env, "en")
-        del env["GIMG_LANG"]
+        del env["GVIG_LANG"]
         self.check(env, "es")
         self.check({"LC_ALL": "en_US", "LC_MESSAGES": "es_ES", "LANG": "es_ES"}, "en")
         self.check({"LC_MESSAGES": "es_ES", "LANG": "en_US"}, "es")

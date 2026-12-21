@@ -54,7 +54,7 @@ class OllamaWaitTests(GpuBase):
 
     def serve(self, **kw):
         server = FakeOllama(self, **kw)
-        self.env(GIMG_OLLAMA_URL=server.url)
+        self.env(GVIG_OLLAMA_URL=server.url)
         return server
 
     def real(self):

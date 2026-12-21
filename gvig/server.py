@@ -8,6 +8,8 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+
+from .envvars import env
 import stat as _stat
 import sys
 import threading
@@ -234,7 +236,7 @@ class Handler(BaseHTTPRequestHandler):
     timeout = READ_TIMEOUT
 
     def log_message(self, fmt, *args):  # quiet: the service has its own log
-        if os.environ.get("GIMG_DEBUG") == "1":
+        if env("DEBUG") == "1":
             super().log_message(fmt, *args)
 
     def send_error(self, code, message=None, explain=None):  # malformed request line etc.
@@ -347,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         except GvigError as exc:
             self._fail(exc, lang)
         except Exception as exc:  # noqa: BLE001 - nothing but the type and text leaves the process
-            if os.environ.get("GIMG_DEBUG") == "1":
+            if env("DEBUG") == "1":
                 traceback.print_exc(file=sys.stderr)
             self._fail(GvigError("api.unexpected", message="%s: %s" % (type(exc).__name__, exc)), lang)
 
@@ -690,7 +692,7 @@ def queue_preview(req):
 
 
 # --- write routes of F3.3 (the same functions the CLI calls) ---
-HEAVY_WAIT_S = float(os.environ.get("GIMG_HEAVY_WAIT_S") or 60)  # tests set the attribute
+HEAVY_WAIT_S = float(env("HEAVY_WAIT_S") or 60)  # tests set the attribute
 _HEAVY = threading.BoundedSemaphore(1)
 
 

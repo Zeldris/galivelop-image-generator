@@ -21,10 +21,10 @@ class QueueBase(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
         env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(self.tmp / "cfg"), "GIMG_DATA_HOME": str(self.tmp / "data")})
+            "GVIG_CONFIG_HOME": str(self.tmp / "cfg"), "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("GIMG_MACHINE_PROFILE", None)
+        os.environ.pop("GVIG_MACHINE_PROFILE", None)
         self.projects = {}
         for name in ("proj", "other"):
             self.add_project(name)

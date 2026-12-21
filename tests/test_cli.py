@@ -15,7 +15,7 @@ from gvig import __version__, cli, compose, engine, i18n
 
 # As in tests/__init__.py, which a discover with top_level_dir=tests (test-run.py, the fast related tests) does not
 # import: without it, `order submit` here starts a real service on the default port.
-os.environ["GIMG_AUTOSTART"] = "0"
+os.environ["GVIG_AUTOSTART"] = "0"
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -28,11 +28,11 @@ class CliBase(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
         env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(self.tmp / "cfg"), "GIMG_DATA_HOME": str(self.tmp / "data"),
-            "GIMG_ENGINE": "fake", "GIMG_LANG": "en"})
+            "GVIG_CONFIG_HOME": str(self.tmp / "cfg"), "GVIG_DATA_HOME": str(self.tmp / "data"),
+            "GVIG_ENGINE": "fake", "GVIG_LANG": "en"})
         env.start()
         self.addCleanup(env.stop)
-        for name in ("GIMG_MACHINE_PROFILE", "GIMG_DEBUG", "GIMG_FAKE_FAIL", "GIMG_FAKE_DELAY"):
+        for name in ("GVIG_MACHINE_PROFILE", "GVIG_DEBUG", "GVIG_FAKE_FAIL", "GVIG_FAKE_DELAY"):
             os.environ.pop(name, None)
         self.root = self.tmp / "proj"
         (self.root / "refs").mkdir(parents=True)
@@ -93,7 +93,7 @@ class FullCycleTests(CliBase):
         self.assertIn("Processed 0 entries", self.ok("work"))
         order = self.js("order", "show", name, key, prof)
         self.assertEqual([a["id"] for a in order["attempts"]], [1, 2])
-        data = Path(os.environ["GIMG_DATA_HOME"]) / "projects" / name / "orders"
+        data = Path(os.environ["GVIG_DATA_HOME"]) / "projects" / name / "orders"
         for attempt in order["attempts"]:
             self.assertEqual(len(list(data.rglob(os.path.basename(attempt["image"])))), 1)
         listing = self.ok("order", "list", name)
@@ -185,7 +185,7 @@ class FullCycleTests(CliBase):
     def test_failed_entry_shows_translated_error(self):
         self.ok("project", "add", str(self.root))
         self.ok("order", "submit", "example-world", str(self.order_file))
-        with mock.patch.dict(os.environ, {"GIMG_FAKE_FAIL": "boom"}):
+        with mock.patch.dict(os.environ, {"GVIG_FAKE_FAIL": "boom"}):
             self.ok("work")
         text = self.ok("queue", "list")
         self.assertIn("failed", text)
@@ -243,7 +243,7 @@ class FailureTests(CliBase):
         with mock.patch("gvig.cli.projects.list_projects", side_effect=RuntimeError("kaput")):
             code, _out, err = self.run_cli("project", "list")
             self.assertEqual((code, err), (1, "unexpected error: RuntimeError: kaput\n"))
-            with mock.patch.dict(os.environ, {"GIMG_DEBUG": "1"}):
+            with mock.patch.dict(os.environ, {"GVIG_DEBUG": "1"}):
                 code, _out, err = self.run_cli("project", "list")
         self.assertIn("Traceback", err)
         self.assertIn("unexpected error", err)
@@ -291,7 +291,7 @@ class LocaleCoverageTests(unittest.TestCase):
 class BadEngineTests(CliBase):
     def test_bad_engine_fails_before_queueing(self):
         self.ok("project", "add", str(self.root))
-        with mock.patch.dict(os.environ, {"GIMG_ENGINE": "nope"}):
+        with mock.patch.dict(os.environ, {"GVIG_ENGINE": "nope"}):
             self.fails("order", "submit", "example-world", str(self.order_file), message="nope")
             self.fails("attempt", "new", "example-world", ORDER["key"], ORDER["profile"], message="nope")
         self.assertEqual(self.js("queue", "list"), [])  # nothing queued, so a retry cannot duplicate

@@ -93,8 +93,8 @@ class Base(unittest.TestCase):
         self.tmp = Path(tmp.name).resolve()
         self.home = self.tmp / "home"
         self.home.mkdir()
-        env = {"GIMG_DATA_HOME": str(self.tmp / "data"), "GIMG_CONFIG_HOME": str(self.tmp / "config"),
-               "GIMG_MODELS_HOME": str(self.tmp / "models")}
+        env = {"GVIG_DATA_HOME": str(self.tmp / "data"), "GVIG_CONFIG_HOME": str(self.tmp / "config"),
+               "GVIG_MODELS_HOME": str(self.tmp / "models")}
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -329,14 +329,14 @@ class UninstallTests(Base):
 
     def test_purge_of_models_inside_data_goes_with_the_data(self):
         with mock.patch.dict(os.environ):
-            del os.environ["GIMG_MODELS_HOME"]
+            del os.environ["GVIG_MODELS_HOME"]
             (self.data / "models" / "diffusion").mkdir(parents=True)
             (self.data / "models" / "diffusion" / "x.gguf").write_text("x")
             A.uninstall(purge=True, confirm=True, home=self.home)
         self.assertFalse(self.data.exists())
 
     def test_purge_refuses_the_home_folder(self):
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(self.home)}):
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(self.home)}):
             with self.assertRaises(GvigError) as ctx:
                 A.uninstall(purge=True, confirm=True, home=self.home)
         self.assertEqual(ctx.exception.code, "app.unsafe_purge")
@@ -358,7 +358,7 @@ class UninstallTests(Base):
         self.assertEqual(sorted(str(p) for p in self.tmp.rglob("*")), before)
 
     def test_purge_keeps_an_outside_models_folder_and_its_other_files(self):
-        # review G1: GIMG_MODELS_HOME may be an SD card with other things on it: only the catalog's files go
+        # review G1: GVIG_MODELS_HOME may be an SD card with other things on it: only the catalog's files go
         catalog = models.load_catalog()
         model = sorted(catalog["models"])[0]
         name = catalog["models"][model]["files"]["diffusion"]["name"]
@@ -375,9 +375,9 @@ class UninstallTests(Base):
             self.assertTrue(kept.exists(), kept)
 
     def test_purge_refuses_the_user_data_folder_even_with_the_manifest_in_it(self):
-        # review G1: GIMG_DATA_HOME=~/.local/share (install.json lands there too) holds the user's own folders
+        # review G1: GVIG_DATA_HOME=~/.local/share (install.json lands there too) holds the user's own folders
         share = self.home / ".local" / "share"
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(share)}):
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(share)}):
             A.install(fetch=self.net, home=self.home)
             self.assertTrue((share / "install.json").is_file())
             self.assert_refused(path=share)
@@ -387,18 +387,18 @@ class UninstallTests(Base):
         other = self.tmp / "Documents"
         other.mkdir()
         (other / "letter.txt").write_text("dear")
-        self.assert_refused({"GIMG_DATA_HOME": str(other)}, other)
+        self.assert_refused({"GVIG_DATA_HOME": str(other)}, other)
         config = self.home / ".config"
         config.mkdir()
         (config / "config.json").write_text("{}")  # gvig's mark, but it is the user's whole configuration folder
-        self.assert_refused({"GIMG_CONFIG_HOME": str(config)}, config)
+        self.assert_refused({"GVIG_CONFIG_HOME": str(config)}, config)
 
     def test_purge_refuses_a_folder_holding_the_cwd_another_gvig_folder_or_a_mount_point(self):
         self.assert_refused(path=self.data, **{"gvig.appinstall.os.getcwd": lambda: str(self.data / "projects")})
         nested = self.data / "config"
         nested.mkdir()
         (nested / "config.json").write_text("{}")
-        self.assert_refused({"GIMG_CONFIG_HOME": str(nested)}, self.data)
+        self.assert_refused({"GVIG_CONFIG_HOME": str(nested)}, self.data)
         real = os.path.ismount
         self.assert_refused(path=self.data, **{"gvig.appinstall.os.path.ismount":
                                                lambda p: Path(p) == self.data or real(p)})
@@ -972,7 +972,7 @@ class ReviewTests(Base):
         """0.12.0 whose __main__ switches `current` to an installed copy (0.12.1) and then imports a module lazily,
         like a server that imports after `gvig app update`; it prints where the module came from and PYTHONPATH."""
         main = ("import os\n"
-                "app = os.path.join(os.environ['GIMG_DATA_HOME'], 'app')\n"
+                "app = os.path.join(os.environ['GVIG_DATA_HOME'], 'app')\n"
                 "os.symlink('0.12.1', os.path.join(app, '.switch'))\n"
                 "os.replace(os.path.join(app, '.switch'), os.path.join(app, 'current'))\n"
                 "from gvig import lazy\n"

@@ -587,7 +587,7 @@ class AutoDiscardWorker(CoreBase):
     def test_a_failure_discarding_never_fails_the_entry(self):
         err = io.StringIO()
         with mock.patch.object(orders, "auto_discard", side_effect=RuntimeError("boom")), \
-                contextlib.redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+                contextlib.redirect_stderr(err), mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             self.run_with(6.0, count=1)
         self.assertEqual(queue.get(1)["state"], "done")
         self.assertIn("could not apply the automatic discard to entry 1: boom", err.getvalue())
@@ -602,7 +602,7 @@ class AutoDiscardApi(WriteBase):
     def test_state_and_switch_routes(self):
         url = "/api/projects/%s/auto-discard" % NAME
         self.assertEqual(self.ok("GET", url), {"enabled": False, "calibrated": False, "below": 7})
-        with mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+        with mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             self.bad("POST", url, {"enabled": True}, 409, "brand.not_calibrated")
         self.bad("POST", url, {"enabled": "yes"}, 400, "api.bad_param")
         self.bad("POST", url, {}, 400, "api.bad_param")

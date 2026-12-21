@@ -11,12 +11,12 @@ from gvig.errors import GvigError, PathError
 
 class FolderTests(unittest.TestCase):
     def env(self, **kw):
-        base = {k: "" for k in ("GIMG_CONFIG_HOME", "GIMG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME")}
+        base = {k: "" for k in ("GVIG_CONFIG_HOME", "GVIG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME")}
         base.update(kw)
         return mock.patch.dict(os.environ, base)
 
     def test_explicit_wins(self):
-        with self.env(GIMG_CONFIG_HOME="/a", XDG_CONFIG_HOME="/x", GIMG_DATA_HOME="/b", XDG_DATA_HOME="/y"):
+        with self.env(GVIG_CONFIG_HOME="/a", XDG_CONFIG_HOME="/x", GVIG_DATA_HOME="/b", XDG_DATA_HOME="/y"):
             self.assertEqual(paths.config_dir(), Path("/a"))
             self.assertEqual(paths.data_dir(), Path("/b"))
 
@@ -135,3 +135,24 @@ class KeyTests(unittest.TestCase):
         with self.assertRaises(GvigError) as cm:
             paths.check_key(key)
         self.assertEqual(cm.exception.code, "key.too_long")
+
+
+class EnvFallbackTests(unittest.TestCase):
+    def test_reads_gvig(self):
+        with mock.patch.dict(os.environ, {"GVIG_X": "new"}):
+            self.assertEqual(paths.env("X"), "new")
+
+    def test_falls_back_to_gimg(self):
+        with mock.patch.dict(os.environ, {"GIMG_X": "old"}):
+            self.assertEqual(paths.env("X"), "old")
+            self.assertEqual(paths.env("Y", "d"), "d")
+
+    def test_gvig_wins_over_gimg(self):
+        with mock.patch.dict(os.environ, {"GVIG_X": "new", "GIMG_X": "old"}):
+            self.assertEqual(paths.env("X"), "new")
+        with mock.patch.dict(os.environ, {"GVIG_X": "", "GIMG_X": "old"}):
+            self.assertEqual(paths.env("X"), "")
+
+    def test_config_dir_with_only_old_name(self):
+        with mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": "/tmp/old-cfg"}):
+            self.assertEqual(paths.config_dir(), Path("/tmp/old-cfg"))
