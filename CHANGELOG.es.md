@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Mientras espera la GPU, un titular `gimg` cuyo pid no se encuentra sale como «gimg (leftover?)»: puede ser un sobrante, pero también un `gimg` vivo en otro espacio de pids o un pid reutilizado.
+
 ## [0.14.0] - 2026-12-21
 
 ### Añadido
