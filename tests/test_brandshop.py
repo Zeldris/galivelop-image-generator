@@ -1,12 +1,12 @@
-"""The workshop of `gimg/brandshop.py`: redoing a step deletes the pieces derived from it, so `save` never mixes pieces
+"""The workshop of `gvig/brandshop.py`: redoing a step deletes the pieces derived from it, so `save` never mixes pieces
 drawn from different inputs. The brand steps are replaced by stubs that write a file: no tools needed."""
 import os
 import subprocess
 import unittest
 from unittest import mock
 
-from gimg import brand, brandshop
-from gimg.errors import GimgError
+from gvig import brand, brandshop
+from gvig.errors import GvigError
 from tests.test_server_brand import NAME, SLUG, BrandApiBase
 
 
@@ -53,13 +53,13 @@ class ResolveFontTests(unittest.TestCase):
         self.assertEqual(self.resolve("/f/Cinzel.OTC")[0], "/f/Cinzel.OTC")
 
     def test_other_formats_say_which_are_valid(self):
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.resolve("/f/Cinzel.woff2")
         self.assertEqual(ctx.exception.code, "brand.font_unreadable")
         self.assertIn(".ttc", ctx.exception.params["reason"])
 
     def test_a_bad_weight_is_refused(self):
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.resolve("/f/Cinzel.ttf", weight="bold")
         self.assertEqual(ctx.exception.code, "brand.bad_option")
 
@@ -67,7 +67,7 @@ class ResolveFontTests(unittest.TestCase):
         for weight in (0, 1001, 400.5, "bold", True):
             run, calls = _fc_match("/f/Cinzel.ttf")
             with mock.patch.object(brandshop.shutil, "which", lambda n: "/usr/bin/" + n), \
-                    mock.patch.object(brandshop.subprocess, "run", run), self.assertRaises(GimgError) as ctx:
+                    mock.patch.object(brandshop.subprocess, "run", run), self.assertRaises(GvigError) as ctx:
                 brandshop.resolve_font("Cinzel", weight)
             self.assertEqual(ctx.exception.code, "brand.bad_option", weight)
             self.assertEqual(ctx.exception.params["reason"], "weight 1-1000 and spacing between -0.5 and 2 em", weight)
@@ -77,7 +77,7 @@ class ResolveFontTests(unittest.TestCase):
         run, calls = _fc_match("/f/Cinzel.ttc", index="2")
         with mock.patch.object(brandshop.shutil, "which", lambda n: "/usr/bin/" + n), \
                 mock.patch.object(brandshop.subprocess, "run", run):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 brandshop.resolve_font("Cinzel")
         self.assertEqual(ctx.exception.code, "brand.font_unreadable")
         self.assertIn("number 2", ctx.exception.params["reason"])
@@ -87,7 +87,7 @@ class ResolveFontTests(unittest.TestCase):
     def test_a_named_instance_of_a_variable_font_is_face_0(self):
         # fc-match gives 131072 (face 0, instance 2 << 16) for Cinzel[wght].ttf with a weight
         self.assertEqual(self.resolve("/f/Cinzel[wght].ttf", index="131072", weight=800)[0], "/f/Cinzel[wght].ttf")
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.resolve("/f/Cinzel.ttc", index=str((2 << 16) | 3))
         self.assertIn("number 3", ctx.exception.params["reason"])
 
@@ -114,7 +114,7 @@ class DerivedPiecesTests(BrandApiBase):
                 brandshop.wordmark(NAME, "Mi Marca", "Any")
 
     def assert_save_refused_for(self, file):
-        with self.assertRaises(GimgError) as caught:
+        with self.assertRaises(GvigError) as caught:
             brandshop.save(NAME, "Mi Marca")
         self.assertEqual(caught.exception.code, "brand.missing_piece")
         self.assertEqual(caught.exception.params["file"], "%s-%s" % (SLUG, file))
@@ -156,8 +156,8 @@ class DerivedPiecesTests(BrandApiBase):
 
     def test_a_failed_step_keeps_the_derived_pieces(self):
         self.seed()
-        with mock.patch.object(brand, "matte", side_effect=GimgError("brand.bad_option", reason="x")):
-            with self.assertRaises(GimgError):
+        with mock.patch.object(brand, "matte", side_effect=GvigError("brand.bad_option", reason="x")):
+            with self.assertRaises(GvigError):
                 brandshop.matte(NAME, "Mi Marca", "src")
         self.assertEqual(self.present(), sorted(brand.SYSTEM_FILES))
 

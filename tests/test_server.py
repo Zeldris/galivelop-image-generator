@@ -8,13 +8,13 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import __version__, i18n, queue, server
-from gimg.errors import GimgError
+from gvig import __version__, i18n, queue, server
+from gvig.errors import GvigError
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCALES = ROOT / "gimg" / "locales"
+LOCALES = ROOT / "gvig" / "locales"
 
-# Codes that answer 500 on purpose (corrupt files, tools, writes: «el resto de GimgError»).
+# Codes that answer 500 on purpose (corrupt files, tools, writes: «el resto de GvigError»).
 INTENDED_500 = {
     "project.registry_corrupt", "project.config_missing", "project.config_unreadable", "project.version_too_new",
     "project.forbidden_git", "project.forbidden_config", "project.root_not_dir", "project.name_taken",
@@ -39,7 +39,7 @@ INTENDED_500 = {
     # brand.*: faults of the machine, not of the request (the rest of brand.* has its 4xx)
     "brand.out_is_input", "brand.tool_missing", "brand.tool_failed", "brand.timeout", "brand.write_failed", "export.write_failed",
     "export.out_is_input", "crop.write_failed",
-    # tile.*: no endpoint serves `gimg tile` (CLI only), so none of its errors maps to a status; add a 409/400 when one does
+    # tile.*: no endpoint serves `gvig tile` (CLI only), so none of its errors maps to a status; add a 409/400 when one does
     "tile.out_is_input", "tile.same_outputs", "tile.write_failed", "tile.exists", "tile.too_big",
     # CLI only (0.7.0 step 2A): no endpoint returns them (`brand init` overwrite guard, `brand lint` source)
     "cli.lint_source", "cli.prompt_unreadable",
@@ -61,12 +61,12 @@ class StatusTableTests(unittest.TestCase):
         self.assertEqual(server.status_for("brandsheet.markdown_stale"), 500)
 
     def test_every_raised_brandsheet_code_has_a_chosen_status(self):
-        # the `brandsheet.` 422 prefix must not hide a new code: each one raised in gimg/ is in the table,
+        # the `brandsheet.` 422 prefix must not hide a new code: each one raised in gvig/ is in the table,
         # in the server faults, or confirmed here as sheet content (phase 3 review 2026-11-18, M1)
         confirmed_422 = {"brandsheet.bad_placeholder", "brandsheet.bad_hex"}
         exact = {c for codes in server._EXACT.values() for c in codes}
         raised = set()
-        for f in (ROOT / "gimg").glob("*.py"):
+        for f in (ROOT / "gvig").glob("*.py"):
             raised |= set(re.findall(r'"(brandsheet\.[a-z_]+)"', f.read_text(encoding="utf-8")))
         unchosen = sorted(c for c in raised if c not in exact | set(server._SERVER_FAULTS) | confirmed_422)
         self.assertEqual(unchosen, [], "add each code to server._EXACT/_SERVER_FAULTS or to confirmed_422")
@@ -159,9 +159,9 @@ def _boom(req):
     raise RuntimeError("secret detail")
 
 
-@server.route("GET", "/api/test/gimg")
-def _gimg(req):
-    raise GimgError("order.prompt_too_long", length=9, max=5)
+@server.route("GET", "/api/test/gvig")
+def _gvig(req):
+    raise GvigError("order.prompt_too_long", length=9, max=5)
 
 
 JSON = {"Content-Type": "application/json"}
@@ -229,7 +229,7 @@ class HealthAndHeaders(ServerBase):
         another fd for the whole test: the probe must answer without taking it."""
         import fcntl
         import threading
-        from gimg import fsutil
+        from gvig import fsutil
         data = {"nextId": 20, "entries": [dict(e, state="running") for e in running]}
         fsutil.write_json(queue.queue_path(), data)
         before = queue.queue_path().read_bytes()
@@ -385,7 +385,7 @@ class Paths(ServerBase):
 
 
 class Languages(ServerBase):
-    def message(self, path="/api/test/gimg", headers=None):
+    def message(self, path="/api/test/gvig", headers=None):
         return json.loads(self.call(path=path, headers=headers)[1])["error"]
 
     def test_default_comes_from_i18n(self):
@@ -395,7 +395,7 @@ class Languages(ServerBase):
         self.assertEqual(err["message"], i18n.t("error.order.prompt_too_long", "es", length=9, max=5))
 
     def test_query_lang(self):
-        self.assertEqual(self.message("/api/test/gimg?lang=en")["message"],
+        self.assertEqual(self.message("/api/test/gvig?lang=en")["message"],
                          i18n.t("error.order.prompt_too_long", "en", length=9, max=5))
 
     def test_accept_language(self):
@@ -407,8 +407,8 @@ class Languages(ServerBase):
 
     def test_query_wins_over_header_and_unknown_falls_through(self):
         es = i18n.t("error.order.prompt_too_long", "es", length=9, max=5)
-        self.assertEqual(self.message("/api/test/gimg?lang=es", {"Accept-Language": "en"})["message"], es)
-        self.assertEqual(self.message("/api/test/gimg?lang=zz", {"Accept-Language": "xx"})["message"], es)
+        self.assertEqual(self.message("/api/test/gvig?lang=es", {"Accept-Language": "en"})["message"], es)
+        self.assertEqual(self.message("/api/test/gvig?lang=zz", {"Accept-Language": "xx"})["message"], es)
 
     def test_security_errors_are_localised(self):
         resp, payload = self.call(host="evil.test", path="/api/health?lang=en")
@@ -416,7 +416,7 @@ class Languages(ServerBase):
 
 
 class Unexpected(ServerBase):
-    def test_non_gimg_exception_is_500_without_traceback(self):
+    def test_non_gvig_exception_is_500_without_traceback(self):
         resp, payload = self.call(path="/api/test/boom")
         err = self.err(resp, payload, 500, "api.unexpected")
         self.assertEqual(err["params"], {"message": "RuntimeError: secret detail"})
@@ -461,7 +461,7 @@ class Robustness(ServerBase):
     def test_error_that_cannot_render_still_answers(self):
         @server.route("GET", "/api/test/noparam")
         def noparam(req):
-            raise GimgError("api.not_found")  # its text needs {path}
+            raise GvigError("api.not_found")  # its text needs {path}
         resp, payload = self.call(path="/api/test/noparam")
         self.assertEqual(resp.status, 404)
         self.assertEqual(json.loads(payload)["error"], {"code": "api.not_found", "params": {}, "message": "api.not_found"})

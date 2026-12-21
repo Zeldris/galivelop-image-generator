@@ -12,8 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import engine, log, models, orders, queue, worker
-from gimg.errors import GimgError
+from gvig import engine, log, models, orders, queue, worker
+from gvig.errors import GvigError
 from tests.test_engine_sdcpp import FAKE, MODEL, alive, protections_off_env, wait_for_file
 from tests.test_queue import QueueBase
 
@@ -180,7 +180,7 @@ class WorkerTests(QueueBase):
         self.assertEqual(meta["negative"], "blurry, text")
         self.assertNotIn("negative", worker.metadata_for(queue.get(without["id"]), None))
         image = orders._order_file("proj", "n", "banner").parent / attempt["image"]
-        self.assertIn(b'"negative": "blurry, text"', image.read_bytes())  # the gimg chunk of the PNG
+        self.assertIn(b'"negative": "blurry, text"', image.read_bytes())  # the gvig chunk of the PNG
 
     def test_reference_missing_or_directory(self):
         (self.projects["proj"] / "adir").mkdir()
@@ -255,7 +255,7 @@ class WorkerTests(QueueBase):
 
     def test_second_worker_refused_other_process(self):
         self.push()
-        code = ("import sys,time\nfrom gimg import worker, engine\n"
+        code = ("import sys,time\nfrom gvig import worker, engine\n"
                 "worker.run(engine=engine.FakeEngine(delay_s=3))\n")
         proc = subprocess.Popen([sys.executable, "-c", code], cwd=str(Path(__file__).resolve().parent.parent),
                                 env=dict(os.environ))
@@ -328,7 +328,7 @@ class WorkerTests(QueueBase):
         def flaky(*args, **kwargs):
             calls.append(args[0])
             if len(calls) == 1:
-                raise GimgError("queue.corrupt", path="x")
+                raise GvigError("queue.corrupt", path="x")
             return real(*args, **kwargs)
 
         with mock.patch.object(queue, "finish", side_effect=flaky):
@@ -351,7 +351,7 @@ class WorkerTests(QueueBase):
         def flaky(*args, **kwargs):
             calls.append(args[0])
             if len(calls) == 1:
-                raise GimgError("queue.corrupt", path="x")
+                raise GvigError("queue.corrupt", path="x")
             return real(*args, **kwargs)
 
         with mock.patch.object(queue, "finish", side_effect=flaky):
@@ -360,9 +360,9 @@ class WorkerTests(QueueBase):
         self.assertEqual(queue.get(2)["error"]["code"], "engine.failed")
 
     def test_schema_errors_survive_in_the_entry_error(self):
-        from gimg import schema
+        from gvig import schema
         self.push()
-        boom = GimgError("order.invalid", errors=[schema.ValidationError("/prompt", "maxLength", {"limit": 4000})])
+        boom = GvigError("order.invalid", errors=[schema.ValidationError("/prompt", "maxLength", {"limit": 4000})])
         worker.run(engine=StubEngine(boom))
         entry = queue.get(1)
         self.assertEqual(entry["error"]["errors"][0]["path"], "/prompt")
@@ -370,7 +370,7 @@ class WorkerTests(QueueBase):
 
     def finish_message(self, lang):
         self.push()
-        with mock.patch.object(queue, "finish", side_effect=GimgError("queue.corrupt", path="x")), \
+        with mock.patch.object(queue, "finish", side_effect=GvigError("queue.corrupt", path="x")), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as err:
             worker.run(lang=lang, once=True)
         return err.getvalue()
@@ -390,7 +390,7 @@ class WorkerTests(QueueBase):
 
     def test_add_attempt_failure_leaves_no_image(self):
         self.push()
-        with mock.patch.object(orders, "add_attempt", side_effect=GimgError("order.corrupt", path="x")):
+        with mock.patch.object(orders, "add_attempt", side_effect=GvigError("order.corrupt", path="x")):
             worker.run()
         entry = queue.get(1)
         self.assertEqual((entry["state"], entry["error"]["code"]), ("failed", "order.corrupt"))
@@ -425,7 +425,7 @@ class WorkerSignalTests(QueueBase):
         env = dict(os.environ, GIMG_MODELS_HOME=str(self.tmp / "models"), GIMG_SD_CLI=str(FAKE),
                    GIMG_ENGINE="sdcpp", FAKE_SD_SLEEP="60", FAKE_SD_PID=str(pids["sd"]),
                    FAKE_SD_CHILD_PID=str(pids["child"]), **protections_off_env(self.tmp))
-        proc = subprocess.Popen([sys.executable, "-m", "gimg", "work"], env=env, stdout=subprocess.DEVNULL,
+        proc = subprocess.Popen([sys.executable, "-m", "gvig", "work"], env=env, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, cwd=str(Path(__file__).resolve().parent.parent))
         found = []
         try:

@@ -1,4 +1,4 @@
-"""Grade 0-10 (0.9.0 «Nota»): `gimg/grade.py` and `gimg grade`.
+"""Grade 0-10 (0.9.0 «Nota»): `gvig/grade.py` and `gvig grade`.
 
 CIEDE2000 is pure maths (pairs of Sharma et al. 2005); the rest runs `ffmpeg` on synthetic images and is skipped
 without it, except in the CI (same pattern as `tests/test_measure.py`). Every failing case checks the code."""
@@ -11,8 +11,8 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from gimg import brandsheet, cli, grade
-from gimg.errors import GimgError
+from gvig import brandsheet, cli, grade
+from gvig.errors import GvigError
 from tests.test_brandsheet import PORTAL, Env
 from tests.test_measure import Base, CON_FFMPEG, color_png, half_png
 
@@ -233,7 +233,7 @@ class CliTests(Base):
         color_png(ok / "a.png", "red")
         color_png(mal / "b.png", "blue")  # nota 5
         with mock.patch.object(grade, "project_inputs", return_value=(["#ff0000"], [], None)), \
-                mock.patch("gimg.orders._discard_config", return_value=(False, 4)):
+                mock.patch("gvig.orders._discard_config", return_value=(False, 4)):
             _, out, _ = self.run_cli("grade", "--project", "p", "--approved", str(ok), "--discarded", str(mal), "--json")
         self.assertFalse(json.loads(out)["separates"])  # 5 no queda por debajo de 4
 
@@ -288,7 +288,7 @@ class ProjectInputsTests(Env):
                           ("~/a.png", "path.tilde"), ("refs/../../a.png", "path.dotdot")):
             hostile = dict(real, acceptance={"references": [ref]})  # past the schema: the guard itself
             with self.subTest(ref=ref), mock.patch.object(brandsheet, "resolve", return_value=hostile):
-                with self.assertRaises(GimgError) as cm:
+                with self.assertRaises(GvigError) as cm:
                     self.inputs()
                 self.assertEqual(cm.exception.code, code)
 
@@ -297,7 +297,7 @@ class ProjectInputsTests(Env):
         (child / "fuera.png").write_bytes(b"x")  # inside the child, outside the owner of the reference
         (parent / "refs").mkdir()
         (parent / "refs" / "q311.png").symlink_to(child / "fuera.png")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.inputs()
         self.assertEqual(cm.exception.code, "path.outside")
 
@@ -319,8 +319,8 @@ class ProjectInputsTests(Env):
 
 class RefMissingTests(unittest.TestCase):
     def test_missing_reference_is_measure_unreadable(self):
-        with self.assertRaises(GimgError) as ctx:
-            grade._ref_measure("/nonexistent/gimg-ref.png", "stats")
+        with self.assertRaises(GvigError) as ctx:
+            grade._ref_measure("/nonexistent/gvig-ref.png", "stats")
         self.assertEqual(ctx.exception.code, "measure.unreadable")
 
 

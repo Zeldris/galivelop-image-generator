@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import paths
-from gimg.errors import GimgError, PathError
+from gvig import paths
+from gvig.errors import GvigError, PathError
 
 
 class FolderTests(unittest.TestCase):
@@ -22,18 +22,18 @@ class FolderTests(unittest.TestCase):
 
     def test_xdg(self):
         with self.env(XDG_CONFIG_HOME="/x", XDG_DATA_HOME="/y"):
-            self.assertEqual(paths.config_dir(), Path("/x/gimg"))
-            self.assertEqual(paths.data_dir(), Path("/y/gimg"))
+            self.assertEqual(paths.config_dir(), Path("/x/gvig"))
+            self.assertEqual(paths.data_dir(), Path("/y/gvig"))
 
     def test_relative_xdg_ignored(self):
         with self.env(HOME="/h", XDG_CONFIG_HOME="rel", XDG_DATA_HOME="./rel"):
-            self.assertEqual(paths.config_dir(), Path("/h/.config/gimg"))
-            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gimg"))
+            self.assertEqual(paths.config_dir(), Path("/h/.config/gvig"))
+            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gvig"))
 
     def test_home_fallback(self):
         with self.env(HOME="/h"):
-            self.assertEqual(paths.config_dir(), Path("/h/.config/gimg"))
-            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gimg"))
+            self.assertEqual(paths.config_dir(), Path("/h/.config/gvig"))
+            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gvig"))
 
 
 class InsideTests(unittest.TestCase):
@@ -126,12 +126,12 @@ class KeyTests(unittest.TestCase):
         self.assertEqual(paths.check_key("a/" + "b" * 100), "a/" + "b" * 100)
 
     def test_segment_too_long(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             paths.check_key("a/" + "b" * 101)
         self.assertEqual(cm.exception.code, "key.segment_too_long")
 
     def test_key_too_long(self):
         key = "/".join(["b" * 50] * 5)  # 254 chars, segments fine
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             paths.check_key(key)
         self.assertEqual(cm.exception.code, "key.too_long")

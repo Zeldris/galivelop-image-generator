@@ -1,8 +1,8 @@
-"""Si la rama toca `gimg/`, «[Sin publicar]» / «[Unreleased]» de los CHANGELOG tiene alguna entrada (REVIEW.md).
+"""Si la rama toca `gvig/`, «[Sin publicar]» / «[Unreleased]» de los CHANGELOG tiene alguna entrada (REVIEW.md).
 
 La lógica es pura (`unreleased_problem`, texto + rutas -> motivo o None) y se prueba con textos de ejemplo; la prueba
 del repo solo añade la llamada a git. Casos límite: sin git o sin `origin/main` y clon superficial sin merge-base se
-saltan con motivo; HEAD en `origin/main` o un diff sin `gimg/` pasan; una release recién numerada (`releases.py bump`
+saltan con motivo; HEAD en `origin/main` o un diff sin `gvig/` pasan; una release recién numerada (`releases.py bump`
 mueve las entradas a la versión nueva y deja vacío lo sin publicar) pasa si esa versión aún no está en `origin/main`.
 `origin/main` está en el CI: `check.yml` hace checkout con `fetch-depth: 0`."""
 import re
@@ -37,7 +37,7 @@ def unreleased_problem(text, base_text, paths):
     """El motivo por el que el CHANGELOG `text` no vale para los cambios `paths`, o None.
 
     `base_text` es el CHANGELOG de `origin/main` (None si no se tiene)."""
-    if not any(p.startswith("gimg/") for p in paths):
+    if not any(p.startswith("gvig/") for p in paths):
         return None
     unreleased = next((m.group(1) for m in map(_HEADING.match, text.splitlines()) if m
                        and releases._UNRELEASED.match(m.group(0))), None)
@@ -48,7 +48,7 @@ def unreleased_problem(text, base_text, paths):
     newest = next((m.group(1) for m in map(_HEADING.match, text.splitlines()) if m and m.group(1) != unreleased), None)
     if newest and base_text is not None and releases.section(base_text, newest) is None:
         return None  # release recién numerada: sus entradas están en la versión nueva
-    return "la sección «[%s]» no tiene ninguna entrada (`- …`) y la rama toca gimg/" % unreleased
+    return "la sección «[%s]» no tiene ninguna entrada (`- …`) y la rama toca gvig/" % unreleased
 
 
 def git(*args):
@@ -59,7 +59,7 @@ class PureLogic(unittest.TestCase):
     FULL = "# C\n\n## [Unreleased]\n\n### Added\n\n- Algo.\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
     EMPTY = "# C\n\n## [Unreleased]\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
     BUMPED = "# C\n\n## [Unreleased]\n\n## [0.5.0] - 2026-11-12\n\n- Nuevo.\n\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n"
-    GIMG = ["gimg/ui/app.js"]
+    GIMG = ["gvig/ui/app.js"]
 
     def test_entry_passes(self):
         self.assertIsNone(unreleased_problem(self.FULL, self.FULL, self.GIMG))
@@ -72,7 +72,7 @@ class PureLogic(unittest.TestCase):
     def test_entries_of_the_next_version_do_not_count(self):
         self.assertIn("ninguna entrada", unreleased_problem(self.EMPTY, self.FULL, self.GIMG))
 
-    def test_without_gimg_changes_passes(self):
+    def test_without_gvig_changes_passes(self):
         self.assertIsNone(unreleased_problem(self.EMPTY, self.EMPTY, ["docs/x.md", "tests/test_x.py"]))
         self.assertIsNone(unreleased_problem(self.EMPTY, self.EMPTY, []))
 
@@ -88,7 +88,7 @@ class PureLogic(unittest.TestCase):
 
 
 class RepoChangelogs(unittest.TestCase):
-    def test_branch_touching_gimg_has_unreleased_entries(self):
+    def test_branch_touching_gvig_has_unreleased_entries(self):
         try:
             if git("rev-parse", "--git-dir").returncode != 0:
                 self.skipTest("no hay git")
@@ -99,7 +99,7 @@ class RepoChangelogs(unittest.TestCase):
             self.skipTest("no hay git")
         if base.returncode != 0 or not base.stdout.strip():
             self.skipTest("clon superficial: sin merge-base con origin/main")
-        paths = git("diff", "--name-only", base.stdout.strip(), "HEAD", "--", "gimg/").stdout.split()
+        paths = git("diff", "--name-only", base.stdout.strip(), "HEAD", "--", "gvig/").stdout.split()
         for name in FILES.values():
             shown = git("show", "origin/main:" + name)
             problem = unreleased_problem((ROOT / name).read_text(encoding="utf-8"),

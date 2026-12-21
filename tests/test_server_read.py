@@ -10,7 +10,7 @@ from unittest import mock
 from pathlib import Path
 from urllib.parse import quote
 
-from gimg import cli, paths, queue
+from gvig import cli, paths, queue
 from tests.test_server import ServerBase
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -287,7 +287,7 @@ class QueueResilienceTests(ReadBase):
 
     def test_estimate_is_read_once_per_question(self):
         self.make_order(work=False, count=3)
-        with mock.patch("gimg.queue.log.estimate", return_value=5) as est:
+        with mock.patch("gvig.queue.log.estimate", return_value=5) as est:
             got = self.ok_json("/api/queue")
         self.assertEqual([e["estimateMs"] for e in got], [5, 5, 5])
         self.assertEqual(est.call_count, 1)

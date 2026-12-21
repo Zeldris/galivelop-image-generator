@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import __version__, cli, compose, engine, i18n
+from gvig import __version__, cli, compose, engine, i18n
 
 # As in tests/__init__.py, which a discover with top_level_dir=tests (test-run.py, the fast related tests) does not
 # import: without it, `order submit` here starts a real service on the default port.
@@ -225,7 +225,7 @@ class FailureTests(CliBase):
 
     def test_worker_already_running(self):
         import fcntl
-        from gimg import queue
+        from gvig import queue
         queue.worker_lock_path().parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(str(queue.worker_lock_path()), os.O_RDWR | os.O_CREAT, 0o600)
         self.addCleanup(os.close, fd)
@@ -240,7 +240,7 @@ class FailureTests(CliBase):
         self.assertIn("invalid int value", err.getvalue())
 
     def test_unexpected_error_is_short_unless_debug(self):
-        with mock.patch("gimg.cli.projects.list_projects", side_effect=RuntimeError("kaput")):
+        with mock.patch("gvig.cli.projects.list_projects", side_effect=RuntimeError("kaput")):
             code, _out, err = self.run_cli("project", "list")
             self.assertEqual((code, err), (1, "unexpected error: RuntimeError: kaput\n"))
             with mock.patch.dict(os.environ, {"GIMG_DEBUG": "1"}):
@@ -250,20 +250,20 @@ class FailureTests(CliBase):
 
 
 class ProcessTests(unittest.TestCase):
-    def test_python_m_gimg_version(self):
-        done = subprocess.run([sys.executable, "-m", "gimg", "version"], cwd=ROOT,
+    def test_python_m_gvig_version(self):
+        done = subprocess.run([sys.executable, "-m", "gvig", "version"], cwd=ROOT,
                               capture_output=True, text=True)
         self.assertEqual((done.returncode, done.stdout.strip(), done.stderr), (0, __version__, ""))
 
 
 class LocaleCoverageTests(unittest.TestCase):
     def test_every_cli_key_exists_in_both_languages(self):
-        source = (ROOT / "gimg" / "cli.py").read_text()
+        source = (ROOT / "gvig" / "cli.py").read_text()
         import re
         keys = set(re.findall(r'"(cli\.[a-z_.]+)"', source))
         self.assertTrue(keys)
         for lang in ("es", "en"):
-            texts = json.loads((ROOT / "gimg" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
+            texts = json.loads((ROOT / "gvig" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
             for key in keys:
                 self.assertTrue(key in texts or "error." + key in texts, (lang, key))
 
@@ -297,13 +297,13 @@ class BadEngineTests(CliBase):
         self.assertEqual(self.js("queue", "list"), [])  # nothing queued, so a retry cannot duplicate
 
     def test_work_passes_the_language(self):
-        with mock.patch("gimg.worker.run", return_value=0) as run:
+        with mock.patch("gvig.worker.run", return_value=0) as run:
             self.ok("--lang", "es", "work", "--once")
         self.assertEqual(run.call_args.kwargs["lang"], "es")
 
 
 class ComposeCliTests(CliBase):
-    """F2.8: `gimg compose` composes an attempt again from its raw image (the render is a fake: the real tools are in
+    """F2.8: `gvig compose` composes an attempt again from its raw image (the render is a fake: the real tools are in
     `tests/test_recompose.py`)."""
 
     NAME = "example-world"
@@ -400,7 +400,7 @@ class ComposeCliTests(CliBase):
 
     def test_a_failed_composition_shows_its_reason_exits_1_and_order_show_marks_the_attempt(self):
         def failing(*args, **kw):
-            raise compose.GimgError("compose.tool_failed", tool="ffmpeg", reason="boom")
+            raise compose.GvigError("compose.tool_failed", tool="ffmpeg", reason="boom")
 
         with mock.patch.object(compose, "render", failing):
             self.fails("compose", *self.BASE, message="ffmpeg failed while composing: boom")

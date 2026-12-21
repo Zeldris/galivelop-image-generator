@@ -8,7 +8,7 @@ from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
 
-GIMG = Path(__file__).resolve().parent.parent / "gimg"
+GIMG = Path(__file__).resolve().parent.parent / "gvig"
 # (archivo, función): quien toma el cerrojo para quedárselo, no para mirar si otro lo tiene
 OWNERS = {
     ("fsutil.py", "lock"),             # lectura-modificación-escritura de un archivo
@@ -20,7 +20,7 @@ OWNERS = {
 
 
 def exclusive_locks():
-    """{(archivo, función más interna)} de cada uso de `LOCK_EX` en gimg/."""
+    """{(archivo, función más interna)} de cada uso de `LOCK_EX` en gvig/."""
     found = set()
     for path in sorted(GIMG.rglob("*.py")):
         if "_vendor" in path.relative_to(GIMG).parts:  # grun's own locks follow its protocol, not this rule

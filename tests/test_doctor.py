@@ -1,4 +1,4 @@
-"""`gimg doctor` (F2.5): each check green and red, with its reason, on fake folders (`GIMG_*_HOME`, `GIMG_SD_CLI`,
+"""`gvig doctor` (F2.5): each check green and red, with its reason, on fake folders (`GIMG_*_HOME`, `GIMG_SD_CLI`,
 `GIMG_CATALOG`, a trimmed `PATH`). Nothing here starts a real `sd-cli`, reads the real Ollama or touches the real folders."""
 import contextlib
 import hashlib
@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import brandsheet, cli, doctor, engine_sdcpp, i18n, limits, projects
+from gvig import brandsheet, cli, doctor, engine_sdcpp, i18n, limits, projects
 from tests.test_brandsheet import PORTAL, Env
 from tests.test_engine_protections import FakeOllama, loaded
 from tests.test_engine_sdcpp import dead_ollama_url
@@ -171,7 +171,7 @@ class ConfigTests(DoctorBase):
         check = self.one("engine")
         self.assertEqual((check.status, check.key, check.params["engine"]), (doctor.FAIL, "doctor.engine.unknown", "cuda"))
 
-    def test_gimg_engine_wins_over_the_file(self):
+    def test_gvig_engine_wins_over_the_file(self):
         os.environ["GIMG_ENGINE"] = "fake"
         self.assertEqual(self.one("engine").key, "doctor.engine.fake")
 
@@ -205,7 +205,7 @@ class BinaryTests(DoctorBase):
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.libs.missing"))
         self.assertEqual(check.params["dir"], str(self.engine_dir))
 
-    def test_gimg_sd_cli_moves_the_folder_where_the_libraries_are_looked_for(self):
+    def test_gvig_sd_cli_moves_the_folder_where_the_libraries_are_looked_for(self):
         other = self.tmp / "elsewhere"
         other.mkdir()
         script(other / "sd-cli", "exit 0")
@@ -262,7 +262,7 @@ class ModelTests(DoctorBase):
         check = self.one("model:m-default", verify=True)
         self.assertEqual((check.status, check.key), (doctor.OK, "doctor.model.ok_sha"))
 
-    def test_gimg_models_home_moves_where_the_models_are_looked_for(self):
+    def test_gvig_models_home_moves_where_the_models_are_looked_for(self):
         elsewhere = self.tmp / "sdcard"
         os.environ["GIMG_MODELS_HOME"] = str(elsewhere)
         self.assertEqual(self.one("model:m-default").key, "doctor.model.absent")
@@ -354,8 +354,8 @@ class FolderTests(DoctorBase):
         check = self.one("flatpak")
         self.assertEqual((check.status, check.key), (doctor.WARN, "doctor.flatpak.warn"))
         self.assertIn("XDG_DATA_HOME=", check.params["vars"])
-        self.assertIn(".var/app/com.example.Editor/data/gimg", check.params["data"])  # the XDG is honoured, not ignored
-        self.assertIn('export GIMG_DATA_HOME="$HOME/.local/share/gimg"', check.fix("en"))
+        self.assertIn(".var/app/com.example.Editor/data/gvig", check.params["data"])  # the XDG is honoured, not ignored
+        self.assertIn('export GIMG_DATA_HOME="$HOME/.local/share/gvig"', check.fix("en"))
         self.assertNotIn("GIMG_CONFIG_HOME", check.fix("en"))
 
     def test_a_pinned_folder_silences_the_flatpak_warning_for_that_variable(self):
@@ -364,7 +364,7 @@ class FolderTests(DoctorBase):
         del os.environ["GIMG_CONFIG_HOME"]
         os.environ["XDG_CONFIG_HOME"] = str(self.home / ".var" / "app" / "x" / "config")
         check = self.one("flatpak")
-        self.assertIn('GIMG_CONFIG_HOME="$HOME/.config/gimg"', check.fix("en"))
+        self.assertIn('GIMG_CONFIG_HOME="$HOME/.config/gvig"', check.fix("en"))
         self.assertNotIn("GIMG_DATA_HOME", check.fix("en"))
 
     def test_no_flatpak_warning_on_a_normal_xdg(self):
@@ -378,8 +378,8 @@ class OllamaTests(DoctorBase):
         check = self.one("ollama", ollama_url=server.url)
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.ollama.loaded"))
         self.assertEqual(check.fix("en"), "ollama stop llama3:8b; ollama stop nomic-embed")
-        self.assertIn("gimg will wait", check.message("en"))
-        self.assertIn("gimg esperará", check.message("es"))
+        self.assertIn("gvig will wait", check.message("en"))
+        self.assertIn("gvig esperará", check.message("es"))
         os.environ["GIMG_ENGINE"] = "fake"
         self.assertEqual(self.one("ollama", ollama_url=server.url).status, doctor.WARN)
 
@@ -389,12 +389,12 @@ class OllamaTests(DoctorBase):
         self.assertIn("a\\x1b[31mred, (unnamed)", check.message("en"))
         self.assertNotIn("\x1b", check.message("en") + check.fix("en"))
 
-    def test_the_url_comes_from_gimg_ollama_url_when_it_is_not_injected(self):
+    def test_the_url_comes_from_gvig_ollama_url_when_it_is_not_injected(self):
         server = FakeOllama(self, models=[loaded("a")])
         os.environ["GIMG_OLLAMA_URL"] = server.url
         self.assertEqual(self.one("ollama").key, "doctor.ollama.loaded")
 
-    def test_unload_mode_only_warns_because_gimg_unloads_them(self):
+    def test_unload_mode_only_warns_because_gvig_unloads_them(self):
         self.machine_file(ollama="unload")
         server = FakeOllama(self, models=[loaded("a")])
         check = self.one("ollama", ollama_url=server.url)
@@ -581,11 +581,11 @@ class LocaleTests(unittest.TestCase):
     def test_every_doctor_key_has_text_in_both_languages(self):
         keys = set()
         for name in ("doctor.py", "cli.py"):
-            keys |= set(re.findall(r'"(doctor\.[a-z_.]+)"', (ROOT / "gimg" / name).read_text(encoding="utf-8")))
+            keys |= set(re.findall(r'"(doctor\.[a-z_.]+)"', (ROOT / "gvig" / name).read_text(encoding="utf-8")))
         self.assertIn("doctor.python.old", keys)
         self.assertIn("doctor.fix.flatpak", keys)
         for lang in ("es", "en"):
-            texts = json.loads((ROOT / "gimg" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
+            texts = json.loads((ROOT / "gvig" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
             self.assertEqual(sorted(k for k in keys if k not in texts), [], lang)
 
     def test_the_two_languages_differ(self):
@@ -625,7 +625,7 @@ class SheetMarkdownTests(Env):
         self.declare(text=block)
         row = self.rows()["sheet.markdown"]
         self.assertEqual((row.status, row.key, row.fix_key), (doctor.FAIL, "doctor.sheet.md_differs", "doctor.sheet.fix_md"))
-        self.assertIn("gimg brand md portal --write " + str((self.root / "hoja.md").resolve()), row.fix("es"))
+        self.assertIn("gvig brand md portal --write " + str((self.root / "hoja.md").resolve()), row.fix("es"))
 
     def test_no_markers_fails(self):
         self.declare(text="# Hoja sin bloque\n")

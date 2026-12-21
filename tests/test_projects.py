@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import fsutil, projects, schema
-from gimg.errors import GimgError, PathError
+from gvig import fsutil, projects, schema
+from gvig.errors import GvigError, PathError
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -39,7 +39,7 @@ class ProjectTests(unittest.TestCase):
         return root
 
     def code(self, fn, *args):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*args)
         return cm.exception
 
@@ -71,7 +71,7 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("no es válido", err.message("es"))
 
     def test_profile_tileable_accepted_and_reaches_the_specs(self):
-        from gimg import orders
+        from gvig import orders
         for value in ("xy", "x", "y"):
             cfg = copy.deepcopy(EXAMPLE)
             name = next(iter(cfg["profiles"]))

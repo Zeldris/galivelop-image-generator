@@ -1,7 +1,7 @@
 #!/bin/sh
-# install.sh: instala gimg sin clonar el repositorio: descarga la release de GitHub, comprueba su sha256 con SHA256SUMS
+# install.sh: instala gvig sin clonar el repositorio: descarga la release de GitHub, comprueba su sha256 con SHA256SUMS
 # antes de extraer nada, deja la aplicación en <datos>/app (`gimg app install`) y luego el motor y los modelos
-# (`instalar.sh`). Asset de cada release. Installs gimg without cloning: downloads the GitHub release, checks its sha256
+# (`instalar.sh`). Asset de cada release. Installs gvig without cloning: downloads the GitHub release, checks its sha256
 # against SHA256SUMS before extracting, installs the app (`gimg app install`) and then the engine and models.
 #
 # Uso / Usage:
@@ -168,7 +168,7 @@ main() {
     URL_DIR="$BASE/latest/download"
   fi
 
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/gimg-install.XXXXXX") || die "no se pudo crear una carpeta temporal" "could not create a temporary folder"
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/gvig-install.XXXXXX") || die "no se pudo crear una carpeta temporal" "could not create a temporary folder"
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
@@ -216,7 +216,7 @@ main() {
   mkdir "$WORK/src"
   tar -xzf "$WORK/$NAME" -C "$WORK/src" </dev/null || die "no se pudo extraer $NAME" "could not extract $NAME"
   CODE="$WORK/src/$TOP"
-  [ -f "$CODE/gimg/__main__.py" ] || die "$NAME no trae gimg/__main__.py" "$NAME has no gimg/__main__.py"
+  [ -f "$CODE/gvig/__main__.py" ] || die "$NAME no trae gvig/__main__.py" "$NAME has no gvig/__main__.py"
 
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."

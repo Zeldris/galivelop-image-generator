@@ -12,7 +12,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from gimg import __version__, engine_sdcpp
+from gvig import __version__, engine_sdcpp
 from tests.test_doctor import body, script, small_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +102,7 @@ class DryRunTests(InstalarBase):
         done = self.run_script("--dry-run", "--only-cli")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         launcher = self.home / ".local" / "bin" / "gimg"
-        self.assertIn("[dry-run] [2/6] would write the launcher %s (exec python3 -m gimg, from %s)" % (launcher, ROOT), done.stdout)
+        self.assertIn("[dry-run] [2/6] would write the launcher %s (exec python3 -m gvig, from %s)" % (launcher, ROOT), done.stdout)
         self.assertIn("Launcher only (--only-cli)", done.stdout)
         self.assertNotIn("[3/6]", done.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
@@ -151,7 +151,7 @@ class DryRunTests(InstalarBase):
         self.assertIn("flux2-klein-4b-q8/vae:", out)
         self.assertNotIn("flux3-klein-q8", out)  # optional: only with --with
         self.assertIn('would set "engine": "sdcpp" in %s/config.json' % self.config, out)
-        self.assertIn("[dry-run] [6/6] would run: gimg doctor", out)
+        self.assertIn("[dry-run] [6/6] would run: gvig doctor", out)
         self.assertFalse(self.curl_log.exists())
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(models.exists() or self.data.exists() or self.config.exists())
@@ -193,13 +193,13 @@ class DryRunTests(InstalarBase):
 
 
 class LauncherTests(InstalarBase):
-    def test_only_cli_writes_a_launcher_that_runs_gimg_from_the_repo_and_is_idempotent(self):
+    def test_only_cli_writes_a_launcher_that_runs_gvig_from_the_repo_and_is_idempotent(self):
         done = self.run_script("--only-cli")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         launcher = self.home / ".local" / "bin" / "gimg"
         self.assertTrue(os.access(launcher, os.X_OK))
         text = launcher.read_text(encoding="utf-8")
-        self.assertIn('exec python3 -m gimg "$@"', text)
+        self.assertIn('exec python3 -m gvig "$@"', text)
         self.assertIn("PYTHONPATH='%s'" % ROOT, text)
         ran = subprocess.run([str(launcher), "version"], capture_output=True, text=True, cwd=str(self.tmp),
                              env=self.env(GIMG_DATA_HOME=str(self.data), GIMG_CONFIG_HOME=str(self.config)))
@@ -216,10 +216,10 @@ class LauncherTests(InstalarBase):
         self.assertEqual(list(self.home.iterdir()), [])
         launcher = self.home / ".local" / "bin" / "gimg"
         launcher.parent.mkdir(parents=True)
-        launcher.write_text("#!/bin/sh\n# written by gimg app install\n", encoding="utf-8")
+        launcher.write_text("#!/bin/sh\n# written by gvig app install\n", encoding="utf-8")
         done = self.run_script("--only-cli", "--skip-launcher")
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(launcher.read_text(encoding="utf-8"), "#!/bin/sh\n# written by gimg app install\n")
+        self.assertEqual(launcher.read_text(encoding="utf-8"), "#!/bin/sh\n# written by gvig app install\n")
 
 
 class FullRunBase(InstalarBase):
@@ -279,10 +279,10 @@ class FullRunTests(FullRunBase):
         source.mkdir()
         for kind, entry in self.files_of("m-default").items():
             (source / entry["name"]).write_bytes(body(kind))
-        stub = self.tmp / "stubbin"  # `gimg app install` provides the launcher in real life; doctor wants one in the PATH
+        stub = self.tmp / "stubbin"  # `gvig app install` provides the launcher in real life; doctor wants one in the PATH
         stub.mkdir()
-        (stub / "gimg").write_text("#!/bin/sh\nexit 0\n")
-        (stub / "gimg").chmod(0o755)
+        (stub / "gvig").write_text("#!/bin/sh\nexit 0\n")
+        (stub / "gvig").chmod(0o755)
         done = self.go("--models-from", str(source), "--skip-launcher",
                        PATH="%s:%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", stub, os.environ["PATH"]))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -439,7 +439,7 @@ class EngineDownloadTests(FullRunBase):
             (self.source / entry["name"]).write_bytes(body(kind))
         self.copy = self.tmp / "repo-copy"
         self.copy.mkdir()
-        os.symlink(ROOT / "gimg", self.copy / "gimg")  # the script finds gimg/ next to itself
+        os.symlink(ROOT / "gvig", self.copy / "gvig")  # the script finds gvig/ next to itself
         self.script_path = self.copy / "instalar.sh"
 
     def fix_zip(self, sha):

@@ -1,9 +1,9 @@
-"""`gimg brand fit` (gimg/brand.py): the motif lands in a zone, the rest is paper; on small synthetic PNGs."""
+"""`gvig brand fit` (gvig/brand.py): the motif lands in a zone, the rest is paper; on small synthetic PNGs."""
 import json
 import unittest
 from pathlib import Path
 
-from gimg import png
+from gvig import png
 from tests.test_brand import BrandBase
 
 W, H = 160, 40

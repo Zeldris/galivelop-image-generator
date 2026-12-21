@@ -1,7 +1,7 @@
 import unittest
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import schema as S
+from gvig import schema as S
 
 
 def codes(instance, sch):

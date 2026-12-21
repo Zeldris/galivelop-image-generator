@@ -1,5 +1,5 @@
 """F4b.1 (D39): templates a profile offers (`compose.templates`): the configuration, `compose.templates_of`/`effective`,
-`render` and `recompose` with a template, the queue entry, the worker, `gimg templates`, `--template` and `gimg doctor`.
+`render` and `recompose` with a template, the queue entry, the worker, `gvig templates`, `--template` and `gvig doctor`.
 
 The pure parts need no tool; what composes for real is ``skipUnless`` ffmpeg and rsvg-convert (as in
 `tests/test_compose_worker.py`)."""
@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import compose, doctor, i18n, orders, projects, queue, schema
-from gimg.errors import GimgError
+from gvig import compose, doctor, i18n, orders, projects, queue, schema
+from gvig.errors import GvigError
 from tests import test_cli, test_compose, test_compose_worker, test_doctor, test_recompose
 
 ALT = ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
@@ -90,7 +90,7 @@ class EffectiveTests(unittest.TestCase):
     def test_an_unknown_id_says_what_exists(self):
         for cfg, tid, allowed in ((COMPOSE, "nope", "default, alt, wide"), (None, "x", ""), (None, "default", ""),
                                   ({"template": "t.svg"}, "x", "default"), (COMPOSE, 3, "default, alt, wide")):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose.effective(cfg, tid)
             self.assertEqual((cm.exception.code, cm.exception.params["allowed"]), ("compose.template_unknown", allowed))
 
@@ -147,7 +147,7 @@ class RenderWithTemplateTests(TemplateBase):
 
     def test_an_unknown_template_fails_before_any_tool_runs(self):
         with mock.patch.object(compose.subprocess, "run", side_effect=AssertionError("a tool was called")):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.render("nope")
         self.assertEqual((cm.exception.code, cm.exception.params["template"]), ("compose.template_unknown", "nope"))
 
@@ -156,7 +156,7 @@ class RenderWithTemplateTests(TemplateBase):
         test_compose.striped_png(raw, 1280, 640)
         info = compose.render(self.root, self.profile_cfg("scaled"), raw, out, {}, "scaled")
         self.assertNotIn("templateId", info)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.render(self.root, self.profile_cfg("scaled"), raw, out, {}, "scaled", template="alt")
         self.assertEqual(cm.exception.code, "compose.template_unknown")
 
@@ -203,7 +203,7 @@ class QueueTemplateTests(TemplateBase):
     def test_a_worker_failure_with_a_template_is_fixed_by_compose_with_the_same_one(self):
         self.submit("og")
         self.enqueue("og", template="alt")
-        with mock.patch.object(compose, "render", side_effect=GimgError("compose.tool_failed", tool="x", reason="y")):
+        with mock.patch.object(compose, "render", side_effect=GvigError("compose.tool_failed", tool="x", reason="y")):
             self.run_worker()
         att = self.attempt("og")
         self.assertEqual((att["composeError"]["code"], att["composeError"]["templateId"]),
@@ -288,7 +288,7 @@ class RecomposeTemplateTests(test_recompose.RecomposeBase):
         self.made(choose=1)
         before = (self.attempt("og"), self.delivered().read_bytes())
         render = self.Echo()
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.recompose(template="nope", render=render)
         self.assertEqual((cm.exception.code, cm.exception.params["template"]), ("compose.template_unknown", "nope"))
         self.assertEqual(render.calls, [])
@@ -296,8 +296,8 @@ class RecomposeTemplateTests(test_recompose.RecomposeBase):
 
     def test_a_failed_recompose_with_a_template_keeps_it_for_the_next_one(self):
         self.made()
-        failing = self.Echo(fail=GimgError("compose.tool_failed", tool="rsvg-convert", reason="x"))
-        with self.assertRaises(GimgError):
+        failing = self.Echo(fail=GvigError("compose.tool_failed", tool="rsvg-convert", reason="x"))
+        with self.assertRaises(GvigError):
             self.recompose(template="alt", render=failing)
         att = self.attempt("og")
         self.assertEqual((att["composeError"]["code"], att["composeError"]["templateId"]),
@@ -310,8 +310,8 @@ class RecomposeTemplateTests(test_recompose.RecomposeBase):
     def test_a_failure_while_recomposing_keeps_the_template_the_attempt_already_had(self):
         self.made()
         self.go(template="alt")
-        with self.assertRaises(GimgError):
-            self.recompose(render=self.Echo(fail=GimgError("compose.tool_failed", tool="ffmpeg", reason="x")))
+        with self.assertRaises(GvigError):
+            self.recompose(render=self.Echo(fail=GvigError("compose.tool_failed", tool="ffmpeg", reason="x")))
         self.assertEqual(self.attempt("og")["composeError"]["templateId"], "alt")
 
     def test_a_stored_template_that_no_longer_exists_fails_and_is_not_replaced_by_another(self):
@@ -320,7 +320,7 @@ class RecomposeTemplateTests(test_recompose.RecomposeBase):
         self.profiles({"og": dict(test_compose_worker.BASE, targetWidth=1200, targetHeight=630,
                                   compose={"template": "t.svg", "fields": ["title"]})})
         render = self.Echo()
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.recompose(render=render)
         self.assertEqual(cm.exception.code, "compose.template_unknown")
         self.assertEqual(render.calls[0]["template"], "alt")

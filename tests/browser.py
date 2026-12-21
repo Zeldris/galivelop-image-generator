@@ -111,9 +111,9 @@ def find_browser():
 
 
 def scratch_dir(prefix):
-    """A fresh temporary folder that is never in a small tmpfs: ``GIMG_TEST_TMP``, else ``~/.cache/gimg-tests``
+    """A fresh temporary folder that is never in a small tmpfs: ``GIMG_TEST_TMP``, else ``~/.cache/gvig-tests``
     (Chrome and the test data can weigh hundreds of MB and /tmp is often a 1.5 GB tmpfs)."""
-    base = os.environ.get("GIMG_TEST_TMP", "").strip() or os.path.join(os.path.expanduser("~"), ".cache", "gimg-tests")
+    base = os.environ.get("GIMG_TEST_TMP", "").strip() or os.path.join(os.path.expanduser("~"), ".cache", "gvig-tests")
     os.makedirs(base, exist_ok=True)
     return tempfile.mkdtemp(prefix=prefix, dir=base)
 
@@ -316,7 +316,7 @@ class CdpBrowser:
         self.command = command or find_chrome()
         if not self.command:
             raise CdpError("no browser")
-        self.profile = scratch_dir("gimg-chrome-")
+        self.profile = scratch_dir("gvig-chrome-")
         self.problems = []
         self.pages = []
         self.ws = None
@@ -550,7 +550,7 @@ class BidiBrowser:
         self.command = command or find_firefox()
         if not self.command:
             raise CdpError("no browser")
-        self.profile = scratch_dir("gimg-firefox-")
+        self.profile = scratch_dir("gvig-firefox-")
         self.problems = []
         self.pages = []
         self.conn = None

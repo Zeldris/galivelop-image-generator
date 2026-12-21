@@ -1,7 +1,7 @@
 """0.11.0 step 2: the tray routes of the local API."""
 import unittest
 
-from gimg import tray
+from gvig import tray
 from tests.test_brandsheet import SUBJECT, ZONE
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase
@@ -103,7 +103,7 @@ class TrayCreate(TrayRoutes):
 
     def test_asking_a_sheet_that_exists_is_409(self):
         from unittest import mock
-        with mock.patch("gimg.brandsheet.resolve", return_value={}):
+        with mock.patch("gvig.brandsheet.resolve", return_value={}):
             self.err(*self.send("POST", URL, {"type": "sheet"}), 409, "tray.sheet_exists")
 
     def test_errors_carry_their_reason(self):
@@ -115,7 +115,7 @@ class TrayCreate(TrayRoutes):
 
     def test_a_changed_order_expires_the_task_in_the_list_and_for_answer(self):
         task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
-        from gimg import orders
+        from gvig import orders
         orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
         self.assertEqual(self.ok("GET", URL)["tasks"][0]["state"], "expired")
         self.assertEqual(self.ok("GET", "/api/tray/count"), {"total": 0, "projects": {}})
@@ -124,7 +124,7 @@ class TrayCreate(TrayRoutes):
     def test_an_answered_task_is_listed_changed_not_expired(self):
         task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
         self.ok("POST", URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"})
-        from gimg import orders
+        from gvig import orders
         orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
         listed = self.ok("GET", URL)["tasks"][0]
         self.assertEqual((listed["state"], listed.get("changed")), ("answered", True))
@@ -132,7 +132,7 @@ class TrayCreate(TrayRoutes):
 
     def test_answer_of_a_stale_pending_task_is_tray_expired(self):
         task = self.ok("POST", URL, {"type": "subject", "order": self.order}, 201)
-        from gimg import orders
+        from gvig import orders
         orders._modify(NAME, self.key, self.profile, lambda o: o["attempts"].pop())
         self.fails(URL + "/%d/answer" % task["id"], {"answer": ANSWER, "by": "person"}, 409, "tray.expired")
 

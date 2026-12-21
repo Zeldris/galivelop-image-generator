@@ -1,9 +1,9 @@
-"""0.11.0 step 1: the agent tray store (`gimg/tray.py`)."""
+"""0.11.0 step 1: the agent tray store (`gvig/tray.py`)."""
 import json
 import unittest
 
-from gimg import fsutil, tray
-from gimg.errors import GimgError
+from gvig import fsutil, tray
+from gvig.errors import GvigError
 from tests.test_brandsheet import Env, PORTAL, SUBJECT, ZONE
 
 P = "proj"
@@ -214,7 +214,7 @@ O = {"key": "portada/dos", "profile": "banner"}
 class OrderBase(TrayBase):
     def setUp(self):
         super().setUp()
-        from gimg import orders
+        from gvig import orders
         self.orders = orders
         orders.submit(P, dict(O, prompt="x"))
 
@@ -451,7 +451,7 @@ class Sweep(OrderBase):
 
     def test_the_good_grade_for_a_choice_is_the_pass_score(self):
         from unittest import mock
-        from gimg import grade
+        from gvig import grade
         self.attempt(score={"value": 8})
         with mock.patch.object(grade, "PASS_SCORE", 9.0):
             first = self.ask("choice")

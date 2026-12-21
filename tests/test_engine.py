@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import engine
-from gimg.errors import GimgError
+from gvig import engine
+from gvig.errors import GvigError
 
 
 def parse_png(data):
@@ -163,7 +163,7 @@ class GetEngineTests(unittest.TestCase):
 
     def test_unknown(self):
         self.env(GIMG_ENGINE="sd-cli")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual(cm.exception.code, "engine.unknown")
 
@@ -175,7 +175,7 @@ class GetEngineTests(unittest.TestCase):
     def test_bad_delay_values(self):
         for bad in ("nan", "inf", "-1", "-inf"):
             self.env(GIMG_FAKE_DELAY=bad)
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 engine.get_engine()
             self.assertEqual(cm.exception.code, "engine.bad_delay", bad)
 
@@ -185,6 +185,6 @@ class GetEngineTests(unittest.TestCase):
 
     def test_bad_delay(self):
         self.env(GIMG_FAKE_DELAY="abc")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual(cm.exception.code, "engine.bad_delay")

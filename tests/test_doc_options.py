@@ -1,11 +1,11 @@
-"""Every `gimg ...` fragment in the changelogs and READMEs must match the real argparse parser."""
+"""Every `gvig ...` fragment in the changelogs and READMEs must match the real argparse parser."""
 import argparse
 import re
 import unittest
 from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli
+from gvig import cli
 
 ROOT = Path(__file__).resolve().parent.parent
 DOC_FILES = ["CHANGELOG.md", "CHANGELOG.es.md", "README.md", "README.es.md"]
@@ -13,7 +13,7 @@ DOC_FILES = ["CHANGELOG.md", "CHANGELOG.es.md", "README.md", "README.es.md"]
 # (file, fragment) pairs that are legitimate but do not match the parser. Each needs a reason.
 EXCEPTIONS: dict = {}
 
-FRAGMENT = re.compile(r"`(gimg [^`\n]*)`")
+FRAGMENT = re.compile(r"`(gvig [^`\n]*)`")
 OPTION = re.compile(r"--[A-Za-z][A-Za-z0-9-]*")
 
 
@@ -92,12 +92,12 @@ class DocOptionsTest(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "doc.md"
-            f.write_text("`gimg doctor --project` `gimg queue list|nope` `gimg doctor --verify` `gimg order submit|list`\n",
+            f.write_text("`gvig doctor --project` `gvig queue list|nope` `gvig doctor --verify` `gvig order submit|list`\n",
                          encoding="utf-8")
             failures = self._failures([f])
         text = "\n".join(failures)
-        self.assertIn("`gimg doctor --project`: option --project does not exist", text)
-        self.assertIn("`gimg queue list|nope`: command 'nope' does not exist", text)
+        self.assertIn("`gvig doctor --project`: option --project does not exist", text)
+        self.assertIn("`gvig queue list|nope`: command 'nope' does not exist", text)
         self.assertNotIn("--verify", text)
         self.assertNotIn("order submit|list`:", text)
 

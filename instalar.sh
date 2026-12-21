@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# instalar.sh: pone gimg en ~/.local/bin, descarga el motor (stable-diffusion.cpp, release fija) y los modelos del
-# catálogo (gimg/models.json), y deja el motor real como el de por defecto (D5, D24, D36).
-# Installs the gimg launcher, the pinned stable-diffusion.cpp release and the catalog models, and selects the real engine.
+# instalar.sh: pone gvig en ~/.local/bin, descarga el motor (stable-diffusion.cpp, release fija) y los modelos del
+# catálogo (gvig/models.json), y deja el motor real como el de por defecto (D5, D24, D36).
+# Installs the gvig launcher, the pinned stable-diffusion.cpp release and the catalog models, and selects the real engine.
 #
 # Uso / Usage: ./instalar.sh [--with <id>]... [--only-cli] [--skip-launcher] [--models-from <carpeta>] [--dry-run]
 #   (sin argumentos)       motor + modelos por defecto del catálogo / engine + the catalog's default models
 #   --with <id>            añade otro modelo del catálogo (repetible) / adds another catalog model (repeatable)
-#   --only-cli             solo el lanzador `gimg` / only the `gimg` launcher
+#   --only-cli             solo el lanzador `gvig` / only the `gvig` launcher
 #   --skip-launcher        no escribe el lanzador (lo trae `gimg app install`) / does not write the launcher (`gimg app install` does)
 #   --models-from <dir>    enlaza los archivos ya presentes, tras comprobar su sha256 / links files already there
 #   --dry-run              imprime lo que haría, sin descargar ni escribir nada / prints what it would do
 #
-# Solo herramientas comunes: curl, sha256sum (o shasum), unzip y python3 (3.10+). Las carpetas salen de `gimg.paths`
+# Solo herramientas comunes: curl, sha256sum (o shasum), unzip y python3 (3.10+). Las carpetas salen de `gvig.paths`
 # (GIMG_DATA_HOME, GIMG_CONFIG_HOME, GIMG_MODELS_HOME, XDG_*): este script no las reimplementa.
 set -euo pipefail
 
 # Motor fijo: "<asset del zip> <sha256 del zip>" (release de Linux con Vulkan). La release es `RELEASE` de
-# gimg/engine_sdcpp.py, que lee este script (un dato, un sitio); el asset lleva su hash corto
-# y un test los casa. Fixed engine zip; the release itself is read from gimg/engine_sdcpp.py.
+# gvig/engine_sdcpp.py, que lee este script (un dato, un sitio); el asset lleva su hash corto
+# y un test los casa. Fixed engine zip; the release itself is read from gvig/engine_sdcpp.py.
 SD_ZIP="sd-master-95ff762-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip 5af606a86cff7981ab6d98f35b8ae0e3c305bed7a1e4c04b4b0c1101c0c0dad1"
 SD_URL_BASE="https://github.com/leejet/stable-diffusion.cpp/releases/download"
 
@@ -115,10 +115,10 @@ else
     "sha256sum (or shasum) is missing; install coreutils (or perl) with your system package manager"
 fi
 
-DATA=$(py -c 'from gimg import paths; print(paths.data_dir())')
-CONFIG=$(py -c 'from gimg import paths; print(paths.config_dir())')
-MODELS=$(py -c 'from gimg import paths; print(paths.models_dir())')
-RELEASE=$(py -c 'from gimg import engine_sdcpp; print(engine_sdcpp.RELEASE)')
+DATA=$(py -c 'from gvig import paths; print(paths.data_dir())')
+CONFIG=$(py -c 'from gvig import paths; print(paths.config_dir())')
+MODELS=$(py -c 'from gvig import paths; print(paths.models_dir())')
+RELEASE=$(py -c 'from gvig import engine_sdcpp; print(engine_sdcpp.RELEASE)')
 SD_ASSET=${SD_ZIP%% *}
 SD_SHA=${SD_ZIP##* }
 
@@ -128,14 +128,14 @@ LAUNCHER="$LAUNCHER_DIR/gimg"
 REPO_QUOTED=$(printf '%s' "$REPO" | sed "s/'/'\\\\''/g")
 LAUNCHER_TEXT="#!/bin/sh
 # Escrito por instalar.sh (gimg). Written by instalar.sh.
-PYTHONPATH='$REPO_QUOTED'\"\${PYTHONPATH:+:\$PYTHONPATH}\" exec python3 -m gimg \"\$@\""
+PYTHONPATH='$REPO_QUOTED'\"\${PYTHONPATH:+:\$PYTHONPATH}\" exec python3 -m gvig \"\$@\""
 if [ "$SKIP_LAUNCHER" = 1 ]; then
   say "[2/6] Lanzador omitido (--skip-launcher): no se toca $LAUNCHER" "[2/6] Launcher skipped (--skip-launcher): $LAUNCHER is left alone"
 elif [ -f "$LAUNCHER" ] && [ "$(cat "$LAUNCHER")" = "$LAUNCHER_TEXT" ]; then
   say "[2/6] Lanzador ya al día: $LAUNCHER" "[2/6] Launcher already up to date: $LAUNCHER"
 elif [ "$DRY" = 1 ]; then
-  say "[dry-run] [2/6] escribiría el lanzador $LAUNCHER (exec python3 -m gimg, desde $REPO)" \
-    "[dry-run] [2/6] would write the launcher $LAUNCHER (exec python3 -m gimg, from $REPO)"
+  say "[dry-run] [2/6] escribiría el lanzador $LAUNCHER (exec python3 -m gvig, desde $REPO)" \
+    "[dry-run] [2/6] would write the launcher $LAUNCHER (exec python3 -m gvig, from $REPO)"
 else
   mkdir -p "$LAUNCHER_DIR"
   printf '%s\n' "$LAUNCHER_TEXT" >"$LAUNCHER"
@@ -197,7 +197,7 @@ fi
 # Una línea por archivo: id<TAB>tipo<TAB>nombre<TAB>url<TAB>sha256<TAB>MB<TAB>por-defecto (0/1).
 CATALOG_LINES=$(py -c '
 import json
-from gimg import models
+from gvig import models
 for mid, m in sorted(models.load_catalog()["models"].items()):
     for kind in models.KINDS:
         f = m["files"][kind]
@@ -295,7 +295,7 @@ if [ "$DRY" = 1 ]; then
 else
   py -c '
 import sys
-from gimg import fsutil, paths
+from gvig import fsutil, paths
 path = paths.config_dir() / "config.json"
 try:
     data = fsutil.read_json(path, {})
@@ -316,4 +316,4 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 say "[6/6] gimg doctor" "[6/6] gimg doctor"
-py -m gimg doctor
+py -m gvig doctor

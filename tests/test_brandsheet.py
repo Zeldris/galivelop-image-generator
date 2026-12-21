@@ -11,8 +11,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import brandsheet as B, projects, schema as S
-from gimg.errors import GimgError
+from gvig import brandsheet as B, projects, schema as S
+from gvig.errors import GvigError
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -108,7 +108,7 @@ class Env(unittest.TestCase):
         return root
 
     def code(self, fn, *args, **kwargs):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*args, **kwargs)
         return cm.exception
 
@@ -209,7 +209,7 @@ class LoadResolveTests(Env):
         cfg = dict(copy.deepcopy(EXAMPLE), name="portal", brand={"sheet": "marca.json"})
         cfg.pop("$schema", None)
         (root / "galivelop-images.json").write_text(json.dumps(cfg))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             projects.load_config(root)
         self.assertEqual(cm.exception.code, "path.outside")
         # registered before the link appeared: resolving the child still refuses it
@@ -308,7 +308,7 @@ class ToneTests(unittest.TestCase):
         self.assertEqual(B.accent_tones("#D9467A"), {"deep": "#ce3c71", "dark": "#db487b"})
 
     def test_bad_hex(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             B.accent_tones("#12345g")
         self.assertEqual(cm.exception.code, "brandsheet.bad_hex")
 
@@ -348,7 +348,7 @@ class AssembleTests(unittest.TestCase):
     def test_without_zone_and_unknown_piece(self):
         out = B.assemble(PORTAL, "icon", "A terminal window.")
         self.assertEqual([s["role"] for s in out["segments"]], ["subject", "register", "closing", "palette"])
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             B.assemble(PORTAL, "poster", SUBJECT)
         self.assertEqual(cm.exception.code, "brandsheet.unknown_piece")
 
@@ -710,7 +710,7 @@ class LintTests(unittest.TestCase):
         self.assertTrue(self.run_lint("a golden boat", mode="brand")["blocked"])
 
     def test_bad_mode(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.run_lint("x", mode="loose")
         self.assertEqual(cm.exception.code, "brandsheet.bad_mode")
 

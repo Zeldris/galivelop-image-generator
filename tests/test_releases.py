@@ -71,7 +71,7 @@ class NotesTests(unittest.TestCase):
                 releases.notes("0.2.0", root)
 
     def test_the_current_version_has_notes_in_both_changelogs(self):
-        version = releases._VERSION.search((R / "gimg" / "__init__.py").read_text(encoding="utf-8")).group(1)
+        version = releases._VERSION.search((R / "gvig" / "__init__.py").read_text(encoding="utf-8")).group(1)
         text = releases.notes(version)
         self.assertIn("## Español", text)
         self.assertIn("## English", text)
@@ -92,14 +92,14 @@ class NotesTests(unittest.TestCase):
 
 def project(tmp, version="0.4.0", en="- New thing.\n", es="- Cosa nueva.\n"):
     root = Path(tmp)
-    (root / "gimg").mkdir()
-    (root / "gimg" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
+    (root / "gvig").mkdir()
+    (root / "gvig" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
     (root / "CHANGELOG.md").write_text(f"# Changelog\n\n## [Unreleased]\n\n{en}\n## [0.4.0] - 2026-11-05\n\n- Old.\n",
                                        encoding="utf-8")
     (root / "CHANGELOG.es.md").write_text(
         f"# Registro\n\n## [Sin publicar]\n\n{es}\n## [0.4.0] - 2026-11-05\n\n- Viejo.\n", encoding="utf-8")
-    (root / "README.es.md").write_text(f"# gimg\n\nVersión **{version}**, fases F0-F4.\n", encoding="utf-8")
-    (root / "README.md").write_text(f"# gimg\n\nVersion **{version}**, phases F0-F4.\n", encoding="utf-8")
+    (root / "README.es.md").write_text(f"# gvig\n\nVersión **{version}**, fases F0-F4.\n", encoding="utf-8")
+    (root / "README.md").write_text(f"# gvig\n\nVersion **{version}**, phases F0-F4.\n", encoding="utf-8")
     return root
 
 
@@ -108,7 +108,7 @@ class BumpTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = project(tmp)
             releases.bump("0.5.0", "2026-12-01", root)
-            self.assertEqual((root / "gimg" / "__init__.py").read_text(), '__version__ = "0.5.0"\n')
+            self.assertEqual((root / "gvig" / "__init__.py").read_text(), '__version__ = "0.5.0"\n')
             self.assertEqual((root / "CHANGELOG.md").read_text(),
                              "# Changelog\n\n## [Unreleased]\n\n## [0.5.0] - 2026-12-01\n\n- New thing.\n\n"
                              "## [0.4.0] - 2026-11-05\n\n- Old.\n")
@@ -116,21 +116,21 @@ class BumpTests(unittest.TestCase):
                              "# Registro\n\n## [Sin publicar]\n\n## [0.5.0] - 2026-12-01\n\n- Cosa nueva.\n\n"
                              "## [0.4.0] - 2026-11-05\n\n- Viejo.\n")
             self.assertEqual(releases.notes("0.5.0", root).count("New thing"), 1)
-            self.assertEqual((root / "README.es.md").read_text(), "# gimg\n\nVersión **0.5.0**, fases F0-F4.\n")
-            self.assertEqual((root / "README.md").read_text(), "# gimg\n\nVersion **0.5.0**, phases F0-F4.\n")
+            self.assertEqual((root / "README.es.md").read_text(), "# gvig\n\nVersión **0.5.0**, fases F0-F4.\n")
+            self.assertEqual((root / "README.md").read_text(), "# gvig\n\nVersion **0.5.0**, phases F0-F4.\n")
 
     def test_bump_refuses_a_readme_without_the_version_line_and_writes_nothing(self):
         for name in ("README.md", "README.es.md"):
             with tempfile.TemporaryDirectory() as tmp:
                 root = project(tmp)
-                (root / name).write_text("# gimg\n", encoding="utf-8")
+                (root / name).write_text("# gvig\n", encoding="utf-8")
                 before = {p.name: p.read_text() for p in root.rglob("*") if p.is_file()}
                 with self.assertRaisesRegex(ValueError, rf"{re.escape(name)} no tiene la línea de versión"):
                     releases.bump("0.5.0", root=root)
                 self.assertEqual(before, {p.name: p.read_text() for p in root.rglob("*") if p.is_file()})
 
     def test_both_readmes_say_the_current_version(self):
-        version = releases._VERSION.search((releases.R / "gimg" / "__init__.py").read_text(encoding="utf-8")).group(1)
+        version = releases._VERSION.search((releases.R / "gvig" / "__init__.py").read_text(encoding="utf-8")).group(1)
         self.assertEqual(releases.readme_versions(), {"README.md": version, "README.es.md": version},
                          "la línea «Versión **X**» de los README no es la __version__: python3 releases.py bump")
 
@@ -218,7 +218,7 @@ class VerifyTagTests(unittest.TestCase):
 class CheckTests(unittest.TestCase):
     def test_all_there(self):
         self.assertEqual(releases.check("origin/main", fake_run()),
-                         (0, "releases: gimg 0.4.0 (origin/main) tiene etiqueta y release"))
+                         (0, "releases: gvig 0.4.0 (origin/main) tiene etiqueta y release"))
 
     def test_missing_tag_and_release_say_how_to_make_them(self):
         code, message = releases.check("origin/main", fake_run(tag=False, release="gh: Not Found (HTTP 404)"))

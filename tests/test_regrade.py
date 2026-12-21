@@ -4,7 +4,7 @@ import json
 import os
 from unittest import mock
 
-from gimg import brandsheet, cli, grade, orders, server, worker
+from gvig import brandsheet, cli, grade, orders, server, worker
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase
 from tests.test_server import ServerBase
@@ -71,7 +71,7 @@ class Regrade(RegradeBase):
     def test_without_a_sheet_nothing_is_stale_and_a_free_attempt_is_not_gradable(self):
         self.config(lambda b: b.pop("sheet"))
         self.assertEqual(orders.stale_grades("proj"), [])
-        with self.assertRaises(orders.GimgError) as err:
+        with self.assertRaises(orders.GvigError) as err:
             orders.regrade("proj", "libre", "banner", 1)
         self.assertEqual(err.exception.code, "grade.not_gradable")
 

@@ -1,6 +1,6 @@
-"""`install.sh` (0.12.0, step 3): the release asset that installs gimg without cloning. Everything runs against a fake
+"""`install.sh` (0.12.0, step 3): the release asset that installs gvig without cloning. Everything runs against a fake
 release served by a local HTTP server (`GIMG_RELEASE_BASE`, tests only) with a temporary HOME and `TMPDIR`: nothing
-reaches GitHub, and the fake `gimg/__main__.py` and `instalar.sh` of the archive only log how they were called."""
+reaches GitHub, and the fake `gvig/__main__.py` and `instalar.sh` of the archive only log how they were called."""
 import hashlib
 import http.server
 import io
@@ -26,7 +26,7 @@ REAL_TAR = shutil.which("tar")
 
 FAKE_MAIN = """import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as f:
-    f.write(json.dumps({"tool": "gimg", "argv": sys.argv[1:], "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
+    f.write(json.dumps({"tool": "gvig", "argv": sys.argv[1:], "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
                         "data": os.environ.get("GIMG_DATA_HOME")}) + "\\n")
 sys.exit(int(os.environ.get("FAKE_GIMG_EXIT", "0")))
 """
@@ -51,9 +51,9 @@ def build_tar(extra=(), top=TOP):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         add(tar, top + "/", kind=tarfile.DIRTYPE, mode=0o755)
-        add(tar, top + "/gimg/", kind=tarfile.DIRTYPE, mode=0o755)
-        add(tar, top + "/gimg/__init__.py")
-        add(tar, top + "/gimg/__main__.py", FAKE_MAIN.encode())
+        add(tar, top + "/gvig/", kind=tarfile.DIRTYPE, mode=0o755)
+        add(tar, top + "/gvig/__init__.py")
+        add(tar, top + "/gvig/__main__.py", FAKE_MAIN.encode())
         add(tar, top + "/instalar.sh", FAKE_INSTALAR.encode(), mode=0o755)
         for args in extra:
             add(tar, *args)
@@ -178,9 +178,9 @@ class RunTests(InstallBase):
         self.assertEqual(app["argv"], ["app", "install", "--version", VERSION])
         self.assertTrue(app["cwd"].endswith("/" + TOP), app["cwd"])  # runs the extracted copy
         self.assertEqual(app["pythonpath"], app["cwd"])
-        self.assertEqual(app["data"], str(self.tmp / "data"))  # the folders of the caller reach gimg
+        self.assertEqual(app["data"], str(self.tmp / "data"))  # the folders of the caller reach gvig
         self.assertEqual(engine, {"tool": "instalar", "args": "--skip-launcher"})
-        for step in ("[1/4]", "[2/4]", "[3/4]", "[4/4]", "Done: gimg %s installed" % VERSION):
+        for step in ("[1/4]", "[2/4]", "[3/4]", "[4/4]", "Done: gvig %s installed" % VERSION):
             self.assertIn(step, done.stdout)
         self.assertIn("TEST MODE: GIMG_RELEASE_BASE=%s replaces GitHub" % self.base, done.stdout)
         self.assertLess(done.stdout.index("TEST MODE"), done.stdout.index("[1/4]"))  # before anything is downloaded
@@ -190,7 +190,7 @@ class RunTests(InstallBase):
         self.publish()
         done = self.run_script(stdin=SCRIPT.read_text(encoding="utf-8"))
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual([c["tool"] for c in self.calls()], ["gimg", "instalar"])
+        self.assertEqual([c["tool"] for c in self.calls()], ["gvig", "instalar"])
         self.assertNothingLeft()
 
     def test_a_version_and_models_are_passed_on_and_a_leading_v_is_accepted(self):
@@ -201,7 +201,7 @@ class RunTests(InstallBase):
         self.assertEqual(self.calls()[1]["args"], "--skip-launcher --with flux3-klein-q8 --with other-1")
         self.assertIn("Buscando la release (%s)" % VERSION, done.stdout)
         self.assertIn("MODO DE PRUEBA: GIMG_RELEASE_BASE=%s" % self.base, done.stdout)
-        self.assertIn("Hecho: gimg %s instalado" % VERSION, done.stdout)
+        self.assertIn("Hecho: gvig %s instalado" % VERSION, done.stdout)
 
     def test_no_engine_installs_only_the_app_and_never_calls_the_engine_script(self):
         self.publish()
@@ -321,7 +321,7 @@ class VerificationTests(InstallBase):
         self.assertIn("has files outside %s/; not extracting" % TOP, done.stderr)
         self.assertEqual(self.extractions(), [])
 
-    def test_an_archive_that_is_not_a_tarball_or_has_no_gimg_is_refused(self):
+    def test_an_archive_that_is_not_a_tarball_or_has_no_gvig_is_refused(self):
         self.publish(b"not a tarball")
         done = self.run_script()
         self.assertEqual(done.returncode, 1)
@@ -332,7 +332,7 @@ class VerificationTests(InstallBase):
         self.publish(buf.getvalue())
         done = self.run_script()
         self.assertEqual(done.returncode, 1)
-        self.assertIn("%s has no gimg/__main__.py" % NAME, done.stderr)
+        self.assertIn("%s has no gvig/__main__.py" % NAME, done.stderr)
         self.assertFalse(self.log.exists())
         self.assertNothingLeft()
 
@@ -354,7 +354,7 @@ class FailureTests(InstallBase):
         self.publish()
         done = self.run_script(FAKE_GIMG_EXIT="3")
         self.assertEqual(done.returncode, 1)
-        self.assertIn("`gimg app install` failed; the engine and models were not touched", done.stderr)
+        self.assertIn("`gvig app install` failed; the engine and models were not touched", done.stderr)
         self.assertEqual([c["tool"] for c in self.calls()], ["gimg"])
         self.assertNothingLeft()
 
@@ -415,7 +415,7 @@ class FailureTests(InstallBase):
 
 class ReleaseAssetsTests(unittest.TestCase):
     def test_the_repository_slug_is_the_same_in_appinstall_install_sh_and_the_product_manifest(self):
-        from gimg import appinstall
+        from gvig import appinstall
         url = "https://github.com/%s" % appinstall.REPO_SLUG
         repo_url = re.search(r'^REPO_URL="([^"]*)"$', SCRIPT.read_text(encoding="utf-8"), re.M)
         self.assertIsNotNone(repo_url, "install.sh has no REPO_URL")
@@ -455,7 +455,7 @@ class ReleaseAssetsTests(unittest.TestCase):
 SITECUSTOMIZE = """import os
 api = os.environ.get("FAKE_API")
 if api:
-    from gimg import appinstall as A
+    from gvig import appinstall as A
     A.check_url = lambda url: url
     A.API_LATEST = api + "/latest"
     A.API_TAG = api + "/tag/v%s"
@@ -463,13 +463,13 @@ if api:
 
 
 def real_tar():
-    """A release archive with the REAL `gimg` package of this checkout, plus a `sitecustomize.py` that only points the
-    GitHub URLs of `gimg.appinstall` at the local server (that module accepts https on GitHub and nothing else)."""
+    """A release archive with the REAL `gvig` package of this checkout, plus a `sitecustomize.py` that only points the
+    GitHub URLs of `gvig.appinstall` at the local server (that module accepts https on GitHub and nothing else)."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         add(tar, TOP + "/", kind=tarfile.DIRTYPE, mode=0o755)
         add(tar, TOP + "/sitecustomize.py", SITECUSTOMIZE.encode())
-        for path in sorted((ROOT / "gimg").rglob("*")):
+        for path in sorted((ROOT / "gvig").rglob("*")):
             name = TOP + "/" + path.relative_to(ROOT).as_posix()
             if path.is_dir():
                 if path.name != "__pycache__":
@@ -480,7 +480,7 @@ def real_tar():
 
 
 class RealAppInstallTests(InstallBase):
-    """`install.sh` -> the real `gimg app install` of the archive, against the local server."""
+    """`install.sh` -> the real `gvig app install` of the archive, against the local server."""
 
     def publish_real(self, archive=None, sums=None):
         archive = self.publish(real_tar() if archive is None else archive, sums)
@@ -499,11 +499,11 @@ class RealAppInstallTests(InstallBase):
         done = self.run_real()
         self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
         app = self.tmp / "data" / "app"
-        self.assertTrue((app / "current" / "gimg" / "__main__.py").is_file())
+        self.assertTrue((app / "current" / "gvig" / "__main__.py").is_file())
         self.assertEqual(os.path.realpath(app / "current"), os.path.realpath(app / VERSION))
         manifest = json.loads((self.tmp / "data" / "install.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["version"], VERSION)
-        launchers = [p for p in self.home.rglob("*") if p.is_file() and "gimg-app-install" in p.read_text(errors="ignore")]
+        launchers = [p for p in self.home.rglob("*") if p.is_file() and "gvig-app-install" in p.read_text(errors="ignore")]
         self.assertTrue(launchers, "no launcher written under HOME")
 
     def test_a_pinned_version_installs_too(self):
@@ -533,7 +533,7 @@ class RealAppInstallTests(InstallBase):
         self.publish(archive)
         done = self.run_real()
         self.assertEqual(done.returncode, 1)
-        self.assertIn("`gimg app install` failed", done.stderr)
+        self.assertIn("`gvig app install` failed", done.stderr)
         self.assertFalse((self.tmp / "data" / "install.json").exists())
 
 

@@ -7,7 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from gimg import brandsheet as B, schema as S
+from gvig import brandsheet as B, schema as S
 from tests.test_brandsheet import Env
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ class PortalEnv(Env):
         self.register(("portal",) + PRODUCTS + OTHERS)
 
     def register(self, names):
-        from gimg import projects
+        from gvig import projects
         for name in names:
             projects.add(EXAMPLES / name)
 
@@ -87,7 +87,7 @@ class ExamplesTests(PortalEnv):
             self.assertIn(spec["profile"], profiles, piece)
 
     def test_every_piece_profile_exists_in_the_config_of_the_project_that_declared_it(self):
-        from gimg import projects
+        from gvig import projects
         for name in ("portal",) + PRODUCTS:
             sheet = B.resolve(name)
             for piece, spec in sheet["pieceTypes"].items():
@@ -96,7 +96,7 @@ class ExamplesTests(PortalEnv):
                 self.assertIn(spec["profile"], projects.get(owner)["config"]["profiles"], (name, piece))
 
     def test_an_inherited_piece_gives_the_profile_and_model_of_the_portal(self):
-        from gimg import projects
+        from gvig import projects
         portal = B.resolve("portal")["pieceTypes"]["stage-cover"]["profile"]
         expected = projects.get("portal")["config"]["profiles"][portal]["model"]
         self.assertTrue(expected)

@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import engine, engine_sdcpp, limits, models, orders, paths, queue, worker
-from gimg.engine_sdcpp import SdCppEngine
-from gimg.errors import GimgError
+from gvig import engine, engine_sdcpp, limits, models, orders, paths, queue, worker
+from gvig.engine_sdcpp import SdCppEngine
+from gvig.errors import GvigError
 from tests.test_queue import QueueBase
 
 FAKE = Path(__file__).resolve().parent / "fake_sd_cli.py"
@@ -237,20 +237,20 @@ class ModelTests(Base):
         return SdCppEngine(self.machine, poll_s=0.05).generate(self.job(**kw), lambda: False)
 
     def test_unknown_model(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.gen(model="nope")
         self.assertEqual((cm.exception.code, cm.exception.params["model"]), ("model.unknown", "nope"))
 
     def test_no_model(self):
         for value in (None, ""):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 self.gen(model=value)
             self.assertEqual(cm.exception.code, "model.required")
             self.assertIn(MODEL, cm.exception.params["known"])
 
     def test_not_installed_says_which_file_and_how_to_install(self):
         other = "flux3-klein-q8"
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.gen(model=other)
         err = cm.exception
         self.assertEqual(err.code, "model.not_installed")
@@ -262,7 +262,7 @@ class ModelTests(Base):
     def test_one_missing_file_is_enough(self):
         vae = Path(self.md("vae"))
         vae.unlink()
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.gen()
         self.assertEqual(cm.exception.code, "model.not_installed")
         self.assertEqual(cm.exception.params["files"], str(vae))
@@ -274,7 +274,7 @@ class BinaryTests(Base):
 
     def test_missing_binary(self):
         self.env(GIMG_SD_CLI=str(self.tmp / "nope" / "sd-cli"))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.gen()
         self.assertEqual((cm.exception.code, cm.exception.params["path"]),
                          ("engine.binary_missing", str(self.tmp / "nope" / "sd-cli")))
@@ -284,7 +284,7 @@ class BinaryTests(Base):
         plain.write_text("#!/bin/sh\n")
         plain.chmod(stat.S_IRUSR | stat.S_IWUSR)
         self.env(GIMG_SD_CLI=str(plain))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.gen()
         self.assertEqual(cm.exception.code, "engine.binary_not_executable")
 
@@ -466,7 +466,7 @@ class GetEngineTests(Base):
 
     def test_unknown_value_in_the_config_file(self):
         self.config('{"engine": "comfy"}')
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual((cm.exception.code, cm.exception.params["engine"]), ("engine.unknown", "comfy"))
         self.assertNotIn("solo existe", cm.exception.message("es"))
@@ -474,7 +474,7 @@ class GetEngineTests(Base):
 
     def test_unreadable_config_file(self):
         self.config("{not json")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual(cm.exception.code, "machine.config_unreadable")
 

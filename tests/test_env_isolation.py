@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class EnvIsolationTest(unittest.TestCase):
-    def test_shell_gimg_vars_do_not_reach_the_tests(self):
+    def test_shell_gvig_vars_do_not_reach_the_tests(self):
         env = dict(os.environ, GIMG_CONFIG_HOME="/tmp/x-config", GIMG_DATA_HOME="/tmp/x-data",
                    GIMG_ENGINE="sdcpp", GIMG_AUTOSTART="1")
         code = ("import os, tests; "

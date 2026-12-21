@@ -1,4 +1,4 @@
-"""`gimg sheet` (hoja de contactos): geometría pura, motivos de fallo (el mensaje, no solo el código) y hojas reales
+"""`gvig sheet` (hoja de contactos): geometría pura, motivos de fallo (el mensaje, no solo el código) y hojas reales
 con PNG sintéticos de ffmpeg, que se saltan sin ffmpeg salvo en el CI (mismo patrón que `tests/test_measure.py`)."""
 import io
 import json
@@ -12,8 +12,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli, measure, sheet
-from gimg.errors import GimgError
+from gvig import cli, measure, sheet
+from gvig.errors import GvigError
 
 TOOLS = ("ffmpeg", "ffprobe", "rsvg-convert")
 TIENE_TODO = all(shutil.which(t) for t in TOOLS)
@@ -32,7 +32,7 @@ class Base(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def error(self, *args, **kw):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             sheet.sheet(*args, **kw)
         return cm.exception
 
@@ -96,7 +96,7 @@ class ErrorTests(Base):
     def test_falta_una_herramienta(self):
         img = self.tmp / "a.png"
         img.write_bytes(b"x")
-        with mock.patch("gimg.sheet.shutil.which", side_effect=lambda t: None if t == "ffmpeg" else "/bin/" + t):
+        with mock.patch("gvig.sheet.shutil.which", side_effect=lambda t: None if t == "ffmpeg" else "/bin/" + t):
             exc = self.error([img], self.tmp / "o.png")
         self.assertEqual((exc.code, exc.params["tool"]), ("sheet.tool_missing", "ffmpeg"))
         self.assertIn("\"ffmpeg\" is missing for making the sheet", exc.message("en"))

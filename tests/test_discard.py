@@ -8,8 +8,8 @@ import os
 import threading
 from unittest import mock
 
-from gimg import failures, fsutil, grade, orders, queue, worker
-from gimg.errors import GimgError
+from gvig import failures, fsutil, grade, orders, queue, worker
+from gvig.errors import GvigError
 from tests.test_brand_orders import CoreBase, SHEET, brand_order
 from tests.test_failures import FailBase, K, P, PR
 from tests.test_server_read import NAME
@@ -68,7 +68,7 @@ class DiscardFiles(FailBase):
         self.made()
         item = orders.mark(P, K, PR, 1, "discarded", reason={"trait": "horizon", "text": "flat"})
         self.path().unlink()
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.mark(P, K, PR, 1, "candidate")
         self.assertEqual(cm.exception.code, "order.file_missing")
         self.assertEqual(cm.exception.params["path"], item["image"])
@@ -77,7 +77,7 @@ class DiscardFiles(FailBase):
     def test_a_free_attempt_is_moved_too(self):
         from tests.test_batches import free
         self.submit(free(key="libre", count=1))
-        from gimg import worker
+        from gvig import worker
         worker.run()
         item = orders.mark(P, "libre", PR, 1, "discarded")
         self.assertTrue(item["image"].startswith("discarded/"))
@@ -254,7 +254,7 @@ class Proposal(FailBase):
     def test_a_threshold_over_the_stop_score_is_rejected_by_the_schema(self):
         self.made()
         self.calibrate(discardBelow=queue.STOP_SCORE + 0.5)
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             orders._discard_config(P)
         self.assertEqual(ctx.exception.code, "project.config_invalid")
         self.assertIn("discardBelow", " ".join(str(e) for e in ctx.exception.errors))
@@ -266,7 +266,7 @@ class Proposal(FailBase):
         self.assertEqual(orders.check_reason(P, {"trait": "score", "text": "2.0"}), {"trait": "score", "text": "2.0"})
         for bad in ({"trait": "score"}, {"trait": "score", "text": "mala"}, {"trait": "score", "text": "nan"},
                     {"trait": "score", "text": "inf"}, {"trait": "score", "text": "-Infinity"}):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 orders.check_reason(P, bad)
             self.assertEqual(cm.exception.code, "order.reason_invalid")
             self.assertIn("score needs its grade", cm.exception.params["reason"])
@@ -284,7 +284,7 @@ class Proposal(FailBase):
 
     def test_a_free_order_has_no_proposal(self):
         from tests.test_batches import free
-        from gimg import worker
+        from gvig import worker
         self.submit(free(key="libre", count=1))
         worker.run()
         orders.set_score(P, "libre", PR, 1, graded(1.0))
@@ -489,7 +489,7 @@ class HostilePaths(FailBase):
         for rel in ("attempts/" + up, "attempts/link.png", "attempts/a\x00b.png", "attempts/a\nb.png",
                     str(outside), "~/outside.png", "../outside.png"):
             item = {"id": 1, "image": rel}
-            with contextlib.suppress(GimgError, ValueError):
+            with contextlib.suppress(GvigError, ValueError):
                 orders._relocate(P, K, PR, item, "attempts", orders.DISCARD_DIR)
             self.assertEqual(item["image"], rel, repr(rel))
             self.assertEqual(outside.read_bytes(), b"x", repr(rel))
@@ -518,7 +518,7 @@ class AutoDiscardSwitch(CoreBase):
         self.assertEqual(self.state(), {"enabled": False, "calibrated": True, "below": 5})
 
     def test_switching_on_is_refused_until_calibrated_and_off_is_accepted(self):
-        with self.assertRaises(GimgError) as caught:
+        with self.assertRaises(GvigError) as caught:
             orders.set_auto_discard(P, True)
         self.assertEqual(caught.exception.code, "brand.not_calibrated")
         self.assertFalse(orders.set_auto_discard(P, False)["enabled"])

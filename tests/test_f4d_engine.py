@@ -6,7 +6,7 @@ import os
 import unittest
 from unittest import mock
 
-from gimg import models, queue
+from gvig import models, queue
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase
 

@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import log, orders, projects, queue
-from gimg.errors import GimgError
+from gvig import log, orders, projects, queue
+from gvig.errors import GvigError
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = json.loads((ROOT / "examples" / "galivelop-images.json").read_text())
@@ -48,14 +48,14 @@ class QueueBase(unittest.TestCase):
         return root
 
     def code(self, fn, *args, **kwargs):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             fn(*args, **kwargs)
         return cm.exception.code
 
     def push(self, project="proj", key="a", profile="banner", count=1, **kw):
         try:
             orders.get(project, key, profile)
-        except GimgError:
+        except GvigError:
             orders.submit(project, {"key": key, "profile": profile, "prompt": "a cat"})
         return queue.enqueue(project, key, profile, orders.attempt_specs(project, key, profile, count, **kw))
 
@@ -146,7 +146,7 @@ class QueueTests(QueueBase):
         self.assertEqual(self.code(queue.is_cancel_requested, 99), "queue.unknown")
 
     def test_error_text_renders_schema_errors(self):
-        from gimg import schema
+        from gvig import schema
         err = queue.make_error("order.invalid", [schema.ValidationError("/prompt", "maxLength", {"limit": 4000})])
         self.assertEqual(err["errors"], [{"path": "/prompt", "code": "maxLength", "params": {"limit": 4000}}])
         text = queue.error_text(err, "en")

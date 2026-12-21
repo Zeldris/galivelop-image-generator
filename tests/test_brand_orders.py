@@ -7,7 +7,7 @@ import os
 import unittest
 from unittest import mock
 
-from gimg import brandsheet as B, cli, orders, queue, server
+from gvig import brandsheet as B, cli, orders, queue, server
 from tests.test_brandsheet import PORTAL, SUBJECT, ZONE, Env
 from tests.test_server_read import NAME
 from tests.test_server_write import WriteBase

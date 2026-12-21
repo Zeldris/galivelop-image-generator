@@ -1,5 +1,5 @@
 """0.12.0 step 4: `GET /api/app` and `POST /api/app/update`. Fake network (the default fetch is patched), HOME and the
-gimg folders in a temporary folder: nothing real is read, downloaded or written."""
+gvig folders in a temporary folder: nothing real is read, downloaded or written."""
 import json
 import os
 import shutil
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import __version__, appinstall, server
+from gvig import __version__, appinstall, server
 from tests.test_appinstall import FakeNet
 from tests.test_server import ServerBase
 
@@ -17,9 +17,9 @@ JSON = {"Content-Type": "application/json"}
 
 
 def place_server(version_folder: Path) -> Path:
-    """A copy of the real gimg/server.py in an installed version folder; returns its path."""
-    copy = version_folder / "gimg" / "server.py"
-    shutil.copyfile(ROOT / "gimg" / "server.py", copy)
+    """A copy of the real gvig/server.py in an installed version folder; returns its path."""
+    copy = version_folder / "gvig" / "server.py"
+    shutil.copyfile(ROOT / "gvig" / "server.py", copy)
     return copy
 
 
@@ -33,7 +33,7 @@ class AppBase(ServerBase):
         self.addCleanup(env.stop)
         os.environ.pop("XDG_DATA_HOME", None)
         self.net = FakeNet()
-        fetch = mock.patch("gimg.appinstall.fetch_url", side_effect=self.net)
+        fetch = mock.patch("gvig.appinstall.fetch_url", side_effect=self.net)
         fetch.start()
         self.addCleanup(fetch.stop)
 
@@ -107,7 +107,7 @@ class Status(AppBase):
         copy = place_server(app / "0.12.0")
         with mock.patch.object(server, "__file__", str(copy)):
             self.assertEqual(server._installed_from(), "app")
-        with mock.patch.object(server, "__file__", str(ROOT / "gimg" / "server.py")):
+        with mock.patch.object(server, "__file__", str(ROOT / "gvig" / "server.py")):
             self.assertEqual(server._installed_from(), "repo")
 
     def test_installed_from_is_app_through_the_current_link(self):
@@ -115,7 +115,7 @@ class Status(AppBase):
         app = appinstall.app_dir()
         place_server(app / "0.12.0")
         self.assertTrue((app / "current").is_symlink())
-        with mock.patch.object(server, "__file__", str(app / "current" / "gimg" / "server.py")):
+        with mock.patch.object(server, "__file__", str(app / "current" / "gvig" / "server.py")):
             self.assertEqual(server._installed_from(), "app")
 
     def test_installed_from_is_app_when_the_app_folder_itself_is_a_link(self):
@@ -125,16 +125,16 @@ class Status(AppBase):
         data.mkdir(parents=True, exist_ok=True)
         os.symlink(real, data / "app")
         self.install("0.12.0")
-        self.assertTrue((real / "0.12.0" / "gimg" / "__main__.py").is_file())
+        self.assertTrue((real / "0.12.0" / "gvig" / "__main__.py").is_file())
         place_server(real / "0.12.0")
         for path in (data / "app" / "current", data / "app" / "0.12.0", real / "current", real / "0.12.0"):
-            with mock.patch.object(server, "__file__", str(path / "gimg" / "server.py")):
+            with mock.patch.object(server, "__file__", str(path / "gvig" / "server.py")):
                 self.assertEqual(server._installed_from(), "app", path)
 
     def test_a_non_network_error_of_the_query_is_a_502_with_its_text(self):
         # an unexpected app.* code from the status goes out as the error it is, not as a half answer
-        from gimg.errors import GimgError
-        with mock.patch.object(appinstall, "status", side_effect=GimgError("app.bad_url", url="http://x")):
+        from gvig.errors import GvigError
+        with mock.patch.object(appinstall, "status", side_effect=GvigError("app.bad_url", url="http://x")):
             resp, payload = self.call("GET", "/api/app?lang=en")
         err = self.err(resp, payload, 502, "app.bad_url")
         self.assertIn("not GitHub over https", err["message"])
@@ -239,7 +239,7 @@ class Update(AppBase):
             return real(url, out)
 
         results = []
-        with mock.patch("gimg.appinstall.fetch_url", side_effect=slow):
+        with mock.patch("gvig.appinstall.fetch_url", side_effect=slow):
             first = threading.Thread(target=lambda: results.append(self.update()), daemon=True)
             first.start()
             self.assertTrue(inside.wait(10))
@@ -267,7 +267,7 @@ class Codes(unittest.TestCase):
     def test_the_two_new_codes_are_409_and_have_text_in_both_languages(self):
         self.assertEqual((server.status_for("app.not_installed"), server.status_for("app.busy")), (409, 409))
         for lang in ("es", "en"):
-            texts = json.loads((ROOT / "gimg" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
+            texts = json.loads((ROOT / "gvig" / "locales" / (lang + ".json")).read_text(encoding="utf-8"))
             for code in ("app.not_installed", "app.busy"):
                 self.assertTrue(texts.get("error." + code), (lang, code))
 

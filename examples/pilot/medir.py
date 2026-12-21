@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba de concepto de `gimg measure` (D31): YAVG/SATAVG, % de píxeles cerca de la paleta y contraste WCAG.
+"""Prueba de concepto de `gvig measure` (D31): YAVG/SATAVG, % de píxeles cerca de la paleta y contraste WCAG.
 
     medir.py imagen.png [--paleta #hex,#hex,...] [--zona x,y,w,h] [--color-texto #hex] [--json]
 

@@ -13,8 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import compose, delivery, engine, fsutil, i18n, log, orders, png, queue, worker
-from gimg.errors import GimgError
+from gvig import compose, delivery, engine, fsutil, i18n, log, orders, png, queue, worker
+from gvig.errors import GvigError
 from tests.test_queue import QueueBase
 
 TIENE_HERRAMIENTAS = shutil.which("ffmpeg") is not None and shutil.which("rsvg-convert") is not None
@@ -182,10 +182,10 @@ class ComposeFailureTests(ComposeWorkerBase):
         self.assertTrue(second["composeError"]["code"].startswith("path."), second["composeError"])
         self.assertEqual(second["image"], "attempts/q2.raw.png")
 
-    def test_any_gimg_error_of_the_render_is_kept_including_png_errors(self):
+    def test_any_gvig_error_of_the_render_is_kept_including_png_errors(self):
         self.submit("og")
         self.enqueue("og")
-        with mock.patch.object(compose, "render", side_effect=GimgError("png.invalid", path="p", reason="bad")):
+        with mock.patch.object(compose, "render", side_effect=GvigError("png.invalid", path="p", reason="bad")):
             self.run_worker()
         self.check_kept("og", "png.invalid", path="p", reason="bad")
 
@@ -204,7 +204,7 @@ class AbortTests(ComposeWorkerBase):
         self.submit("og")
         self.enqueue("og")
         with mock.patch.object(compose, "render", side_effect=AssertionError("render was called")), \
-                mock.patch.object(orders, "add_attempt", side_effect=GimgError("order.corrupt", path="p")):
+                mock.patch.object(orders, "add_attempt", side_effect=GvigError("order.corrupt", path="p")):
             self.run_worker()
         entry = queue.get(1)
         self.assertEqual((entry["state"], entry["error"]["code"]), ("failed", "order.corrupt"))
@@ -271,13 +271,13 @@ class AbortTests(ComposeWorkerBase):
                 self.run_worker()
         # (a project that stops loading fails earlier, in `orders.get`; what can fail here is resolving the raw image)
         with mock.patch.object(engine.FakeEngine, "generate", side_effect=AssertionError("generated again")), \
-                mock.patch.object(orders, "raw_image", side_effect=GimgError("order.corrupt", path="p")):
+                mock.patch.object(orders, "raw_image", side_effect=GvigError("order.corrupt", path="p")):
             handled, err = self.run_worker()
         self.assertEqual(handled, 1)
         entry = queue.get(1)
         self.assertEqual((entry["state"], entry["error"], entry["attemptId"]), ("done", None, 1))
         att = self.attempt("og")
-        self.assertEqual(att["composeError"], {"code": "order.corrupt", "params": {"path": "p"}})  # `gimg compose` can retry
+        self.assertEqual(att["composeError"], {"code": "order.corrupt", "params": {"path": "p"}})  # `gvig compose` can retry
         self.assertEqual(att["image"], att["raw"])
         self.assertEqual(self.names("og"), ["q1.raw.png"])
         self.assertIn("1", err)
@@ -313,12 +313,12 @@ class AbortTests(ComposeWorkerBase):
         self.assertEqual(line["app.image.compose_error"], "compose.unexpected")
         for lang in ("es", "en"):
             for code in ("compose.unexpected", "compose.pending"):
-                self.assertNotIn("error.", GimgError(code, reason="r").message(lang))
+                self.assertNotIn("error.", GvigError(code, reason="r").message(lang))
 
     def test_a_closed_stderr_does_not_fail_the_entry_of_a_failed_composition(self):
         self.submit("og")
         self.enqueue("og")
-        with mock.patch.object(compose, "render", side_effect=GimgError("compose.tool_failed", tool="x", reason="y")), \
+        with mock.patch.object(compose, "render", side_effect=GvigError("compose.tool_failed", tool="x", reason="y")), \
                 mock.patch.object(worker.i18n, "t", side_effect=OSError("closed")):
             self.run_worker()
         entry = queue.get(1)
@@ -333,7 +333,7 @@ class AbortTests(ComposeWorkerBase):
         folder = self.folder("og")
         folder.mkdir(parents=True)
         mine, other, manual = (folder / name for name in (".compose-q1-abc123", ".compose-q12-abc", ".compose-abc123"))
-        for stale in (mine, other, manual):  # the last two: another entry, and `gimg compose` (E3) in progress
+        for stale in (mine, other, manual):  # the last two: another entry, and `gvig compose` (E3) in progress
             stale.mkdir()
             (stale / "layer.png").write_bytes(b"x")
         queue.recover_orphans()
@@ -358,7 +358,7 @@ class AbortTests(ComposeWorkerBase):
 
         def render(root, cfg, raw, out, text, profile=None, prefix=None):
             prefixes.append(prefix)
-            raise GimgError("compose.tool_failed", tool="ffmpeg", reason="x")
+            raise GvigError("compose.tool_failed", tool="ffmpeg", reason="x")
 
         with mock.patch.object(compose, "render", render):
             self.run_worker()
@@ -381,7 +381,7 @@ class AbortTests(ComposeWorkerBase):
                 mock.patch.dict(os.environ, {"PATH": ""}):
             for prefix in (".compose-q7-", None):
                 kw = {} if prefix is None else {"prefix": prefix}
-                with self.assertRaises(GimgError):
+                with self.assertRaises(GvigError):
                     compose.render(self.root, cfg, raw, out, {}, "og", **kw)
         self.assertEqual(seen, [".compose-q7-", ".compose-"])
 
@@ -392,7 +392,7 @@ class AbortTests(ComposeWorkerBase):
 
         def fake_render(root, cfg, raw, out, text, profile=None, prefix=None):
             seen.append(cfg["targetWidth"])
-            raise GimgError("compose.tool_failed", tool="ffmpeg", reason="x")
+            raise GvigError("compose.tool_failed", tool="ffmpeg", reason="x")
 
         original = engine.FakeEngine.generate
 
@@ -408,8 +408,8 @@ class AbortTests(ComposeWorkerBase):
 
 
 class AttemptLockTests(ComposeWorkerBase):
-    """The worker and `gimg compose` never compose the same attempt at once: the worker waits for the lock (it never marks
-    ``compose.busy`` on the attempt, which a late mark could leave on an image that `gimg compose` composed) and then
+    """The worker and `gvig compose` never compose the same attempt at once: the worker waits for the lock (it never marks
+    ``compose.busy`` on the attempt, which a late mark could leave on an image that `gvig compose` composed) and then
     composes only if the attempt still is ``compose.pending``."""
 
     def run_in_thread(self):
@@ -436,7 +436,7 @@ class AttemptLockTests(ComposeWorkerBase):
     def registered(self):
         try:
             return bool(orders.get("proj", "a", "og")["attempts"])
-        except GimgError:
+        except GvigError:
             return False
 
     def test_the_worker_waits_while_the_lock_is_taken_and_leaves_an_attempt_composed_meanwhile(self):
@@ -452,7 +452,7 @@ class AttemptLockTests(ComposeWorkerBase):
                 self.assertTrue(thread.is_alive())
                 self.assertEqual(self.attempt("og")["composeError"]["code"], "compose.pending")
                 self.assertEqual(render.call_count, 0)
-                orders.set_composed("proj", "a", "og", 1, info)  # what a `gimg compose` that held the lock did
+                orders.set_composed("proj", "a", "og", 1, info)  # what a `gvig compose` that held the lock did
             thread.join(20)
         self.assertFalse(thread.is_alive())
         self.assertEqual(len(outcome), 1)
@@ -490,7 +490,7 @@ class AttemptLockTests(ComposeWorkerBase):
         def render(root, cfg, raw, out, text, profile=None, prefix=None):
             with fsutil.try_lock(orders.compose_lock_path("proj", "a", "og", 1)) as taken:
                 seen.append(taken)
-            raise GimgError("compose.tool_failed", tool="ffmpeg", reason="boom")
+            raise GvigError("compose.tool_failed", tool="ffmpeg", reason="boom")
 
         with mock.patch.object(compose, "render", render):
             self.run_worker()
@@ -506,7 +506,7 @@ class TextTests(ComposeWorkerBase):
 
         def fake_render(root, cfg, raw, out, text, profile=None, prefix=None):
             seen.append((Path(root), text, profile))
-            raise GimgError("compose.tool_failed", tool="ffmpeg", reason="stop")
+            raise GvigError("compose.tool_failed", tool="ffmpeg", reason="stop")
 
         return seen, mock.patch.object(compose, "render", fake_render)
 

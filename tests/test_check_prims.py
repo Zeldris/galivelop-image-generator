@@ -1,12 +1,12 @@
-"""FC.1: check primitives (`gimg/check`) on synthetic PNGs. Failures are checked by error code."""
+"""FC.1: check primitives (`gvig/check`) on synthetic PNGs. Failures are checked by error code."""
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import check, png
-from gimg.errors import GimgError
+from gvig import check, png
+from gvig.errors import GvigError
 
 W, B, R = (255, 255, 255, 255), (0, 0, 0, 255), (255, 0, 0, 255)
 
@@ -44,14 +44,14 @@ class GridTest(Base):
         self.assertEqual((g.width, g.height, g.scale), (1, 1, 1.0))
 
     def test_missing_file(self):
-        with self.assertRaises(GimgError) as c:
+        with self.assertRaises(GvigError) as c:
             check.load(self.tmp / "no.png")
         self.assertEqual(c.exception.code, "check.unreadable")
 
     def test_not_an_image(self):
         p = self.tmp / "x.png"
         p.write_bytes(b"not an image at all")
-        with self.assertRaises(GimgError) as c:
+        with self.assertRaises(GvigError) as c:
             check.load(p)
         self.assertEqual(c.exception.code, "check.unreadable")
 
@@ -71,7 +71,7 @@ class FreeZoneTest(Base):
 
     def test_bad_zone(self):
         for z in ((0.5, 0, 0.6, 1), (0, 0, 0, 1), "x"):
-            with self.assertRaises(GimgError) as c:
+            with self.assertRaises(GvigError) as c:
                 check.free_zone(self.square(), z)
             self.assertEqual(c.exception.code, "check.bad_zone")
 
@@ -103,20 +103,20 @@ class ReviewFixesTest(Base):
         self.assertEqual(check.free_zone(g, (0.4, 0.4, 0.2, 0.2))["free_pct"], 0.0)
 
     def test_nan_zone_is_bad_zone(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             check.free_zone(self.square(), (float("nan"), 0, 1, 1))
         self.assertEqual(cm.exception.code, "check.bad_zone")
 
     def test_missing_ffprobe_code_has_a_message(self):
         import json
         from unittest import mock
-        from gimg import measure
+        from gvig import measure
         p = self.tmp / "a.jpg"
         p.write_bytes(b"x")
-        with mock.patch.object(measure, "_run", side_effect=GimgError("measure.tool_missing", tool="ffprobe")):
-            with self.assertRaises(GimgError) as cm:
+        with mock.patch.object(measure, "_run", side_effect=GvigError("measure.tool_missing", tool="ffprobe")):
+            with self.assertRaises(GvigError) as cm:
                 check.load(p)
-        es = json.loads((Path(__file__).parent.parent / "gimg" / "locales" / "es.json").read_text(encoding="utf-8"))
+        es = json.loads((Path(__file__).parent.parent / "gvig" / "locales" / "es.json").read_text(encoding="utf-8"))
         self.assertIn("error." + cm.exception.code, es)
 
 
@@ -149,7 +149,7 @@ class SafeCropTest(Base):
 
     def test_bad_ratio(self):
         for v in (0, -1, "x"):
-            with self.assertRaises(GimgError) as c:
+            with self.assertRaises(GvigError) as c:
                 check.safe_crop(self.square(), v)
             self.assertEqual(c.exception.code, "check.bad_ratio")
 
@@ -167,7 +167,7 @@ class ColorShareTest(Base):
         self.assertEqual(r["other"], 100.0)
 
     def test_bad_family(self):
-        with self.assertRaises(GimgError) as c:
+        with self.assertRaises(GvigError) as c:
             check.color_share(self.square(), ["nocolors"])
         self.assertEqual(c.exception.code, "measure.bad_family")
 

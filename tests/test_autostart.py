@@ -1,4 +1,4 @@
-"""F3.5: on-demand start of the service (`ensure_running`, `gimg ui`, `order submit`, `attempt new`); real subprocesses."""
+"""F3.5: on-demand start of the service (`ensure_running`, `gvig ui`, `order submit`, `attempt new`); real subprocesses."""
 import json
 import os
 import socket
@@ -7,8 +7,8 @@ import sys
 import unittest
 from unittest import mock
 
-import gimg
-from gimg import queue, service
+import gvig
+from gvig import queue, service
 from tests.test_service import NAME, ROOT, Env, alive, wait_until
 
 
@@ -21,7 +21,7 @@ class Autostart(Env):
         self.order_file.write_text(json.dumps(self.order()))
 
     def submit(self, *extra, env=None):
-        return self.gimg("--json", "order", "submit", NAME, str(self.order_file), *extra, env=env)
+        return self.gvig("--json", "order", "submit", NAME, str(self.order_file), *extra, env=env)
 
     def port(self):
         with socket.socket() as sock:
@@ -45,7 +45,7 @@ class Autostart(Env):
         # a second submit (and `attempt new`) reuses the same service
         again = json.loads(self.submit().stdout)
         self.assertEqual(again["service"]["pid"], state["pid"])
-        new = self.gimg("--json", "attempt", "new", NAME, "fauna/lobo", "banner")
+        new = self.gvig("--json", "attempt", "new", NAME, "fauna/lobo", "banner")
         self.assertEqual(new.returncode, 0, new.stderr)
         self.assertEqual(json.loads(new.stdout)["service"]["pid"], state["pid"])
         self.assertEqual(service.read_state()["pid"], state["pid"])
@@ -59,12 +59,12 @@ class Autostart(Env):
         self.assertEqual(self.states(), ["queued"])
         self.assertIsNone(service.read_state())
         self.assertFalse(service.lock_held())
-        ui = self.gimg("ui", "--no-browser", env=env)
+        ui = self.gvig("ui", "--no-browser", env=env)
         self.assertEqual(ui.returncode, 1)
         self.assertIn("the service is not running", ui.stderr)
 
     def test_failed_start_leaves_the_entry_queued_with_a_warning_and_code_0(self):
-        with socket.socket() as sock:  # something that is not gimg holds the port
+        with socket.socket() as sock:  # something that is not gvig holds the port
             sock.bind(("127.0.0.1", 0))
             sock.listen()
             self.env["GIMG_PORT"] = str(sock.getsockname()[1])
@@ -79,7 +79,7 @@ class Autostart(Env):
             self.assertEqual(self.states(), ["queued"])
             text = self.submit("--draft", env=dict(self.env, GIMG_AUTOSTART="0"))
             self.assertEqual(text.returncode, 0, text.stderr)
-            plain = self.gimg("order", "submit", NAME, str(self.order_file))
+            plain = self.gvig("order", "submit", NAME, str(self.order_file))
             self.assertEqual(plain.returncode, 0, plain.stderr)
             self.assertIn("Queued", plain.stdout)
             self.assertIn("did not start in time", plain.stderr)
@@ -87,7 +87,7 @@ class Autostart(Env):
     def test_other_version_without_a_worker_is_restarted(self):
         self.use_port()
         old = subprocess.Popen(
-            [sys.executable, "-c", "import sys, gimg; gimg.__version__ = '0.0.0-old'; from gimg.cli import main; "
+            [sys.executable, "-c", "import sys, gvig; gvig.__version__ = '0.0.0-old'; from gvig.cli import main; "
              "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
@@ -101,7 +101,7 @@ class Autostart(Env):
         self.assertEqual(len(warnings), 1)
         self.assertIn("0.0.0-old", warnings[0])
         # no worker: the old one is stopped and a new one started
-        ui = self.gimg("ui", "--no-browser", "--json")
+        ui = self.gvig("ui", "--no-browser", "--json")
         self.assertEqual(ui.returncode, 0, ui.stderr)
         new = json.loads(ui.stdout)
         self.assertNotEqual(new["pid"], old.pid)
@@ -113,7 +113,7 @@ class Autostart(Env):
         """`arrancar.sh` after a `git pull`: same `__version__`, other code; the old service goes (F4e)."""
         self.use_port()
         old = subprocess.Popen(
-            [sys.executable, "-c", "import sys, gimg; gimg.build_id = lambda: 'old-code'; from gimg.cli import main; "
+            [sys.executable, "-c", "import sys, gvig; gvig.build_id = lambda: 'old-code'; from gvig.cli import main; "
              "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
@@ -126,29 +126,29 @@ class Autostart(Env):
         self.assertEqual(state["pid"], old.pid)
         self.assertEqual(len(warnings), 1)
         self.assertIn("+old-code", warnings[0])
-        ui = self.gimg("ui", "--no-browser", "--json")
+        ui = self.gvig("ui", "--no-browser", "--json")
         self.assertEqual(ui.returncode, 0, ui.stderr)
         new = json.loads(ui.stdout)
         self.assertNotEqual(new["pid"], old.pid)
         self.assertEqual(old.wait(timeout=15), 0)
-        self.assertEqual(service.read_state()["build"], gimg.build_id())
+        self.assertEqual(service.read_state()["build"], gvig.build_id())
 
     def test_the_same_code_reuses_the_running_service(self):
         self.use_port()
-        first = json.loads(self.gimg("ui", "--no-browser", "--json").stdout)
-        again = json.loads(self.gimg("ui", "--no-browser", "--json").stdout)
+        first = json.loads(self.gvig("ui", "--no-browser", "--json").stdout)
+        again = json.loads(self.gvig("ui", "--no-browser", "--json").stdout)
         self.assertEqual(again["pid"], first["pid"])
 
     def test_two_clis_replacing_an_old_version_end_with_one_new_service(self):
         self.use_port()
         old = subprocess.Popen(
-            [sys.executable, "-c", "import sys, gimg; gimg.__version__ = '0.0.0-old'; from gimg.cli import main; "
+            [sys.executable, "-c", "import sys, gvig; gvig.__version__ = '0.0.0-old'; from gvig.cli import main; "
              "sys.exit(main(['serve', '--port', sys.argv[1]]))", self.env["GIMG_PORT"]],
             cwd=ROOT, env=self.env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(old.stdout.close)
         self.addCleanup(old.kill)
         old.stdout.readline()
-        args = [sys.executable, "-m", "gimg", "--lang", "en", "ui", "--no-browser", "--json"]
+        args = [sys.executable, "-m", "gvig", "--lang", "en", "ui", "--no-browser", "--json"]
         procs = [subprocess.Popen(args, cwd=ROOT, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                   text=True) for _ in range(2)]
         results, errs = [], []
@@ -171,9 +171,9 @@ class Autostart(Env):
         """Another way the test above could end with the old record: this CLI read ``serve.json`` of the old service,
         another CLI replaced it on the same port, and the new one answered `/api/health` for it."""
         old = {"pid": 2 ** 22 + 1, "port": 1, "url": "http://127.0.0.1:1", "version": "0.0.0-old",
-               "build": gimg.build_id(), "startedAt": "2026-11-06T13:08:35Z"}
-        new = dict(old, pid=2 ** 22 + 2, version=gimg.__version__, startedAt="2026-11-06T13:08:36Z")
-        answer = {"ok": True, "pid": new["pid"], "port": 1, "version": gimg.__version__, "build": gimg.build_id()}
+               "build": gvig.build_id(), "startedAt": "2026-11-06T13:08:35Z"}
+        new = dict(old, pid=2 ** 22 + 2, version=gvig.__version__, startedAt="2026-11-06T13:08:36Z")
+        answer = {"ok": True, "pid": new["pid"], "port": 1, "version": gvig.__version__, "build": gvig.build_id()}
         reads = iter([old])
         with mock.patch.object(service, "read_state", side_effect=lambda: next(reads, new)), \
                 mock.patch.object(service, "lock_held", return_value=True), \
@@ -181,16 +181,16 @@ class Autostart(Env):
                 mock.patch.object(queue, "worker_alive", return_value=False), \
                 mock.patch.object(service, "detach", side_effect=AssertionError("nothing to start")):
             state = service.ensure_running("en")
-        self.assertEqual((state["pid"], state["version"]), (new["pid"], gimg.__version__))
+        self.assertEqual((state["pid"], state["version"]), (new["pid"], gvig.__version__))
 
     def test_a_replacement_by_another_cli_with_other_code_is_kept_with_a_warning(self):
         """Two checkouts of the same version with different code: the CLI that waited on ``serve.replace.lock``
         keeps what the first one started (no second SIGTERM), but says it runs other code (fix-0.4.1, leve)."""
         old = {"pid": 2 ** 22 + 1, "port": 1, "url": "http://127.0.0.1:1", "version": "0.0.0-old",
                "build": "old-code", "startedAt": "2026-11-06T13:08:35Z"}
-        other = dict(old, pid=2 ** 22 + 2, version=gimg.__version__, build="other-code")
+        other = dict(old, pid=2 ** 22 + 2, version=gvig.__version__, build="other-code")
         lives = iter([(old, {"pid": old["pid"], "version": "0.0.0-old", "build": "old-code"}),
-                      (other, {"pid": other["pid"], "version": gimg.__version__, "build": "other-code"})])
+                      (other, {"pid": other["pid"], "version": gvig.__version__, "build": "other-code"})])
         warnings = []
         with mock.patch.object(service, "_live", side_effect=lambda: next(lives)), \
                 mock.patch.object(queue, "worker_alive", return_value=False), \
@@ -200,7 +200,7 @@ class Autostart(Env):
         self.assertEqual(state["pid"], other["pid"])
         self.assertEqual(len(warnings), 1)
         self.assertIn("+other-code", warnings[0])
-        self.assertIn("+" + gimg.build_id(), warnings[0])
+        self.assertIn("+" + gvig.build_id(), warnings[0])
 
     def test_a_probe_at_the_same_moment_is_not_a_worker_nor_a_service(self):
         """The real flake: CLI B probed ``worker.lock`` while CLI A (or the old service's `/api/health`) was probing
@@ -225,16 +225,16 @@ class Autostart(Env):
 
     def test_ui_prints_the_url_and_leaves_the_service_alive(self):
         self.use_port()
-        done = self.gimg("ui", "--no-browser")
+        done = self.gvig("ui", "--no-browser")
         self.assertEqual(done.returncode, 0, done.stderr)
         state = service.read_state()
         self.assertIn("Interface at " + state["url"], done.stdout)
         self.assertTrue(service.lock_held())
         self.assertTrue(alive(state["pid"]))
-        again = self.gimg("ui", "--no-browser", "--json")
+        again = self.gvig("ui", "--no-browser", "--json")
         data = json.loads(again.stdout)
         self.assertEqual((data["pid"], data["opened"]), (state["pid"], False))
-        self.assertEqual(self.gimg("serve", "--stop").returncode, 0)
+        self.assertEqual(self.gvig("serve", "--stop").returncode, 0)
         self.assertTrue(wait_until(self.stopped, 5))
 
 

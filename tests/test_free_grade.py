@@ -4,7 +4,7 @@ import json
 import os
 from unittest import mock
 
-from gimg import failures, grade, orders, queue, worker
+from gvig import failures, grade, orders, queue, worker
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase
 from tests.test_worker_grade import result

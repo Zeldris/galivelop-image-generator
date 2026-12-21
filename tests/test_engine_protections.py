@@ -15,9 +15,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import engine, engine_sdcpp, log, orders, queue, worker
-from gimg.engine_sdcpp import SdCppEngine
-from gimg.errors import GimgError
+from gvig import engine, engine_sdcpp, log, orders, queue, worker
+from gvig.engine_sdcpp import SdCppEngine
+from gvig.errors import GvigError
 from tests.test_engine_sdcpp import (FAKE, MODEL, Base, MEMINFO_TEXT, alive, dead_ollama_url, protections_off_env,
                                      wait_for_file)
 from tests.test_queue import QueueBase
@@ -118,7 +118,7 @@ class ProtBase(Base):
         job = self.job()
         out = Path(job.output)
         shutil.rmtree(out.parent, ignore_errors=True)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.make(machine, free).generate(job, lambda: False)
         self.assertEqual(cm.exception.code, code)
         self.assertFalse(self.argv_file.exists(), "sd-cli was started")
@@ -468,7 +468,7 @@ class WorkerTests(QueueBase):
         self.addCleanup(env.stop)
         for var in ("FAKE_SD_SLEEP", "FAKE_SD_REPORT_ZERO", "FAKE_SD_CHILD_PID"):
             os.environ.pop(var, None)
-        from gimg import limits, models
+        from gvig import limits, models
         self.machine = limits.load_machine("steam-deck")
         for kind, entry in models.load_catalog()["models"][MODEL]["files"].items():
             (self.tmp / "models" / kind).mkdir(parents=True, exist_ok=True)
@@ -535,7 +535,7 @@ class LocaleTests(unittest.TestCase):
     CODES = ("low_memory", "ollama_loaded", "ollama_url", "watch_memory", "driver_no_memory")
 
     def test_the_guard_messages_exist_in_both_languages_and_differ(self):
-        from gimg import i18n
+        from gvig import i18n
         params = dict(free_mb=1, needed_mb=2, models="m", hint="h", url="u", watch_mb=3)
         for code in self.CODES:
             en, es = i18n.t("error.engine." + code, "en", **params), i18n.t("error.engine." + code, "es", **params)

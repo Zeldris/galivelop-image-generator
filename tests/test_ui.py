@@ -1,4 +1,4 @@
-"""F4a: checks on the web interface in gimg/ui without a browser (CSP rules, imports, texts, API routes, contrast)."""
+"""F4a: checks on the web interface in gvig/ui without a browser (CSP rules, imports, texts, API routes, contrast)."""
 import json
 import re
 import shutil
@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gimg import brand, brandshop, matte, server
+from gvig import brand, brandshop, matte, server
 from tests.test_server import ServerBase
 
 UI = Path(server.UI_DIR)
@@ -520,7 +520,7 @@ class CropEditor(unittest.TestCase):
         self.assertIn("crop-inner", self.comp("crop-editor.js"))
 
     def test_the_ratio_tolerance_is_the_one_of_the_server(self):
-        from gimg import crop as server_crop
+        from gvig import crop as server_crop
         self.assertEqual(server_crop.RATIO_TOLERANCE, 0.01)
 
     def test_touch_handles_are_44_px(self):
@@ -579,7 +579,7 @@ class LayoutEditor(unittest.TestCase):
         self.assertIn("base=1", read(UI / "js" / "api.js"))
 
     def test_template_name_pattern_is_the_one_of_the_server(self):
-        from gimg import compose
+        from gvig import compose
         editor = self.comp("layout-editor.js")
         self.assertIn("NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/", editor)
         self.assertIn("[a-z0-9][a-z0-9-]{0,39}", compose._TEMPLATE_ID.pattern)
@@ -730,8 +730,8 @@ class F4dUi(unittest.TestCase):
 
     def test_brand_tab_review_fixes(self):
         tab = self.comp("brand-tab.js")
-        self.assertEqual(tab.count("gimg brand init --project ${shellQuote(project)}"), 2)
-        self.assertNotIn("`gimg brand init ${project}`", tab)
+        self.assertEqual(tab.count("gvig brand init --project ${shellQuote(project)}"), 2)
+        self.assertNotIn("`gvig brand init ${project}`", tab)
         self.assertNotIn("Promise.all([pending", tab)  # one failing builder does not take the others down
         self.assertIn("fail(e)", tab)
         self.assertNotIn("rememberSub(first)", tab)
@@ -1543,7 +1543,7 @@ class AppScreen(unittest.TestCase):
     def test_the_restart_notice_comes_from_the_versions_and_from_restart_service(self):
         self.assertIn("info.runningVersion !== info.version", self.view)
         self.assertIn("updated && updated.restartService", self.view)
-        for command in ("gimg serve --stop", "gimg ui"):
+        for command in ("gvig serve --stop", "gvig ui"):
             self.assertIn("'%s'" % command, self.view)
 
     def test_a_failed_read_or_update_leaves_the_screen_with_a_retry(self):

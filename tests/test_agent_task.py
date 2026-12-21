@@ -1,11 +1,11 @@
 """0.8.0 step 4: the contract of the agent tray task (`agent-task.schema.json`) and its answer bodies.
 
 An answer valid for the schema must be accepted by the function behind the API route that takes that body, and one
-the API refuses must fail the schema too, so the forms of 0.7-0.8 are already the bodies of `gimg agent answer`."""
+the API refuses must fail the schema too, so the forms of 0.7-0.8 are already the bodies of `gvig agent answer`."""
 import unittest
 
-from gimg import brandsheet, failures, orders, schema as S, server
-from gimg.errors import GimgError
+from gvig import brandsheet, failures, orders, schema as S, server
+from gvig.errors import GvigError
 from tests.test_brand_orders import SHEET
 from tests.test_brandsheet import PORTAL, SUBJECT, ZONE
 from tests.test_failures import FailBase, K, P, PR
@@ -92,7 +92,7 @@ class Bodies(FailBase):
                           ({"subject": 5}, "/answer/subject"), ({}, "/answer")):
             with self.subTest(bad):
                 self.invalid("subject", bad, path)
-                with self.assertRaises(GimgError):
+                with self.assertRaises(GvigError):
                     orders.plan_attempt(P, K, PR, subject=bad.get("subject", ""), clean_zone=bad.get("cleanZone"))
 
     def test_judgment_traits_are_those_the_mark_reason_accepts(self):
@@ -104,14 +104,14 @@ class Bodies(FailBase):
             self.assertEqual(orders.check_reason(P, {"trait": trait}), {"trait": trait})
         self.assertEqual(server._attempt_id(body["attempt"]), 1)
         self.assertEqual(orders.mark(P, K, PR, 1, "discarded", reason={"trait": traits[0]})["reason"], {"trait": traits[0]})
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             orders.check_reason(P, {"trait": "nonsense"})
         self.assertEqual(cm.exception.code, "order.reason_invalid")
         self.invalid("judgment", {"attempt": 1, "human": {"a" * 81: "ok"}}, "/answer/human/" + "a" * 81)  # the API caps a trait at 80
-        with self.assertRaises(GimgError):
+        with self.assertRaises(GvigError):
             orders.check_reason(P, {"trait": "a" * 81})
         self.invalid("judgment", {"attempt": True, "human": {"horizon": "ok"}}, "/answer/attempt")
-        with self.assertRaises(GimgError):
+        with self.assertRaises(GvigError):
             server._attempt_id(True)
 
     def test_redesign_is_the_troubleshooting_row_body(self):
@@ -134,7 +134,7 @@ class Bodies(FailBase):
         for bad, path in refused:
             with self.subTest(bad):
                 self.invalid("redesign", bad, path)
-                with self.assertRaises(GimgError):
+                with self.assertRaises(GvigError):
                     failures.add_row(P, bad)
 
     def test_choice_attempt_is_the_choose_body(self):
@@ -145,11 +145,11 @@ class Bodies(FailBase):
         self.invalid("choice", {"attempt": "2", "reason": "r"}, "/answer/attempt")
         self.invalid("choice", {"attempt": 0, "reason": "r"}, "/answer/attempt")
         self.invalid("choice", {"attempt": 2, "reason": " "}, "/answer/reason")  # kept in the task, not sent to the API
-        with self.assertRaises(GimgError):
+        with self.assertRaises(GvigError):
             server._attempt_id("2")
-        with self.assertRaises(GimgError):
+        with self.assertRaises(GvigError):
             orders._attempt(orders.get(P, K, PR), 0)
-        with self.assertRaises(GimgError):
+        with self.assertRaises(GvigError):
             orders._attempt(orders.get(P, K, PR), 99)
 
     def test_sheet_is_a_brand_sheet(self):

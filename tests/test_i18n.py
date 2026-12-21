@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import i18n, schema as S
+from gvig import i18n, schema as S
 
-LOCALES = Path(__file__).resolve().parent.parent / "gimg" / "locales"
+LOCALES = Path(__file__).resolve().parent.parent / "gvig" / "locales"
 
 
 def load(lang):
@@ -21,14 +21,14 @@ def placeholders(text):
 
 
 def raised_codes():
-    """Literal error codes raised in gimg/: first argument of GimgError/PathError/make_error and `code` defaults."""
+    """Literal error codes raised in gvig/: first argument of GvigError/PathError/make_error and `code` defaults."""
     import ast
     found = set()
     for path in sorted((LOCALES.parent).glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call):
                 name = getattr(node.func, "id", getattr(node.func, "attr", ""))
-                if name in ("GimgError", "PathError", "make_error") and node.args \
+                if name in ("GvigError", "PathError", "make_error") and node.args \
                         and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
                     found.add(node.args[0].value)
             elif isinstance(node, ast.FunctionDef):
