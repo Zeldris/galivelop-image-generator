@@ -65,12 +65,12 @@ class IntentosEnHojaTests(unittest.TestCase):
         d = intentos_en_hoja.decision({'tool_name': 'Read', 'tool_input': {'file_path': '/x/attempts/q123-a.png'}})
         h = d['hookSpecificOutput']
         self.assertEqual(h['hookEventName'], 'PreToolUse')
-        self.assertIn('gvig sheet', h['additionalContext'])
+        self.assertIn('gimg sheet', h['additionalContext'])
         self.assertNotIn('permissionDecision', h)
 
     def test_avisa_tambien_con_capturas_del_scratchpad(self):
         d = intentos_en_hoja.decision({'tool_name': 'Read', 'tool_input': {'file_path': '/x/attempts/q2-d-dark.png'}})
-        self.assertIn('gvig sheet', d['hookSpecificOutput']['additionalContext'])
+        self.assertIn('gimg sheet', d['hookSpecificOutput']['additionalContext'])
 
     def test_la_primera_captura_de_la_sesion_pasa_y_avisa_desde_la_segunda(self):
         with tempfile.TemporaryDirectory() as carpeta:
@@ -78,15 +78,15 @@ class IntentosEnHojaTests(unittest.TestCase):
                 return intentos_en_hoja.decision(
                     {'tool_name': 'Read', 'session_id': sesion, 'tool_input': {'file_path': ruta}}, carpeta)
             self.assertIsNone(leer('/tmp/c/scratchpad/una.png'))
-            self.assertIn('gvig sheet', leer('/tmp/c/scratchpad/dos.png')['hookSpecificOutput']['additionalContext'])
+            self.assertIn('gimg sheet', leer('/tmp/c/scratchpad/dos.png')['hookSpecificOutput']['additionalContext'])
             self.assertIsNone(leer('/tmp/c/scratchpad/otra.png', 's2'))
-            self.assertIn('gvig sheet', leer('/x/attempts/q9.png', 's3')['hookSpecificOutput']['additionalContext'])
+            self.assertIn('gimg sheet', leer('/x/attempts/q9.png', 's3')['hookSpecificOutput']['additionalContext'])
 
     def test_sin_session_id_se_comporta_igual_con_clave_de_reserva(self):
         with tempfile.TemporaryDirectory() as carpeta:
             datos = lambda ruta: {'tool_name': 'Read', 'tool_input': {'file_path': ruta}}  # noqa: E731
             self.assertIsNone(intentos_en_hoja.decision(datos('/tmp/c/scratchpad/una.png'), carpeta))
-            self.assertIn('gvig sheet', intentos_en_hoja.decision(
+            self.assertIn('gimg sheet', intentos_en_hoja.decision(
                 datos('/tmp/c/scratchpad/dos.png'), carpeta)['hookSpecificOutput']['additionalContext'])
 
     def test_la_clave_sin_session_id_depende_de_transcript_y_de_ppid(self):
@@ -118,8 +118,8 @@ class IntentosEnHojaTests(unittest.TestCase):
 
     def test_las_marcas_viejas_se_borran_y_las_recientes_no(self):
         with tempfile.TemporaryDirectory() as carpeta:
-            vieja = os.path.join(carpeta, 'gvig-captura-vieja')
-            reciente = os.path.join(carpeta, 'gvig-captura-reciente')
+            vieja = os.path.join(carpeta, 'gimg-captura-vieja')
+            reciente = os.path.join(carpeta, 'gimg-captura-reciente')
             ajena = os.path.join(carpeta, 'otra-cosa')
             for ruta in (vieja, reciente, ajena):
                 open(ruta, 'w').close()
@@ -141,7 +141,7 @@ class IntentosEnHojaTests(unittest.TestCase):
     def test_carpeta_por_usuario_con_permisos_700(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(self._leer_en_tmp(tmp, 's1'))
-            carpetas = [p for p in Path(tmp).iterdir() if p.name.startswith('gvig-capturas-')]
+            carpetas = [p for p in Path(tmp).iterdir() if p.name.startswith('gimg-capturas-')]
             self.assertEqual(len(carpetas), 1)
             self.assertEqual(carpetas[0].stat().st_mode & 0o777, 0o700)
             self.assertEqual(len(list(carpetas[0].iterdir())), 1)
@@ -149,14 +149,14 @@ class IntentosEnHojaTests(unittest.TestCase):
     @unittest.skipUnless(hasattr(os, 'symlink') and hasattr(os, 'getuid'), 'symlinks y uid de POSIX')
     def test_carpeta_plantada_como_symlink_no_se_toca(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as victima:
-            os.symlink(victima, os.path.join(tmp, 'gvig-capturas-%d' % os.getuid()))
+            os.symlink(victima, os.path.join(tmp, 'gimg-capturas-%d' % os.getuid()))
             self.assertIsNone(self._leer_en_tmp(tmp, 's1'))  # falla abierto, sin aviso
             self.assertEqual(os.listdir(victima), [])
 
     @unittest.skipUnless(hasattr(os, 'getuid'), 'uid de POSIX')
     def test_carpeta_con_permisos_de_grupo_u_otros_se_rechaza(self):
         with tempfile.TemporaryDirectory() as tmp:
-            c = os.path.join(tmp, 'gvig-capturas-%d' % os.getuid())
+            c = os.path.join(tmp, 'gimg-capturas-%d' % os.getuid())
             os.mkdir(c)
             os.chmod(c, 0o755)
             self.assertIsNone(self._leer_en_tmp(tmp, 's1'))
@@ -174,7 +174,7 @@ class IntentosEnHojaTests(unittest.TestCase):
             os.remove(marca)
             os.symlink(objetivo, marca)
             d = intentos_en_hoja.decision(datos, carpeta)
-            self.assertIn('gvig sheet', d['hookSpecificOutput']['additionalContext'])  # la marca existe: avisa
+            self.assertIn('gimg sheet', d['hookSpecificOutput']['additionalContext'])  # la marca existe: avisa
             self.assertEqual(os.stat(objetivo).st_mtime, 1000)
 
     @unittest.skipUnless(hasattr(os, 'symlink'), 'symlinks')
@@ -184,7 +184,7 @@ class IntentosEnHojaTests(unittest.TestCase):
             Path(objetivo).write_text('x')
             antes = time.time() - 2 * 24 * 3600
             os.utime(objetivo, (antes, antes))
-            enlace = os.path.join(carpeta, 'gvig-captura-enlace')
+            enlace = os.path.join(carpeta, 'gimg-captura-enlace')
             os.symlink(objetivo, enlace)
             intentos_en_hoja.decision({'tool_name': 'Read', 'session_id': 's',
                                        'tool_input': {'file_path': '/tmp/c/scratchpad/a.png'}}, carpeta)
@@ -200,7 +200,7 @@ class IntentosEnHojaTests(unittest.TestCase):
     def test_avisa_tambien_con_jpg_y_webp(self):
         for ext in ('jpg', 'JPEG', 'webp'):
             d = intentos_en_hoja.decision({'tool_name': 'Read', 'tool_input': {'file_path': f'/x/attempts/q1.{ext}'}})
-            self.assertIn('gvig sheet', d['hookSpecificOutput']['additionalContext'], ext)
+            self.assertIn('gimg sheet', d['hookSpecificOutput']['additionalContext'], ext)
 
     def test_calla_en_lo_demas(self):
         for datos in ({'tool_name': 'Read', 'tool_input': {'file_path': '/x/aprobadas/01.png'}},

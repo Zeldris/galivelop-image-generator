@@ -25,7 +25,7 @@ class MarkdownTests(PortalEnv):
             path = ROOT / "docs" / "marcas" / name / "hoja.md"
             found = B.extract_block(path.read_text(encoding="utf-8"), path)
             self.assertEqual(found, B.markdown(name),
-                             "%s: el bloque no coincide con marca.json; arréglalo con: gvig brand md %s --write %s --lang es"
+                             "%s: el bloque no coincide con marca.json; arréglalo con: gimg brand md %s --write %s --lang es"
                              % (path, name, path))
 
     def test_check_on_a_file_without_the_block_is_stale(self):
@@ -55,7 +55,7 @@ class MarkdownTests(PortalEnv):
 
     def test_marker_in_data_is_refused(self):
         real = B._view("portal")
-        real["closing"] = "x <!-- gvig brand md: end --> y"
+        real["closing"] = "x <!-- gimg brand md: end --> y"
         with mock.patch.object(B, "_view", return_value=real):
             with self.assertRaises(GvigError) as ctx:
                 B.markdown("portal")
