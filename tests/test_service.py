@@ -127,7 +127,7 @@ class ServeCommand(Env):
         report = json.loads(status.stdout)
         self.assertEqual({k: report[k] for k in state}, state)
         self.assertEqual((report["schema"], report["running"], report["worker"], report["paused"], report["model"], report["job"]),
-                         ("gimg.status/1", True, False, False, None, None))
+                         ("gvig.status/1", True, False, False, None, None))
         self.assertIn("engine", report)
         self.assertIn(state["url"], self.gimg("serve", "--status").stdout)
         # a second one is refused, in the foreground and detached, with the URL
@@ -148,7 +148,7 @@ class ServeCommand(Env):
         status = self.gimg("serve", "--status")
         self.assertEqual((status.returncode, status.stdout.strip()), (1, "The service is not running."))
         self.assertEqual(json.loads(self.gimg("serve", "--status", "--json").stdout),
-                         {"schema": "gimg.status/1", "running": False, "engine": None, "worker": False, "paused": False,
+                         {"schema": "gvig.status/1", "running": False, "engine": None, "worker": False, "paused": False,
                           "model": None, "job": None})
 
     def test_sigterm_deletes_the_state_file(self):
@@ -204,17 +204,31 @@ class StatusReport(unittest.TestCase):
     STATE = {"pid": 5, "port": 9, "url": "http://127.0.0.1:9", "version": "0", "build": "b", "startedAt": "t"}
 
     def test_maps_job_and_model_from_health(self):
-        job = {"id": 3, "project": "p", "order": "logo", "attempt": 1, "since": "2026-01-01T00:00:00Z",
-               "progress": {"step": 2, "steps": 20, "etaS": 4}}
+        job = {"id": 3, "project": "p", "order": "logo", "batch": {"index": 1, "size": 2},
+               "since": "2026-01-01T00:00:00Z", "waiting": None, "progress": {"step": 2, "steps": 20, "etaS": 4}}
         answer = {"ok": True, "engine": "sd-cli", "worker": True, "paused": False, "job": job,
                   "model": {"name": "flux", "memoryBytes": None}}
         report = service.status_report(lambda: (self.STATE, answer))
-        self.assertEqual(report, dict(self.STATE, schema="gimg.status/1", running=True, engine="sd-cli", worker=True,
+        self.assertEqual(report, dict(self.STATE, schema="gvig.status/1", running=True, engine="sd-cli", worker=True,
                                       paused=False, job=job, model={"name": "flux", "memoryBytes": None}))
+
+    def test_text_says_waiting_and_no_model_while_the_job_waits(self):
+        import io
+        from gimg import cli
+        job = {"id": 3, "project": "p", "order": "logo", "batch": None, "since": "s", "waiting": "gpuWait",
+               "progress": None}
+        report = dict(self.STATE, schema="gvig.status/1", running=True, engine="sd-cli", worker=True, paused=False,
+                      job=job, model=None)
+        out = io.StringIO()
+        with mock.patch.object(service, "status_report", return_value=report), contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(["--lang", "en", "serve", "--status"]), 0)
+        self.assertIn("Waiting (gpuWait): entry 3", out.getvalue())
+        self.assertNotIn("Model in memory", out.getvalue())
+        self.assertNotIn("Drawing", out.getvalue())
 
     def test_not_running_has_every_key(self):
         report = service.status_report(lambda: (None, None))
-        self.assertEqual(report, {"schema": "gimg.status/1", "running": False, "engine": None, "worker": False,
+        self.assertEqual(report, {"schema": "gvig.status/1", "running": False, "engine": None, "worker": False,
                                   "paused": False, "model": None, "job": None})
 
     def test_health_without_the_new_keys_gives_null_model_and_job(self):
@@ -228,7 +242,7 @@ class StatusReport(unittest.TestCase):
                 mock.patch.object(service, "health", return_value=None):
             report = service.status_report()
         self.assertFalse(report["running"])
-        self.assertEqual((report["schema"], report["model"], report["job"]), ("gimg.status/1", None, None))
+        self.assertEqual((report["schema"], report["model"], report["job"]), ("gvig.status/1", None, None))
 
 
 class Settings(Env):

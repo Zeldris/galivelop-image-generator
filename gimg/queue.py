@@ -329,6 +329,18 @@ def list_runnable() -> list:
     return [e for e in list_entries(["queued"]) if failures.held_entry(e) is None]
 
 
+def peek_entries(states=None) -> list:
+    """Like `list_entries`, for probes that must neither wait nor write (`/api/health`): a plain read of
+    ``queue.json`` without the queue lock and without recovery. Writes replace the file atomically, so the read sees
+    a whole version; a missing, unreadable or malformed file gives ``[]``."""
+    try:
+        data = _load()
+    except (GimgError, OSError):
+        return []
+    wanted = None if states is None else set(states)
+    return [e for e in data["entries"] if wanted is None or e["state"] in wanted]
+
+
 def list_entries(states=None) -> list:
     """Entries in arrival order, optionally only those whose state is in `states`."""
     wanted = None if states is None else set(states)

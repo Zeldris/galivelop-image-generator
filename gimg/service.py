@@ -160,11 +160,11 @@ def status():
     return _live()[0]
 
 
-STATUS_SCHEMA = "gimg.status/1"
+STATUS_SCHEMA = "gvig.status/1"
 
 
 def status_report(fetch=None) -> dict:
-    """What ``gimg --json serve --status`` prints (``gimg.status/1``, additive): the state of `status` (``running`` and
+    """What ``gimg --json serve --status`` prints (``gvig.status/1``, additive): the state of `status` (``running`` and
     the ``serve.json`` keys) plus ``schema``, ``engine``, ``worker``, ``paused``, ``model`` and ``job`` from the
     service's ``/api/health`` (``None``/``False`` when it is not running or does not tell). One short local call."""
     state, answer = _live() if fetch is None else fetch()
