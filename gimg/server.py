@@ -391,6 +391,32 @@ def _static(segments):
 
 
 # --- routes of F3.1 ---
+def _running_job():
+    """``(job, model)`` for `/api/health`: the entry the live worker is drawing, and its model; ``(None, None)`` if none.
+    The engine is one `sd-cli` process per image, so the model in memory is the one of the running entry
+    (``params.model``) and the engine cannot tell how much memory it takes: ``memoryBytes`` is always ``None``.
+    While the entry waits (`queue.WAITS`) nothing is loaded yet: ``job.waiting`` names the wait and ``model`` is
+    ``None``. Read-only and lock-free (`queue.peek_entries`): a probe never waits on the queue lock nor recovers."""
+    if queue.worker_alive() is not True:
+        return None, None
+    running = queue.peek_entries(["running"])
+    if not running:
+        return None, None
+    entry = running[0]
+    progress = entry.get("progress")
+    batch = entry.get("batch")
+    index, size = (batch.get("index"), batch.get("size")) if isinstance(batch, dict) else (None, None)
+    waiting = next((name for name in queue.WAITS if entry.get(name)), None)
+    job = {"id": entry["id"], "project": entry.get("project"), "order": entry.get("key"),
+           "batch": ({"index": index + 1, "size": size}
+                     if isinstance(index, int) and isinstance(size, int) else None),
+           "since": entry.get("startedAt"), "waiting": waiting,
+           "progress": progress if isinstance(progress, dict) else None}
+    name = (entry.get("params") or {}).get("model")
+    loaded = waiting is None and isinstance(name, str) and name
+    return job, ({"name": name, "memoryBytes": None} if loaded else None)
+
+
 @route("GET", "/api/health")
 def health(req):
     try:
@@ -398,9 +424,10 @@ def health(req):
         provider = engine.get_engine().provider
     except GimgError:
         provider = None
+    job, model = _running_job()
     return {"ok": True, "api": API_VERSION, "version": __version__, "build": BUILD, "pid": os.getpid(),
             "port": req.server.server_address[1], "engine": provider, "worker": queue.worker_alive() is True,
-            "paused": queue.is_paused()}
+            "paused": queue.is_paused(), "job": job, "model": model}
 
 
 @route("GET", "/api/locales/{lang}")

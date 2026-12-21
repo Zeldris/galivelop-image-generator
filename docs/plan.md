@@ -1063,7 +1063,7 @@ log y SVG. Fase: **F3** o la de la interfaz que la añade.
 
 | Fase | Método y ruta | Cuerpo | Respuesta | Llama a | Errores propios |
 |---|---|---|---|---|---|
-| F3 | `GET /api/health` | — | `{"ok", "api": 1, "version", "pid", "port", "engine", "worker": bool}` | `engine.get_engine().provider`, `queue.worker_alive` | — |
+| F3 | `GET /api/health` | — | la forma completa (con `job` y `model`), en [docs/api.md](api.md#get-apihealth) | `engine.get_engine().provider`, `queue.worker_alive`, `queue.peek_entries` | — |
 | F3 | `GET /api/locales/{lang}` | — | el `gimg/locales/<lang>.json` (textos de errores y de la interfaz, D16) | — | `api.not_found` |
 | F3 | `GET /api/projects` | — | `[{"name", "root", "ok", "error"?}]` (`error` si su configuración no carga) | `projects.list_projects`, `projects.get` | — |
 | F3 | `GET /api/projects/{p}` | — | `{"name", "root", "config"}` (perfiles, `compose`, `brand`) | `projects.get` | `project.*` |
