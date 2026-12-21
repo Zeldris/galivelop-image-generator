@@ -30,7 +30,7 @@ ALIASES = [
     # The `gimg` alias launcher and the bridge package (0.15.0 to 1.0.0), and the marks of the installs before 0.15.0.
     (r"gimg/__init__\.py|gimg/__main__\.py", r"(?i)gimg", "the bridge package itself", "alias"),
     (r"gvig/appinstall\.py", r'OLD_(LAUNCHER|INSTALAR)_MARK = "|OLD_DESKTOP_MARK = "X-Gimg', "marks of the installs before 0.15", "alias"),
-    (r"gvig/appinstall\.py", r'"bin" / "gimg"|"gimg"\)|"gimg" / "__main__\.py"|\("gvig", "gimg"\)|\("gimg", "gvig"\)|share/gimg|`gimg`|``gimg``|\bgimg/', "alias launcher, bridge and trees before 0.15", "alias"),
+    (r"gvig/appinstall\.py", r'"bin" / "gimg"|"gimg"\)|"gimg" / "__main__\.py"|\("gvig", "gimg"\)|\("gimg", "gvig"\)|share/gimg|`gimg`|``gimg``|\bgimg/|\|\| m=gimg', "alias launcher, bridge and trees before 0.15", "alias"),
     (r"(install|instalar)\.sh", r'ALIAS="\$LAUNCHER_DIR/gimg"|\(gvig\|gimg\)|MODULE=gimg|gimg/__main__\.py|put_launcher "\$ALIAS" gimg|`gimg`', "alias launcher and trees before 0.15", "alias"),
     (r"gvig/doctor\.py", r"The `gimg` alias", "the alias is not checked", "alias"),
     # Step 3: the old folder name (moved by gvig/migrate.py, used until then) and the grun name of a 0.14 worker.

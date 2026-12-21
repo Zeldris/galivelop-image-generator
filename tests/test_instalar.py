@@ -253,6 +253,24 @@ class GvigAliasLauncherTests(InstalarBase):
         self.assertIn('exec python3 -m gimg "$@"', (folder / "gimg").read_text(encoding="utf-8"))
 
 
+    def test_launchers_written_by_app_install_are_replaced_by_the_clones(self):
+        from gvig import appinstall
+        folder = self.home / ".local" / "bin"
+        folder.mkdir(parents=True)
+        current = self.data / "app" / "current"
+        old_mark = appinstall.launcher_text(current, "gimg").replace(appinstall.LAUNCHER_MARK, appinstall.OLD_LAUNCHER_MARK)
+        (folder / "gvig").write_text(appinstall.launcher_text(current), encoding="utf-8")
+        (folder / "gimg").write_text(old_mark, encoding="utf-8")
+        done = self.run_script("--only-cli")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("left alone", done.stdout)
+        for name, module in (("gvig", "gvig"), ("gimg", "gimg")):
+            text = (folder / name).read_text(encoding="utf-8")
+            self.assertIn("Escrito por instalar.sh (gvig)", text)
+            self.assertIn('exec python3 -m %s "$@"' % module, text)
+            self.assertNotIn("app-install", text)
+
+
 class FullRunBase(InstalarBase):
     """A whole run (steps 1-6) with the engine already in place, a fake catalog of three tiny files per model and a fake curl."""
 
