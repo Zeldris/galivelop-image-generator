@@ -13,7 +13,7 @@ DOC_FILES = ["CHANGELOG.md", "CHANGELOG.es.md", "README.md", "README.es.md"]
 # (file, fragment) pairs that are legitimate but do not match the parser. Each needs a reason.
 EXCEPTIONS: dict = {}
 
-FRAGMENT = re.compile(r"`(gvig [^`\n]*)`")
+FRAGMENT = re.compile(r"`((?:gimg|gvig) [^`\n]*)`")
 OPTION = re.compile(r"--[A-Za-z][A-Za-z0-9-]*")
 
 

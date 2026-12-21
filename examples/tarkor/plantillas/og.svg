@@ -2,6 +2,6 @@
 <!-- E3 (docs/marcas/tarkor/hoja.md §4-5, §9): el fondo lo pone la noche generada; aquí solo el lockup vertical centrado
      y el lema. Lockup 1446,4 × 1336,31 a 456 × 420 px: emblema 902 × 0,3143 = 283,5 px = 45 % del alto; altura de la T
      ≈ 208 × 0,3143 = 65 px = margen libre arriba y abajo. Sin velo, sin marco, sin separador (#9 no tiene SVG). -->
-<image id="gimg-logo" data-gimg-box="372 68 456 420" x="372" y="68" width="456" height="420" href="{{logo}}"/>
-<text id="gimg-lema" data-gimg-box="322 528 556 30" data-gimg-color="#f1e4d0" x="600" y="552" text-anchor="middle" font-family="Inter, sans-serif" font-weight="400" font-size="30" fill="#f1e4d0" fill-opacity="0.82">{{lema}}</text>
+<image id="gvig-logo" data-gvig-box="372 68 456 420" x="372" y="68" width="456" height="420" href="{{logo}}"/>
+<text id="gvig-lema" data-gvig-box="322 528 556 30" data-gvig-color="#f1e4d0" x="600" y="552" text-anchor="middle" font-family="Inter, sans-serif" font-weight="400" font-size="30" fill="#f1e4d0" fill-opacity="0.82">{{lema}}</text>
 </svg>

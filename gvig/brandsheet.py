@@ -836,9 +836,9 @@ def _view(project_name: str, overrides: dict | None = None) -> dict:
 
 # --- hoja.md: the generated block (0.7.0, paso 4) ---------------------------------------------------------------
 
-MD_START = "<!-- gvig brand md: start (generated from marca.json; do not edit by hand: gvig brand md --write) -->"
-MD_END = "<!-- gvig brand md: end -->"
-MD_PREFIX = "<!-- gvig brand md:"
+MD_START = "<!-- gimg brand md: start (generated from marca.json; do not edit by hand: gimg brand md --write) -->"
+MD_END = "<!-- gimg brand md: end -->"
+MD_PREFIX = "<!-- gimg brand md:"
 
 
 def _cell(value) -> str:
