@@ -19,7 +19,7 @@ La doc se comprueba con `tests/test_api_doc.py`: cada ruta registrada en `gimg/s
 
 - **Puerto:** `--port`, si no `GIMG_PORT`, si no `"serve": {"port"}` de `<config>/config.json`, si no **8737**. Si está
   ocupado, error `serve.port_busy` (no se busca otro). Escucha siempre solo en `127.0.0.1`.
-- **`gimg --json serve --status`** imprime el contrato `gimg.status/1` (aditivo): `{"schema": "gimg.status/1",
+- **`gimg --json serve --status`** imprime el contrato `gvig.status/1` (aditivo): `{"schema": "gvig.status/1",
   "running": bool, "engine", "worker": bool, "paused": bool, "job", "model"}` y, si corre, las claves de
   `serve.json` (`pid`, `port`, `url`, `version`, `build`, `startedAt`). `engine`, `job` y `model` son los de
   [`GET /api/health`](#get-apihealth); parado o sin respuesta de `health` en 1 s: `running: false`, `engine`, `job` y

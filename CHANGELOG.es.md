@@ -11,7 +11,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
-- `gimg --json serve --status` imprime el contrato `gimg.status/1` (aditivo): `schema`, `running`, las claves de `serve.json`, `engine`, `worker`, `paused`, `job` y `model`, con todas las claves presentes (`null`/`false`) con el servicio parado. Sin `--json` dice además el modelo en memoria y la entrada que dibuja o lo que espera.
+- `gimg --json serve --status` imprime el contrato `gvig.status/1` (aditivo): `schema`, `running`, las claves de `serve.json`, `engine`, `worker`, `paused`, `job` y `model`, con todas las claves presentes (`null`/`false`) con el servicio parado. Sin `--json` dice además el modelo en memoria y la entrada que dibuja o lo que espera.
 - `GET /api/health` añade `job` (la entrada en curso: id, proyecto, pedido, posición y tamaño de la tanda en `batch`, inicio, `waiting` y progreso) y `model` (`name`, `memoryBytes`; `null` mientras la entrada espera). La sonda lee la cola sin su candado y sin escribir, así que una cola ocupada nunca hace que un servicio vivo parezca parado.
 
 ## [0.13.1] - 2026-12-19
