@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- While waiting for the GPU, a `gimg` holder whose pid is not found shows as «gimg (leftover?)»: it may be a leftover, but also a live `gimg` in another pid space or a reused pid.
+
 ## [0.14.0] - 2026-12-21
 
 ### Added
