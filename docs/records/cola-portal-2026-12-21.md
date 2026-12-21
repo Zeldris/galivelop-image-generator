@@ -7,16 +7,16 @@ candidatos son pedidos distintos con semilla distinta.
 
 ## Tabla
 
-**Estado al escribir esto: los pedidos y las bases están hechos y validados, pero NO están encolados** (ver «Por qué
+**Estado (2026-12-21 09:04 UTC): encolados #2114-#2118 desde la carpeta principal, únicos en la cola y en este orden, con el servicio parado (cola sin arrancar)**. Antes de eso, no estaban encolados (ver «Por qué
 no está encolada»). Las columnas «q» y «orden» se rellenan al encolar; el orden pedido es el de la tabla.
 
 | Pieza | Petición | Pedido (clave, perfil) | Semilla | q encolada | Orden | Destino tras el acabado | Estado |
 |---|---|---|---|---|---|---|---|
-| 77 portada Share Dealer, a | P-g9ab36 | `marca/77-portada-shared-dealer-a`, `portada` | 7701 | — | 1 | `entregas/galivelop-shared-dealer/77-portada-shared-dealer-a.png` (1600×900) y `-mini` (720×405) | sin encolar |
-| 77 portada Share Dealer, b | P-g9ab36 | `marca/77-portada-shared-dealer-b`, `portada` | 7702 | — | 2 | `…/77-portada-shared-dealer-b.png` y `-mini` | sin encolar |
-| 77 portada Share Dealer, c | P-g9ab36 | `marca/77-portada-shared-dealer-c`, `portada` | 7703 | — | 3 | `…/77-portada-shared-dealer-c.png` y `-mini` | sin encolar |
-| 78 OG Share Dealer, a | P-g9ab36 | `marca/78-og-shared-dealer-a`, `social` | 7801 | — | 4 | `entregas/galivelop-shared-dealer/78-og-shared-dealer-a.png` (1200×630) | sin encolar |
-| 78 OG Share Dealer, b | P-g9ab36 | `marca/78-og-shared-dealer-b`, `social` | 7802 | — | 5 | `…/78-og-shared-dealer-b.png` | sin encolar |
+| 77 portada Share Dealer, a | P-g9ab36 | `marca/77-portada-shared-dealer-a`, `portada` | 7701 | #2114 | 1 | `entregas/galivelop-shared-dealer/77-portada-shared-dealer-a.png` (1600×900) y `-mini` (720×405) | encolada |
+| 77 portada Share Dealer, b | P-g9ab36 | `marca/77-portada-shared-dealer-b`, `portada` | 7702 | #2115 | 2 | `…/77-portada-shared-dealer-b.png` y `-mini` | encolada |
+| 77 portada Share Dealer, c | P-g9ab36 | `marca/77-portada-shared-dealer-c`, `portada` | 7703 | #2116 | 3 | `…/77-portada-shared-dealer-c.png` y `-mini` | encolada |
+| 78 OG Share Dealer, a | P-g9ab36 | `marca/78-og-shared-dealer-a`, `social` | 7801 | #2117 | 4 | `entregas/galivelop-shared-dealer/78-og-shared-dealer-a.png` (1200×630) | encolada |
+| 78 OG Share Dealer, b | P-g9ab36 | `marca/78-og-shared-dealer-b`, `social` | 7802 | #2118 | 5 | `…/78-og-shared-dealer-b.png` | encolada |
 
 Destino final en el Portal (lo copia el Portal con el candidato elegido, no este repo):
 `src/img/galivelop-shared-dealer/77-portada-shared-dealer.png` y `tools/og/fuentes/galivelop-shared-dealer/og-base.png`.
