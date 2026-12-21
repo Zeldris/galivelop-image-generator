@@ -261,6 +261,7 @@ _ELEMENT_NAME = re.compile(r"[a-z][a-zA-Z0-9]*")
 _ORNAMENT = re.compile(r"ornament[0-9]+")
 _INT = re.compile(r"[0-9]+")
 ELEMENT_PREFIX = "gvig-"
+OLD_ELEMENT_PREFIX = "gimg-"  # templates saved before 0.15 (read only)
 
 
 def _tags(svg_text):
@@ -299,15 +300,18 @@ def _elements(svg_text, target=None) -> list:
     found, seen = [], set()
     for m, attrs in _tags(svg_text):
         ident = (attrs.get("id") or ("",))[0]
-        if not ident.startswith(ELEMENT_PREFIX):
+        if ident.startswith(ELEMENT_PREFIX):
+            name = ident[len(ELEMENT_PREFIX):]
+        elif ident.startswith(OLD_ELEMENT_PREFIX):
+            name = ident[len(OLD_ELEMENT_PREFIX):]
+        else:
             continue
-        name = ident[len(ELEMENT_PREFIX):]
         if not _ELEMENT_NAME.fullmatch(name):
             raise GvigError("compose.bad_element", id=ident[:60], reason="name")
         if name in seen:
             raise GvigError("compose.bad_element", id=ident, reason="repeated")
         seen.add(name)
-        parts = (attrs.get("data-gvig-box") or ("",))[0].replace(",", " ").split()
+        parts = (attrs.get("data-gvig-box") or attrs.get("data-gimg-box") or ("",))[0].replace(",", " ").split()
         if len(parts) != 4 or not all(_INT.fullmatch(v) for v in parts):
             raise GvigError("compose.bad_element", id=ident, reason="data-gvig-box")
         x, y, w, h = (int(v) for v in parts)
@@ -315,7 +319,7 @@ def _elements(svg_text, target=None) -> list:
             raise GvigError("compose.bad_element", id=ident, reason="data-gvig-box")
         element = {"id": name, "kind": "logo" if name == "logo" else "ornament" if _ORNAMENT.fullmatch(name) else "text",
                    "box": {"x": x, "y": y, "w": w, "h": h}}
-        color = attrs.get("data-gvig-color")
+        color = attrs.get("data-gvig-color") or attrs.get("data-gimg-color")
         if color is not None:
             if not _HEX_COLOR.fullmatch(color[0]):
                 raise GvigError("compose.bad_element", id=ident, reason="data-gvig-color")
@@ -378,7 +382,7 @@ def _apply(svg_text, layout, target):
             edits.append((start, end, (move + " " + value).strip()))
         else:
             edits.append((m.end(2), m.end(2), ' transform="%s"' % move))
-        _value, start, end, _quote = attrs["data-gvig-box"]
+        _value, start, end, _quote = attrs.get("data-gvig-box") or attrs["data-gimg-box"]
         edits.append((start, end, "%d %d %d %d" % (box["x"], box["y"], box["w"], box["h"])))
     out = svg_text
     for start, end, text in sorted(edits, key=lambda ed: (ed[0], ed[1]), reverse=True):

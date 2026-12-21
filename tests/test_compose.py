@@ -161,6 +161,17 @@ class FitGeometryTests(unittest.TestCase):
         self.assertEqual((cm.exception.code, cm.exception.params["fit"]), ("compose.bad_fit", "stretch"))
 
 
+class OldTemplateTests(unittest.TestCase):
+    def test_pre_015_ids_and_attributes_are_read(self):
+        svg = ('<svg viewBox="0 0 100 50"><text id="gimg-title" data-gimg-box="1 2 30 10" data-gimg-color="#112233">x</text></svg>')
+        [el] = compose.elements(svg)
+        self.assertEqual(el["id"], "title")
+        self.assertEqual(el["box"], {"x": 1, "y": 2, "w": 30, "h": 10})
+        self.assertEqual(el["color"], "#112233")
+        out = compose.apply_layout(svg, {"title": {"x": 5, "y": 5, "w": 30, "h": 10}}, (100, 50))
+        self.assertIn("5 5 30 10", out)
+
+
 class SubstituteTests(unittest.TestCase):
     def test_xml_escape(self):
         self.assertEqual(compose.xml_escape("a & b <c> \"d\" 'e'"), "a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos;")

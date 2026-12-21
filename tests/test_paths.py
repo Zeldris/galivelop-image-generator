@@ -22,18 +22,18 @@ class FolderTests(unittest.TestCase):
 
     def test_xdg(self):
         with self.env(XDG_CONFIG_HOME="/x", XDG_DATA_HOME="/y"):
-            self.assertEqual(paths.config_dir(), Path("/x/gvig"))
-            self.assertEqual(paths.data_dir(), Path("/y/gvig"))
+            self.assertEqual(paths.config_dir(), Path("/x/gimg"))
+            self.assertEqual(paths.data_dir(), Path("/y/gimg"))
 
     def test_relative_xdg_ignored(self):
         with self.env(HOME="/h", XDG_CONFIG_HOME="rel", XDG_DATA_HOME="./rel"):
-            self.assertEqual(paths.config_dir(), Path("/h/.config/gvig"))
-            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gvig"))
+            self.assertEqual(paths.config_dir(), Path("/h/.config/gimg"))
+            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gimg"))
 
     def test_home_fallback(self):
         with self.env(HOME="/h"):
-            self.assertEqual(paths.config_dir(), Path("/h/.config/gvig"))
-            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gvig"))
+            self.assertEqual(paths.config_dir(), Path("/h/.config/gimg"))
+            self.assertEqual(paths.data_dir(), Path("/h/.local/share/gimg"))
 
 
 class InsideTests(unittest.TestCase):

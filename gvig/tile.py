@@ -163,6 +163,7 @@ def _backup_prefix(path) -> str:
     return ".gvig-bak-" + hashlib.sha1(name, usedforsecurity=False).hexdigest()[:12] + "-"
 
 
+OLD_BAK, OLD_STALE = ".gimg-bak-", ".gimg-stale-"  # left by a run killed before 0.15 (read only)
 STALE_MARK = ".gvig-stale-"  # replaces the start of `_backup_prefix` in a copy known to be a leftover of a finished run
 
 
@@ -222,11 +223,13 @@ def recover_backups(paths) -> list:
     done, now = [], time.time_ns()
     for path in paths:
         folder, prefix = os.path.dirname(os.path.abspath(path)), _backup_prefix(path)
+        old_tail = prefix[len(".gvig-bak-"):]
+        old_prefix, old_stale = OLD_BAK + old_tail, OLD_STALE + old_tail
         try:
             listing = os.listdir(folder)
         except OSError:
             continue
-        for name in sorted(n for n in listing if n.startswith(_stale_prefix(path))):
+        for name in sorted(n for n in listing if n.startswith((_stale_prefix(path), old_stale))):
             bak = os.path.join(folder, name)
             try:
                 os.unlink(bak)
@@ -234,10 +237,11 @@ def recover_backups(paths) -> list:
                 pass
             except OSError:
                 done.append({"action": "stale", "backup": bak, "path": str(path)})
-        names = [n for n in listing if n.startswith(prefix)]
+        names = [(n, prefix) for n in listing if n.startswith(prefix)]
+        names += [(n, old_prefix) for n in listing if n.startswith(old_prefix)]
         found = []
-        for name in names:
-            pid, stamp = _backup_info(name[len(prefix):])
+        for name, pre in names:
+            pid, stamp = _backup_info(name[len(pre):])
             if now - stamp < BACKUP_GRACE * 10 ** 9 or (pid is not None and _pid_alive(pid)):
                 continue
             found.append((stamp, name))

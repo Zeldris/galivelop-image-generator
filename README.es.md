@@ -122,58 +122,58 @@ Troubleshooting y Taller).
 
 ## Uso (CLI)
 
-Se lanza con `python3 -m gimg …` desde la carpeta del repo (Python 3.10+, sin instalar nada), o con `gimg` tras
+Se lanza con `python3 -m gvig …` desde la carpeta del repo (Python 3.10+, sin instalar nada), o con `gimg` tras
 `./instalar.sh`. Con `GIMG_ENGINE=fake` las imágenes son de prueba (`sdcpp` es el motor real). `--lang es|en` elige el
 idioma y `--json` da la salida en JSON para integrarlo desde otro programa (la forma está en `docs/plan.md`).
 
 ```sh
-python3 -m gimg project add ~/mi-proyecto            # registra la carpeta con galivelop-images.json
-python3 -m gimg order submit mi-proyecto pedido.json  # crea el pedido y encola `count` intentos ("-" lee de stdin)
-python3 -m gimg work                                  # procesa la cola (--once: una sola entrada)
-python3 -m gimg order show mi-proyecto fauna/red-howler banner
-python3 -m gimg attempt mark mi-proyecto fauna/red-howler banner 1 candidate   # new | candidate | discarded
-python3 -m gimg attempt note mi-proyecto fauna/red-howler banner 1 "buenas alas"
-python3 -m gimg choose mi-proyecto fauna/red-howler banner 1   # entrega el PNG y el manifiesto al proyecto
-python3 -m gimg undo mi-proyecto fauna/red-howler banner       # vuelve a la elegida anterior (o a ninguna)
-python3 -m gimg attempt new mi-proyecto fauna/red-howler banner --count 2 --steps 8   # más intentos
-python3 -m gimg order list mi-proyecto --unchosen
-python3 -m gimg queue list                            # estado de la cola, con los errores (--id N: solo esa entrada, repetible)
-python3 -m gimg queue cancel 3                        # --batch ID cancela la tanda entera
-python3 -m gimg queue move 5 top                      # up | down | top (--batch ID top: la tanda entera)
-python3 -m gimg queue pause                           # y queue resume; queue clear [--project P] vacía lo que espera
-python3 -m gimg compose mi-proyecto fauna/red-howler banner 1 --template cartel   # recompone sin generar
-python3 -m gimg templates mi-proyecto banner          # plantillas de composición del perfil
-python3 -m gimg measure imagen.png --project mi-proyecto   # paleta, contraste y distancia a la marca
-python3 -m gimg measure imagen.png --family "madera=#1b130c,#332415" --family "oro=#b8862b,#f2c45a"   # % de píxeles por familia de color (+ otros)
-python3 -m gimg grade imagen.png --project mi-proyecto   # nota de 0 a 10 con desglose por rasgo (paleta, luminancia, saturación, marco, grabado)
-python3 -m gimg sheet --out hoja.png a.png b.png      # hoja de contactos para revisar una ronda
-python3 -m gimg crop mi-proyecto fauna/red-howler portada 3 --box 0,64,1536,928   # recorta el intento 3 a un intento derivado (el original no se toca; --free suelta la proporción, --to y --to-profile lo llevan a otro pedido; en la interfaz, «Recortar» en Más acciones)
-python3 -m gimg export a.png a.webp --size 960x540  # copia a WebP, ICO o BMP (la entrega sigue en PNG)
-python3 -m gimg export a.png b.png --crop 64,0,768,1152 --size 600x900   # recorte declarado (X,Y,W,H del original) y luego reducción
-python3 -m gimg export a.png b.png --size 1536x384 --anchor top   # recorte de la proporción arriba|abajo|izquierda|derecha (o top-left…), por defecto al centro
-python3 -m gimg tile textura.png --preview vista.png   # textura sin costura (hasta 4,2 Mpx en total, p. ej. 2048×2048): textura-tile.png y la vista 4×4 (--blend, --preview-side, -o, --force)
-python3 -m gimg brand init --project mi-proyecto      # crea la hoja de marca (--extends OTRO, --force)
-python3 -m gimg brand prompt --project mi-proyecto --piece cover --subject "..."   # monta el prompt (--clean-zone)
-python3 -m gimg brand lint --project mi-proyecto --prompt "..."   # o --file RUTA (--piece, --mode brand|free)
-python3 -m gimg attempt mark mi-proyecto portadas/faro portada 1 discarded --reason horizon   # el «No» con motivo
-python3 -m gimg order fail mi-proyecto portadas/faro portada 3 --reason horizon   # «Ninguno vale» de la tanda 3 (--note)
-python3 -m gimg troubleshoot add mi-proyecto portadas/faro portada --problem "..."   # pone el contador a cero; list | extend
-python3 -m gimg attempt new mi-proyecto portadas/faro portada --subject "..."   # rearma el prompt (--clean-zone)
-python3 -m gimg brand matte logo.png                  # quita el fondo plano: logo-alpha.png (el original no se toca)
-python3 -m gimg brand fit banda.png -o banda-fit.png --anchor right --min-x 1000   # reencuadra: el motivo cae en la zona, el resto es papel con los bordes fundidos (--max-x, --margin, --paper, --tol, --feather, --feather-y, --max-scale, --json)
-python3 -m gimg brand trace logo-alpha.png --mode color|mono|silhouette   # PNG a SVG (--palette, --colors, --matte, --ink-only [--paper #HEX]; en mono, sin transparencia, el papel es todo color que ocupe >= 20 % del borde y lo demás es tinta; con un marco oscuro que llena el borde, quita antes el fondo con --matte o usa el modo color: la CLI no elige la tinta, solo la API `ink=`)
-python3 -m gimg brand wordmark TARKOR --font Cinzel.ttf -o wordmark.svg   # el nombre a trazos, sin <text> (--weight, --spacing)
-python3 -m gimg brand lockup emblema.svg wordmark.svg --layout h|v   # emblema y nombre en un SVG (--cap, --gap, --width, --margin, --color, -o)
-python3 -m gimg brand overlay base.svg motivo.svg -o salida.svg   # el motivo centrado sobre la base (--fit 0.5, --box x,y,w,h, --recolor #HEX|currentColor, --skip-rect)
-python3 -m gimg brand md mi-proyecto --write hoja.md   # bloque de hoja.md generado desde la hoja de marca; --check ARCHIVO lo comprueba
-python3 -m gimg brand square ig.svg --fill '#7C5CD6' --ink '#fbfcfd' --png 512,128,32   # el símbolo: cuadrado con chaflán 28/128 y el dibujo en una tinta (--chamfer, --pad, -o, --force)
-python3 -m gimg brand rose -o rosa.svg --png rosa.png   # rosa de los vientos dibujada por código, un solo grosor (--points 4|8|16, --size, --stroke, --ink, --accent, --paper, --no-ring, --ticks, --margin; currentColor en --ink y --accent da una sola tinta)
-python3 -m gimg brand system emblema.png --name Tarkor --font Cinzel.ttf --out-dir marca/   # los siete archivos del logo (--weight, --spacing, --palette, --colors, --text, --cap, --gap, --width, --margin, --mono para el lockup en una tinta, --force pisa)
-python3 -m gimg doctor                                # comprueba el motor, los modelos y las herramientas (--verify)
-python3 -m gimg serve                                 # servicio local en 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
-python3 -m gimg ui                                    # abre la interfaz en el navegador (arranca el servicio si hace falta; --no-browser)
+python3 -m gvig project add ~/mi-proyecto            # registra la carpeta con galivelop-images.json
+python3 -m gvig order submit mi-proyecto pedido.json  # crea el pedido y encola `count` intentos ("-" lee de stdin)
+python3 -m gvig work                                  # procesa la cola (--once: una sola entrada)
+python3 -m gvig order show mi-proyecto fauna/red-howler banner
+python3 -m gvig attempt mark mi-proyecto fauna/red-howler banner 1 candidate   # new | candidate | discarded
+python3 -m gvig attempt note mi-proyecto fauna/red-howler banner 1 "buenas alas"
+python3 -m gvig choose mi-proyecto fauna/red-howler banner 1   # entrega el PNG y el manifiesto al proyecto
+python3 -m gvig undo mi-proyecto fauna/red-howler banner       # vuelve a la elegida anterior (o a ninguna)
+python3 -m gvig attempt new mi-proyecto fauna/red-howler banner --count 2 --steps 8   # más intentos
+python3 -m gvig order list mi-proyecto --unchosen
+python3 -m gvig queue list                            # estado de la cola, con los errores (--id N: solo esa entrada, repetible)
+python3 -m gvig queue cancel 3                        # --batch ID cancela la tanda entera
+python3 -m gvig queue move 5 top                      # up | down | top (--batch ID top: la tanda entera)
+python3 -m gvig queue pause                           # y queue resume; queue clear [--project P] vacía lo que espera
+python3 -m gvig compose mi-proyecto fauna/red-howler banner 1 --template cartel   # recompone sin generar
+python3 -m gvig templates mi-proyecto banner          # plantillas de composición del perfil
+python3 -m gvig measure imagen.png --project mi-proyecto   # paleta, contraste y distancia a la marca
+python3 -m gvig measure imagen.png --family "madera=#1b130c,#332415" --family "oro=#b8862b,#f2c45a"   # % de píxeles por familia de color (+ otros)
+python3 -m gvig grade imagen.png --project mi-proyecto   # nota de 0 a 10 con desglose por rasgo (paleta, luminancia, saturación, marco, grabado)
+python3 -m gvig sheet --out hoja.png a.png b.png      # hoja de contactos para revisar una ronda
+python3 -m gvig crop mi-proyecto fauna/red-howler portada 3 --box 0,64,1536,928   # recorta el intento 3 a un intento derivado (el original no se toca; --free suelta la proporción, --to y --to-profile lo llevan a otro pedido; en la interfaz, «Recortar» en Más acciones)
+python3 -m gvig export a.png a.webp --size 960x540  # copia a WebP, ICO o BMP (la entrega sigue en PNG)
+python3 -m gvig export a.png b.png --crop 64,0,768,1152 --size 600x900   # recorte declarado (X,Y,W,H del original) y luego reducción
+python3 -m gvig export a.png b.png --size 1536x384 --anchor top   # recorte de la proporción arriba|abajo|izquierda|derecha (o top-left…), por defecto al centro
+python3 -m gvig tile textura.png --preview vista.png   # textura sin costura (hasta 4,2 Mpx en total, p. ej. 2048×2048): textura-tile.png y la vista 4×4 (--blend, --preview-side, -o, --force)
+python3 -m gvig brand init --project mi-proyecto      # crea la hoja de marca (--extends OTRO, --force)
+python3 -m gvig brand prompt --project mi-proyecto --piece cover --subject "..."   # monta el prompt (--clean-zone)
+python3 -m gvig brand lint --project mi-proyecto --prompt "..."   # o --file RUTA (--piece, --mode brand|free)
+python3 -m gvig attempt mark mi-proyecto portadas/faro portada 1 discarded --reason horizon   # el «No» con motivo
+python3 -m gvig order fail mi-proyecto portadas/faro portada 3 --reason horizon   # «Ninguno vale» de la tanda 3 (--note)
+python3 -m gvig troubleshoot add mi-proyecto portadas/faro portada --problem "..."   # pone el contador a cero; list | extend
+python3 -m gvig attempt new mi-proyecto portadas/faro portada --subject "..."   # rearma el prompt (--clean-zone)
+python3 -m gvig brand matte logo.png                  # quita el fondo plano: logo-alpha.png (el original no se toca)
+python3 -m gvig brand fit banda.png -o banda-fit.png --anchor right --min-x 1000   # reencuadra: el motivo cae en la zona, el resto es papel con los bordes fundidos (--max-x, --margin, --paper, --tol, --feather, --feather-y, --max-scale, --json)
+python3 -m gvig brand trace logo-alpha.png --mode color|mono|silhouette   # PNG a SVG (--palette, --colors, --matte, --ink-only [--paper #HEX]; en mono, sin transparencia, el papel es todo color que ocupe >= 20 % del borde y lo demás es tinta; con un marco oscuro que llena el borde, quita antes el fondo con --matte o usa el modo color: la CLI no elige la tinta, solo la API `ink=`)
+python3 -m gvig brand wordmark TARKOR --font Cinzel.ttf -o wordmark.svg   # el nombre a trazos, sin <text> (--weight, --spacing)
+python3 -m gvig brand lockup emblema.svg wordmark.svg --layout h|v   # emblema y nombre en un SVG (--cap, --gap, --width, --margin, --color, -o)
+python3 -m gvig brand overlay base.svg motivo.svg -o salida.svg   # el motivo centrado sobre la base (--fit 0.5, --box x,y,w,h, --recolor #HEX|currentColor, --skip-rect)
+python3 -m gvig brand md mi-proyecto --write hoja.md   # bloque de hoja.md generado desde la hoja de marca; --check ARCHIVO lo comprueba
+python3 -m gvig brand square ig.svg --fill '#7C5CD6' --ink '#fbfcfd' --png 512,128,32   # el símbolo: cuadrado con chaflán 28/128 y el dibujo en una tinta (--chamfer, --pad, -o, --force)
+python3 -m gvig brand rose -o rosa.svg --png rosa.png   # rosa de los vientos dibujada por código, un solo grosor (--points 4|8|16, --size, --stroke, --ink, --accent, --paper, --no-ring, --ticks, --margin; currentColor en --ink y --accent da una sola tinta)
+python3 -m gvig brand system emblema.png --name Tarkor --font Cinzel.ttf --out-dir marca/   # los siete archivos del logo (--weight, --spacing, --palette, --colors, --text, --cap, --gap, --width, --margin, --mono para el lockup en una tinta, --force pisa)
+python3 -m gvig doctor                                # comprueba el motor, los modelos y las herramientas (--verify)
+python3 -m gvig serve                                 # servicio local en 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
+python3 -m gvig ui                                    # abre la interfaz en el navegador (arranca el servicio si hace falta; --no-browser)
 ./arrancar.sh                                         # lo mismo, con doble clic o desde el sandbox de VS Code (fija GIMG_CONFIG_HOME y GIMG_DATA_HOME)
-python3 -m gimg project list | project remove mi-proyecto | version
+python3 -m gvig project list | project remove mi-proyecto | version
 ```
 
 Los datos van a `$GIMG_DATA_HOME` (por defecto `~/.local/share/gimg`) y el registro de proyectos a

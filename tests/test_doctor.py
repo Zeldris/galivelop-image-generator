@@ -354,8 +354,8 @@ class FolderTests(DoctorBase):
         check = self.one("flatpak")
         self.assertEqual((check.status, check.key), (doctor.WARN, "doctor.flatpak.warn"))
         self.assertIn("XDG_DATA_HOME=", check.params["vars"])
-        self.assertIn(".var/app/com.example.Editor/data/gvig", check.params["data"])  # the XDG is honoured, not ignored
-        self.assertIn('export GVIG_DATA_HOME="$HOME/.local/share/gvig"', check.fix("en"))
+        self.assertIn(".var/app/com.example.Editor/data/gimg", check.params["data"])  # the XDG is honoured, not ignored
+        self.assertIn('export GVIG_DATA_HOME="$HOME/.local/share/gimg"', check.fix("en"))
         self.assertNotIn("GVIG_CONFIG_HOME", check.fix("en"))
 
     def test_a_pinned_folder_silences_the_flatpak_warning_for_that_variable(self):
@@ -364,7 +364,7 @@ class FolderTests(DoctorBase):
         del os.environ["GVIG_CONFIG_HOME"]
         os.environ["XDG_CONFIG_HOME"] = str(self.home / ".var" / "app" / "x" / "config")
         check = self.one("flatpak")
-        self.assertIn('GVIG_CONFIG_HOME="$HOME/.config/gvig"', check.fix("en"))
+        self.assertIn('GVIG_CONFIG_HOME="$HOME/.config/gimg"', check.fix("en"))
         self.assertNotIn("GVIG_DATA_HOME", check.fix("en"))
 
     def test_no_flatpak_warning_on_a_normal_xdg(self):

@@ -422,8 +422,8 @@ def _folders() -> list:
     else:
         out.append(Check("data", OK, "doctor.data.ok", {"path": str(data)}))
     seen, exports = [], []
-    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gvig"),
-                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gvig")):
+    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gimg"),
+                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gimg")):
         value = os.environ.get(xdg, "")
         if "/.var/app/" in value and not envvars.env(own):
             seen.append("%s=%s" % (xdg, value))

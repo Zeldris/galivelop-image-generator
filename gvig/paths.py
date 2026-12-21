@@ -18,16 +18,16 @@ def _home_dir(own: str, xdg: str, fallback: tuple) -> Path:
         return Path(explicit)
     base = os.environ.get(xdg)
     if base and os.path.isabs(base):  # the XDG spec says to ignore relative values
-        return Path(base) / "gvig"
+        return Path(base) / "gimg"  # step 3 moves it to gvig
     return Path.home().joinpath(*fallback)
 
 
 def config_dir() -> Path:
-    return _home_dir("CONFIG_HOME", "XDG_CONFIG_HOME", (".config", "gvig"))
+    return _home_dir("CONFIG_HOME", "XDG_CONFIG_HOME", (".config", "gimg"))
 
 
 def data_dir() -> Path:
-    return _home_dir("DATA_HOME", "XDG_DATA_HOME", (".local", "share", "gvig"))
+    return _home_dir("DATA_HOME", "XDG_DATA_HOME", (".local", "share", "gimg"))
 
 
 def models_dir() -> Path:

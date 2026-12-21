@@ -23,6 +23,12 @@ ALIASES = [
     (r"tests/test_env_isolation\.py", r"GIMG_", "tests the cleaning of GIMG_*", "alias"),
     (r"tests/__init__\.py", r"GIMG_", "clears the old GIMG_* names too", "alias"),
     (r"tests/test_paths\.py", r"gimg|GIMG_", "tests the GIMG_ fallback", "alias"),
+    (r"gvig/compose\.py", r"gimg", "templates saved before 0.15 are still read", "format"),
+    (r"tests/test_compose\.py", r"gimg-title|data-gimg|0\.15", "test of a pre-0.15 template", "format"),
+    (r"gvig/tile\.py", r"gimg", "backups left by a pre-0.15 run", "format"),
+    (r"tests/test_tile\.py", r"gimg", "test of pre-0.15 backups", "format"),
+    (r"gvig/(paths|doctor)\.py|arrancar\.sh", r"\.config/gimg|share/gimg|\) / \"gimg\"|Path\(base\) / |\(\"\.(config|local)\", \"(share\", \")?gimg\"", "default folder moves with the migration", "step 3"),
+    (r"tests/test_(paths|doctor)\.py", r"/gimg|\.config/gimg|share/gimg", "default folder moves with the migration", "step 3"),
     # Step 3: launcher name, install marks, grun app name, old folders.
     (r"gvig/appinstall\.py", r"gimg-app-install|instalar\.sh \(gimg\)|X-Gimg-App-Install", "marks of old installs", "step 3"),
     (r"gvig/appinstall\.py", r'"bin" / "gimg"', "launcher name ~/.local/bin/gimg", "step 3"),
