@@ -33,15 +33,20 @@ CONFIG = ("CONFIG_HOME", "XDG_CONFIG_HOME", (".config",))
 DATA = ("DATA_HOME", "XDG_DATA_HOME", (".local", "share"))
 
 
+def choose(new: Path, old: Path) -> Path:
+    """The folder in use of a ``(new, old)`` pair: the old one until migrated, so a read-only command or a pending
+    migration never sees an empty queue. An old name that exists only as a link to nothing (an unmounted SD card) is
+    kept too, so gvig fails on it as 0.14 did instead of creating and filling an empty new folder."""
+    if not os.path.lexists(new) and os.path.lexists(old):
+        return old
+    return new
+
+
 def _home_dir(kind: tuple) -> Path:
     pair = default_dirs(*kind)
     if pair is None:
         return Path(env(kind[0]))
-    new, old = pair
-    # until migrated, the old folder is used, so a read-only command or a pending migration never sees an empty queue
-    if not os.path.lexists(new) and os.path.isdir(old):
-        return old
-    return new
+    return choose(*pair)
 
 
 def config_dir() -> Path:

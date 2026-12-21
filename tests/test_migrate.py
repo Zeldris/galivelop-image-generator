@@ -174,10 +174,75 @@ class MigrateTests(Base):
         item = [i for i in migrate.run() if i["folder"] == "data"][0]
         self.assertEqual((item["status"], item["refresh"]), ("migrated", "no launcher"))
 
+    def sd_link(self):
+        self.share.mkdir(parents=True)
+        old = self.share / "gimg"
+        os.symlink(str(self.home / "sdcard" / "gimg"), str(old))  # the card is not mounted
+        return old
+
+    def test_an_old_link_to_an_unmounted_card_is_kept_and_nothing_is_created(self):
+        old = self.sd_link()
+        self.assertEqual(paths.data_dir(), old)  # fails on it as 0.14 did, never an empty gvig
+        status, reason = self.status(migrate.run(), "data")
+        self.assertEqual(status, "failed")
+        self.assertIn("is not there", reason)
+        self.assertIn(str(self.home / "sdcard" / "gimg"), reason)
+        self.assertFalse(os.path.lexists(self.share / "gvig"))
+        self.assertTrue(old.is_symlink())
+        self.assertEqual([i["state"] for i in migrate.plan() if i["folder"] == "data"], ["unavailable"])
+
+    def test_a_folder_recreated_during_the_move_is_kept_with_the_marker(self):
+        old = self.old_data()
+        real = os.symlink
+
+        def racing(src, dst):
+            os.mkdir(dst)  # a `queue add` that resolved the old path before the move
+            (Path(dst) / "queue.json").write_text("{}")
+            return real(src, dst)
+
+        with mock.patch("os.symlink", side_effect=racing):
+            status, reason = self.status(migrate.run(), "data")
+        new = self.share / "gvig"
+        self.assertEqual(status, "failed")
+        self.assertIn("created during the move", reason)
+        self.assertIn(str(old), reason)
+        self.assertIn(str(new), reason)
+        self.assertTrue(old.is_dir() and not old.is_symlink())
+        self.assertEqual((old / "queue.json").read_text(), "{}")
+        self.assertTrue((new / "projects" / "p" / "a.png").is_file())
+        self.assertTrue((new / migrate.MARKER).is_file())
+        self.refreshed.assert_not_called()
+
 
 class DoctorTests(Base):
     def checks(self):
         return {c.id: c for c in doctor._migration()}
+
+    def test_unavailable_and_raced_are_named(self):
+        old = self.share / "gimg"
+        self.share.mkdir(parents=True)
+        os.symlink(str(self.home / "sdcard"), str(old))
+        check = self.checks()["migration:data"]
+        self.assertEqual((check.status, check.key), (doctor.WARN, "doctor.migration.unavailable"))
+        self.assertIn(str(old), check.message("en"))
+        old.unlink()
+        new = self.share / "gvig"
+        (new).mkdir()
+        (new / migrate.MARKER).write_text("gimg -> gvig\n")
+        old.mkdir()
+        check = self.checks()["migration:data"]
+        self.assertEqual(check.key, "doctor.migration.conflict_raced")
+        self.assertIn("during the move", check.message("en"))
+
+    def test_flatpak_advice_follows_the_folder_a_normal_terminal_uses(self):
+        self.old_data()
+        os.environ["XDG_DATA_HOME"] = str(self.home / ".var" / "app" / "x" / "data")
+
+        def advice():
+            return [c for c in doctor._folders() if c.id == "flatpak"][0].fix("en")
+        self.assertIn('GVIG_DATA_HOME="$HOME/.local/share/gimg"', advice())  # not moved yet: never split the data
+        (self.share / "gvig").mkdir()
+        self.assertIn('GVIG_DATA_HOME="$HOME/.local/share/gvig"', advice())
 
     def test_pending_busy_and_conflict(self):
         old = self.old_data()
