@@ -279,10 +279,10 @@ class FullRunTests(FullRunBase):
         source.mkdir()
         for kind, entry in self.files_of("m-default").items():
             (source / entry["name"]).write_bytes(body(kind))
-        stub = self.tmp / "stubbin"  # `gvig app install` provides the launcher in real life; doctor wants one in the PATH
+        stub = self.tmp / "stubbin"  # `gvig app install` provides the `gimg` launcher in real life (renamed in step 3); doctor wants one in the PATH
         stub.mkdir()
-        (stub / "gvig").write_text("#!/bin/sh\nexit 0\n")
-        (stub / "gvig").chmod(0o755)
+        (stub / "gimg").write_text("#!/bin/sh\nexit 0\n")
+        (stub / "gimg").chmod(0o755)
         done = self.go("--models-from", str(source), "--skip-launcher",
                        PATH="%s:%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", stub, os.environ["PATH"]))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
