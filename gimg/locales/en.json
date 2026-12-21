@@ -501,6 +501,8 @@
   "cli.arg.serve_stop": "stop the running service (does not touch the worker)",
   "cli.out.serve_running": "Service at {url} (pid {pid}). Ctrl-C to stop.",
   "cli.out.serve_status": "Running: {url} (pid {pid}, since {since}).",
+  "cli.out.serve_model": "Model in memory: {name}.",
+  "cli.out.serve_job": "Drawing: entry {id} (since {since}).",
   "cli.out.serve_stopped": "The service is not running.",
   "cli.out.serve_stopping": "Stopping the service (pid {pid}).",
   "error.serve.port_busy": "port {port} is busy; free it or pick another with --port",

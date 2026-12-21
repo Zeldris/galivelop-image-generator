@@ -212,6 +212,17 @@ class HealthAndHeaders(ServerBase):
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         self.assertTrue(json.loads(self.call()[1])["worker"])
 
+    def test_health_reports_the_running_job_and_its_model(self):
+        self.assertEqual((json.loads(self.call()[1])["job"], json.loads(self.call()[1])["model"]), (None, None))
+        entry = {"id": 7, "project": "p", "key": "logo", "params": {"model": "flux"}, "startedAt": "2026-01-01T00:00:00Z",
+                 "batch": {"id": 7, "index": 2, "size": 3}, "progress": {"step": 1, "steps": 4, "etaS": None}}
+        with mock.patch.object(queue, "worker_alive", return_value=True), \
+                mock.patch.object(queue, "list_entries", return_value=[entry]):
+            body = json.loads(self.call()[1])
+        self.assertEqual(body["job"], {"id": 7, "project": "p", "order": "logo", "attempt": 2,
+                                       "since": "2026-01-01T00:00:00Z", "progress": entry["progress"]})
+        self.assertEqual(body["model"], {"name": "flux", "memoryBytes": None})
+
     def test_locales(self):
         resp, payload = self.call(path="/api/locales/en")
         self.assertEqual(resp.status, 200)

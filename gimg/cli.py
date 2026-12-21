@@ -926,13 +926,18 @@ def _serve(args, out: _Out) -> int:
         sys.stdout.flush()
 
     if args.status:
-        state = service.status()
+        report = service.status_report()
+        state = report if report["running"] else None
         if out.as_json:
-            out.data({"running": state is not None, **(state or {})})
+            out.data(report)
         elif state is None:
             out.line("cli.out.serve_stopped")
         else:
             out.line("cli.out.serve_status", url=state["url"], pid=state["pid"], since=state["startedAt"])
+            if state["model"]:
+                out.line("cli.out.serve_model", name=state["model"]["name"])
+            if state["job"]:
+                out.line("cli.out.serve_job", id=state["job"]["id"], since=state["job"]["since"])
         return 0 if state else 1
     if args.stop:
         state = service.stop()
