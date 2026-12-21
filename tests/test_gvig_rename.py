@@ -21,6 +21,7 @@ ALIASES = [
     (r"(install|instalar)\.sh", r"GIMG_LANG", "old env name as fallback", "alias"),
     (r"gvig/schemas/machine-profile\.schema\.json", r"GIMG_OLLAMA_URL", "old env name still honoured", "alias"),
     (r"tests/test_env_isolation\.py", r"GIMG_", "tests the cleaning of GIMG_*", "alias"),
+    (r"tests/test_arrancar\.py", r"(?i)gimg", "tests the GIMG_* fallback of arrancar.sh", "alias"),
     (r"tests/__init__\.py", r"GIMG_", "clears the old GIMG_* names too", "alias"),
     (r"tests/test_paths\.py", r"gimg|GIMG_", "tests the GIMG_ fallback", "alias"),
     (r"gvig/compose\.py", r"gimg", "templates saved before 0.15 are still read", "format"),
