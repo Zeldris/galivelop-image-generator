@@ -151,6 +151,10 @@ las crea una vez; desde entonces son del proyecto.
 - La rama que vuelve de un subagente se revisa en la principal con `git diff --stat` y el archivo del revisor, nunca
   con el diff entero; para procesos, `pgrep -a <nombre> | head`, no `pgrep -af` (aprobado el 2026-11-15: el diff de
   `agent/L5d-tests`, 41,6k, y un `pgrep -af`, 17,6k, se arrastraron por la principal).
+- Los arreglos de concurrencia de la cola (cerrojos, `/api/health`, el trabajador) son código normal: van a un
+  `gw-worker` Sonnet, con `red-without-fix.sh` en el test de cada arreglo y la revisión de los arreglos de la fase 3;
+  Opus solo para ganchos, guardas, seguridad y los scripts que llaman (aprobado el 2026-12-21, retro 0.14.0, P3: los
+  arreglos del cerrojo de `/api/health` fueron a Opus, 1,19 M).
 
 ## Referencias medidas
 

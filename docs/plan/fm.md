@@ -199,6 +199,72 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
    de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
 
+### 0.14.0 · estado del servicio en JSON (P-vmtr1n, 2026-12-21)
+
+Petición de `galivelop-terminal` (T64, Vista Ecosistema), aceptada por la persona (Q-71). `gimg --json serve --status`
+añade `schema: "gvig.status/1"`, `engine`, `worker`, `paused`, `model` (y su memoria si se sabe) y `job`, sin quitar
+nada; responde en menos de 5 s y sin servicio sigue siendo válido. Rama `claude/status-json` → PR → `v/0.14.0` → PR →
+`main`; al cerrar, `gvsd deliver P-vmtr1n --version 0.14.0`. En la misma sesión (Q-72, Q-73), las filas 77-78 del
+Portal (P-g9ab36) van a la cola: `docs/records/cola-portal-2026-12-21.md`, rama `claude/cola-2026-12-21`.
+
+### 0.15.0 · renombrar `gimg` a `gvig` (2026-12-21, Q-79 a Q-83)
+
+Decidido por la persona (2026-12-21): antes del instalador gráfico, para que nazca con `gvig`. **Alcance completo**:
+la orden `gvig`, el paquete `gvig/`, `python3 -m gvig`, las variables `GVIG_*`, `~/.config/gvig` y
+`~/.local/share/gvig`, el lanzador y el `.desktop` de `gimg app` y los textos; el repo sigue siendo
+`galivelop-image-generator` (D38). **Alias `gimg` hasta la 1.0.0**: el lanzador `gimg` llama a `gvig` con un aviso
+y las `GIMG_*` se leen si no hay `GVIG_*`. **Datos**: al primer arranque, si la carpeta nueva no existe, se mueve la
+vieja y se deja un enlace; con trabajo en curso en la cola no migra y lo dice. El contrato de estado ya nace como
+`gvig.status/1` en 0.14.0 (Q-83). Se hace en una rama aparte, sin cola generando, con el check completo, y se avisa
+por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos por
+escribir al empezar la versión.
+
+**Dentro, el barrido GR.5** (aprobado el 2026-12-21, retro 0.14.0, P6/Q-88), ya que el renombrado toca todo `gimg/`:
+los dos leves de `gimg/worker.py` de `docs/records/pending.md` (`_sync_delivery` corre sin `orders.graded`;
+`_show_gpu_wait` toma por sobrante un `gimg` vivo en otro espacio de pids) y el 125 de `grun hold` en
+`examples/pilot/ronda.sh`, cada uno con su test que falla sin el arreglo.
+
+### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
+
+Pedido de la persona (2026-12-21): hacer el instalador gráfico **siguiendo el de GVTerm**
+(`galivelop-terminal/installer/`, leído por un subagente el 2026-12-21). Allí es un workspace Rust con dos crates:
+`nucleo` (sin interfaz, con un `Ejecutor` de procesos que se sustituye por uno falso en los tests) y `app` (Freya 0.5.4,
+`tema.rs` como único sitio de colores, `textos.rs` con la macro `grupo!` para que falte un texto y no compile,
+`ordenes.rs` con `Entorno` y `use_ocupado`, `sin_gpu.rs`). Empaqueta con `cargo-packager` 0.11.8 (AppImage y `.deb`;
+el `.exe` de NSIS, en F7) en `paquetes.yml`, sobre ubuntu-22.04, y sube nombres fijos y `SHA256SUMS` a la release.
+Los tests van con `freya-testing`. En la Deck se compila con `installer/cargo.sh` dentro del distrobox `gvterm-dev`;
+el binario de la distrobox no corre en la Deck (glibc 2.44), el AppImage del CI sí. **Diferencia de fondo:** el de
+GVTerm delega en `claude plugin`; aquí el `nucleo` es nuevo: la primera instalación la hace el `install.sh` de la
+release (verificado con `SHA256SUMS`), y el estado, la actualización y la desinstalación, `gimg --json app …`.
+La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
+
+**Decidido por la persona (2026-12-21, Q-74 a Q-78):** idiomas es y en, como la app (no tiene gl); misma versión
+y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
+`gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
+
+**Ventana propia con la interfaz web (P-q86f7j, aceptada el 2026-12-21, Q-89):** además del panel de instalación, el
+AppImage abre la app en una ventana de Freya que muestra dentro la interfaz web actual (`freya-webview`, WebKitGTK en
+Linux) en vez del navegador; no se rehace la interfaz ni se depende de Chrome. `freya-webview` es experimental y la
+Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si sale bien la prueba SM-97 de
+galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
+P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
+
+Pasos (cada uno con commit, bitácora y `/clear`):
+
+1. **Esqueleto** copiado de GVTerm: workspace, `rust-toolchain.toml`, `cargo.sh`, `tema.rs` con la paleta de esta
+   marca (acento del repo, familia del Portal), `textos.rs`, `ordenes.rs`, `sin_gpu.rs`, ventana con cabecera y
+   tests de `freya-testing` (marca: colores solo en `tema.rs`, contrastes).
+2. **Núcleo:** `Ejecutor` (procesos con plazo, matar hijos al cerrar), `gimg --json app status` → instalada,
+   publicada y al día; sin gimg instalado, la versión publicada desde la release; tests con `Ejecutor` falso.
+3. **Instalar y actualizar:** descargar `install.sh` y `SHA256SUMS` de la release, verificar y correr el script con
+   progreso por líneas (app, motor y modelos, que tardan); `gimg app update`; errores con su motivo.
+4. **Desinstalar:** conservando datos y modelos o con `--purge` tras confirmar; aviso si el servicio está en marcha.
+5. **Empaquetado y CI:** `[package.metadata.packager]`, licencias de terceros con `cargo-about`, trabajo de paquetes
+   que sube `galivelop-image-generator-linux.AppImage` y `.deb` a la misma release y los añade a su `SHA256SUMS`.
+6. **Cierre:** README es/en (descarga y requisitos: `libfuse2` para el AppImage), CHANGELOG, `docs/pruebas-manuales.md`;
+   revisión, retro y release. **La prueba en una Deck sin el repo la hace la persona**: instalar desde el AppImage,
+   abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos.
+
 ### GR.4, barrido de la espera de la GPU (hecho, 2026-12-19, PR #76)
 
 Aprobado en la retro de 0.13.0 (Q-67, 2026-12-18): los siete leves que dejó la versión, en un paso con sus tests.

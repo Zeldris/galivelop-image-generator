@@ -633,3 +633,174 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Sí, ahora: la entrega de P-9b9n0p ya está en main y el aviso no cuesta nada
 - Answer: ok
 - Answered: 2026-12-18
+
+## Q-71
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-21
+- Question: P-vmtr1n (galivelop-terminal): gimg --json serve --status con schema, engine, worker, paused, model (y memoria) y job en curso. ¿a) aceptar, b) rechazar?
+- Recommendation: a) aceptar: es pequeña (status() + health del servicio + docs/api.md + tests), cabe en una 0.13.2 por el flujo de ramas de versión; model/VRAM con null cuando el motor no lo diga
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-72
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-21
+- Question: P-g9ab36 (Portal): portada 1600×900 (+ mini) y OG 1200×630 de Galivelop Share Dealer, filas 77-78, grabado sobre el mar q1670, acento #4391d7. ¿a) aceptar, b) rechazar?
+- Recommendation: a) aceptar y encolar las dos piezas primeras (Portal primero en la cola), 3 candidatas de portada; generar cuando la GPU de la Deck esté libre
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-73
+- Refs: gvsd
+- Status: answered
+- Asked: 2026-12-21
+- Question: Orden si aceptas las dos: a) imágenes a la cola y P-vmtr1n en paralelo, b) solo P-vmtr1n, c) solo las imágenes
+- Recommendation: a) imágenes encoladas primero (corren solas en la GPU) y la 0.13.2 de P-vmtr1n mientras tanto
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-74
+- Refs: 0.15.0
+- Status: answered
+- Asked: 2026-12-21
+- Question: 0.15.0, idiomas del instalador: a) es/en/gl, b) es/en como GVTerm
+- Recommendation: a) es, en y gl, como la app (GVTerm solo tiene es y en); el idioma sale del sistema
+- Answer: a (es y en: la app no tiene gl)
+- Answered: 2026-12-21
+
+## Q-75
+- Refs: 0.15.0
+- Status: answered
+- Asked: 2026-12-21
+- Question: 0.15.0, versión y release: a) misma versión y release que gimg, b) versión propia en installer/Cargo.toml y release aparte como GVTerm
+- Recommendation: a) la misma versión y la misma release que gimg: un trabajo más en release.yml (o paquetes.yml al etiquetar) que añade el AppImage y el .deb al SHA256SUMS de la release
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-76
+- Refs: 0.15.0
+- Status: answered
+- Asked: 2026-12-21
+- Question: 0.15.0, formatos: a) AppImage y .deb, b) también el .exe de Windows ya
+- Recommendation: a) solo Linux (AppImage y .deb); Windows y macOS siguen en F7
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-77
+- Refs: 0.15.0
+- Status: answered
+- Asked: 2026-12-21
+- Question: 0.15.0, pantallas: a) un panel único como GVTerm, b) asistente paso a paso
+- Recommendation: a) un solo panel como GVTerm: estado (instalada y publicada), Instalar/Actualizar, Desinstalar con «conservar datos» marcado, progreso y Ayuda; sin asistente de varias pantallas
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-78
+- Refs: 0.15.0
+- Status: answered
+- Asked: 2026-12-21
+- Question: 0.15.0, compilar en la Deck: a) reutilizar la distrobox gvterm-dev, b) crear una gimg-dev propia, c) solo en el CI
+- Recommendation: a) compilar y probar en local con installer/cargo.sh y la distrobox gvterm-dev que ya existe; el AppImage, solo del CI
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-79
+- Refs: gvig-rename
+- Status: answered
+- Asked: 2026-12-21
+- Question: Renombrar gimg → gvig (pending.md, 2026-12-09): ¿cuándo? a) antes del instalador gráfico, b) después
+- Recommendation: a) antes del instalador: 0.15.0 = renombrar, 0.16.0 = instalador gráfico; así el instalador nace con gvig (orden, lanzador, carpetas, nombre del AppImage) y no hay que migrarlo después
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-80
+- Refs: gvig-rename
+- Status: answered
+- Asked: 2026-12-21
+- Question: Renombrar, alcance: a) completo, b) solo el nombre visible (textos y README)
+- Recommendation: a) completo: orden gvig, paquete gvig/, python3 -m gvig, variables GVIG_*, ~/.config/gvig y ~/.local/share/gvig; el repo conserva su nombre (D38)
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-81
+- Refs: gvig-rename
+- Status: answered
+- Asked: 2026-12-21
+- Question: Renombrar, compatibilidad: a) alias gimg hasta la 1.0.0, b) corte limpio sin alias
+- Recommendation: a) alias gimg hasta la 1.0.0: el lanzador gimg llama a gvig con un aviso y las GIMG_* se leen si no hay GVIG_*; aviso gvsd a Portal, GVTerm y grun con la fecha de retirada
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-82
+- Refs: gvig-rename
+- Status: answered
+- Asked: 2026-12-21
+- Question: Renombrar, datos (cola, intentos, registro de proyectos): a) mover al primer arranque y dejar enlace, b) copiar y dejar la vieja, c) a mano con una orden gvig migrate
+- Recommendation: a) mover las carpetas al primer arranque de gvig si la nueva no existe y dejar un enlace en la vieja, solo con la cola parada (si hay trabajo en curso, no migra y lo dice)
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-83
+- Refs: gvig-rename
+- Status: answered
+- Asked: 2026-12-21
+- Question: Contrato de P-vmtr1n: a) schema gvig.status/1 ya, b) dejarlo en gimg.status/1
+- Recommendation: a) llamarlo ya gvig.status/1 en la 0.14.0, que aún no se ha publicado: el Mod de GVTerm nace leyendo el nombre definitivo
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-84
+- Refs: P-vmtr1n
+- Status: answered
+- Asked: 2026-12-21
+- Question: Retro 0.14.0, P1 (al flujo): ¿merge-branch.sh y merge-main.py guardan y vuelven a unir solos el ledger de métricas (con test de que no pierde líneas)? a) sí, al flujo b) no
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-85
+- Refs: P-vmtr1n
+- Status: answered
+- Asked: 2026-12-21
+- Question: Retro 0.14.0, P2 (al flujo): ¿el encargo de gw-orchestrate-dealer pide devolver git show --stat HEAD y la principal lo contrasta? a) sí, al flujo b) no
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-86
+- Refs: P-vmtr1n
+- Status: answered
+- Asked: 2026-12-21
+- Question: Retro 0.14.0, P3: ¿se apunta en gw-opt-tokens.md que los arreglos de concurrencia de la cola van a Sonnet (con red-without-fix y revisión de los arreglos)? a) sí b) no, que sigan en Opus
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-87
+- Refs: P-vmtr1n
+- Status: answered
+- Asked: 2026-12-21
+- Question: Retro 0.14.0, P4 y P5: ¿apartado «Base colocada» en examples/portal/README.md y línea de «encolar desde la carpeta principal» en .claude/gw/gw-orchestrate-dealer.md? a) sí, las dos b) solo P4 c) ninguna
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-88
+- Refs: P-vmtr1n
+- Status: answered
+- Asked: 2026-12-21
+- Question: Retro 0.14.0, P6: ¿barrido GR.5 (2 leves de gimg/worker.py y el 125 de ronda.sh) dentro de 0.15.0? a) sí, en 0.15.0 b) versión propia después c) no
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-89
+- Refs: P-q86f7j
+- Status: answered
+- Asked: 2026-12-21
+- Question: Petición P-q86f7j (de galivelop-social-manage): ¿el instalador de 0.16.0 entrega un AppImage con ventana propia de Freya (freya-webview, WebKitGTK) que muestra la interfaz web actual? Se planea ya en docs/plan/fm.md y se construye solo si su prueba SM-97 sale bien (WebKitGTK no está en la Steam Deck: iría dentro del AppImage). a) aceptar así b) rechazar c) aceptar pero sin planear hasta que salga SM-97
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-21

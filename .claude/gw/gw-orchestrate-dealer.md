@@ -45,5 +45,7 @@ Las lee la skill `orchestrate-dealer` antes de repartir. Son de este proyecto; s
 - **El encargo de un subagente en worktree** dice: git en órdenes sueltas (una por llamada, sin variables ni `cd`
   encadenado) y ediciones con Edit/Write, sin scripts de parche (aprobado el 2026-12-05: 10 negativas de aislamiento y
   2 del modo automático).
+- **Pedidos de imagen:** el worktree escribe pedidos y bases; se encolan tras fusionar, desde la carpeta principal (el
+  proyecto `portal` de gimg tiene allí su raíz; retro 0.14.0, P5).
 - **Próxima actualización del flujo:** la rama sale de `main` y se le fusiona la de la anterior si tiene commits de
   bitácora fuera de `main` (`recover.py --state`; retro 2026-11-22, P3).
