@@ -221,7 +221,11 @@ GVTerm delega en `claude plugin`; aquí el `nucleo` es nuevo: la primera instala
 release (verificado con `SHA256SUMS`), y el estado, la actualización y la desinstalación, `gimg --json app …`.
 La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 
-Pasos (cada uno con commit, bitácora y `/clear`; preguntas a la persona: Q-74 a Q-78):
+**Decidido por la persona (2026-12-21, Q-74 a Q-78):** idiomas es y en, como la app (no tiene gl); misma versión
+y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
+`gvterm-dev` y el AppImage solo sale del CI. Si se renombra antes (Q-79), esta versión pasa a 0.16.0 y nace con `gvig`.
+
+Pasos (cada uno con commit, bitácora y `/clear`):
 
 1. **Esqueleto** copiado de GVTerm: workspace, `rust-toolchain.toml`, `cargo.sh`, `tema.rs` con la paleta de esta
    marca (acento del repo, familia del Portal), `textos.rs`, `ordenes.rs`, `sin_gpu.rs`, ventana con cabecera y
