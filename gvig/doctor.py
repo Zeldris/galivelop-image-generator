@@ -423,12 +423,15 @@ def _folders() -> list:
     else:
         out.append(Check("data", OK, "doctor.data.ok", {"path": str(data)}))
     seen, exports = [], []
-    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gvig"),
-                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gvig")):
+    for kind in (paths.DATA, paths.CONFIG):
+        own, xdg, fallback = kind
         value = os.environ.get(xdg, "")
         if "/.var/app/" in value and not envvars.env(own):
             seen.append("%s=%s" % (xdg, value))
-            exports.append('export GVIG_%s="%s"' % (own, normal))
+            # the folder a normal terminal uses now (the old name until it moves), so the advice never splits the data
+            base = Path.home().joinpath(*fallback)
+            name = paths.choose(base / paths.NAME, base / paths.OLD_NAME).name
+            exports.append('export GVIG_%s="%s"' % (own, "/".join(("$HOME",) + fallback + (name,))))
     if seen:
         out.append(Check("flatpak", WARN, "doctor.flatpak.warn",
                          {"vars": ", ".join(seen), "data": str(data), "config": str(paths.config_dir())},
@@ -450,8 +453,11 @@ def _migration() -> list:
         where = {"old": shlex.quote(item["old"]), "new": shlex.quote(item["new"])}
         cid = "migration:" + item["folder"]
         if item["state"] == "conflict":
-            out.append(Check(cid, WARN, "doctor.migration.conflict", dict(where), "doctor.fix.migration_conflict",
-                             dict(where)))
+            key = "doctor.migration.conflict_raced" if item.get("raced") else "doctor.migration.conflict"
+            out.append(Check(cid, WARN, key, dict(where), "doctor.fix.migration_conflict", dict(where)))
+        elif item["state"] == "unavailable":
+            out.append(Check(cid, WARN, "doctor.migration.unavailable", dict(where),
+                             "doctor.fix.migration_unavailable", dict(where)))
         elif item["state"] == "move" and item["busy"]:
             key = _MIGRATION_BUSY.get(item["busy"], "doctor.migration.busy_unknown")
             out.append(Check(cid, WARN, key, dict(where), "doctor.fix.migration_pending", {}))

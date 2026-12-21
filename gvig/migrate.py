@@ -11,7 +11,12 @@ so a ``gimg`` of 0.14 or a path written by hand still reaches the files. It neve
 - both present and the old one not a link to the new one: ``conflict``, nothing changes;
 - work in progress (a service or worker alive or maybe alive, a ``running`` entry, or a state that cannot be read):
   ``busy``, nothing changes; config and data share this check, evaluated against the folders in use (the old ones);
-- the rename or the link fails (another file system, permissions): ``failed`` with the error.
+- the rename or the link fails (another file system, permissions): ``failed`` with the error;
+- new missing and the old name a link to nothing (an unmounted SD card): ``unavailable`` in `plan`, ``failed`` in
+  `run`; nothing moves and nothing is created, and `paths` keeps using the old name so gvig fails on it as 0.14 did;
+- a command recreates the old folder between the rename and the link (it resolved the path before the move):
+  ``failed`` naming both paths; both are kept, nothing is merged or deleted, and the marker stays in the new folder,
+  so `plan` (a ``conflict`` with ``raced``) and ``gvig doctor`` name the case.
 
 Crash recovery: a marker file (``MARKER``) is written into the old folder before the rename, so it travels with it,
 and is removed once the link exists. New folder present, old name missing and the marker inside: the rename was ours
@@ -41,11 +46,34 @@ def _folders():
     return out
 
 
+class RaceError(OSError):
+    """The old name was created again (by a command that resolved it before the move) between the rename and the
+    link: both folders are kept, nothing is merged or deleted, and the marker stays in the new one."""
+
+
+def unavailable_reason(old) -> str:
+    return "%s is a link to %s, which is not there (an unmounted SD card?); nothing was moved or created" % (
+        old, os.readlink(str(old)) if os.path.islink(old) else "?")
+
+
+def race_reason(new, old) -> str:
+    return ("%s was created during the move to %s; both are kept and nothing is merged or deleted (%s stays in %s)"
+            % (old, new, MARKER, new))
+
+
+def raced(new) -> bool:
+    """The new folder still has the marker: the move was ours and did not finish (a crash or a race)."""
+    return os.path.lexists(Path(new) / MARKER)
+
+
 def _state(new: Path, old: Path) -> str:
-    """``move`` | ``relink`` | ``already`` | ``conflict``: what `run` would do, from the files only."""
+    """``move`` | ``relink`` | ``already`` | ``conflict`` | ``unavailable`` (the old name is a link to nothing, e.g.
+    an unmounted SD card: nothing moves and nothing is created): what `run` would do, from the files only."""
     new_there, old_there = os.path.lexists(new), os.path.lexists(old)
     if not new_there:
-        return "move" if os.path.isdir(old) else "already"
+        if os.path.isdir(old):
+            return "move"
+        return "unavailable" if os.path.islink(old) else "already"
     if not old_there:
         return "relink" if os.path.isdir(new) and not os.path.islink(new) and os.path.lexists(new / MARKER) \
             else "already"
@@ -80,12 +108,14 @@ def busy_reason():
 
 
 def plan() -> list:
-    """``[{"folder", "old", "new", "state", "busy"}]``, changing nothing (for ``gvig doctor``); ``busy`` is the reason
-    a pending move would be refused now, or None."""
+    """``[{"folder", "old", "new", "state", "busy", "raced"}]``, changing nothing (for ``gvig doctor``); ``busy`` is
+    the reason a pending move would be refused now, or None; ``raced``: a conflict left by a command that recreated
+    the old folder during the move (the marker is still in the new one)."""
     out, reason = [], False
     for name, new, old in _folders():
         state = _state(new, old)
-        item = {"folder": name, "old": str(old), "new": str(new), "state": state, "busy": None}
+        item = {"folder": name, "old": str(old), "new": str(new), "state": state, "busy": None,
+                "raced": state == "conflict" and raced(new)}
         if state == "move":
             if reason is False:
                 reason = busy_reason()
@@ -111,7 +141,12 @@ def _move(new: Path, old: Path) -> None:
 
 
 def _relink(new: Path, old: Path) -> None:
-    os.symlink(str(new.absolute()), str(old))
+    try:
+        os.symlink(str(new.absolute()), str(old))
+    except FileExistsError:
+        if os.path.isdir(old) and not os.path.islink(old):  # a command recreated it: keep both, marker included
+            raise RaceError(race_reason(new, old)) from None
+        raise
     try:
         os.unlink(str(new / MARKER))
     except FileNotFoundError:
@@ -126,12 +161,19 @@ def run(home=None) -> list:
     for name, new, old in _folders():
         item = {"folder": name, "old": str(old), "new": str(new), "status": "already", "reason": None}
         out.append(item)
-        if _state(new, old) in ("already", "conflict"):  # nothing to do: no lock, no file created
-            item["status"] = _state(new, old)
+        state = _state(new, old)
+        if state == "unavailable":  # reported as `failed`: the old folder is still the one used (and fails loudly)
+            item.update(status="failed", reason=unavailable_reason(old))
+            continue
+        if state in ("already", "conflict"):  # nothing to do: no lock, no file created
+            item["status"] = state
             continue
         try:
             with fsutil.lock(new.parent / LOCK):
                 state = _state(new, old)
+                if state == "unavailable":
+                    item.update(status="failed", reason=unavailable_reason(old))
+                    continue
                 if state in ("already", "conflict"):
                     item["status"] = state
                     continue
