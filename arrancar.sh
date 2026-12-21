@@ -6,8 +6,8 @@ set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
 # Desde el sandbox de VS Code (flatpak) XDG apunta dentro del sandbox: se fijan las carpetas de siempre.
-export GVIG_CONFIG_HOME="${GVIG_CONFIG_HOME:-${GIMG_CONFIG_HOME:-$HOME/.config/gvig}}"
-export GVIG_DATA_HOME="${GVIG_DATA_HOME:-${GIMG_DATA_HOME:-$HOME/.local/share/gvig}}"
+export GVIG_CONFIG_HOME="${GVIG_CONFIG_HOME:-${GIMG_CONFIG_HOME:-$HOME/.config/gimg}}"
+export GVIG_DATA_HOME="${GVIG_DATA_HOME:-${GIMG_DATA_HOME:-$HOME/.local/share/gimg}}"
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "arrancar.sh: hace falta python3 (3.10 o más nuevo)" >&2

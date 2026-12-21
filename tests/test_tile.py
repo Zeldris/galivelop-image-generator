@@ -382,6 +382,17 @@ class TileCommandTests(unittest.TestCase):
         self.assertEqual([i["action"] for i in items], ["restored", "kept"])
         self.assertEqual(Path(out).read_bytes(), b"the original")
 
+    def test_pre_015_backups_are_restored_and_stale_ones_deleted(self):
+        out = os.path.join(self.dir.name, "o.png")
+        name = tile._backup_name(out, pid=2 ** 22 + 5, stamp=OLD).replace(".gvig-bak-", ".gimg-bak-")
+        Path(self.dir.name, name).write_bytes(b"the original")
+        stale = Path(self.dir.name, tile._stale_prefix(out).replace(".gvig-stale-", ".gimg-stale-") + "1-2-x")
+        stale.write_bytes(b"leftover")
+        items = tile.recover_backups([out])
+        self.assertEqual([i["action"] for i in items], ["restored"])
+        self.assertEqual(Path(out).read_bytes(), b"the original")
+        self.assertFalse(stale.exists())
+
     def test_nothing_is_recovered_when_the_call_fails_validation(self):
         out = os.path.join(self.dir.name, "o.png")
         orphan = Path(self.dir.name, tile._backup_name(out, pid=2 ** 22 + 5, stamp=OLD))
