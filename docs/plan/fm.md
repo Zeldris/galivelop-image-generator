@@ -250,6 +250,13 @@ desde el paso 2):
    curso, se mueve y se deja un enlace en la vieja; con trabajo en curso, no migra y lo dice (en `doctor` también).
    Tests con carpetas temporales: migra, no migra con trabajo, no pisa una nueva que ya existe, el enlace funciona
    para un `gimg` viejo, y repetirlo no hace nada. Detectar procesos vivos acepta `gimg` y `gvig`.
+   Lo que el paso 2 dejó a este paso (revisión del bloque, 2026-12-21): las carpetas por defecto siguen en
+   `~/.config/gimg` y `~/.local/share/gimg` (`paths.py`, `arrancar.sh`, `doctor.py`) y pasan a `gvig` junto con la
+   migración, nunca antes; una 0.14.0 que corre `gimg app update` exige `gimg/__main__.py` en el tarball (o un
+   `gimg/` de paso que reexporte `gvig`, o una 0.14.x puente que acepte los dos); `app install --version 0.14.0` y
+   `install.sh --version 0.14.0` exigen `gvig/__main__.py`: aceptar los dos y escribir el lanzador y el `.desktop`
+   con el módulo que trae el árbol; el `PYTHONPATH` de `<data>/app/current` y los trabajadores viejos lanzados con
+   `-m gimg`. Lo de `tests/test_gvig_rename.py` marcado `step 3` se cierra aquí.
 4. **Textos y documentación** (rama `claude/gvig-docs`; `sonnet`): locales es/en, interfaz, README es/en,
    `docs/api.md`, `GLOSSARY.md`, `AGENTS.md`, `.claude/gw/gw-opt-ai.md` y las memorias del agente que nombran
    `GIMG_*`; CHANGELOG 0.15.0 con la tabla de lo viejo y lo nuevo.
