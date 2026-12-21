@@ -785,3 +785,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P6: ¿barrido GR.5 (2 leves de gimg/worker.py y el 125 de ronda.sh) dentro de 0.15.0? a) sí, en 0.15.0 b) versión propia después c) no
 - Recommendation: a
+
+## Q-89
+- Refs: P-q86f7j
+- Status: open
+- Asked: 2026-12-21
+- Question: Petición P-q86f7j (de galivelop-social-manage): ¿el instalador de 0.16.0 entrega un AppImage con ventana propia de Freya (freya-webview, WebKitGTK) que muestra la interfaz web actual? Se planea ya en docs/plan/fm.md y se construye solo si su prueba SM-97 sale bien (WebKitGTK no está en la Steam Deck: iría dentro del AppImage). a) aceptar así b) rechazar c) aceptar pero sin planear hasta que salga SM-97
+- Recommendation: a
