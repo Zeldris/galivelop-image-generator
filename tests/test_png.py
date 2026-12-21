@@ -132,7 +132,7 @@ class PngTextTests(unittest.TestCase):
 
         with mock.patch("gvig.png.os.replace", side_effect=spy):
             png.add_text_chunk(self.path, "gimg", "x")
-        self.assertEqual(seen, [{"gvig": "x"}])
+        self.assertEqual(seen, [{"gimg": "x"}])
 
     def test_crc_of_the_chunk_we_write_is_right(self):
         body = png.text_chunk("k", "v")

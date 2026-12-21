@@ -61,14 +61,14 @@ class Base(unittest.TestCase):
 
 class ServiceRegistryTests(Base):
     def record(self, pid):
-        path = registry.apps_dir() / ("gvig-%d.json" % pid)
+        path = registry.apps_dir() / ("gimg-%d.json" % pid)
         return json.loads(path.read_text()) if path.exists() else None
 
     def test_registered_with_the_bound_port_while_serving_and_gone_after_stopping(self):
         proc, port = self.serve()
         self.assertTrue(port > 0)
         record = self.record(proc.pid)
-        self.assertEqual((record["app"], record["port"], record["roles"]), ("gvig", port, ["server"]))
+        self.assertEqual((record["app"], record["port"], record["roles"]), ("gimg", port, ["server"]))
         self.assertEqual(record.get("data"), str(paths.data_dir()))
         proc.send_signal(signal.SIGTERM)
         self.assertEqual(proc.wait(timeout=15), 0)

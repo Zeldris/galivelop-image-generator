@@ -151,7 +151,7 @@ class DryRunTests(InstalarBase):
         self.assertIn("flux2-klein-4b-q8/vae:", out)
         self.assertNotIn("flux3-klein-q8", out)  # optional: only with --with
         self.assertIn('would set "engine": "sdcpp" in %s/config.json' % self.config, out)
-        self.assertIn("[dry-run] [6/6] would run: gvig doctor", out)
+        self.assertIn("[dry-run] [6/6] would run: gimg doctor", out)
         self.assertFalse(self.curl_log.exists())
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(models.exists() or self.data.exists() or self.config.exists())

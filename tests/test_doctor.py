@@ -378,8 +378,8 @@ class OllamaTests(DoctorBase):
         check = self.one("ollama", ollama_url=server.url)
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.ollama.loaded"))
         self.assertEqual(check.fix("en"), "ollama stop llama3:8b; ollama stop nomic-embed")
-        self.assertIn("gvig will wait", check.message("en"))
-        self.assertIn("gvig esperará", check.message("es"))
+        self.assertIn("gimg will wait", check.message("en"))
+        self.assertIn("gimg esperará", check.message("es"))
         os.environ["GIMG_ENGINE"] = "fake"
         self.assertEqual(self.one("ollama", ollama_url=server.url).status, doctor.WARN)
 

@@ -220,7 +220,7 @@ main() {
 
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."
-  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m gimg app install --version "$VER" </dev/null); then
+  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m gvig app install --version "$VER" </dev/null); then
     die "falló \`gimg app install\`; no se ha tocado el motor ni los modelos" "\`gimg app install\` failed; the engine and models were not touched"
   fi
   if [ "$NO_ENGINE" = 1 ]; then
