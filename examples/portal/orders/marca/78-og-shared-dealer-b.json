@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../gimg/schemas/order.schema.json",
+  "key": "marca/78-og-shared-dealer-b",
+  "profile": "social",
+  "seed": 7802,
+  "draft": false,
+  "count": 1,
+  "initImage": "referencias/78-og-shared-dealer-colocado-q1670.png",
+  "strength": 0.55,
+  "prompt": "The steel engraving of the open sea in the source image, kept exactly as it is, full bleed: calm water seen from above, fine parallel wave lines reaching all four edges. On this sea, exactly where they are sketched in the source image, same place and size, drawn with the same burin: on the right, a short wooden pier on thin posts, and on it one small pilot lighthouse, a plain tapered off-white tower with a crisp ink grey outline, a small lantern room and a pointed roof. One flat band of blue #4391d7 crosses the tower, and from the roof rises a thin pole with one little triangular pennant, flat blue #4391d7. To the left of the pier floats one round off-white ball buoy with a crisp ink grey outline, and beside it, on its left, floats one corked glass bottle lying on its side, as long as the buoy is wide, clearly readable as a bottle, a rolled blank paper inside. Few large simple shapes that read at a glance. Flat inks with hard edges: no gradient, no blur. No light beam, no glow. The water under them stays light. The left third is only calm engraved water, with nothing floating in it. No rope, no second buoy, no second bottle, no boat, no person, no second lighthouse, no reflection, no cast shadow, no sky, no horizon, no border, no text or numbers. Palette: cerulean #0072a8 and tints, off-white #fbfcfd, ink grey #13212b, blue #4391d7 on the tower band and the pennant only."
+}
