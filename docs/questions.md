@@ -813,3 +813,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) aceptar: hoy no hay AppImage, así que basta apuntarlo como regla de 0.16.0 (el AppImage de gvig vive en ~/Desktop/galivelop-apps/; menú, icono y actualización apuntan ahí); cuesta una línea del plan ahora y se cumple al construir el instalador
 - Answer: a
 - Answered: 2026-12-21
+
+## Q-91
+- Refs: FM
+- Status: open
+- Asked: 2026-12-21
+- Question: Actualizar de 0.14.0 a 0.15.0 con 'gimg app update': la 0.14.0 exige gimg/__main__.py en el tarball y su lanzador corre 'python3 -m gimg'. a) paquete gimg/ de paso que reexporta gvig, b) publicar antes una 0.14.1 puente que acepte los dos, c) no se puede actualizar desde la app: reinstalar con install.sh
+- Recommendation: a) un paquete gimg/ de paso en el árbol (gimg/__main__.py avisa por stderr de la retirada en 1.0.0 y corre gvig): la 0.14.0 acepta el tarball y su lanzador viejo (-m gimg) sigue funcionando hasta que el primer arranque de la 0.15.0 lo reescribe; se borra en la 1.0.0 con el alias. Sin publicar una 0.14.1 que nadie instalaría antes
+
+## Q-92
+- Refs: FM
+- Status: open
+- Asked: 2026-12-21
+- Question: Cuándo migra ~/.config/gimg y ~/.local/share/gimg a gvig (mover + enlace en la vieja, sin cola en curso): a) al arrancar la app o el servicio, b) en cualquier orden de gvig, c) solo con una orden explícita 'gvig app migrate'
+- Recommendation: a) migra solo el arranque de la app y del servicio (gvig ui, gvig serve, gvig queue …) con un lock, y 'gvig doctor' dice si falta migrar y por qué; las órdenes de solo lectura no migran
+
+## Q-93
+- Refs: FM
+- Status: open
+- Asked: 2026-12-21
+- Question: Petición P-d4wrx4 de galivelop-models (usar gmod como fuente de los modelos y la máquina de gimg), en estado 'seen': a) aceptar para 0.15.0, b) rechazar, c) dejarla vista y decidir tras 0.15.0
+- Recommendation: c) se mira tras cerrar 0.15.0: P-d4wrx4 (gmod como fuente de modelos y máquina) toca las mismas rutas que el paso 3 mueve; aceptarla ahora mezclaría dos cambios de carpetas en una versión
