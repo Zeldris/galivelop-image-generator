@@ -633,3 +633,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Sí, ahora: la entrega de P-9b9n0p ya está en main y el aviso no cuesta nada
 - Answer: ok
 - Answered: 2026-12-18
+
+## Q-71
+- Refs: gvsd
+- Status: open
+- Asked: 2026-12-21
+- Question: P-vmtr1n (galivelop-terminal): gimg --json serve --status con schema, engine, worker, paused, model (y memoria) y job en curso. ¿a) aceptar, b) rechazar?
+- Recommendation: a) aceptar: es pequeña (status() + health del servicio + docs/api.md + tests), cabe en una 0.13.2 por el flujo de ramas de versión; model/VRAM con null cuando el motor no lo diga
+
+## Q-72
+- Refs: gvsd
+- Status: open
+- Asked: 2026-12-21
+- Question: P-g9ab36 (Portal): portada 1600×900 (+ mini) y OG 1200×630 de Galivelop Share Dealer, filas 77-78, grabado sobre el mar q1670, acento #4391d7. ¿a) aceptar, b) rechazar?
+- Recommendation: a) aceptar y encolar las dos piezas primeras (Portal primero en la cola), 3 candidatas de portada; generar cuando la GPU de la Deck esté libre
+
+## Q-73
+- Refs: gvsd
+- Status: open
+- Asked: 2026-12-21
+- Question: Orden si aceptas las dos: a) imágenes a la cola y P-vmtr1n en paralelo, b) solo P-vmtr1n, c) solo las imágenes
+- Recommendation: a) imágenes encoladas primero (corren solas en la GPU) y la 0.13.2 de P-vmtr1n mientras tanto
