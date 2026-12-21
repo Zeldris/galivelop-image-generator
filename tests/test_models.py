@@ -158,16 +158,16 @@ class LoadCatalogTests(unittest.TestCase):
 
 class ModelsDirTests(unittest.TestCase):
     def env(self, **kw):
-        base = {k: "" for k in ("GIMG_MODELS_HOME", "GIMG_DATA_HOME", "XDG_DATA_HOME")}
+        base = {k: "" for k in ("GVIG_MODELS_HOME", "GVIG_DATA_HOME", "XDG_DATA_HOME")}
         base.update(kw)
         return mock.patch.dict(os.environ, base)
 
     def test_explicit_wins(self):
-        with self.env(GIMG_MODELS_HOME="/sd/models", GIMG_DATA_HOME="/d"):
+        with self.env(GVIG_MODELS_HOME="/sd/models", GVIG_DATA_HOME="/d"):
             self.assertEqual(paths.models_dir(), Path("/sd/models"))
 
     def test_default_is_inside_the_data_folder(self):
-        with self.env(GIMG_DATA_HOME="/d"):
+        with self.env(GVIG_DATA_HOME="/d"):
             self.assertEqual(paths.models_dir(), Path("/d/models"))
         with self.env(XDG_DATA_HOME="/x"):
             self.assertEqual(paths.models_dir(), Path("/x/gvig/models"))
@@ -178,7 +178,7 @@ class ResolveTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        env = mock.patch.dict(os.environ, {"GIMG_MODELS_HOME": str(self.tmp / "models")})
+        env = mock.patch.dict(os.environ, {"GVIG_MODELS_HOME": str(self.tmp / "models")})
         env.start()
         self.addCleanup(env.stop)
         self.deck = limits.load_machine("steam-deck")
@@ -348,7 +348,7 @@ class InstallDefaultTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             other = Path(tmp) / "c.json"
             other.write_text(json.dumps(small_catalog()), encoding="utf-8")
-            with mock.patch.dict(os.environ, {"GIMG_CATALOG": str(other)}):
+            with mock.patch.dict(os.environ, {"GVIG_CATALOG": str(other)}):
                 self.assertEqual(models.ids(), ["m-one"])
                 self.assertEqual(models.ids(models.load_catalog(models.CATALOG)), ["flux2-klein-4b-q8", "flux3-klein-q8", "zimage-turbo-q6"])
 

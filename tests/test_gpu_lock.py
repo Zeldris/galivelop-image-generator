@@ -51,8 +51,8 @@ class GpuBase(QueueBase):
         self.state = self.tmp / "state"
         self.state.mkdir()
         env = mock.patch.dict(os.environ, {
-            "GALIVELOP_STATE_HOME": str(self.state), "GIMG_MODELS_HOME": str(self.tmp / "models"),
-            "GIMG_SD_CLI": str(FAKE), **protections_off_env(self.tmp)})
+            "GALIVELOP_STATE_HOME": str(self.state), "GVIG_MODELS_HOME": str(self.tmp / "models"),
+            "GVIG_SD_CLI": str(FAKE), **protections_off_env(self.tmp)})
         env.start()
         self.addCleanup(env.stop)
         for var in [n for n in os.environ if n.startswith("FAKE_SD_")]:
@@ -385,7 +385,7 @@ class BrokenLockTests(GpuBase):
     def test_the_reason_is_in_the_language_of_who_reads_it(self):
         (self.state / "resources.json").write_text("{")
         self.push()
-        self.env(GIMG_LANG="es")  # the process speaks Spanish and its worker was asked for English
+        self.env(GVIG_LANG="es")  # the process speaks Spanish and its worker was asked for English
         entry, err = self.run_here(self.sd())
         self.assertIn("the resources file", err)
         self.assertNotIn("el archivo de recursos", err)

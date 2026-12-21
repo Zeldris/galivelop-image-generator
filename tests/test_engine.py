@@ -135,7 +135,7 @@ class FakeHoldTests(unittest.TestCase):
         with mock.patch.object(engine, "HOLD_MAX_S", 0.2):
             with self.assertRaises(engine.EngineError) as cm:
                 engine.FakeEngine(hold=str(hold)).generate(self.job(), lambda: False)
-        self.assertIn("GIMG_FAKE_HOLD was never released", str(cm.exception))
+        self.assertIn("GVIG_FAKE_HOLD was never released", str(cm.exception))
         self.assertIn(str(hold), str(cm.exception))
 
     def test_a_held_job_can_be_cancelled(self):
@@ -150,11 +150,11 @@ class GetEngineTests(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def setUp(self):
-        for k in ("GIMG_ENGINE", "GIMG_FAKE_DELAY", "GIMG_FAKE_FAIL"):
+        for k in ("GVIG_ENGINE", "GVIG_FAKE_DELAY", "GVIG_FAKE_FAIL"):
             self.env(**{k: ""})
         config = tempfile.TemporaryDirectory()  # not the config.json of whoever runs the tests
         self.addCleanup(config.cleanup)
-        self.env(GIMG_CONFIG_HOME=config.name)
+        self.env(GVIG_CONFIG_HOME=config.name)
 
     def test_default_fake(self):
         e = engine.get_engine()
@@ -162,29 +162,29 @@ class GetEngineTests(unittest.TestCase):
         self.assertEqual(e.provider, "fake")
 
     def test_unknown(self):
-        self.env(GIMG_ENGINE="sd-cli")
+        self.env(GVIG_ENGINE="sd-cli")
         with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual(cm.exception.code, "engine.unknown")
 
     def test_knobs(self):
-        self.env(GIMG_FAKE_DELAY="0.5", GIMG_FAKE_FAIL="x")
+        self.env(GVIG_FAKE_DELAY="0.5", GVIG_FAKE_FAIL="x")
         e = engine.get_engine()
         self.assertEqual((e.delay_s, e.fail_with), (0.5, "x"))
 
     def test_bad_delay_values(self):
         for bad in ("nan", "inf", "-1", "-inf"):
-            self.env(GIMG_FAKE_DELAY=bad)
+            self.env(GVIG_FAKE_DELAY=bad)
             with self.assertRaises(GvigError) as cm:
                 engine.get_engine()
             self.assertEqual(cm.exception.code, "engine.bad_delay", bad)
 
     def test_hold_knob(self):
-        self.env(GIMG_FAKE_HOLD="/x/release")
+        self.env(GVIG_FAKE_HOLD="/x/release")
         self.assertEqual(engine.get_engine().hold, "/x/release")
 
     def test_bad_delay(self):
-        self.env(GIMG_FAKE_DELAY="abc")
+        self.env(GVIG_FAKE_DELAY="abc")
         with self.assertRaises(GvigError) as cm:
             engine.get_engine()
         self.assertEqual(cm.exception.code, "engine.bad_delay")

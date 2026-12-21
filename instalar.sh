@@ -12,7 +12,7 @@
 #   --dry-run              imprime lo que haría, sin descargar ni escribir nada / prints what it would do
 #
 # Solo herramientas comunes: curl, sha256sum (o shasum), unzip y python3 (3.10+). Las carpetas salen de `gvig.paths`
-# (GIMG_DATA_HOME, GIMG_CONFIG_HOME, GIMG_MODELS_HOME, XDG_*): este script no las reimplementa.
+# (GVIG_DATA_HOME, GVIG_CONFIG_HOME, GVIG_MODELS_HOME, XDG_*): este script no las reimplementa.
 set -euo pipefail
 
 # Motor fijo: "<asset del zip> <sha256 del zip>" (release de Linux con Vulkan). La release es `RELEASE` de
@@ -23,7 +23,7 @@ SD_URL_BASE="https://github.com/leejet/stable-diffusion.cpp/releases/download"
 
 REPO=$(cd "$(dirname "$0")" && pwd)
 
-case "${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+case "${GVIG_LANG:-${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}" in
   es*) LANG_UI=es ;;
   *) LANG_UI=en ;;
 esac

@@ -14,11 +14,11 @@ Checks, in order: Python, launcher in ``PATH``, ``config.json``, configured engi
   by size against ``sizeMb`` (10^6 bytes, rounded: +-1 MB) and, only with ``verify=True``, by sha256.
 - **Flatpak:** an editor in flatpak sets ``XDG_DATA_HOME=~/.var/app/<id>/data``, and gvig run from its terminal would use
   another data folder (and models) than from a normal one. The XDG variables are honoured, not ignored; the check warns and
-  says to set ``GIMG_DATA_HOME`` / ``GIMG_CONFIG_HOME`` (which win over XDG, `paths`).
+  says to set ``GVIG_DATA_HOME`` / ``GVIG_CONFIG_HOME`` (which win over XDG, `paths`).
 - **Fonts (F2.8):** the ``compose.fonts`` of every profile of every registered project, looked up with one
   ``fc-list --format '%{family}\\n'`` (case-insensitive, a line may list several families). Always ``warn``, never ``fail``:
   a missing font only changes how the composed text looks. A project that cannot be read is a ``warn`` too.
-- **Ollama:** skipped with ``engine.ollama: ignore``; the URL is the one of `engine_sdcpp.ollama_url` (``GIMG_OLLAMA_URL``)
+- **Ollama:** skipped with ``engine.ollama: ignore``; the URL is the one of `engine_sdcpp.ollama_url` (``GVIG_OLLAMA_URL``)
   or the ``ollama_url`` argument. A service that is off counts as "nothing loaded", as in the engine.
 """
 from __future__ import annotations
@@ -422,12 +422,12 @@ def _folders() -> list:
     else:
         out.append(Check("data", OK, "doctor.data.ok", {"path": str(data)}))
     seen, exports = [], []
-    for xdg, own, normal in (("XDG_DATA_HOME", "GIMG_DATA_HOME", "$HOME/.local/share/gvig"),
-                             ("XDG_CONFIG_HOME", "GIMG_CONFIG_HOME", "$HOME/.config/gvig")):
+    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gvig"),
+                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gvig")):
         value = os.environ.get(xdg, "")
-        if "/.var/app/" in value and not os.environ.get(own):
+        if "/.var/app/" in value and not (os.environ.get("GVIG_" + own) or os.environ.get("GIMG_" + own)):
             seen.append("%s=%s" % (xdg, value))
-            exports.append('export %s="%s"' % (own, normal))
+            exports.append('export GVIG_%s="%s"' % (own, normal))
     if seen:
         out.append(Check("flatpak", WARN, "doctor.flatpak.warn",
                          {"vars": ", ".join(seen), "data": str(data), "config": str(paths.config_dir())},

@@ -279,8 +279,8 @@ class ProyectoTests(Base):
 
     def setUp(self):
         super().setUp()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
 
@@ -378,8 +378,8 @@ class CliTests(Base):
         self.assertIn("«solo-nombre» no es una familia", err)
 
     def test_project_mide_con_la_paleta_de_la_marca(self):
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
         root = self.tmp / "marca"

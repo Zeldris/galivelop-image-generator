@@ -258,7 +258,7 @@ class ProjectInputsTests(Env):
 
     def inputs(self, name="dev"):
         err = io.StringIO()
-        with redirect_stderr(err), mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+        with redirect_stderr(err), mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             refs = grade.project_inputs(name)[1]
         return refs, err.getvalue()
 

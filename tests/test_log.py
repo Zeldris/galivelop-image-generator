@@ -26,8 +26,8 @@ class LogTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "c"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "d")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "c"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "d")})
         env.start()
         self.addCleanup(env.stop)
 

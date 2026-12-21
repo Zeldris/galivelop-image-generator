@@ -6,13 +6,14 @@ import re
 from pathlib import Path
 
 from .errors import GvigError, PathError
+from .envvars import env
 
 MAX_KEY = 200
 MAX_SEGMENT = 100
 
 
 def _home_dir(own: str, xdg: str, fallback: tuple) -> Path:
-    explicit = os.environ.get(own)
+    explicit = env(own)
     if explicit:
         return Path(explicit)
     base = os.environ.get(xdg)
@@ -22,16 +23,16 @@ def _home_dir(own: str, xdg: str, fallback: tuple) -> Path:
 
 
 def config_dir() -> Path:
-    return _home_dir("GIMG_CONFIG_HOME", "XDG_CONFIG_HOME", (".config", "gvig"))
+    return _home_dir("CONFIG_HOME", "XDG_CONFIG_HOME", (".config", "gvig"))
 
 
 def data_dir() -> Path:
-    return _home_dir("GIMG_DATA_HOME", "XDG_DATA_HOME", (".local", "share", "gvig"))
+    return _home_dir("DATA_HOME", "XDG_DATA_HOME", (".local", "share", "gvig"))
 
 
 def models_dir() -> Path:
-    """Model files folder: ``$GIMG_MODELS_HOME`` (e.g. an SD card), else ``<data>/models``."""
-    explicit = os.environ.get("GIMG_MODELS_HOME")
+    """Model files folder: ``$GVIG_MODELS_HOME`` (e.g. an SD card), else ``<data>/models``."""
+    explicit = env("MODELS_HOME")
     if explicit:
         return Path(explicit)
     return data_dir() / "models"

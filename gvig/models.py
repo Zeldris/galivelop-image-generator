@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+
+from .envvars import env
 from pathlib import Path
 
 from . import paths, schema
@@ -13,12 +15,12 @@ KINDS = ("diffusion", "text", "vae")  # also the subfolders of `paths.models_dir
 
 
 def load_catalog(path=None) -> dict:
-    """Read and validate the catalog: `path`, else ``$GIMG_CATALOG`` (a test seam: `instalar.sh` and `gvig doctor` read
+    """Read and validate the catalog: `path`, else ``$GVIG_CATALOG`` (a test seam: `instalar.sh` and `gvig doctor` read
     the catalog in their own processes), else `gvig/models.json`.
 
     Returns the parsed JSON. Raises ``model.catalog_invalid`` when it cannot be read, is not JSON
     or does not pass `models.schema.json`."""
-    path = Path(path) if path is not None else Path(os.environ.get("GIMG_CATALOG") or CATALOG)
+    path = Path(path) if path is not None else Path(env("CATALOG") or CATALOG)
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)

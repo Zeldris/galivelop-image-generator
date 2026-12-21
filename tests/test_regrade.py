@@ -77,7 +77,7 @@ class Regrade(RegradeBase):
 
     def test_cli(self):
         def run(*argv):
-            with self.graded(7.5), mock.patch("sys.stdout") as out, mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+            with self.graded(7.5), mock.patch("sys.stdout") as out, mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
                 code = cli.main(list(argv))
             return code, "".join(c.args[0] for c in out.write.call_args_list)
 

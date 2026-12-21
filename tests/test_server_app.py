@@ -28,7 +28,7 @@ class AppBase(ServerBase):
         super().setUp()
         self.home = self.tmp / "home"
         self.home.mkdir()
-        env = mock.patch.dict(os.environ, {"HOME": str(self.home), "GIMG_MODELS_HOME": str(self.tmp / "models")})
+        env = mock.patch.dict(os.environ, {"HOME": str(self.home), "GVIG_MODELS_HOME": str(self.tmp / "models")})
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop("XDG_DATA_HOME", None)
@@ -121,7 +121,7 @@ class Status(AppBase):
     def test_installed_from_is_app_when_the_app_folder_itself_is_a_link(self):
         real = self.tmp / "elsewhere" / "app"
         real.mkdir(parents=True)
-        data = Path(os.environ["GIMG_DATA_HOME"])
+        data = Path(os.environ["GVIG_DATA_HOME"])
         data.mkdir(parents=True, exist_ok=True)
         os.symlink(real, data / "app")
         self.install("0.12.0")

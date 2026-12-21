@@ -1,12 +1,14 @@
 """Image engines: the fake one here, the real `sd-cli` wrapper in `engine_sdcpp`.
 
-Engine choice (D36): ``GIMG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``; the values are ``fake`` and
-``sdcpp``. The fake engine reads ``GIMG_FAKE_DELAY`` (seconds to wait) and ``GIMG_FAKE_FAIL`` (fail with that message), ``GIMG_FAKE_HOLD`` (a path: wait until that file exists, at most ``HOLD_MAX_S``)."""
+Engine choice (D36): ``GVIG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``; the values are ``fake`` and
+``sdcpp``. The fake engine reads ``GVIG_FAKE_DELAY`` (seconds to wait) and ``GVIG_FAKE_FAIL`` (fail with that message), ``GVIG_FAKE_HOLD`` (a path: wait until that file exists, at most ``HOLD_MAX_S``)."""
 from __future__ import annotations
 
 import contextlib
 import math
 import os
+
+from .envvars import env
 import tempfile
 import time
 import zlib
@@ -23,7 +25,7 @@ from .errors import GvigError
 FAKE_VERSION = "fake-1"
 _TICK_S = 0.02
 MODELS_MAX, MODEL_NAME_MAX = 20, 200  # models of Ollama named in a message, and characters kept of each name
-HOLD_MAX_S = 120.0  # the longest the fake engine waits for its GIMG_FAKE_HOLD file
+HOLD_MAX_S = 120.0  # the longest the fake engine waits for its GVIG_FAKE_HOLD file
 
 
 @dataclass
@@ -168,7 +170,7 @@ class FakeEngine(Engine):
             if job.timeout_s is not None and waited >= job.timeout_s:
                 raise EngineTimeout()
             if waited >= HOLD_MAX_S:
-                raise EngineError("GIMG_FAKE_HOLD was never released: %s did not appear in %g s" % (self.hold, HOLD_MAX_S))
+                raise EngineError("GVIG_FAKE_HOLD was never released: %s did not appear in %g s" % (self.hold, HOLD_MAX_S))
             time.sleep(_TICK_S)
 
     def generate(self, job: EngineJob, should_cancel: Callable[[], bool]) -> EngineResult:
@@ -220,8 +222,8 @@ class FakeEngine(Engine):
 
 
 def _configured_engine() -> str:
-    """``GIMG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``."""
-    name = os.environ.get("GIMG_ENGINE")
+    """``GVIG_ENGINE``, else ``"engine"`` of ``<config>/config.json``, else ``fake``."""
+    name = env("ENGINE")
     if name:
         return name
     config_file = paths.config_dir() / "config.json"
@@ -234,7 +236,7 @@ def _configured_engine() -> str:
 
 
 def get_engine() -> Engine:
-    """The engine named by ``GIMG_ENGINE`` or the config file (default ``fake``); see the module docstring."""
+    """The engine named by ``GVIG_ENGINE`` or the config file (default ``fake``); see the module docstring."""
     name = _configured_engine()
     if name == "sdcpp":
         from . import engine_sdcpp, limits, models  # engine_sdcpp imports this module
@@ -242,10 +244,10 @@ def get_engine() -> Engine:
     if name != "fake":
         raise GvigError("engine.unknown", engine=name)
     try:
-        delay = float(os.environ.get("GIMG_FAKE_DELAY") or 0)
+        delay = float(env("FAKE_DELAY") or 0)
     except ValueError:
-        raise GvigError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
+        raise GvigError("engine.bad_delay", value=env("FAKE_DELAY"))
     if not math.isfinite(delay) or delay < 0:
-        raise GvigError("engine.bad_delay", value=os.environ["GIMG_FAKE_DELAY"])
-    return FakeEngine(delay_s=delay, fail_with=os.environ.get("GIMG_FAKE_FAIL") or None,
-                      hold=os.environ.get("GIMG_FAKE_HOLD") or None)
+        raise GvigError("engine.bad_delay", value=env("FAKE_DELAY"))
+    return FakeEngine(delay_s=delay, fail_with=env("FAKE_FAIL") or None,
+                      hold=env("FAKE_HOLD") or None)

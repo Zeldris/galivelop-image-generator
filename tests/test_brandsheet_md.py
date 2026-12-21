@@ -38,7 +38,7 @@ class MarkdownTests(PortalEnv):
 
     def test_check_is_es_without_explicit_lang(self):
         path = ROOT / "docs" / "marcas" / "portal" / "hoja.md"
-        with mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+        with mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             self.assertEqual(self.cli("brand", "md", "portal", "--check", str(path))[0], 0)
             code, out, _ = self.cli("brand", "md", "portal", "--lang", "en")
         self.assertIn("### Sheet data", out)

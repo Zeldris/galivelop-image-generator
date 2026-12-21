@@ -5,6 +5,8 @@ import argparse
 import copy
 import json
 import os
+
+from .envvars import env
 import statistics
 import sys
 import traceback
@@ -1514,7 +1516,7 @@ def main(argv=None) -> int:
     except KeyboardInterrupt:
         return 130
     except Exception as exc:
-        if os.environ.get("GIMG_DEBUG") == "1":
+        if env("DEBUG") == "1":
             traceback.print_exc()
         print(i18n.t("cli.unexpected", lang, message="%s: %s" % (type(exc).__name__, exc)),
               file=sys.stderr)

@@ -31,7 +31,7 @@
 REPO_URL="https://github.com/Zeldris/galivelop-image-generator/releases"
 ARCHIVE_PREFIX="galivelop-image-generator"
 
-case "${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+case "${GVIG_LANG:-${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}" in
   es*) LANG_UI=es ;;
   *) LANG_UI=en ;;
 esac

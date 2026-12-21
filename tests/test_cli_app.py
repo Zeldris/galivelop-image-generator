@@ -21,8 +21,8 @@ class AppCli(unittest.TestCase):
         self.home = self.tmp / "home"
         self.home.mkdir()
         self.data = self.tmp / "data"
-        env = {"HOME": str(self.home), "GIMG_DATA_HOME": str(self.data), "GIMG_CONFIG_HOME": str(self.tmp / "config"),
-               "GIMG_MODELS_HOME": str(self.tmp / "models")}
+        env = {"HOME": str(self.home), "GVIG_DATA_HOME": str(self.data), "GVIG_CONFIG_HOME": str(self.tmp / "config"),
+               "GVIG_MODELS_HOME": str(self.tmp / "models")}
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -182,7 +182,7 @@ class Uninstall(AppCli):
         self.assertTrue((self.tmp / "models" / "m.gguf").is_file())  # review G1: not a catalog file
 
     def test_unsafe_purge_is_refused_with_its_message(self):
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(self.home / ".local" / "share")}):
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(self.home / ".local" / "share")}):
             code, out, err = self.run_cli("app", "uninstall", "--purge", "--yes")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("is not deleted, and nothing was", err)

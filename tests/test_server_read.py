@@ -237,8 +237,8 @@ class QueueTests(ReadBase):
 
     def test_failed_entry_has_error_text_like_the_cli(self):
         self.make_order(work=False)
-        os.environ["GIMG_FAKE_FAIL"] = "1"
-        self.addCleanup(os.environ.pop, "GIMG_FAKE_FAIL", None)
+        os.environ["GVIG_FAKE_FAIL"] = "1"
+        self.addCleanup(os.environ.pop, "GVIG_FAKE_FAIL", None)
         self.cli("work")
         api = self.ok_json("/api/queue?state=failed")
         self.assertTrue(api)
@@ -280,7 +280,7 @@ class QueueTests(ReadBase):
 class QueueResilienceTests(ReadBase):
     def test_bad_engine_omits_the_estimate_instead_of_500(self):
         self.make_order(work=False)
-        with mock.patch.dict(os.environ, {"GIMG_ENGINE": "nope"}):
+        with mock.patch.dict(os.environ, {"GVIG_ENGINE": "nope"}):
             got = self.ok_json("/api/queue")
         self.assertEqual(len(got), 2)
         self.assertNotIn("estimateMs", got[0])

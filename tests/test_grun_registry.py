@@ -39,10 +39,10 @@ class Base(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        self.env = dict(os.environ, GIMG_CONFIG_HOME=str(self.tmp / "config"), GIMG_DATA_HOME=str(self.tmp / "data"),
+        self.env = dict(os.environ, GVIG_CONFIG_HOME=str(self.tmp / "config"), GVIG_DATA_HOME=str(self.tmp / "data"),
                         GALIVELOP_STATE_HOME=str(self.tmp / "state"),
-                        GIMG_ENGINE="fake", GIMG_SERVE_IDLE_S="0", GIMG_AUTOSTART="0", PYTHONPATH=str(ROOT))
-        patcher = mock.patch.dict(os.environ, {k: self.env[k] for k in ("GIMG_CONFIG_HOME", "GIMG_DATA_HOME", "GALIVELOP_STATE_HOME")})
+                        GVIG_ENGINE="fake", GVIG_SERVE_IDLE_S="0", GVIG_AUTOSTART="0", PYTHONPATH=str(ROOT))
+        patcher = mock.patch.dict(os.environ, {k: self.env[k] for k in ("GVIG_CONFIG_HOME", "GVIG_DATA_HOME", "GALIVELOP_STATE_HOME")})
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -233,7 +233,7 @@ class DoctorGrunTests(Base):
         registry.apps_dir().mkdir(parents=True, exist_ok=True)
         os.close(os.open(os.fsencode(str(registry.apps_dir())) + b"/x-\xff.json", os.O_WRONLY | os.O_CREAT, 0o600))
         for extra in ((), ("--json",)):
-            env = dict(self.env, PYTHONIOENCODING="utf-8", GIMG_ENGINE="fake")
+            env = dict(self.env, PYTHONIOENCODING="utf-8", GVIG_ENGINE="fake")
             done = subprocess.run([sys.executable, "-m", "gvig", "--lang", "en", "doctor", *extra], cwd=ROOT, env=env,
                                   capture_output=True)
             err = done.stderr.decode("utf-8", "replace")

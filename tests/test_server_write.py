@@ -44,7 +44,7 @@ class WriteBase(ReadBase):
         profile = self.tmp / "tight.json"
         profile.write_text(json.dumps({"name": "tight", "minFreeMemoryMb": 1, "watchMemoryMb": 1,
                                        "maxReferences": 1, "timeoutS": 5, "maxSteps": 2, "maxPixels": 1048576}))
-        env = mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": str(profile)})
+        env = mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": str(profile)})
         env.start()
         self.addCleanup(env.stop)
 
@@ -82,7 +82,7 @@ class SubmitTests(WriteBase):
     def test_bad_engine_queues_nothing(self):
         from unittest import mock
         import os
-        with mock.patch.dict(os.environ, {"GIMG_ENGINE": "nope"}):
+        with mock.patch.dict(os.environ, {"GVIG_ENGINE": "nope"}):
             self.bad("POST", self.orders_url(), self.order(), 500, "engine.unknown")
         self.assertEqual(queue.list_entries(), [])
 

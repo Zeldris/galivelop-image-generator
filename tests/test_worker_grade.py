@@ -29,7 +29,7 @@ class WorkerGrade(CoreBase):
 
         err = io.StringIO()
         with mock.patch.object(grade, "grade", fake), contextlib.redirect_stderr(err), \
-                mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+                mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             worker.run()
         return seen, err.getvalue()
 

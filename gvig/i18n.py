@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+
+from .envvars import env
 from pathlib import Path
 
 _LOCALES = Path(__file__).parent / "locales"
@@ -10,7 +12,7 @@ FALLBACK = "en"
 
 
 def default_lang() -> str:
-    explicit = os.environ.get("GIMG_LANG")
+    explicit = env("LANG")
     if explicit:
         return explicit
     for var in ("LC_ALL", "LC_MESSAGES", "LANG"):

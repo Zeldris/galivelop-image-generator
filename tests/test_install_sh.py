@@ -27,8 +27,8 @@ REAL_TAR = shutil.which("tar")
 FAKE_MAIN = """import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as f:
     f.write(json.dumps({"tool": "gimg", "argv": sys.argv[1:], "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
-                        "data": os.environ.get("GIMG_DATA_HOME")}) + "\\n")
-sys.exit(int(os.environ.get("FAKE_GIMG_EXIT", "0")))
+                        "data": os.environ.get("GVIG_DATA_HOME")}) + "\\n")
+sys.exit(int(os.environ.get("FAKE_GVIG_EXIT", "0")))
 """
 FAKE_INSTALAR = """#!/bin/sh
 printf '{"tool": "instalar", "args": "%s"}\\n' "$*" >> "$FAKE_LOG"
@@ -116,9 +116,9 @@ class InstallBase(unittest.TestCase):
         return archive
 
     def env(self, **extra):
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIMG_", "XDG_", "FAKE_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GVIG_", "XDG_", "FAKE_"))}
         env.update(HOME=str(self.home), TMPDIR=str(self.tmpdir), GIMG_LANG="en", GIMG_RELEASE_BASE=self.base,
-                   GIMG_DATA_HOME=str(self.tmp / "data"), FAKE_LOG=str(self.log), FAKE_TAR_LOG=str(self.tar_log))
+                   GVIG_DATA_HOME=str(self.tmp / "data"), FAKE_LOG=str(self.log), FAKE_TAR_LOG=str(self.tar_log))
         env.update(extra)
         return env
 
@@ -195,7 +195,7 @@ class RunTests(InstallBase):
 
     def test_a_version_and_models_are_passed_on_and_a_leading_v_is_accepted(self):
         self.publish()
-        done = self.run_script("--version", "v" + VERSION, "--with", "flux3-klein-q8", "--with", "other-1", GIMG_LANG="es")
+        done = self.run_script("--version", "v" + VERSION, "--with", "flux3-klein-q8", "--with", "other-1", GVIG_LANG="es")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         self.assertEqual(self.server.requests, ["/releases/download/v%s/SHA256SUMS" % VERSION, "/releases/download/v%s/%s" % (VERSION, NAME)])
         self.assertEqual(self.calls()[1]["args"], "--skip-launcher --with flux3-klein-q8 --with other-1")
@@ -345,14 +345,14 @@ class FailureTests(InstallBase):
         self.assertNothingLeft()
         self.publish()
         del self.server.routes["/releases/latest/download/" + NAME]
-        done = self.run_script("--no-engine", GIMG_LANG="es")
+        done = self.run_script("--no-engine", GVIG_LANG="es")
         self.assertEqual(done.returncode, 1)
         self.assertIn("no se pudo descargar %s/latest/download/%s" % (self.base, NAME), done.stderr)
         self.assertFalse(self.log.exists())
 
     def test_a_failing_app_install_stops_before_the_engine(self):
         self.publish()
-        done = self.run_script(FAKE_GIMG_EXIT="3")
+        done = self.run_script(FAKE_GVIG_EXIT="3")
         self.assertEqual(done.returncode, 1)
         self.assertIn("`gimg app install` failed; the engine and models were not touched", done.stderr)
         self.assertEqual([c["tool"] for c in self.calls()], ["gimg"])
@@ -377,7 +377,7 @@ class FailureTests(InstallBase):
             self.assertEqual(done.returncode, 1, args)
             self.assertIn(message, done.stderr)
         self.assertEqual(self.server.requests, [])
-        done = self.run_script("--nope", GIMG_LANG="es")
+        done = self.run_script("--nope", GVIG_LANG="es")
         self.assertIn("opción desconocida: --nope", done.stderr)
 
     def test_help_prints_the_usage(self):
@@ -397,7 +397,7 @@ class FailureTests(InstallBase):
         done = self.run_script(PATH="%s:%s" % (self.fakebin, os.environ["PATH"]))
         self.assertEqual(done.returncode, 1)
         self.assertIn("Python 3.10 or newer (python3) is required", done.stderr)
-        done = self.run_script(PATH="%s:%s" % (self.fakebin, os.environ["PATH"]), GIMG_LANG="es")
+        done = self.run_script(PATH="%s:%s" % (self.fakebin, os.environ["PATH"]), GVIG_LANG="es")
         self.assertIn("hace falta Python 3.10 o más", done.stderr)
         for missing, message in (("curl wget", "curl (or wget) is missing"), ("sha256sum shasum", "sha256sum (or shasum) is missing"),
                                  ("unzip", "unzip is missing and the engine needs it")):

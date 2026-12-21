@@ -50,7 +50,7 @@ class BrandBase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_LANG": "en"})
+        env = mock.patch.dict(os.environ, {"GVIG_LANG": "en"})
         env.start()
         self.addCleanup(env.stop)
 
@@ -262,7 +262,7 @@ class TraceWarningTests(BrandBase):
     def test_the_cli_prints_the_warning_on_stderr(self):
         code, out, err = self.run_cli("brand", "trace", str(self._frame()), "--mode", "mono", "--colors", "2")
         self.assertEqual(code, 0)
-        self.assertIn("the inside or the background may have been taken for ink", err)  # GIMG_LANG=en
+        self.assertIn("the inside or the background may have been taken for ink", err)  # GVIG_LANG=en
         code, out, err = self.run_cli("brand", "trace", str(self._frame()), "--mode", "mono", "--colors", "2", "--json")
         self.assertEqual(json.loads(out)["warnings"][0][:5], "mono:")
 

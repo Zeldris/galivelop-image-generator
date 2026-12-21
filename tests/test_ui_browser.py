@@ -112,8 +112,8 @@ class UiBase(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(browser.scratch_dir("gvig-ui-")).resolve()  # never in /tmp (a small tmpfs)
         cls.env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(cls.tmp / "cfg"), "GIMG_DATA_HOME": str(cls.tmp / "data"),
-            "GIMG_LANG": "es", "GIMG_ENGINE": "fake", "GIMG_AUTOSTART": "0"})
+            "GVIG_CONFIG_HOME": str(cls.tmp / "cfg"), "GVIG_DATA_HOME": str(cls.tmp / "data"),
+            "GVIG_LANG": "es", "GVIG_ENGINE": "fake", "GVIG_AUTOSTART": "0"})
         cls.env.start()
         cls.nograde = mock.patch.object(worker, "_grade_attempt")  # the fake engine's image grades low: it would count failures
         cls.nograde.start()

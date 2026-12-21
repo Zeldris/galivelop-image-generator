@@ -42,7 +42,7 @@ def protections_off_env(folder):
     """Environment that makes the guards of the real engine pass anywhere: plenty of memory, no Ollama."""
     meminfo = Path(folder) / "meminfo"
     meminfo.write_text(MEMINFO_TEXT)
-    return {"GIMG_MEMINFO": str(meminfo), "GIMG_OLLAMA_URL": dead_ollama_url()}
+    return {"GVIG_MEMINFO": str(meminfo), "GVIG_OLLAMA_URL": dead_ollama_url()}
 
 
 def alive(pid):
@@ -80,12 +80,12 @@ class Base(unittest.TestCase):
         self.tmp = Path(tmp.name).resolve()
         self.models_home = self.tmp / "mod els"  # a space on purpose
         env = mock.patch.dict(os.environ, {
-            "GIMG_CONFIG_HOME": str(self.tmp / "cfg"), "GIMG_DATA_HOME": str(self.tmp / "data"),
-            "GIMG_MODELS_HOME": str(self.models_home), "GIMG_SD_CLI": str(FAKE),
+            "GVIG_CONFIG_HOME": str(self.tmp / "cfg"), "GVIG_DATA_HOME": str(self.tmp / "data"),
+            "GVIG_MODELS_HOME": str(self.models_home), "GVIG_SD_CLI": str(FAKE),
             "LD_LIBRARY_PATH": "/somewhere/else", **protections_off_env(self.tmp)})
         env.start()
         self.addCleanup(env.stop)
-        for var in ("GIMG_ENGINE", "GIMG_MACHINE_PROFILE", "FAKE_SD_ARGV", "FAKE_SD_SLEEP", "FAKE_SD_CHILD_PID",
+        for var in ("GVIG_ENGINE", "GVIG_MACHINE_PROFILE", "FAKE_SD_ARGV", "FAKE_SD_SLEEP", "FAKE_SD_CHILD_PID",
                     "FAKE_SD_FAIL", "FAKE_SD_NO_IMAGE", "FAKE_SD_NO_TIMES", "FAKE_SD_PID", "FAKE_SD_REPORT_ZERO"):
             os.environ.pop(var, None)
         self.install(MODEL)
@@ -273,7 +273,7 @@ class BinaryTests(Base):
         return SdCppEngine(self.machine, poll_s=0.05).generate(self.job(), lambda: False)
 
     def test_missing_binary(self):
-        self.env(GIMG_SD_CLI=str(self.tmp / "nope" / "sd-cli"))
+        self.env(GVIG_SD_CLI=str(self.tmp / "nope" / "sd-cli"))
         with self.assertRaises(GvigError) as cm:
             self.gen()
         self.assertEqual((cm.exception.code, cm.exception.params["path"]),
@@ -283,15 +283,15 @@ class BinaryTests(Base):
         plain = self.tmp / "sd-cli"
         plain.write_text("#!/bin/sh\n")
         plain.chmod(stat.S_IRUSR | stat.S_IWUSR)
-        self.env(GIMG_SD_CLI=str(plain))
+        self.env(GVIG_SD_CLI=str(plain))
         with self.assertRaises(GvigError) as cm:
             self.gen()
         self.assertEqual(cm.exception.code, "engine.binary_not_executable")
 
     def test_binary_resolution_order(self):
         machine = {"engine": {"sdCli": "/from/profile/sd-cli"}}
-        self.assertEqual(engine_sdcpp.binary_path(machine), Path(str(FAKE)))  # GIMG_SD_CLI wins
-        os.environ.pop("GIMG_SD_CLI")
+        self.assertEqual(engine_sdcpp.binary_path(machine), Path(str(FAKE)))  # GVIG_SD_CLI wins
+        os.environ.pop("GVIG_SD_CLI")
         self.assertEqual(engine_sdcpp.binary_path(machine), Path("/from/profile/sd-cli"))
         self.assertEqual(engine_sdcpp.binary_path({}),
                          self.tmp / "data" / "engine" / engine_sdcpp.RELEASE / "sd-cli")
@@ -446,7 +446,7 @@ class GetEngineTests(Base):
         self.assertIsInstance(engine.get_engine(), engine.FakeEngine)
 
     def test_env_sdcpp(self):
-        self.env(GIMG_ENGINE="sdcpp")
+        self.env(GVIG_ENGINE="sdcpp")
         eng = engine.get_engine()
         self.assertIsInstance(eng, SdCppEngine)
         self.assertEqual((eng.provider, eng.machine["name"]), ("stable-diffusion.cpp", "steam-deck"))
@@ -455,7 +455,7 @@ class GetEngineTests(Base):
     def test_config_file_sdcpp_and_env_beats_it(self):
         self.config('{"engine": "sdcpp"}')
         self.assertIsInstance(engine.get_engine(), SdCppEngine)
-        self.env(GIMG_ENGINE="fake")
+        self.env(GVIG_ENGINE="fake")
         self.assertIsInstance(engine.get_engine(), engine.FakeEngine)
 
     def test_config_without_engine_key_or_with_other_keys(self):
@@ -483,7 +483,7 @@ class WorkerTests(QueueBase):
     def setUp(self):
         super().setUp()
         env = mock.patch.dict(os.environ, {
-            "GIMG_MODELS_HOME": str(self.tmp / "models"), "GIMG_SD_CLI": str(FAKE), "GIMG_ENGINE": "sdcpp",
+            "GVIG_MODELS_HOME": str(self.tmp / "models"), "GVIG_SD_CLI": str(FAKE), "GVIG_ENGINE": "sdcpp",
             **protections_off_env(self.tmp)})
         env.start()
         self.addCleanup(env.stop)

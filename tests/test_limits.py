@@ -19,11 +19,11 @@ class LoadTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "cfg"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "data")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "cfg"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "data")})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("GIMG_MACHINE_PROFILE", None)
+        os.environ.pop("GVIG_MACHINE_PROFILE", None)
 
     def code(self, *args):
         with self.assertRaises(GvigError) as cm:
@@ -62,12 +62,12 @@ class LoadTests(unittest.TestCase):
 
     def test_env_preset_beats_config(self):
         self.write(self.tmp / "cfg" / "config.json", {"machineProfile": "nope"})
-        with mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": "steam-deck"}):
+        with mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": "steam-deck"}):
             self.assertEqual(limits.load_machine()["name"], "steam-deck")
 
     def test_env_path(self):
         p = self.write(self.tmp / "m.json", MIN)
-        with mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": p}):
+        with mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": p}):
             self.assertEqual(limits.load_machine()["name"], "tiny")
 
     def test_config_used_when_no_env(self):

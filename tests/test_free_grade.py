@@ -13,7 +13,7 @@ from tests.test_worker_grade import result
 class FreeGrade(CoreBase):
     def run_worker(self, score):
         with mock.patch.object(grade, "grade", lambda *a, **kw: result(score)), \
-                mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+                mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             worker.run()
 
     def attempts(self):
