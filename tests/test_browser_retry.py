@@ -18,7 +18,7 @@ class StartupRetry(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.count = os.path.join(tmp.name, "launches")
-        env = mock.patch.dict(os.environ, {"GIMG_TEST_TMP": tmp.name})
+        env = mock.patch.dict(os.environ, {"GVIG_TEST_TMP": tmp.name})
         env.start()
         self.addCleanup(env.stop)
 

@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from . import appinstall, brandsheet
+from . import appinstall, brandsheet, envvars
 from ._vendor.grun import doctor as grun_doctor
 from ._vendor.grun import i18n as grun_i18n
 from ._vendor.grun import paths as grun_paths
@@ -425,7 +425,7 @@ def _folders() -> list:
     for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gvig"),
                              ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gvig")):
         value = os.environ.get(xdg, "")
-        if "/.var/app/" in value and not (os.environ.get("GVIG_" + own) or os.environ.get("GIMG_" + own)):
+        if "/.var/app/" in value and not envvars.env(own):
             seen.append("%s=%s" % (xdg, value))
             exports.append('export GVIG_%s="%s"' % (own, normal))
     if seen:
