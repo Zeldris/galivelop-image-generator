@@ -642,8 +642,7 @@ def _process(entry: dict, eng, lang=None) -> None:
         _stop_on_score(entry, attempt_id)
         _count_score(entry)
         _discard_on_score(entry, attempt_id, lang)
-        if orders.graded(entry["project"], entry.get("mode")):
-            _sync_delivery(entry, lang)
+        _sync_delivery(entry, lang)  # brand only, and a brand attempt is always graded (`orders.graded`)
     _finish(entry_id, "done", lang, attempt_id=attempt_id)
 
 
