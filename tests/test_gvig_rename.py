@@ -34,6 +34,7 @@ ALIASES = [
     (r"gvig/service\.py", r'"gimg"', "grun registry name", "step 3"),
     (r"tests/test_appinstall\.py", r'"bin" / "gimg"|bin/gimg|instalar\.sh \(gimg\)', "launcher name and mark", "step 3"),
     (r"tests/test_(cli_app|doctor|instalar)\.py", r'"bin" / "gimg"|bin/gimg|\["gimg"\]', "launcher name", "step 3"),
+    (r"tests/test_instalar\.py", r'stub / "gimg"|the `gimg` launcher', "stub of the gimg launcher doctor looks for", "step 3"),
     (r"tests/test_gpu_lock\.py", r'"gimg"|of_gimg|gimg \(leftover', "grun app name", "step 3"),
     (r"tests/test_grun_registry\.py", r'gimg-%d|"gimg"', "grun app name", "step 3"),
     (r"tests/test_install_sh\.py", r'"tool": "gimg"|\["gimg"\]|\["gimg", "instalar"\]|gimg-app-install', "launcher name and mark", "step 3"),
