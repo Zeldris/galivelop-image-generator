@@ -547,7 +547,7 @@ class SdCppEngine(Engine):
                 return True
 
         try:
-            with slots.hold(self.resources, stop, app="gimg"):
+            with slots.hold(self.resources, stop, app="gvig"):
                 yield
         except slots.WaitCancelled:
             if broken is not None:

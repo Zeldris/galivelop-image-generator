@@ -12,22 +12,44 @@ MAX_KEY = 200
 MAX_SEGMENT = 100
 
 
-def _home_dir(own: str, xdg: str, fallback: tuple) -> Path:
-    explicit = env(own)
-    if explicit:
-        return Path(explicit)
+NAME = "gvig"
+OLD_NAME = "gimg"  # the folders before 0.15.0: used until `migrate` moves them, and a link to the new ones until 1.0.0
+
+
+def default_dirs(own: str, xdg: str, fallback: tuple):
+    """``(new, old)`` default folders for `own` (``"CONFIG_HOME"`` or ``"DATA_HOME"``), or None when the folder is
+    set explicitly (``GVIG_*``/``GIMG_*``: never redirected nor migrated)."""
+    if env(own):
+        return None
     base = os.environ.get(xdg)
     if base and os.path.isabs(base):  # the XDG spec says to ignore relative values
-        return Path(base) / "gimg"  # step 3 moves it to gvig
-    return Path.home().joinpath(*fallback)
+        parent = Path(base)
+    else:
+        parent = Path.home().joinpath(*fallback)
+    return parent / NAME, parent / OLD_NAME
+
+
+CONFIG = ("CONFIG_HOME", "XDG_CONFIG_HOME", (".config",))
+DATA = ("DATA_HOME", "XDG_DATA_HOME", (".local", "share"))
+
+
+def _home_dir(kind: tuple) -> Path:
+    pair = default_dirs(*kind)
+    if pair is None:
+        return Path(env(kind[0]))
+    new, old = pair
+    # until migrated, the old folder is used, so a read-only command or a pending migration never sees an empty queue
+    if not os.path.lexists(new) and os.path.isdir(old):
+        return old
+    return new
 
 
 def config_dir() -> Path:
-    return _home_dir("CONFIG_HOME", "XDG_CONFIG_HOME", (".config", "gimg"))
+    return _home_dir(CONFIG)
 
 
 def data_dir() -> Path:
-    return _home_dir("DATA_HOME", "XDG_DATA_HOME", (".local", "share", "gimg"))
+    return _home_dir(DATA)
 
 
 def models_dir() -> Path:

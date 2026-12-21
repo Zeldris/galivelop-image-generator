@@ -423,8 +423,8 @@ def _folders() -> list:
     else:
         out.append(Check("data", OK, "doctor.data.ok", {"path": str(data)}))
     seen, exports = [], []
-    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gimg"),
-                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gimg")):
+    for xdg, own, normal in (("XDG_DATA_HOME", "DATA_HOME", "$HOME/.local/share/gvig"),
+                             ("XDG_CONFIG_HOME", "CONFIG_HOME", "$HOME/.config/gvig")):
         value = os.environ.get(xdg, "")
         if "/.var/app/" in value and not envvars.env(own):
             seen.append("%s=%s" % (xdg, value))
@@ -433,6 +433,30 @@ def _folders() -> list:
         out.append(Check("flatpak", WARN, "doctor.flatpak.warn",
                          {"vars": ", ".join(seen), "data": str(data), "config": str(paths.config_dir())},
                          "doctor.fix.flatpak", {"lines": "; ".join(exports)}))
+    out += _migration()
+    return out
+
+
+_MIGRATION_BUSY = {"service": "doctor.migration.busy_service", "worker": "doctor.migration.busy_worker",
+                   "running": "doctor.migration.busy_running", "unknown": "doctor.migration.busy_unknown"}
+
+
+def _migration() -> list:
+    """The gimg -> gvig folder move (0.15.0), read only: pending, refused now and why, or a conflict; nothing when
+    there is nothing to move."""
+    from . import migrate
+    out = []
+    for item in migrate.plan():
+        where = {"old": shlex.quote(item["old"]), "new": shlex.quote(item["new"])}
+        cid = "migration:" + item["folder"]
+        if item["state"] == "conflict":
+            out.append(Check(cid, WARN, "doctor.migration.conflict", dict(where), "doctor.fix.migration_conflict",
+                             dict(where)))
+        elif item["state"] == "move" and item["busy"]:
+            key = _MIGRATION_BUSY.get(item["busy"], "doctor.migration.busy_unknown")
+            out.append(Check(cid, WARN, key, dict(where), "doctor.fix.migration_pending", {}))
+        elif item["state"] == "move":
+            out.append(Check(cid, WARN, "doctor.migration.pending", dict(where), "doctor.fix.migration_pending", {}))
     return out
 
 
@@ -495,7 +519,7 @@ def _grun(bad: str) -> list:
     (`_lock_blocker`) has the status `bad`: the worker generates nothing without it. Any failure of the diagnosis is a
     warning."""
     try:
-        report = grun_doctor.diagnose(paths.data_dir() / ".grun-no-queue", app="gimg")
+        report = grun_doctor.diagnose(paths.data_dir() / ".grun-no-queue", app="gvig")
         machine = report["machine"]
         out = []
         blocker = _lock_blocker() if not machine["busy"] else None

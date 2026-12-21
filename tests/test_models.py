@@ -170,7 +170,7 @@ class ModelsDirTests(unittest.TestCase):
         with self.env(GVIG_DATA_HOME="/d"):
             self.assertEqual(paths.models_dir(), Path("/d/models"))
         with self.env(XDG_DATA_HOME="/x"):
-            self.assertEqual(paths.models_dir(), Path("/x/gimg/models"))  # gvig in step 3
+            self.assertEqual(paths.models_dir(), Path("/x/gvig/models"))
 
 
 class ResolveTests(unittest.TestCase):

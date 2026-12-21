@@ -137,7 +137,7 @@ class WorkerWaitTests(GpuBase):
         thread.join(15)
         wait, (busy, holder) = seen[0]
         self.assertIsNone(wait)
-        self.assertEqual((busy, holder["app"], holder["pid"], holder["entry"]), (True, "gimg", os.getpid(), 1))
+        self.assertEqual((busy, holder["app"], holder["pid"], holder["entry"]), (True, "gvig", os.getpid(), 1))
         self.assertFalse(gpu_busy())
 
     def test_cancel_while_waiting(self):
@@ -251,13 +251,16 @@ class WorkerWaitTests(GpuBase):
         wait = queue.get(1)["gpuWait"]
         return wait["app"], wait["pid"], wait["entry"]
 
-    def test_a_dead_holder_of_gimg_is_named_a_leftover(self):
+    def test_a_dead_holder_of_ours_is_named_a_leftover(self):
         self.push()
         queue.claim()
         self.hold_worker_lock()
         proc = subprocess.Popen([sys.executable, "-c", "pass"])
         proc.wait()
-        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover?)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gvig", "pid": proc.pid, "entry": 1}), ("gvig (leftover?)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gvig", "pid": os.getpid(), "entry": 1}), ("gvig", os.getpid(), 1))
+        # a 0.14 worker holds as "gimg": also ours
+        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gvig (leftover?)", proc.pid, 1))
         self.assertEqual(self.show({"app": "gimg", "pid": os.getpid(), "entry": 1}), ("gimg", os.getpid(), 1))
         self.assertEqual(self.show({"app": "gvoice", "pid": proc.pid, "entry": 1}), ("gvoice", proc.pid, 1))
 

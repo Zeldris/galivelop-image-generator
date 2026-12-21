@@ -17,7 +17,7 @@ SKIPPED = ("gvig/_vendor/", "gvig/locales/", "tests/test_gvig_rename.py")
 ALIASES = [
     # Old GIMG_* environment names: read as a fallback (gvig/envvars.py) until 1.0.0.
     (r"gvig/envvars\.py", r"(?i)gimg", "the GIMG_ fallback itself", "alias"),
-    (r"arrancar\.sh", r"GIMG_(CONFIG|DATA)_HOME", "old env name as fallback", "alias"),
+    (r"arrancar\.sh", r"GIMG_(CONFIG|DATA)_HOME|GIMG_\*", "old env name as fallback", "alias"),
     (r"(install|instalar)\.sh", r"GIMG_LANG", "old env name as fallback", "alias"),
     (r"gvig/schemas/machine-profile\.schema\.json", r"GIMG_OLLAMA_URL", "old env name still honoured", "alias"),
     (r"tests/test_env_isolation\.py", r"GIMG_", "tests the cleaning of GIMG_*", "alias"),
@@ -27,20 +27,20 @@ ALIASES = [
     (r"tests/test_compose\.py", r"gimg-title|data-gimg|0\.15", "test of a pre-0.15 template", "format"),
     (r"gvig/tile\.py", r"gimg", "backups left by a pre-0.15 run", "format"),
     (r"tests/test_tile\.py", r"gimg", "test of pre-0.15 backups", "format"),
-    (r"gvig/(paths|doctor)\.py|arrancar\.sh", r"\.config/gimg|share/gimg|\) / \"gimg\"|Path\(base\) / |\(\"\.(config|local)\", \"(share\", \")?gimg\"", "default folder moves with the migration", "step 3"),
-    (r"tests/test_(paths|doctor|models)\.py", r"/gimg|\.config/gimg|share/gimg", "default folder moves with the migration", "step 3"),
     # The `gimg` alias launcher and the bridge package (0.15.0 to 1.0.0), and the marks of the installs before 0.15.0.
     (r"gimg/__init__\.py|gimg/__main__\.py", r"(?i)gimg", "the bridge package itself", "alias"),
     (r"gvig/appinstall\.py", r'OLD_(LAUNCHER|INSTALAR)_MARK = "|OLD_DESKTOP_MARK = "X-Gimg', "marks of the installs before 0.15", "alias"),
     (r"gvig/appinstall\.py", r'"bin" / "gimg"|"gimg"\)|"gimg" / "__main__\.py"|\("gvig", "gimg"\)|\("gimg", "gvig"\)|share/gimg|`gimg`|``gimg``|\bgimg/', "alias launcher, bridge and trees before 0.15", "alias"),
     (r"(install|instalar)\.sh", r'ALIAS="\$LAUNCHER_DIR/gimg"|\(gvig\|gimg\)|MODULE=gimg|gimg/__main__\.py|put_launcher "\$ALIAS" gimg|`gimg`', "alias launcher and trees before 0.15", "alias"),
     (r"gvig/doctor\.py", r"The `gimg` alias", "the alias is not checked", "alias"),
-    # Step 3: grun app name, old folders.
-    (r"gvig/(doctor|engine_sdcpp|worker)\.py", r'app="gimg"', "grun app name", "step 3"),
-    (r"gvig/worker\.py", r'LEFTOVER_APP = "gimg|app == "gimg"', "grun app name", "step 3"),
-    (r"gvig/service\.py", r'"gimg"', "grun registry name", "step 3"),
-    (r"tests/test_gpu_lock\.py", r'"gimg"|of_gimg|gimg \(leftover', "grun app name", "step 3"),
-    (r"tests/test_grun_registry\.py", r'gimg-%d|"gimg"', "grun app name", "step 3"),
+    # Step 3: the old folder name (moved by gvig/migrate.py, used until then) and the grun name of a 0.14 worker.
+    (r"gvig/paths\.py", r'OLD_NAME = "gimg"|GIMG_\*', "old default folder, used until migrated", "alias"),
+    (r"gvig/migrate\.py", r"(?i)gimg", "the gimg -> gvig folder move itself", "alias"),
+    (r"gvig/(cli|doctor)\.py", r"Move the gimg folders|The gimg -> gvig folder move", "describes the folder move", "alias"),
+    (r"arrancar\.sh", r"las viejas de gimg", "old folders used until migrated", "alias"),
+    (r"gvig/worker\.py", r'OWN_APPS = \("gvig", "gimg"\)', "grun name of a 0.14 worker that may still hold", "alias"),
+    (r"tests/test_migrate\.py", r"(?i)gimg", "tests the folder move", "alias"),
+    (r"tests/test_gpu_lock\.py", r'"gimg"|of_a_0_14_gimg', "a 0.14 worker holding the GPU as gimg", "alias"),
     # Step 4: user-facing texts.
     (r"gvig/brandsheet\.py", r"<!-- gimg brand md", "marker text of the md block", "texts"),
     (r"(install|instalar)\.sh", r"gimg (app install|doctor|\$VER)|`gimg ", "say/die texts", "texts"),
