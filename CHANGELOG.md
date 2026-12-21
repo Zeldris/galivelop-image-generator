@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-21
+
 ### Added
 
 - `gimg --json serve --status` prints the `gvig.status/1` contract (additive): `schema`, `running`, the `serve.json` keys, `engine`, `worker`, `paused`, `job` and `model`, with every key present (`null`/`false`) when the service is stopped. Without `--json` it also says the model in memory and the entry being drawn or what it waits for.

@@ -20,6 +20,13 @@ The doc is checked by `tests/test_api_doc.py`: every route registered in `gimg/s
 
 - **Port:** `--port`, else `GIMG_PORT`, else `"serve": {"port"}` in `<config>/config.json`, else **8737**. If it is
   taken, error `serve.port_busy` (no other port is tried). It always listens on `127.0.0.1` only.
+- **`gimg --json serve --status`** prints the `gvig.status/1` contract (additive): `{"schema": "gvig.status/1",
+  "running": bool, "engine", "worker": bool, "paused": bool, "job", "model"}` and, while it runs, the keys of
+  `serve.json` (`pid`, `port`, `url`, `version`, `build`, `startedAt`). `engine`, `job` and `model` are those of
+  [`GET /api/health`](#get-apihealth); stopped, or with no answer from `health` within 1 s: `running: false`, `engine`,
+  `job` and `model` set to `null`, `worker` and `paused` to `false`. It exits with 1 if the service is not running.
+  Without `--json`, one line with the URL, another with the model in memory if there is one, and another with the entry
+  being drawn or what it waits for.
 - **One instance:** `<data>/serve.lock`; the state lives in `<data>/serve.json` (`pid`, `port`, `url`, `version`,
   `build`, `startedAt`) and the log in `<data>/serve.log`.
 - **On-demand start:** `gimg ui`, `gimg order submit` and `gimg attempt new` start the service if it is not running.
@@ -81,7 +88,19 @@ as above; 409 state that does not allow it (`compose.template_exists`, `order.ch
 
 ### GET /api/health
 
-Service status. Response: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool}`. `paused` is `true` while the queue is paused (`gimg queue pause`).
+Service status. Response: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool, "job", "model"}`. `paused` is `true` while the queue is paused (`gimg queue pause`).
+`engine` is the engine provider (`"sd-cli"`…) or `null` if it does not load.
+
+- `job`: the entry the live worker is drawing, or `null` with no worker or no `running` entry:
+  `{"id": int, "project": str, "order": str (the order key), "batch": {"index": int (from 1), "size": int} | null
+  (no batch), "since": str (ISO, `startedAt`) | null, "waiting": "memoryWait" | "gpuWait" | "ollamaWait" | null (what
+  it waits for before drawing), "progress": {"step", "steps", "etaS"} | null}`.
+- `model`: `{"name": str (`params.model`), "memoryBytes": null}` (the engine does not know how much it takes) or `null`
+  with no `job`, while `job.waiting` is not `null` (nothing is loaded yet) or if the entry names no model.
+- The read takes no queue lock, does not recover the queue and writes nothing: it reads `queue.json` as it is (its
+  writes are atomic); an unreadable `queue.json` gives `job` and `model` as `null`. New keys are added without removing
+  any.
+
 `build` is a fingerprint of the code the service is running, taken from the paths and contents of the `.py` and `.json`
 files of `gimg`, excluding `gimg/ui/` (the interface is read from disk on every request). Two copies of the same code
 give the same fingerprint. With the same version and different code (after a `git pull`), `gimg ui` (`arrancar.sh`)
