@@ -936,8 +936,11 @@ def _serve(args, out: _Out) -> int:
             out.line("cli.out.serve_status", url=state["url"], pid=state["pid"], since=state["startedAt"])
             if state["model"]:
                 out.line("cli.out.serve_model", name=state["model"]["name"])
-            if state["job"]:
-                out.line("cli.out.serve_job", id=state["job"]["id"], since=state["job"]["since"])
+            job = state["job"]
+            if job and job.get("waiting"):
+                out.line("cli.out.serve_job_waiting", wait=job["waiting"], id=job["id"], since=job["since"])
+            elif job:
+                out.line("cli.out.serve_job", id=job["id"], since=job["since"])
         return 0 if state else 1
     if args.stop:
         state = service.stop()

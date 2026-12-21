@@ -19,6 +19,12 @@ La doc se comprueba con `tests/test_api_doc.py`: cada ruta registrada en `gimg/s
 
 - **Puerto:** `--port`, si no `GIMG_PORT`, si no `"serve": {"port"}` de `<config>/config.json`, si no **8737**. Si está
   ocupado, error `serve.port_busy` (no se busca otro). Escucha siempre solo en `127.0.0.1`.
+- **`gimg --json serve --status`** imprime el contrato `gimg.status/1` (aditivo): `{"schema": "gimg.status/1",
+  "running": bool, "engine", "worker": bool, "paused": bool, "job", "model"}` y, si corre, las claves de
+  `serve.json` (`pid`, `port`, `url`, `version`, `build`, `startedAt`). `engine`, `job` y `model` son los de
+  [`GET /api/health`](#get-apihealth); parado o sin respuesta de `health` en 1 s: `running: false`, `engine`, `job` y
+  `model` a `null`, `worker` y `paused` a `false`. Sale con 1 si no corre. Sin `--json`, una línea con la URL, otra con
+  el modelo en memoria si lo hay y otra con la entrada que dibuja o lo que espera.
 - **Una instancia:** `<data>/serve.lock`; el estado vive en `<data>/serve.json` (`pid`, `port`, `url`, `version`,
   `build`, `startedAt`) y el log en `<data>/serve.log`.
 - **Arranque bajo demanda:** `gimg ui`, `gimg order submit` y `gimg attempt new` arrancan el servicio si no corre.
@@ -76,7 +82,17 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 
 ### GET /api/health
 
-Estado del servicio. Respuesta: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool}`. `paused` es `true` con la cola en pausa (`gimg queue pause`).
+Estado del servicio. Respuesta: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool, "job", "model"}`. `paused` es `true` con la cola en pausa (`gimg queue pause`).
+`engine` es el proveedor del motor (`"sd-cli"`…) o `null` si no carga.
+
+- `job`: la entrada que dibuja el trabajador vivo, o `null` sin trabajador o sin entrada `running`:
+  `{"id": int, "project": str, "order": str (la clave del pedido), "batch": {"index": int (desde 1), "size": int} | null
+  (sin tanda), "since": str (ISO, `startedAt`) | null, "waiting": "memoryWait" | "gpuWait" | "ollamaWait" | null (lo
+  que espera antes de dibujar), "progress": {"step", "steps", "etaS"} | null}`.
+- `model`: `{"name": str (`params.model`), "memoryBytes": null}` (el motor no sabe cuánto ocupa) o `null` sin `job`,
+  mientras `job.waiting` no es `null` (aún no hay nada cargado) o si la entrada no nombra modelo.
+- La lectura no toma el candado de la cola ni la recupera ni escribe: lee `queue.json` tal cual (sus escrituras son
+  atómicas); un `queue.json` ilegible da `job` y `model` a `null`. Las claves nuevas se añaden sin quitar ninguna.
 `build` es una huella del código que corre el servicio, sacada de las rutas y el contenido de los `.py` y `.json` de
 `gimg`, sin `gimg/ui/` (la interfaz se lee del disco en cada petición). Dos copias del mismo código dan la misma huella. Con la misma versión y otro código (tras un `git pull`), `gimg ui` (`arrancar.sh`) para el servicio
 viejo y arranca uno nuevo, salvo con un trabajador vivo.

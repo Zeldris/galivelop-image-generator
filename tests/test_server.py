@@ -217,11 +217,71 @@ class HealthAndHeaders(ServerBase):
         entry = {"id": 7, "project": "p", "key": "logo", "params": {"model": "flux"}, "startedAt": "2026-01-01T00:00:00Z",
                  "batch": {"id": 7, "index": 2, "size": 3}, "progress": {"step": 1, "steps": 4, "etaS": None}}
         with mock.patch.object(queue, "worker_alive", return_value=True), \
-                mock.patch.object(queue, "list_entries", return_value=[entry]):
+                mock.patch.object(queue, "peek_entries", return_value=[entry]):
             body = json.loads(self.call()[1])
-        self.assertEqual(body["job"], {"id": 7, "project": "p", "order": "logo", "attempt": 2,
-                                       "since": "2026-01-01T00:00:00Z", "progress": entry["progress"]})
+        self.assertEqual(body["job"], {"id": 7, "project": "p", "order": "logo", "batch": {"index": 3, "size": 3},
+                                       "since": "2026-01-01T00:00:00Z", "waiting": None,
+                                       "progress": entry["progress"]})
         self.assertEqual(body["model"], {"name": "flux", "memoryBytes": None})
+
+    def _real_queue(self, *running):
+        """A real ``queue.json`` with `running` entries, a held ``worker.lock`` and the real queue lock held by
+        another fd for the whole test: the probe must answer without taking it."""
+        import fcntl
+        import threading
+        from gimg import fsutil
+        data = {"nextId": 20, "entries": [dict(e, state="running") for e in running]}
+        fsutil.write_json(queue.queue_path(), data)
+        before = queue.queue_path().read_bytes()
+        queue.worker_lock_path().parent.mkdir(parents=True, exist_ok=True)
+        wfd = os.open(str(queue.worker_lock_path()), os.O_RDWR | os.O_CREAT, 0o600)
+        self.addCleanup(os.close, wfd)
+        fcntl.flock(wfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        taken, release = threading.Event(), threading.Event()
+
+        def hold():
+            with fsutil.lock(queue.queue_path()):
+                taken.set()
+                release.wait(10)
+        holder = threading.Thread(target=hold)
+        holder.start()
+        self.addCleanup(holder.join)
+        self.addCleanup(release.set)
+        self.assertTrue(taken.wait(5))
+        return before
+
+    def _probe_fast(self):
+        import time
+        start = time.monotonic()
+        body = json.loads(self.call()[1])
+        self.assertLess(time.monotonic() - start, 0.9, "health waited on the queue lock")
+        return body
+
+    def test_health_reads_the_real_queue_without_its_lock_nor_writes(self):
+        entry = {"id": 11, "project": "p", "key": "logo", "params": {"model": "flux"}, "startedAt": "2026-01-02T00:00:00Z",
+                 "batch": {"id": 10, "index": 1, "size": 2}}
+        before = self._real_queue(entry)
+        body = self._probe_fast()
+        self.assertEqual(body["job"], {"id": 11, "project": "p", "order": "logo", "batch": {"index": 2, "size": 2},
+                                       "since": "2026-01-02T00:00:00Z", "waiting": None, "progress": None})
+        self.assertEqual(body["model"], {"name": "flux", "memoryBytes": None})
+        self.assertEqual(queue.queue_path().read_bytes(), before)  # no recovery, no rewrite
+
+    def test_health_says_the_running_job_waits_and_has_no_model_loaded(self):
+        entry = {"id": 12, "project": "p", "key": "logo", "params": {"model": "flux"}, "startedAt": "2026-01-02T00:00:00Z",
+                 "gpuWait": {"holder": "gvterm", "since": "2026-01-02T00:00:01Z"}}
+        before = self._real_queue(entry)
+        body = self._probe_fast()
+        self.assertEqual((body["job"]["id"], body["job"]["waiting"], body["job"]["batch"], body["model"]),
+                         (12, "gpuWait", None, None))
+        self.assertEqual(queue.queue_path().read_bytes(), before)
+
+    def test_health_survives_a_broken_queue_file(self):
+        queue.queue_path().parent.mkdir(parents=True, exist_ok=True)
+        queue.queue_path().write_text('{"nextId": 1, "entr', encoding="utf-8")
+        with mock.patch.object(queue, "worker_alive", return_value=True):
+            body = json.loads(self.call()[1])
+        self.assertEqual((body["ok"], body["job"], body["model"]), (True, None, None))
 
     def test_locales(self):
         resp, payload = self.call(path="/api/locales/en")

@@ -503,6 +503,7 @@
   "cli.out.serve_status": "En marcha: {url} (pid {pid}, desde {since}).",
   "cli.out.serve_model": "Modelo en memoria: {name}.",
   "cli.out.serve_job": "Generando: entrada {id} (desde {since}).",
+  "cli.out.serve_job_waiting": "Esperando ({wait}): entrada {id} (desde {since}).",
   "cli.out.serve_stopped": "El servicio no está en marcha.",
   "cli.out.serve_stopping": "Parando el servicio (pid {pid}).",
   "error.serve.port_busy": "el puerto {port} está ocupado; libéralo o elige otro con --port",
