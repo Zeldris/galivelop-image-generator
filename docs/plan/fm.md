@@ -199,6 +199,44 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 4. **Cierre:** CHANGELOG es/en, README, `docs/api.md`, revisión, retro y release; `gvsd deliver P-9b9n0p` con el commit
    de `main`. **La prueba en la Deck (gimg, gdev, WMF y GVE a la vez) la hace la persona.**
 
+### 0.14.0 · estado del servicio en JSON (P-vmtr1n, 2026-12-21)
+
+Petición de `galivelop-terminal` (T64, Vista Ecosistema), aceptada por la persona (Q-71). `gimg --json serve --status`
+añade `schema: "gimg.status/1"`, `engine`, `worker`, `paused`, `model` (y su memoria si se sabe) y `job`, sin quitar
+nada; responde en menos de 5 s y sin servicio sigue siendo válido. Rama `claude/status-json` → PR → `v/0.14.0` → PR →
+`main`; al cerrar, `gvsd deliver P-vmtr1n --version 0.14.0`. En la misma sesión (Q-72, Q-73), las filas 77-78 del
+Portal (P-g9ab36) van a la cola: `docs/records/cola-portal-2026-12-21.md`, rama `claude/cola-2026-12-21`.
+
+### 0.15.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
+
+Pedido de la persona (2026-12-21): hacer el instalador gráfico **siguiendo el de GVTerm**
+(`galivelop-terminal/installer/`, leído por un subagente el 2026-12-21). Allí es un workspace Rust con dos crates:
+`nucleo` (sin interfaz, con un `Ejecutor` de procesos que se sustituye por uno falso en los tests) y `app` (Freya 0.5.4,
+`tema.rs` como único sitio de colores, `textos.rs` con la macro `grupo!` para que falte un texto y no compile,
+`ordenes.rs` con `Entorno` y `use_ocupado`, `sin_gpu.rs`). Empaqueta con `cargo-packager` 0.11.8 (AppImage y `.deb`;
+el `.exe` de NSIS, en F7) en `paquetes.yml`, sobre ubuntu-22.04, y sube nombres fijos y `SHA256SUMS` a la release.
+Los tests van con `freya-testing`. En la Deck se compila con `installer/cargo.sh` dentro del distrobox `gvterm-dev`;
+el binario de la distrobox no corre en la Deck (glibc 2.44), el AppImage del CI sí. **Diferencia de fondo:** el de
+GVTerm delega en `claude plugin`; aquí el `nucleo` es nuevo: la primera instalación la hace el `install.sh` de la
+release (verificado con `SHA256SUMS`), y el estado, la actualización y la desinstalación, `gimg --json app …`.
+La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
+
+Pasos (cada uno con commit, bitácora y `/clear`; preguntas a la persona: Q-74 a Q-78):
+
+1. **Esqueleto** copiado de GVTerm: workspace, `rust-toolchain.toml`, `cargo.sh`, `tema.rs` con la paleta de esta
+   marca (acento del repo, familia del Portal), `textos.rs`, `ordenes.rs`, `sin_gpu.rs`, ventana con cabecera y
+   tests de `freya-testing` (marca: colores solo en `tema.rs`, contrastes).
+2. **Núcleo:** `Ejecutor` (procesos con plazo, matar hijos al cerrar), `gimg --json app status` → instalada,
+   publicada y al día; sin gimg instalado, la versión publicada desde la release; tests con `Ejecutor` falso.
+3. **Instalar y actualizar:** descargar `install.sh` y `SHA256SUMS` de la release, verificar y correr el script con
+   progreso por líneas (app, motor y modelos, que tardan); `gimg app update`; errores con su motivo.
+4. **Desinstalar:** conservando datos y modelos o con `--purge` tras confirmar; aviso si el servicio está en marcha.
+5. **Empaquetado y CI:** `[package.metadata.packager]`, licencias de terceros con `cargo-about`, trabajo de paquetes
+   que sube `galivelop-image-generator-linux.AppImage` y `.deb` a la misma release y los añade a su `SHA256SUMS`.
+6. **Cierre:** README es/en (descarga y requisitos: `libfuse2` para el AppImage), CHANGELOG, `docs/pruebas-manuales.md`;
+   revisión, retro y release. **La prueba en una Deck sin el repo la hace la persona**: instalar desde el AppImage,
+   abrir desde el menú, `gimg doctor` en verde, actualizar y desinstalar conservando los datos.
+
 ### GR.4, barrido de la espera de la GPU (hecho, 2026-12-19, PR #76)
 
 Aprobado en la retro de 0.13.0 (Q-67, 2026-12-18): los siete leves que dejó la versión, en un paso con sus tests.

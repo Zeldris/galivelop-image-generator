@@ -636,21 +636,62 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-71
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: P-vmtr1n (galivelop-terminal): gimg --json serve --status con schema, engine, worker, paused, model (y memoria) y job en curso. ¿a) aceptar, b) rechazar?
 - Recommendation: a) aceptar: es pequeña (status() + health del servicio + docs/api.md + tests), cabe en una 0.13.2 por el flujo de ramas de versión; model/VRAM con null cuando el motor no lo diga
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-72
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: P-g9ab36 (Portal): portada 1600×900 (+ mini) y OG 1200×630 de Galivelop Share Dealer, filas 77-78, grabado sobre el mar q1670, acento #4391d7. ¿a) aceptar, b) rechazar?
 - Recommendation: a) aceptar y encolar las dos piezas primeras (Portal primero en la cola), 3 candidatas de portada; generar cuando la GPU de la Deck esté libre
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-73
 - Refs: gvsd
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Orden si aceptas las dos: a) imágenes a la cola y P-vmtr1n en paralelo, b) solo P-vmtr1n, c) solo las imágenes
 - Recommendation: a) imágenes encoladas primero (corren solas en la GPU) y la 0.13.2 de P-vmtr1n mientras tanto
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-74
+- Refs: 0.15.0
+- Status: open
+- Asked: 2026-12-21
+- Question: 0.15.0, idiomas del instalador: a) es/en/gl, b) es/en como GVTerm
+- Recommendation: a) es, en y gl, como la app (GVTerm solo tiene es y en); el idioma sale del sistema
+
+## Q-75
+- Refs: 0.15.0
+- Status: open
+- Asked: 2026-12-21
+- Question: 0.15.0, versión y release: a) misma versión y release que gimg, b) versión propia en installer/Cargo.toml y release aparte como GVTerm
+- Recommendation: a) la misma versión y la misma release que gimg: un trabajo más en release.yml (o paquetes.yml al etiquetar) que añade el AppImage y el .deb al SHA256SUMS de la release
+
+## Q-76
+- Refs: 0.15.0
+- Status: open
+- Asked: 2026-12-21
+- Question: 0.15.0, formatos: a) AppImage y .deb, b) también el .exe de Windows ya
+- Recommendation: a) solo Linux (AppImage y .deb); Windows y macOS siguen en F7
+
+## Q-77
+- Refs: 0.15.0
+- Status: open
+- Asked: 2026-12-21
+- Question: 0.15.0, pantallas: a) un panel único como GVTerm, b) asistente paso a paso
+- Recommendation: a) un solo panel como GVTerm: estado (instalada y publicada), Instalar/Actualizar, Desinstalar con «conservar datos» marcado, progreso y Ayuda; sin asistente de varias pantallas
+
+## Q-78
+- Refs: 0.15.0
+- Status: open
+- Asked: 2026-12-21
+- Question: 0.15.0, compilar en la Deck: a) reutilizar la distrobox gvterm-dev, b) crear una gimg-dev propia, c) solo en el CI
+- Recommendation: a) compilar y probar en local con installer/cargo.sh y la distrobox gvterm-dev que ya existe; el AppImage, solo del CI
