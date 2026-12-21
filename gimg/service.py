@@ -160,6 +160,23 @@ def status():
     return _live()[0]
 
 
+STATUS_SCHEMA = "gimg.status/1"
+
+
+def status_report(fetch=None) -> dict:
+    """What ``gimg --json serve --status`` prints (``gimg.status/1``, additive): the state of `status` (``running`` and
+    the ``serve.json`` keys) plus ``schema``, ``engine``, ``worker``, ``paused``, ``model`` and ``job`` from the
+    service's ``/api/health`` (``None``/``False`` when it is not running or does not tell). One short local call."""
+    state, answer = _live() if fetch is None else fetch()
+    answer = answer or {}
+    report = {"schema": STATUS_SCHEMA, "running": state is not None, **(state or {}),
+              "engine": answer.get("engine"), "worker": answer.get("worker") is True,
+              "paused": answer.get("paused") is True,
+              "model": answer.get("model") if isinstance(answer.get("model"), dict) else None,
+              "job": answer.get("job") if isinstance(answer.get("job"), dict) else None}
+    return report
+
+
 def stop(wait_s: float = STOP_WAIT_S + 2.0, expected_pid=None) -> dict:
     """SIGTERM to the service in ``serve.json`` if its lock is still taken, and wait for it to let go.
     Raises ``serve.not_running`` otherwise. Returns the state it stopped."""
