@@ -140,7 +140,9 @@ class WorkerSyncDelivery(CoreBase):
 
     def test_a_low_grade_leaves_pendiente_empty(self):
         self.submit(brand_order(count=1))
-        self.run_worker(3.0)
+        with mock.patch.object(delivery, "try_sync", wraps=delivery.try_sync) as sync:
+            self.run_worker(3.0)
+        sync.assert_called_once()  # the sync is what keeps a low grade out of pendiente/
         self.assertEqual(self.pending(), [])
 
     def test_a_free_order_does_not_sync(self):

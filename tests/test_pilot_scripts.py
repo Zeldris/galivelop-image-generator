@@ -353,6 +353,19 @@ class RondaTests(unittest.TestCase):
         self.assertEqual(r.returncode, 3)
         self.assertIn("Ronda parada", r.stdout)
 
+    @unittest.skipUnless(shutil.which("bash"), "hace falta bash")
+    def test_el_codigo_125_de_grun_para_la_ronda_y_dice_que_fallo_grun(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            gen = t / "generar.sh"
+            gen.write_text("#!/bin/bash\nexit 125\n", encoding="utf-8")
+            gen.chmod(0o755)
+            r = subprocess.run(["bash", str(PILOTO / "ronda.sh"), "r0"], capture_output=True, text=True, timeout=60,
+                               env={**os.environ, "TARKOR_GEN": str(gen), "PILOTO": str(t / "piloto")})
+        self.assertEqual(r.returncode, 125, r.stdout + r.stderr)
+        self.assertIn("falló grun, no generar.sh", r.stdout)
+        self.assertNotIn("generar.sh devolvió 125", r.stdout)
+
     def test_ronda_no_usa_readlink_ni_compara_conteos_como_cadena(self):
         txt = (PILOTO / "ronda.sh").read_text(encoding="utf-8")
         self.assertNotIn("readlink", txt)

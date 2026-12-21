@@ -149,7 +149,7 @@ def _holder_text(value):
     return grun_doctor._plain(value[:HOLDER_TEXT_MAX]).strip()[:HOLDER_TEXT_MAX] or None if isinstance(value, str) else None
 
 
-LEFTOVER_APP = "gimg (leftover)"  # a holder of ours whose process is gone: an orphan `sd-cli` keeps the GPU on purpose
+LEFTOVER_APP = "gimg (leftover?)"  # a holder of ours whose pid is not found here (a hint, not proof: another pid space or a reused pid): an orphan `sd-cli` keeps the GPU on purpose
 
 
 def _pid_is_gone(pid) -> bool:
@@ -642,7 +642,8 @@ def _process(entry: dict, eng, lang=None) -> None:
         _stop_on_score(entry, attempt_id)
         _count_score(entry)
         _discard_on_score(entry, attempt_id, lang)
-        _sync_delivery(entry, lang)
+        if orders.graded(entry["project"], entry.get("mode")):
+            _sync_delivery(entry, lang)
     _finish(entry_id, "done", lang, attempt_id=attempt_id)
 
 

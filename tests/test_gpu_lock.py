@@ -257,7 +257,7 @@ class WorkerWaitTests(GpuBase):
         self.hold_worker_lock()
         proc = subprocess.Popen([sys.executable, "-c", "pass"])
         proc.wait()
-        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover?)", proc.pid, 1))
         self.assertEqual(self.show({"app": "gimg", "pid": os.getpid(), "entry": 1}), ("gimg", os.getpid(), 1))
         self.assertEqual(self.show({"app": "gvoice", "pid": proc.pid, "entry": 1}), ("gvoice", proc.pid, 1))
 

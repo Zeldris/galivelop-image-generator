@@ -55,6 +55,7 @@ for p in $PIEZAS; do
   env ${ENTORNO[@]+"${ENTORNO[@]}"} PYTHONPATH="$R${PYTHONPATH:+:$PYTHONPATH}" python3 -m gimg._vendor.grun hold gpu -- "$GEN" "$OUT/$proy" "$nombre" "$pf" $W $H "$semilla" $PASOS ${EXTRA[@]+"${EXTRA[@]}"} | sed -u "s|^|$proy |" | tee -a "$OUT/resumen.txt"
   rc=${PIPESTATUS[0]}
   [ "$rc" = 3 ] && { echo "Ronda parada: generar.sh abortó antes de arrancar (arriba, el motivo)"; exit 3; }
+  [ "$rc" = 125 ] && { echo "Ronda parada: falló grun, no generar.sh (grun hold no pudo tomar el candado «gpu»; arriba, el motivo)"; exit 125; }
   [ "$rc" -ne 0 ] && { echo "FALLO: $proy $nombre (generar.sh devolvió $rc)"; FALLOS=$((FALLOS + 1)); }
 done
 # Hoja de contacto: una fila por proyecto (orden alfabético), una columna por pieza del proyecto.
