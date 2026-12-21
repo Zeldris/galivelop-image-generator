@@ -2,24 +2,24 @@
 
 [English](en/api.md)
 
-API HTTP del servicio local (`gimg serve`), versión de la API **1** (`GET /api/health` → `"api": 1`). Es la misma capa
-que la CLI: cada ruta llama a la función que ya llama `gimg/cli.py`, así que las respuestas coinciden con las de
+API HTTP del servicio local (`gvig serve`), versión de la API **1** (`GET /api/health` → `"api": 1`). Es la misma capa
+que la CLI: cada ruta llama a la función que ya llama `gvig/cli.py`, así que las respuestas coinciden con las de
 `--json`. Texto de referencia; el diseño y las decisiones están en `docs/plan.md` (D17, D25, «F3 en detalle»).
 
-La doc se comprueba con `tests/test_api_doc.py`: cada ruta registrada en `gimg/server.py` tiene aquí su apartado.
+La doc se comprueba con `tests/test_api_doc.py`: cada ruta registrada en `gvig/server.py` tiene aquí su apartado.
 
 ## Arranque
 
 | Orden | Qué hace |
 |---|---|
-| `gimg serve` | Servicio en primer plano en `127.0.0.1:8737` (Ctrl-C para). `--port N`, `--idle-min N` |
-| `gimg serve --detach` | Lo arranca en segundo plano, espera a `health` hasta 5 s y escribe la URL (`--json`: el estado) |
-| `gimg serve --status` / `--stop` | Dice si corre / lo para (SIGTERM; no corta una generación en curso) |
-| `gimg ui [--no-browser]` | Arranca el servicio si hace falta y abre la interfaz en el navegador; escribe la URL siempre |
+| `gvig serve` | Servicio en primer plano en `127.0.0.1:8737` (Ctrl-C para). `--port N`, `--idle-min N` |
+| `gvig serve --detach` | Lo arranca en segundo plano, espera a `health` hasta 5 s y escribe la URL (`--json`: el estado) |
+| `gvig serve --status` / `--stop` | Dice si corre / lo para (SIGTERM; no corta una generación en curso) |
+| `gvig ui [--no-browser]` | Arranca el servicio si hace falta y abre la interfaz en el navegador; escribe la URL siempre |
 
-- **Puerto:** `--port`, si no `GIMG_PORT`, si no `"serve": {"port"}` de `<config>/config.json`, si no **8737**. Si está
+- **Puerto:** `--port`, si no `GVIG_PORT`, si no `"serve": {"port"}` de `<config>/config.json`, si no **8737**. Si está
   ocupado, error `serve.port_busy` (no se busca otro). Escucha siempre solo en `127.0.0.1`.
-- **`gimg --json serve --status`** imprime el contrato `gvig.status/1` (aditivo): `{"schema": "gvig.status/1",
+- **`gvig --json serve --status`** imprime el contrato `gvig.status/1` (aditivo): `{"schema": "gvig.status/1",
   "running": bool, "engine", "worker": bool, "paused": bool, "job", "model"}` y, si corre, las claves de
   `serve.json` (`pid`, `port`, `url`, `version`, `build`, `startedAt`). `engine`, `job` y `model` son los de
   [`GET /api/health`](#get-apihealth); parado o sin respuesta de `health` en 1 s: `running: false`, `engine`, `job` y
@@ -27,11 +27,11 @@ La doc se comprueba con `tests/test_api_doc.py`: cada ruta registrada en `gimg/s
   el modelo en memoria si lo hay y otra con la entrada que dibuja o lo que espera.
 - **Una instancia:** `<data>/serve.lock`; el estado vive en `<data>/serve.json` (`pid`, `port`, `url`, `version`,
   `build`, `startedAt`) y el log en `<data>/serve.log`.
-- **Arranque bajo demanda:** `gimg ui`, `gimg order submit` y `gimg attempt new` arrancan el servicio si no corre.
-  `GIMG_AUTOSTART=0` (también `false`, `no`, `off`, sin distinguir mayúsculas) lo apaga.
+- **Arranque bajo demanda:** `gvig ui`, `gvig order submit` y `gvig attempt new` arrancan el servicio si no corre.
+  `GVIG_AUTOSTART=0` (también `false`, `no`, `off`, sin distinguir mayúsculas) lo apaga.
 - **Inactividad:** se para solo tras 15 min sin peticiones, sin trabajador y sin entradas `queued`/`running`
   (`--idle-min`, `"serve": {"idleMinutes"}`; `0` = nunca).
-- **Trabajador:** el servicio no genera: lanza `gimg work` como proceso aparte cuando hay entradas en cola, salvo con la cola en pausa.
+- **Trabajador:** el servicio no genera: lanza `gvig work` como proceso aparte cuando hay entradas en cola, salvo con la cola en pausa.
 
 Los ejemplos usan `B=http://127.0.0.1:8737`.
 
@@ -69,7 +69,7 @@ Toda respuesta de error es:
 {"error": {"code": "order.unknown", "params": {"key": "x", "profile": "banner"}, "message": "…", "errors": ["…"]}}
 ```
 
-`code` y `params` son los de la `GimgError`; `message` está en el idioma de la petición; `errors` (opcional) son las
+`code` y `params` son los de la `GvigError`; `message` está en el idioma de la petición; `errors` (opcional) son las
 líneas del esquema cuando el pedido no valida. Idioma: `?lang=es|en`, si no el primero soportado de `Accept-Language`,
 si no el del sistema. Estados: 400 petición mal formada o valor no válido (`api.bad_json`, `api.bad_param`, `*.invalid`,
 `limit.*`, `path.*`, `key.*`); 403 Host u Origin; 404 `project.unknown`, `order.unknown`, `order.profile_unknown`,
@@ -82,7 +82,7 @@ si no el del sistema. Estados: 400 petición mal formada o valor no válido (`ap
 
 ### GET /api/health
 
-Estado del servicio. Respuesta: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool, "job", "model"}`. `paused` es `true` con la cola en pausa (`gimg queue pause`).
+Estado del servicio. Respuesta: `{"ok": true, "api": 1, "version", "build", "pid", "port", "engine", "worker": bool, "paused": bool, "job", "model"}`. `paused` es `true` con la cola en pausa (`gvig queue pause`).
 `engine` es el proveedor del motor (`"sd-cli"`…) o `null` si no carga.
 
 - `job`: la entrada que dibuja el trabajador vivo, o `null` sin trabajador o sin entrada `running`:
@@ -94,7 +94,7 @@ Estado del servicio. Respuesta: `{"ok": true, "api": 1, "version", "build", "pid
 - La lectura no toma el candado de la cola ni la recupera ni escribe: lee `queue.json` tal cual (sus escrituras son
   atómicas); un `queue.json` ilegible da `job` y `model` a `null`. Las claves nuevas se añaden sin quitar ninguna.
 `build` es una huella del código que corre el servicio, sacada de las rutas y el contenido de los `.py` y `.json` de
-`gimg`, sin `gimg/ui/` (la interfaz se lee del disco en cada petición). Dos copias del mismo código dan la misma huella. Con la misma versión y otro código (tras un `git pull`), `gimg ui` (`arrancar.sh`) para el servicio
+`gvig`, sin `gvig/ui/` (la interfaz se lee del disco en cada petición). Dos copias del mismo código dan la misma huella. Con la misma versión y otro código (tras un `git pull`), `gvig ui` (`arrancar.sh`) para el servicio
 viejo y arranca uno nuevo, salvo con un trabajador vivo.
 
 ```sh
@@ -103,7 +103,7 @@ curl -s $B/api/health
 
 ### GET /api/locales/{lang}
 
-Los textos (errores e interfaz) de `es` o `en`, tal como están en `gimg/locales/<lang>.json`. Error: `api.not_found`.
+Los textos (errores e interfaz) de `es` o `en`, tal como están en `gvig/locales/<lang>.json`. Error: `api.not_found`.
 
 ```sh
 curl -s $B/api/locales/es
@@ -142,8 +142,8 @@ curl -s "$B/api/projects/mi-proyecto/orders?profile=banner&chosen=false"
 
 Crea un pedido (el JSON de `order.schema.json`, con su `count`) y encola los intentos; `"draft": true` los pide en
 borrador. `"template"` (opcional, no se guarda en el pedido): id de la plantilla de composición de los intentos
-(`gimg order submit --template`); se valida antes de guardar y de encolar nada. `"model"` (opcional, tampoco se guarda en el pedido): modelo de los
-intentos (`gimg order submit --model`); si no está en el catálogo, `model.unknown` y no se guarda nada; un valor que no
+(`gvig order submit --template`); se valida antes de guardar y de encolar nada. `"model"` (opcional, tampoco se guarda en el pedido): modelo de los
+intentos (`gvig order submit --model`); si no está en el catálogo, `model.unknown` y no se guarda nada; un valor que no
 es texto, `api.bad_param`. Cada entrada de la cola lleva `position` (la cola la sirve el worker de menor a mayor;
 `POST /api/queue/{id}/move` la cambia). Respuesta 201: `{"order", "entries",
 "estimateMs"}`. Errores: `order.invalid` (con `errors`), `limit.*`, `key.*`, `order.profile_unknown`,
@@ -205,7 +205,7 @@ curl -s -X PUT -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/o
 Más intentos (otra semilla, retoque del prompt, varios seguidos, borrador). Cuerpo, todo opcional: `{"count", "seed",
 "prompt", "negative", "steps", "cfg", "sampler", "draft", "template", "model", "subject", "cleanZone", "mode"}` (`negative`: prompt negativo retocado; `""` lo quita; `template`: id de una plantilla de
 `GET …/profiles/{profile}/templates`, la de los intentos nuevos; sin él, `default`; `model`: id de `GET /api/models`
-que sustituye al del perfil en estos intentos, como `gimg attempt new --model`). Respuesta 202: `{"entries",
+que sustituye al del perfil en estos intentos, como `gvig attempt new --model`). Respuesta 202: `{"entries",
 "estimateMs"}`; cada entrada lleva su `template`. Errores: `order.count_invalid`, `order.prompt_too_long`, `limit.*`,
 `order.unknown`, `compose.template_unknown` (400, antes de encolar nada), `model.unknown` (400), `limit.steps` si
 el modelo no cabe en el perfil de máquina.
@@ -253,7 +253,7 @@ intentos (el elegido no: `order.discard_chosen`), marca la tanda `failed` con su
 técnico del motor o una cancelación no suman. El contador por pedido llega al límite (3, `brand.failureLimit` de la configuración del
 proyecto lo cambia) y el pedido queda en troubleshooting; lo pone a cero un intento con nota de 5 o más, cambiar el sujeto o una fila de
 troubleshooting. Errores: `order.reason_invalid` (400), `order.not_brand` (400), `order.batch_unknown` (404),
-`order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gimg order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
+`order.batch_failed` (409, la tanda ya cuenta), `order.discard_chosen` (409). CLI: `gvig order fail <proyecto> <clave> <perfil> <tanda> --reason RASGO [--note TEXTO]`.
 Una tanda de borradores solo se descarta: no queda `failed` ni suma un fallo, tampoco al descartar sus intentos uno a uno.
 Fallo por nota: solo con `brand.gradeCalibrated: true` (sin calibrar, la nota baja es informativa), un intento con nota menor de 5 suma un fallo si ningún intento de su tanda llega a 5 (una vez por tanda, motivo `score`); un intento de 5 o más que salga después en la tanda lo retira y pone el contador a cero. Las entradas que queden en la cola de esa tanda no se cancelan solas (`POST /api/queue/batches/{id}/cancel`) y, si es ese fallo el que llega al límite, se siguen generando.
 
@@ -335,7 +335,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 ### GET /api/projects/{p}/auto-discard
 
 El descarte automático del proyecto: `{"enabled", "calibrated", "below"}`. `enabled` es lo que obedece el trabajador: vale `true`
-solo con la nota calibrada (`brand.gradeCalibrated: true`) **y** el interruptor encendido. El interruptor lo guarda gimg en sus
+solo con la nota calibrada (`brand.gradeCalibrated: true`) **y** el interruptor encendido. El interruptor lo guarda gvig en sus
 datos (`<datos>/projects/<p>/settings.json`, nunca en la configuración ni en la hoja); si nunca se ha tocado, vale
 `acceptance.autoDiscard` de la hoja. `below` es el umbral (7, o `brand.discardBelow`). Encendido, el trabajador descarta cada intento
 de marca con nota menor que `below` (motivo `{"trait": "score", "text": "<nota>"}`), nunca el elegido; un descarte automático no
@@ -363,7 +363,7 @@ esté bloqueado. Las entradas de esa tanda llevan `extended: true` (no se retien
 Solo una por ciclo de fallos (el ciclo acaba cuando el contador vuelve a cero); mientras tanto `troubleshooting` lleva
 `extensionUsed: true`. Cuerpo: `{}`. Respuesta: `{"failures", "troubleshooting"}` (`state: "extended"`). Errores:
 `order.not_blocked` (409), `order.extend_pending` (409, ya hay una sin usar), `order.extend_used` (409, ya se usó en este
-ciclo). CLI: `gimg troubleshoot extend <proyecto> <clave> <perfil>`.
+ciclo). CLI: `gvig troubleshoot extend <proyecto> <clave> <perfil>`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' \
@@ -374,7 +374,7 @@ curl -s -X POST -H 'Content-Type: application/json' \
 
 Las filas de troubleshooting de todos los pedidos del proyecto, de la más antigua a la más reciente: `[{"piece", "key", "profile",
 "problem", "attempts": [..], "redesign", "terms": [..], "at", "by"}]`. Errores: `project.unknown`. CLI:
-`gimg troubleshoot list <proyecto>`.
+`gvig troubleshoot list <proyecto>`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/troubleshooting
@@ -384,9 +384,9 @@ curl -s $B/api/projects/mi-proyecto/troubleshooting
 
 Escribe una fila en el pedido que dice `key` + `profile`. Cuerpo: `{"key", "profile", "problem", "attempts"?: [ids], "redesign"?,
 "terms"?: [..], "by"?}` (`by` por omisión `person`). Respuesta 201: la fila. Pone el contador de fallos del pedido a cero, con lo que lo
-retenido en la cola se libera, y gimg genera el Markdown (`brand.troubleshootingMarkdown` del proyecto, relativo a su raíz; sin él,
+retenido en la cola se libera, y gvig genera el Markdown (`brand.troubleshootingMarkdown` del proyecto, relativo a su raíz; sin él,
 `troubleshooting.md` en la carpeta de datos del proyecto). Errores: `api.bad_param` (400), `order.unknown` (404), `order.not_brand`
-(400), `order.attempt_unknown` (404). CLI: `gimg troubleshoot add <proyecto> <clave> <perfil> --problem TEXTO [--attempt N]
+(400), `order.attempt_unknown` (404). CLI: `gvig troubleshoot add <proyecto> <clave> <perfil> --problem TEXTO [--attempt N]
 [--redesign TEXTO] [--term T] [--by NOMBRE]`.
 
 ```sh
@@ -412,8 +412,8 @@ Elige un intento y entrega su PNG y el manifiesto al proyecto. Cuerpo: `{"attemp
 **Proyecto con hoja de marca** (entrega por carpetas, también para sus pedidos libres): la carpeta base es
 `pieceTypes.<pieza>.delivery` (pedido de marca cuya pieza la declara) o `delivery.dir`; la elegida va en su raíz con
 `delivery.template`, y `aprobadas/`, `pendiente/`, `descartes/` (archivos `<nombre>-q<intento>.png`) y `LEEME.md` son
-comunes a todas las piezas. `svg/` queda sin usar: gimg no tiene un SVG por intento. La respuesta añade `replaced`:
-`{"attempt", "movedTo"}` o `null`. El cuerpo admite `"force": true`: sin él, un archivo de la entrega que gimg no puso o
+comunes a todas las piezas. `svg/` queda sin usar: gvig no tiene un SVG por intento. La respuesta añade `replaced`:
+`{"attempt", "movedTo"}` o `null`. El cuerpo admite `"force": true`: sin él, un archivo de la entrega que gvig no puso o
 que se cambió a mano es `delivery.foreign_file` (409) y no se toca nada; con él se guarda una copia en `aprobadas/`
 (`LEEME.md`, a su lado como `.bak`) y se sigue. El manifiesto apunta en `files` la huella de cada archivo entregado. El
 `GET` del pedido añade `delivery: {root, approved, pending, discards, svg, paths}` (rutas desde la raíz del proyecto).
@@ -456,15 +456,15 @@ proyectos con hoja.
 curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/delivery/readme
 ```
 
-En la CLI: `gimg choose|undo … [--force]`, `gimg approve <proyecto> <clave> <perfil> <intento> [--force]`,
-`gimg delivery sync|readme <proyecto> <clave> <perfil>` (`sync` pone al día las carpetas y admite `--force`).
+En la CLI: `gvig choose|undo … [--force]`, `gvig approve <proyecto> <clave> <perfil> <intento> [--force]`,
+`gvig delivery sync|readme <proyecto> <clave> <perfil>` (`sync` pone al día las carpetas y admite `--force`).
 
 ### POST /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/compose
 
 Recompone el texto y el logo sobre el intento (necesita ffmpeg y rsvg-convert). Cuerpo opcional: `{"text": {"campo":
 "valor"}, "template": "id", "layout": {"title": {"x", "y", "w", "h"}}}`. Con `template` se compone con esa plantilla y
 el intento la conserva (`compose.templateId`); sin él, con la que ya tenía (si no, `default`). `layout` mueve los
-elementos de la plantilla (`id="gimg-<nombre>"` con `data-gimg-box`), en píxeles enteros del destino, y el intento lo
+elementos de la plantilla (`id="gvig-<nombre>"` con `data-gvig-box`), en píxeles enteros del destino, y el intento lo
 conserva (`compose.layout`, solo lo movido); `{}` vuelve a la plantilla, y sin `layout` se mantiene el del intento salvo
 que cambie la plantilla (entonces se vacía). `compose.contrast` guarda el contraste de cada texto sobre la imagen base.
 Respuesta: el intento (con `delivered` si es la
@@ -519,7 +519,7 @@ curl -s $B/api/projects/mi-proyecto/orders/banner/fauna%2Flobo/attempts/1/log
 
 ### GET /api/projects/{p}/orders/{profile}/{key}/attempts/{id}/measure
 
-Mide la imagen del intento como `gimg measure --json`, con la paleta de `brand`. Query: `raw=1` (la cruda, tal cual) o
+Mide la imagen del intento como `gvig measure --json`, con la paleta de `brand`. Query: `raw=1` (la cruda, tal cual) o
 `base=1` (la imagen base: la cruda llevada al destino, sin la capa; con `zone` en píxeles del destino, que se lleva a la
 cruda con `compose.zone_to_raw`, y la respuesta repite esa `zone`), y juntas `zone=x,y,w,h` y `text=%23RRGGBB`. `raw=1`
 y `base=1` no van juntos (`api.bad_param`). Una tarea pesada a la vez (409 `api.heavy_busy`). Errores: `measure.*`, `api.bad_param`.
@@ -536,7 +536,7 @@ Las plantillas de composición del perfil: `[{"id", "template", "logo", "fields"
 (`<datos>/projects/<p>/templates/<perfil>/`); un id repetido entre fuentes vale el de la primera. Un perfil sin
 `compose` da `[]`. Cada entrada trae además `"elements"`: lo que lee `compose.elements` en su SVG
 (`[{"id", "kind": "text|logo|ornament", "box": {x, y, w, h}, "color"?}]`), `[]` si el `viewBox` no es el del destino, si no
-hay elementos o si el SVG no se puede leer (el resto de la lista sale igual). Es la misma lista que `gimg templates --json`.
+hay elementos o si el SVG no se puede leer (el resto de la lista sale igual). Es la misma lista que `gvig templates --json`.
 Si el perfil admite guardar en el proyecto lo dice `compose.templatesDir` de la configuración (`GET /api/projects/{p}`).
 Error: `order.profile_unknown`.
 
@@ -575,7 +575,7 @@ curl -s "$B/api/projects/mi-proyecto/profiles/og/assets/template?id=claro"
 La cola: cada entrada con `progress`, `errorText`, `held: "troubleshooting"` (una entrada `queued` de un pedido de marca en troubleshooting: el
 trabajador no la arranca hasta resolverlo o cancelarla; la de una tanda `extended` no), `gpuWait` (`{app, pid, entry, sinceS}`: solo mientras la entrada `running` espera a que otra aplicación suelte la GPU; `app`, `pid` y `entry` son `null` si no se conocen; texto de otro programa, la interfaz lo pinta como texto), `ollamaWait` (`{models, sinceS, limitS}`: solo mientras la entrada `running` espera a que Ollama suelte los modelos que tiene en memoria; `models` es la lista de sus nombres, también texto ajeno, y a los `limitS` segundos la entrada vuelve a la cola con `engine.ollama_loaded` y la cola se pausa; nunca va junto a `gpuWait`), y `estimateMs` si procede (sin la ruta de la vista previa). Una entrada `queued` también lleva `errorText` si el trabajador la devolvió a la cola con un motivo (por ejemplo, el archivo de recursos roto). Query:
 `state=queued|running|done|failed|cancelled`. Error: `queue.bad_state`. La respuesta lleva la cabecera
-`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista. En la CLI, `gimg queue list [--state E] [--id N]`
+`X-Queue-Paused: 1|0` (la cola está en pausa o no, como `paused` de `/api/health`); el cuerpo sigue siendo la lista. En la CLI, `gvig queue list [--state E] [--id N]`
 (`--id` repetible: solo esas entradas, también con `--json`; la API no tiene ese filtro).
 
 ```sh
@@ -602,7 +602,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/3/cancel -d '{}
 
 Mueve una entrada que espera (`queued`) en la fila de la que toma el trabajador. Cuerpo: `{"to": "up|down|top"}`
 (`up`/`down` un puesto; `top` la primera). Respuesta: la entrada. Errores: `queue.unknown`, `queue.not_movable` (409,
-no está `queued`), `queue.bad_move` (400). CLI: `gimg queue move <id> up|down|top`.
+no está `queued`), `queue.bad_move` (400). CLI: `gvig queue move <id> up|down|top`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/5/move -d '{"to":"top"}'
@@ -617,7 +617,7 @@ genera lleva `batch: <id>` y `order.json` guarda `batches: [{id, size, mode, sub
 Las entradas `queued` de la tanda se mueven juntas, como un bloque: `up`/`down` pasan por encima de una entrada u otra
 tanda vecina; `top` las pone primeras. Cuerpo: `{"to": "up|down|top"}`. Respuesta: `{"entries": [...]}` (las movidas).
 Errores: `queue.batch_not_found` (404), `queue.batch_not_movable` (409, ninguna `queued`), `queue.bad_move` (400). CLI:
-`gimg queue move --batch <id> up|down|top`.
+`gvig queue move --batch <id> up|down|top`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move -d '{"to":"top"}'
@@ -627,8 +627,8 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/move 
 
 Cancela las entradas `queued` de la tanda y pide la cancelación de la que corre (como `cancel`). Cuerpo: `{}`.
 Respuesta: `{"entries": [...]}` (todas las de la tanda). Errores: `queue.batch_not_found` (404), `queue.batch_not_cancellable`
-(409, ya no queda ninguna `queued` ni `running`). CLI: `gimg queue cancel --batch <id>`. Parada por nota: cuando un
-intento de marca de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gimg grade` y la guarda con `orders.set_score`), el trabajador cancela
+(409, ya no queda ninguna `queued` ni `running`). CLI: `gvig queue cancel --batch <id>`. Parada por nota: cuando un
+intento de marca de la tanda termina con `score.value` >= 9 (`queue.STOP_SCORE`; el trabajador la calcula con `gvig grade` y la guarda con `orders.set_score`), el trabajador cancela
 las entradas `queued` que quedan de su tanda y les pone `stoppedBy: <id del intento>`.
 
 Nota informativa: en un proyecto con hoja de marca, los intentos libres (`mode` distinto de `brand`) también llevan `score`, con la misma forma. Solo informa: no para la tanda, no suma fallos, no entra en el descarte (propuesto ni automático) y no mueve archivos a `pendiente/`. Sin hoja no se calcula.
@@ -640,7 +640,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/batches/4/cance
 ### POST /api/queue/clear
 
 Cancela todas las entradas `queued` (solo las de `project`, si se da); nunca toca una `running`. Cuerpo:
-`{"project"?}`. Respuesta: la lista de entradas canceladas. CLI: `gimg queue clear [--project P]`.
+`{"project"?}`. Respuesta: la lista de entradas canceladas. CLI: `gvig queue clear [--project P]`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/clear -d '{"project":"mi-proyecto"}'
@@ -652,8 +652,8 @@ Pausan y reanudan la cola (cuerpo `{}`, con `Content-Type: application/json`). C
 coge otra, y el servicio no lanza trabajador; al reanudar lo relanza en su siguiente latido (unos segundos). Respuesta:
 `{"paused": bool, "changed": bool}` (`changed` es `false` si ya estaba así). El estado se lee en `paused` de
 `GET /api/health`. Con la cola en pausa, lo que espera en ella no mantiene vivo el servicio: se apaga por inactividad
-como sin cola, y `gimg queue resume` lo vuelve a arrancar si queda algo en cola. CLI: `gimg queue pause` y
-`gimg queue resume`.
+como sin cola, y `gvig queue resume` lo vuelve a arrancar si queda algo en cola. CLI: `gvig queue pause` y
+`gvig queue resume`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/pause -d '{}'
@@ -661,7 +661,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/pause -d '{}'
 
 ### POST /api/queue/resume
 
-Quita la pausa (cuerpo `{}`); respuesta `{"paused": false, "changed": bool}`. Ver `POST /api/queue/pause`. CLI: `gimg queue resume`.
+Quita la pausa (cuerpo `{}`); respuesta `{"paused": false, "changed": bool}`. Ver `POST /api/queue/pause`. CLI: `gvig queue resume`.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/resume -d '{}'
@@ -669,7 +669,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/queue/resume -d '{}'
 
 ### GET /api/models
 
-El catálogo de modelos (`gimg/models.json`) frente al perfil de máquina: `[{"id", "license", "defaults": {"steps",
+El catálogo de modelos (`gvig/models.json`) frente al perfil de máquina: `[{"id", "license", "defaults": {"steps",
 "cfg", "sampler"}, "installDefault", "allowed", "reason"?}]`. Si `allowed` es `false`, `reason` es `{"code",
 "message"}` del `limit.*` que lo impide (hoy `limit.steps`: los pasos por defecto del modelo superan `maxSteps`).
 
@@ -679,9 +679,9 @@ curl -s $B/api/models
 
 ### GET /api/projects/{p}/check
 
-Las comprobaciones de `gimg doctor` que tocan al proyecto (fuentes de `compose.fonts`, archivos de plantillas y
+Las comprobaciones de `gvig doctor` que tocan al proyecto (fuentes de `compose.fonts`, archivos de plantillas y
 logos, elementos editables y `viewBox`): `[{"id", "status": "ok|warn|fail", "message", "fix"?}]`.
-Con hoja de marca (o sin ella, avisando) añade las filas `sheet.present`, `sheet.valid`, `sheet.extends` y `sheet.contrast` (tinta y tono hondo del acento sobre el papel, mínimo 4,5:1; una hoja o configuración del padre rota sale en `sheet.extends`). Con hoja válida y `brand.sheetMarkdown` en la configuración (ruta relativa a la raíz, el `hoja.md` con el bloque de `gimg brand md`), añade `sheet.markdown`: OK si el bloque coincide con los datos (en `es` o en `en`), FAIL si difiere, no tiene marcadores o no se lee. Error: `project.unknown`.
+Con hoja de marca (o sin ella, avisando) añade las filas `sheet.present`, `sheet.valid`, `sheet.extends` y `sheet.contrast` (tinta y tono hondo del acento sobre el papel, mínimo 4,5:1; una hoja o configuración del padre rota sale en `sheet.extends`). Con hoja válida y `brand.sheetMarkdown` en la configuración (ruta relativa a la raíz, el `hoja.md` con el bloque de `gvig brand md`), añade `sheet.markdown`: OK si el bloque coincide con los datos (en `es` o en `en`), FAIL si difiere, no tiene marcadores o no se lee. Error: `project.unknown`.
 
 ```sh
 curl -s $B/api/projects/mi-proyecto/check
@@ -726,8 +726,8 @@ Se aplican primero todos los `unset` y luego los `set`; un `unset` de lo que la 
 Cuando la edición crea un objeto propio en un hijo (un papel de la paleta, un registro, un tipo de pieza, un grupo de vetos, un `label`, `promptWords`), los campos que el esquema exige y faltan
 se rellenan con lo que el proyecto hereda en esa misma ruta (solo esos); salen en `changes`.
 Antes de escribir se valida el esquema de la hoja nueva y su resolución (422 con sus códigos), y se calcula el bloque generado de la `hoja.md` del proyecto y de cada hijo (directo o indirecto) que declare
-`brand.sheetMarkdown`; si algo falla, no se escribe nada. Todo con un cerrojo único de gimg para cualquier edición o deshacer de cualquier hoja (en los datos de gimg; una edición escribe la `hoja.md` de los hijos): si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
-Se guarda una copia del `marca.json` anterior en los datos de gimg (`brand-history/`, las 10 últimas) y la escritura es todo o nada. `marca.json` se reescribe con sangría de 2 y el orden de claves que tenía: un formato hecho a mano se pierde.
+`brand.sheetMarkdown`; si algo falla, no se escribe nada. Todo con un cerrojo único de gvig para cualquier edición o deshacer de cualquier hoja (en los datos de gvig; una edición escribe la `hoja.md` de los hijos): si `base` no es el `fileVersion` actual, `brandsheet.changed` (409, con `current`).
+Se guarda una copia del `marca.json` anterior en los datos de gvig (`brand-history/`, las 10 últimas) y la escritura es todo o nada. `marca.json` se reescribe con sangría de 2 y el orden de claves que tenía: un formato hecho a mano se pierde.
 Devuelve `{"project", "fileVersion" (el nuevo), "version" (la resuelta nueva), "changes": [{"path", "before", "after"}] (valores de la hoja propia, `null` si no existían), "files": [{"project", "path", "kind": "sheet|markdown"}],
 "children": [{"name", "direct", "markdown"}], "noMarkdown": [proyectos sin `brand.sheetMarkdown`], "dryRun"}`; con `dryRun: true` no se escribe nada y `fileVersion` es el actual.
 Errores: `brandsheet.field_locked`, `brandsheet.bad_path`, `brandsheet.not_own`, `brandsheet.nothing_to_edit` (400), `brandsheet.changed`, `brandsheet.markdown_markers` (una `hoja.md` del proyecto o de un hijo con las marcas del bloque rotas) (409), `brandsheet.invalid` y los de resolución (422), `path.*` (400, una `brand.sheetMarkdown` que sale de su raíz), `api.bad_param`, `brandsheet.none` (404), `project.unknown`.
@@ -740,7 +740,7 @@ curl -s -X POST $B/api/projects/mi-proyecto/brand/sheet -H 'Content-Type: applic
 ### POST /api/projects/{p}/brand/sheet/undo
 
 Deshace el último guardado: la copia más reciente de `brand-history/` vuelve a ser `marca.json` (tal cual) y se regenera la `hoja.md` del proyecto y de sus hijos con `brand.sheetMarkdown`; la copia se quita (se puede deshacer varias veces).
-Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gimg (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
+Cuerpo: `{"base"?: "<sha256>"}` (si va y no es el `fileVersion` actual, `brandsheet.changed`). Aun sin `base`, se niega con `brandsheet.changed` (409, con `current`) si `marca.json` no es lo último que escribió gvig (cada edición y deshacer apunta su sha256 en `brand-history/last-written`): un cambio a mano se perdería sin copia. Con el mismo cerrojo único que la edición.
 Devuelve `{"project", "fileVersion", "version", "restored" (fecha ISO UTC de la copia), "remaining", "files"}`.
 Errores: `brandsheet.history_empty`, `brandsheet.changed`, `brandsheet.markdown_markers` (409), los de resolución (422), `path.*` (400), `api.bad_param`, `project.unknown`.
 La copia se comprueba como un guardado antes de escribir: una que no pasa el esquema (la hoja con errores que se arregló) no se restaura, da `brandsheet.invalid` (422, con `errors`) y no se escribe nada.
@@ -776,12 +776,12 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{"action":"add","path":"
 
 Errores: `resources.not_found` (404), `resources.not_image`, `path.*` (400), `resources.already_reference`, `resources.not_reference`, `resources.no_parent` (409), los de `POST …/brand/sheet` (`brandsheet.changed`, `brandsheet.none`, …), `api.bad_param`.
 
-CLI: `gimg brand resources <proyecto> [--json]` y `gimg brand ref add|remove|inherit <proyecto> [ruta] [--base HEX] [--dry-run] [--json]`.
+CLI: `gvig brand resources <proyecto> [--json]` y `gvig brand ref add|remove|inherit <proyecto> [ruta] [--base HEX] [--dry-run] [--json]`.
 
 ### POST /api/projects/{p}/brand/prompt
 
 Monta el prompt de una pieza de marca y lo comprueba, sin efectos y sin pasar por la cola: lo mismo que
-`gimg brand prompt --json`. Campos: `piece`, `subject`, `cleanZone` (opcional). Devuelve `{"prompt", "words", "segments",
+`gvig brand prompt --json`. Campos: `piece`, `subject`, `cleanZone` (opcional). Devuelve `{"prompt", "words", "segments",
 "checks", "blocked", "defaults", "known"}` (`known`: `[{"term", "row"}]`, los términos de las filas de troubleshooting del proyecto que aparecen
 en el sujeto, palabra entera y sin distinguir mayúsculas, cada uno con su fila); cada comprobación lleva `message: {"key", "params"}` (clave de i18n). `from`
 (convertir un prompt libre) aún no existe: `brandsheet.convert_unsupported` (400). Errores: `brandsheet.unknown_piece`
@@ -812,7 +812,7 @@ tipo de pieza; su `profile`, `key` y `attempt` son los de `source`. Se guarda en
 sin `link` borra el de uno anterior. `background` (opcional, hex) es el color de fondo a quitar; sin él, el `chroma` del
 tipo de pieza del `link`, y si no hay `link` o el tipo no tiene, el color del borde; `""` es el color del borde aunque
 haya `link`. Un hex mal formado da `brand.bad_option`.
-Escribe `emblema-alpha.png` y devuelve lo que `gimg brand matte`. Errores: `api.bad_param` (también un `link` mal
+Escribe `emblema-alpha.png` y devuelve lo que `gvig brand matte`. Errores: `api.bad_param` (también un `link` mal
 formado o cuyo pedido no es de marca de esa pieza), `brand.bad_name`, `brand.empty_text`, `brand.no_matte`,
 `order.unknown` (404), `order.attempt_unknown` (404), `api.not_found` (404), `project.unknown`.
 
@@ -884,13 +884,13 @@ curl -s $B/api/projects/mi-proyecto/brand/files/mi-marca/emblema.svg
 
 ## Tarea de bandeja (contrato, 0.11.0)
 
-`gimg/schemas/agent-task.schema.json` fija desde 0.8.0 la forma de una tarea de la bandeja del agente; la bandeja
-(`gimg agent todo/answer` y esta API; la pestaña llega en 0.11.0). Una tarea lleva `schemaVersion`, `id`, `type`, `state`
+`gvig/schemas/agent-task.schema.json` fija desde 0.8.0 la forma de una tarea de la bandeja del agente; la bandeja
+(`gvig agent todo/answer` y esta API; la pestaña llega en 0.11.0). Una tarea lleva `schemaVersion`, `id`, `type`, `state`
 (`pending`, `answered`, `applied`, `rejected`, `expired`), `question`, `order` (`{key, profile}`; ausente en `sheet`),
 `context`, `answer`, `answeredBy` (`claude`, `ollama`, `person`), `rejection`, `createdAt` y `answeredAt`; en el listado, una `answered` cuyo pedido cambió lleva además `changed: true`.
 
-Cada `answer` es **el cuerpo de una ruta que ya existe**, para que formulario y `gimg agent answer` compartan forma
-(el validador de gimg no tiene palabras condicionales: `answer` se valida contra la definición que nombra `type`):
+Cada `answer` es **el cuerpo de una ruta que ya existe**, para que formulario y `gvig agent answer` compartan forma
+(el validador de gvig no tiene palabras condicionales: `answer` se valida contra la definición que nombra `type`):
 
 | `type` | Definición | Cuerpo |
 |---|---|---|
@@ -906,8 +906,8 @@ esta rechaza, el esquema también.
 ### GET /api/projects/{p}/tray
 
 Las tareas de la bandeja del proyecto por id: `{"tasks": [..], "lastRead": {"by", "at"} | null}`. `?state=` (`pending`,
-`answered`, `applied`, `expired`) filtra; `lastRead` es quién y cuándo leyó la bandeja con `gimg agent todo`. Errores:
-`project.unknown` (404), `api.bad_param` (400), `tray.bad_file` (500: el `tray.json` del proyecto está dañado; esta ruta, `count`, `ask`, `answer`, `reject`, `apply` y `expire` lo dan con ese estado, salvo que `count` salta el proyecto dañado). CLI: `gimg agent todo [--project P] [--state S] [--by claude|ollama|person]`
+`answered`, `applied`, `expired`) filtra; `lastRead` es quién y cuándo leyó la bandeja con `gvig agent todo`. Errores:
+`project.unknown` (404), `api.bad_param` (400), `tray.bad_file` (500: el `tray.json` del proyecto está dañado; esta ruta, `count`, `ask`, `answer`, `reject`, `apply` y `expire` lo dan con ese estado, salvo que `count` salta el proyecto dañado). CLI: `gvig agent todo [--project P] [--state S] [--by claude|ollama|person]`
 imprime en JSON las tareas (`pending` por omisión) de uno o de todos los proyectos, con `project` en cada una. Apunta la lectura (`lastRead`) solo con `--state pending` **y** `--by`: sin `--by` no hay valor por omisión y la lectura a mano de la persona no queda como de nadie. Sin `--project`, la bandeja dañada de un proyecto se avisa por la salida de error y se sigue con los demás; con `--project` el error se mantiene (`tray.bad_file`).
 
 ```sh
@@ -936,10 +936,10 @@ y `api.bad_param` (400), `tray.bad_file` (500), `tray.sheet_exists` (409: pedir 
 Antes de crear, se caducan las tareas obsoletas, así que una `pending` vieja del mismo tipo y pedido no se devuelve: se crea una nueva.
 
 **Caducidad.** Una tarea `pending` con `stamp` caduca (`expired`) cuando el `stamp` de su pedido cambia o el
-pedido ya no existe, y una `sheet` cuando la hoja ya existe y se resuelve (una hoja ilegible o inválida no la caduca); lo comprueban `GET …/tray`, `GET /api/tray/count`, `gimg agent
+pedido ya no existe, y una `sheet` cuando la hoja ya existe y se resuelve (una hoja ilegible o inválida no la caduca); lo comprueban `GET …/tray`, `GET /api/tray/count`, `gvig agent
 todo` y `answer`, así que nadie ve como válida una tarea caducada. Contestar una tarea cuyo pedido cambió da
-`tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido. Una tarea `answered` **no caduca** por un cambio del pedido: `GET …/tray` y `gimg agent todo` le añaden `changed: true` (calculado, no guardado) y la persona decide; `apply` sigue funcionando.
-CLI: `gimg agent ask --project P --type T [--order PERFIL/CLAVE] [--question TEXTO]` imprime la tarea en JSON.
+`tray.expired` (409). Una tarea sin `stamp` (creada con la API de Python) no caduca por el pedido. Una tarea `answered` **no caduca** por un cambio del pedido: `GET …/tray` y `gvig agent todo` le añaden `changed: true` (calculado, no guardado) y la persona decide; `apply` sigue funcionando.
+CLI: `gvig agent ask --project P --type T [--order PERFIL/CLAVE] [--question TEXTO]` imprime la tarea en JSON.
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/tray \
@@ -951,7 +951,7 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 Contesta una tarea `pending`. Cuerpo: `{"answer": {..}, "by": "claude"|"ollama"|"person"}` (la persona usa `person`);
 `answer` se valida contra la definición de su `type` (tabla de arriba). Respuesta: la tarea, ya `answered`. Errores:
 `tray.unknown_task` (404), `tray.not_pending` (409), `tray.invalid_answer` y `tray.bad_answerer` (400), `api.bad_param` (400), `tray.bad_file` (500).
-CLI: `gimg agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; sin `--project` busca el
+CLI: `gvig agent answer ID --by claude|ollama|person (--file F | --answer '{..}') [--project P]`; sin `--project` busca el
 id en todos los proyectos y, si está en varios, da `tray.ambiguous_task` (409).
 
 ```sh
@@ -989,13 +989,13 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/projects/mi-proyecto/
 
 ## La aplicación (0.12.0)
 
-Lo que hace `gimg app status` y `gimg app update` (`gimg/appinstall.py`), para la pantalla «Aplicación» de la interfaz
-(`#/app`, enlace «Aplicación» de la cabecera). **No hay ruta para desinstalar**: eso es de la terminal (`gimg app uninstall`).
+Lo que hace `gvig app status` y `gvig app update` (`gvig/appinstall.py`), para la pantalla «Aplicación» de la interfaz
+(`#/app`, enlace «Aplicación» de la cabecera). **No hay ruta para desinstalar**: eso es de la terminal (`gvig app uninstall`).
 
 ### GET /api/app
 
 Dice qué versión hay instalada y cuál está publicada. Pregunta a GitHub: solo esta petición espera (hasta ~35 s; cada
-petición va en su hilo), y **sin red no falla**: `published` y `upToDate` son `null`. Respuesta: lo de `gimg app status --json`
+petición va en su hilo), y **sin red no falla**: `published` y `upToDate` son `null`. Respuesta: lo de `gvig app status --json`
 (`installed`, `version`, `installedAt`, `published`, `upToDate`) más `installedFrom` (`"app"` si este servidor corre desde
 `<datos>/app/<versión>/`, `"repo"` si corre desde un repositorio), `runningVersion` (la versión del código que corre, para
 saber si hay que reiniciar: instalada distinta de en marcha) y, solo con `installedFrom: "app"`, `serviceVersionsInUse` (las
@@ -1009,10 +1009,10 @@ curl -s $B/api/app
 ### POST /api/app/update
 
 Instala la versión publicada si es más nueva que la instalada (descarga el `.tar.gz`, comprueba `SHA256SUMS`, extrae y cambia
-`current`); la petición tarda lo que tarde la descarga. Cuerpo: `{}`. Respuesta: la de `gimg app update --json`
+`current`); la petición tarda lo que tarde la descarga. Cuerpo: `{}`. Respuesta: la de `gvig app update --json`
 (`updated`, `version`, `previous` y los avisos `launcherSkipped`, `desktopDirect`) más `installedFrom` y `runningVersion`.
 Si `updated` es `true`, lleva siempre `restartService: true`: este servidor sigue con el código que cargó, así que hay que
-pararlo (`gimg serve --stop`, con la cola vacía) y abrir la interfaz otra vez (`gimg ui`). Errores: 409 `app.not_installed`
+pararlo (`gvig serve --stop`, con la cola vacía) y abrir la interfaz otra vez (`gvig ui`). Errores: 409 `app.not_installed`
 (el servidor corre desde un repositorio y no se actualiza a sí mismo), 409 `app.busy` (ya hay una actualización en curso: no espera, contesta al momento), 409 `app.bad_path` (una ruta local con salto de línea no cabe en el `.desktop`), 409 `app.write_failed` (no se pudo escribir en el disco: permisos o disco lleno; no es un archivo corrupto), 502
 `app.no_network`, `app.release_not_found`, `app.rate_limited`, `app.bad_release`, `app.asset_missing`, `app.sha_missing`, `app.sha_mismatch`, `app.unsafe_archive`,
 `app.bad_archive`, `app.bad_url`, `app.too_large`, `app.archive_too_large` (la release o la red fallaron; no se ha cambiado nada).
@@ -1023,5 +1023,5 @@ curl -s -X POST -H 'Content-Type: application/json' $B/api/app/update -d '{}'
 
 ## Interfaz
 
-`GET /` sirve `gimg/ui/index.html` y `GET /ui/<ruta>` los archivos de `gimg/ui/` (extensiones `.html .css .js .svg
+`GET /` sirve `gvig/ui/index.html` y `GET /ui/<ruta>` los archivos de `gvig/ui/` (extensiones `.html .css .js .svg
 .png .woff2 .ttf .json`), con una CSP sin JS en línea ni recursos externos.

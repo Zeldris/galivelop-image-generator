@@ -9,9 +9,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The command and the Python package are now `gvig` (0.15.0; the product was `gimg` until 0.14). Every text, message, fix hint and current document says `gvig`. Old names keep working until 1.0.0, then they are removed:
+
+  | Before (0.14) | Now |
+  | --- | --- |
+  | `gimg` | `gvig` |
+  | `python3 -m gimg` | `python3 -m gvig` |
+  | `GIMG_*` (environment) | `GVIG_*` (the `GIMG_*` names are still read as a fallback) |
+  | `~/.config/gimg` | `~/.config/gvig` |
+  | `~/.local/share/gimg` | `~/.local/share/gvig` |
+  | `~/.local/bin/gimg` launcher | `~/.local/bin/gvig`; `gimg` stays as an alias that warns on stderr and runs `gvig` |
+  | `# gimg-app-install`, `Escrito por instalar.sh (gimg)`, `X-Gimg-App-Install` marks | `# gvig-app-install`, `Escrito por instalar.sh (gvig)`, `X-Gvig-App-Install` (the old ones are still recognised as ours) |
+  | `id="gimg-…"`, `data-gimg-*` in composition templates | `id="gvig-…"`, `data-gvig-*` (templates saved before 0.15 are still read) |
+  | `gimg-captura*` temporary names of the session hook | `gvig-captura*` |
+
+  The `.desktop` entry and the icon keep their names (`galivelop-image-generator`). The PNG text chunk key `gimg` and the `<!-- gimg brand md` marker of `hoja.md` files stay as they are: they are on-disk formats.
+- Migration: on the first start of `gvig serve` or `gvig ui` with no job running (no service, no live worker, no running entry), the folders `~/.config/gimg` and `~/.local/share/gimg` are moved to `~/.config/gvig` and `~/.local/share/gvig` and a link with the old name is left. Until then the old folders are used. If both names exist, nothing is merged or deleted and the new one is used. `gvig doctor` says whether the move is pending, why it would not happen now, or the conflict.
+- The `gimg` alias and the bridge package `gimg/` warn on stderr and run `gvig`; they are removed in 1.0.0.
+
 ### Fixed
 
-- While waiting for the GPU, a `gimg` holder whose pid is not found shows as «gimg (leftover?)»: it may be a leftover, but also a live `gimg` in another pid space or a reused pid.
+- While waiting for the GPU, a `gvig` holder (or a `gimg` one, from a 0.14 worker still running) whose pid is not found shows as «gvig (leftover?)»: it may be a leftover, but also a live holder in another pid space or a reused pid.
 
 ## [0.14.0] - 2026-12-21
 

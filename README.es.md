@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Galivelop IG** (siglas **GVIG**) es el nombre del producto; el repositorio, el paquete y la orden siguen siendo `galivelop-image-generator` y `gimg` (D38).
+**Galivelop IG** (siglas **GVIG**) es el nombre del producto; el repositorio sigue siendo `galivelop-image-generator`; el paquete y la orden son `gvig` (se llamaban `gimg` antes de la 0.15.0, D38). Los nombres antiguos `GIMG_*` de las variables de entorno se siguen leyendo hasta la 1.0.0.
 
 Generador de imágenes con IA local: un servicio por máquina que comparten varios proyectos (D1, D2). Usa
 stable-diffusion.cpp como motor y la Steam Deck como máquina de referencia (D4). Sin dependencias: Python 3 solo con
@@ -20,9 +20,9 @@ color liso) sigue siendo el de por defecto hasta que `instalar.sh` elige el real
 | Fase | Qué trae |
 |---|---|
 | F0 Esqueleto | Esquemas de configuración, pedido y perfil de máquina; textos es/en; README; tests |
-| F1 Núcleo | Proyectos, pedidos, intentos, elegida, entrega, cola persistente y CLI `gimg` básica |
-| F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina, `instalar.sh`, catálogo de modelos, composición, medida de marca y `gimg doctor` (0.3.0) |
-| F3 API y arranque | API HTTP local (`gimg serve`), arranque bajo demanda y `gimg ui` (0.3.0) |
+| F1 Núcleo | Proyectos, pedidos, intentos, elegida, entrega, cola persistente y CLI `gvig` básica |
+| F2 Motor real | Envoltorio de `sd-cli` con el perfil de máquina, `instalar.sh`, catálogo de modelos, composición, medida de marca y `gvig doctor` (0.3.0) |
+| F3 API y arranque | API HTTP local (`gvig serve`), arranque bajo demanda y `gvig ui` (0.3.0) |
 | F4 Interfaz | Tres pantallas en el navegador, es/en, con plantillas elegibles y editor de elementos (0.4.0) |
 | FM Proceso de marca | Recortar (0.6.0), hoja de marca como datos (0.7.0), pieza de marca (0.8.0), nota y descarte (0.9.0) y taller, recursos y entrega (0.10.0) hechas; la bandeja del agente, en 0.11.0 |
 | F5 Piloto WMF | Configuración de ejemplo, guía de integración y medidas |
@@ -40,9 +40,9 @@ los arreglos de lo publicado salen antes, como parche:
 |---|---|
 | 0.9.0 | **Nota y descarte**: nota del trabajador, descarte propuesto y recuperable |
 | 0.10.0 | **Taller, recursos y entrega**: pasos al taller por tipo de pieza, recursos del proyecto, editar la hoja y entrega por carpetas |
-| 0.10.3 | **Comprobación de reglas de marca**: `gimg check` con informe por regla y evidencia, regla blanda de portada del Portal; aún sin enganchar al trabajador (FC.5 aplazada) |
+| 0.10.3 | **Comprobación de reglas de marca**: `gvig check` con informe por regla y evidencia, regla blanda de portada del Portal; aún sin enganchar al trabajador (FC.5 aplazada) |
 | 0.11.0 | **Bandeja**: la bandeja del agente (`todo`/`answer`), API y pestaña Bandeja |
-| 0.13.0 | **GPU compartida**: gimg se turna en la GPU con las demás aplicaciones de Galivelop |
+| 0.13.0 | **GPU compartida**: gvig se turna en la GPU con las demás aplicaciones de Galivelop |
 | después | F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
 
 ## Cómo se conecta un proyecto
@@ -51,7 +51,7 @@ Cada proyecto lleva en su repo un archivo `galivelop-images.json` (D12):
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Zeldris/galivelop-image-generator/main/gimg/schemas/project-config.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Zeldris/galivelop-image-generator/main/gvig/schemas/project-config.schema.json",
   "minVersion": "0.1.0",
   "name": "example-world",
   "delivery": { "dir": "uploads/images", "template": "{key}-{profile}.png" },
@@ -84,12 +84,12 @@ Un pedido pide una imagen con una clave y un perfil:
 La elegida se entrega en `uploads/images/fauna/red-howler-banner.png` (D21).
 
 Esquemas:
-[configuración del proyecto](gimg/schemas/project-config.schema.json),
-[pedido](gimg/schemas/order.schema.json),
-[hoja de marca](gimg/schemas/brand-sheet.schema.json),
-[perfil de máquina](gimg/schemas/machine-profile.schema.json) y
-[tarea de bandeja](gimg/schemas/agent-task.schema.json) (la bandeja, en 0.11.0: `gimg agent todo|answer|ask`, véase [`docs/api.md`](docs/api.md)).
-El preajuste de la Steam Deck está en [`gimg/machine_profiles/steam-deck.json`](gimg/machine_profiles/steam-deck.json)
+[configuración del proyecto](gvig/schemas/project-config.schema.json),
+[pedido](gvig/schemas/order.schema.json),
+[hoja de marca](gvig/schemas/brand-sheet.schema.json),
+[perfil de máquina](gvig/schemas/machine-profile.schema.json) y
+[tarea de bandeja](gvig/schemas/agent-task.schema.json) (la bandeja, en 0.11.0: `gvig agent todo|answer|ask`, véase [`docs/api.md`](docs/api.md)).
+El preajuste de la Steam Deck está en [`gvig/machine_profiles/steam-deck.json`](gvig/machine_profiles/steam-deck.json)
 (D15).
 
 ## Pieza de marca
@@ -97,8 +97,8 @@ El preajuste de la Steam Deck está en [`gimg/machine_profiles/steam-deck.json`]
 Un proyecto puede declarar su **hoja de marca** como datos: `brand.sheet` en `galivelop-images.json` apunta a un
 `marca.json` dentro de su raíz (paleta por papeles, registros, vetos, tipos de pieza y aceptación), que puede heredar de
 otro proyecto registrado con `extends`. Ejemplo: [`examples/portal/marca.json`](examples/portal/marca.json).
-`gimg brand init` la crea, `brand prompt` monta el prompt de un tipo de pieza desde su sujeto, `brand lint` comprueba un
-prompt contra ella y `brand md` genera el bloque de `hoja.md` (`brand.sheetMarkdown`; `gimg doctor` lo comprueba).
+`gvig brand init` la crea, `brand prompt` monta el prompt de un tipo de pieza desde su sujeto, `brand lint` comprueba un
+prompt contra ella y `brand md` genera el bloque de `hoja.md` (`brand.sheetMarkdown`; `gvig doctor` lo comprueba).
 
 Un pedido de **modo marca** lleva el sujeto en vez del prompt:
 
@@ -122,8 +122,8 @@ Troubleshooting y Taller).
 
 ## Uso (CLI)
 
-Se lanza con `python3 -m gvig …` desde la carpeta del repo (Python 3.10+, sin instalar nada), o con `gimg` tras
-`./instalar.sh`. Con `GIMG_ENGINE=fake` las imágenes son de prueba (`sdcpp` es el motor real). `--lang es|en` elige el
+Se lanza con `python3 -m gvig …` desde la carpeta del repo (Python 3.10+, sin instalar nada), o con `gvig` tras
+`./instalar.sh`. Con `GVIG_ENGINE=fake` las imágenes son de prueba (`sdcpp` es el motor real). `--lang es|en` elige el
 idioma y `--json` da la salida en JSON para integrarlo desde otro programa (la forma está en `docs/plan.md`).
 
 ```sh
@@ -172,28 +172,28 @@ python3 -m gvig brand system emblema.png --name Tarkor --font Cinzel.ttf --out-d
 python3 -m gvig doctor                                # comprueba el motor, los modelos y las herramientas (--verify)
 python3 -m gvig serve                                 # servicio local en 127.0.0.1:8737 (--detach, --status, --stop, --port, --idle-min)
 python3 -m gvig ui                                    # abre la interfaz en el navegador (arranca el servicio si hace falta; --no-browser)
-./arrancar.sh                                         # lo mismo, con doble clic o desde el sandbox de VS Code (fija GIMG_CONFIG_HOME y GIMG_DATA_HOME)
+./arrancar.sh                                         # lo mismo, con doble clic o desde el sandbox de VS Code (fija GVIG_CONFIG_HOME y GVIG_DATA_HOME)
 python3 -m gvig project list | project remove mi-proyecto | version
 ```
 
-Los datos van a `$GIMG_DATA_HOME` (por defecto `~/.local/share/gimg`) y el registro de proyectos a
-`$GIMG_CONFIG_HOME` (`~/.config/gimg`). Los errores salen por stderr con código 1 (`GIMG_DEBUG=1` añade el traceback).
+Los datos van a `$GVIG_DATA_HOME` (por defecto `~/.local/share/gvig`) y el registro de proyectos a
+`$GVIG_CONFIG_HOME` (`~/.config/gvig`). Los errores salen por stderr con código 1 (`GVIG_DEBUG=1` añade el traceback).
 
 ## Servicio
 
-`gimg serve` levanta una API HTTP local en `127.0.0.1:8737` (la misma capa que la CLI) y la interfaz de `gimg/ui`;
-`gimg ui` la arranca si hace falta y abre el navegador. Solo escucha en local y exige `Content-Type: application/json`
-al escribir. `GIMG_PORT` cambia el puerto y `GIMG_AUTOSTART=0` apaga el arranque bajo demanda. Rutas, cuerpos, errores y
+`gvig serve` levanta una API HTTP local en `127.0.0.1:8737` (la misma capa que la CLI) y la interfaz de `gvig/ui`;
+`gvig ui` la arranca si hace falta y abre el navegador. Solo escucha en local y exige `Content-Type: application/json`
+al escribir. `GVIG_PORT` cambia el puerto y `GVIG_AUTOSTART=0` apaga el arranque bajo demanda. Rutas, cuerpos, errores y
 ejemplos `curl` en [`docs/api.md`](docs/api.md).
 
 ### Compartir la GPU (0.13.0)
 
 Las aplicaciones de Galivelop de una misma máquina se turnan en la GPU con un candado compartido (una copia de
-`galivelop-runtime`, `grun`, dentro del paquete: no hay que instalar nada). gimg lo toma para cada imagen y lo suelta
+`galivelop-runtime`, `grun`, dentro del paquete: no hay que instalar nada). gvig lo toma para cada imagen y lo suelta
 cuando el motor termina. Mientras otra aplicación tiene la GPU, la entrada en marcha espera sin tiempo límite y dice
-quién la tiene, en `gimg queue list` y en la interfaz; pausar o cancelar termina la espera. Si la GPU está libre pero Ollama
+quién la tiene, en `gvig queue list` y en la interfaz; pausar o cancelar termina la espera. Si la GPU está libre pero Ollama
 sigue con modelos en memoria, la entrada también los espera, hasta el tiempo que fija `lowMemoryWaitS` del perfil de máquina, y
-luego la cola se pausa; gimg solo los descarga con `engine.ollama: unload`. `gimg doctor` dice si la GPU
+luego la cola se pausa; gvig solo los descarga con `engine.ollama: unload`. `gvig doctor` dice si la GPU
 está libre o quién la tiene. El estado compartido está en `~/.local/state/galivelop` (`GALIVELOP_STATE_HOME` lo cambia,
 igual para todas).
 
@@ -201,22 +201,29 @@ igual para todas).
 
 Sin clonar (0.12.1): `curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh`
 (opciones: `--version X.Y.Z`, `--no-engine`, `--with <id>`). Comprueba el archivo de la release con `SHA256SUMS`,
-instala la app en `<datos>/app/<versión>/` con un enlace `current`, un lanzador `gimg` en `~/.local/bin` y una entrada
+instala la app en `<datos>/app/<versión>/` con un enlace `current`, un lanzador `gvig` en `~/.local/bin` y una entrada
 `.desktop`, y luego el motor y los modelos. Después:
 
-- `gimg app status` dice la versión instalada y la publicada; `gimg app update` pasa a la última (o la pantalla
-  «Aplicación», `#/app`, en la interfaz; luego reinicia el servicio con `gimg serve --stop` y `gimg ui`).
-- `gimg app uninstall` quita la app y conserva tus datos y modelos; `gimg app uninstall --purge` borra además las
-  carpetas de datos y configuración de gimg (y los archivos del catálogo) tras una confirmación (`--yes`, o escribir
-  `purge`), y no hace nada si una carpeta contiene algo que no es de gimg.
+- `gvig app status` dice la versión instalada y la publicada; `gvig app update` pasa a la última (o la pantalla
+  «Aplicación», `#/app`, en la interfaz; luego reinicia el servicio con `gvig serve --stop` y `gvig ui`).
+- `gvig app uninstall` quita la app y conserva tus datos y modelos; `gvig app uninstall --purge` borra además las
+  carpetas de datos y configuración de gvig (y los archivos del catálogo) tras una confirmación (`--yes`, o escribir
+  `purge`), y no hace nada si una carpeta contiene algo que no es de gvig.
 
 O `git clone` de este repo y `./instalar.sh` (D24):
 
-1. `gimg` queda en `~/.local/bin`.
+1. `gvig` queda en `~/.local/bin`.
 2. El motor (release fija de stable-diffusion.cpp con Vulkan) y los modelos por defecto del catálogo (~7 GB) se
    descargan fuera del repo, en una carpeta del usuario compartida (D5), con comprobación de sha256.
-3. `gimg doctor` dice si falta algo y cómo arreglarlo. Opciones de `instalar.sh`: `--with <id>`, `--only-cli`,
+3. `gvig doctor` dice si falta algo y cómo arreglarlo. Opciones de `instalar.sh`: `--with <id>`, `--only-cli`,
    `--models-from <carpeta>` y `--dry-run`.
+
+### Actualizar desde la 0.14 (gimg)
+
+La 0.15.0 cambia el nombre de la orden y del paquete de `gimg` a `gvig`. Las carpetas `~/.config/gimg` y
+`~/.local/share/gimg` pasan solas a `~/.config/gvig` y `~/.local/share/gvig` en el primer arranque de la app o del
+servicio sin ningún trabajo en marcha (queda un enlace con el nombre viejo). La orden `gimg` sigue funcionando, con un
+aviso por stderr, hasta la 1.0.0. `gvig doctor` dice si el movimiento sigue pendiente y por qué.
 
 Solo Linux con Vulkan (la Steam Deck es la máquina de referencia); otros equipos llegan en F7. Las comprobaciones
 manuales en la Deck que faltan están en [`docs/plan.md`](docs/plan.md).
@@ -229,6 +236,6 @@ python3 -m unittest discover -s tests -t .
 
 El flujo de trabajo del repo (relevos, ramas, revisión) está en [`AGENTS.md`](AGENTS.md); el vocabulario, en
 [`GLOSSARY.md`](GLOSSARY.md). El código es [MIT](LICENSE); los modelos de
-[`gimg/models.json`](gimg/models.json) tienen cada uno su propia licencia.
+[`gvig/models.json`](gvig/models.json) tienen cada uno su propia licencia.
 
 Discord de Galivelop: <https://discord.gg/aum5n9UteR>
