@@ -216,13 +216,48 @@ la orden `gvig`, el paquete `gvig/`, `python3 -m gvig`, las variables `GVIG_*`, 
 y las `GIMG_*` se leen si no hay `GVIG_*`. **Datos**: al primer arranque, si la carpeta nueva no existe, se mueve la
 vieja y se deja un enlace; con trabajo en curso en la cola no migra y lo dice. El contrato de estado ya nace como
 `gvig.status/1` en 0.14.0 (Q-83). Se hace en una rama aparte, sin cola generando, con el check completo, y se avisa
-por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos por
-escribir al empezar la versión.
+por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos
+más abajo.
 
 **Dentro, el barrido GR.5** (aprobado el 2026-12-21, retro 0.14.0, P6/Q-88), ya que el renombrado toca todo `gimg/`:
 los dos leves de `gimg/worker.py` de `docs/records/pending.md` (`_sync_delivery` corre sin `orders.graded`;
 `_show_gpu_wait` toma por sobrante un `gimg` vivo en otro espacio de pids) y el 125 de `grun hold` en
 `examples/pilot/ronda.sh`, cada uno con su test que falla sin el arreglo.
+
+**Medido al empezar (2026-12-21):** 5.226 apariciones de `gimg` en 1.005 archivos; 72 en `gimg/`, 101 en `tests/`, el
+resto en registros, pedidos de `examples/` y entregas. **Lo histórico no se reescribe**: `docs/records/`, los pedidos
+y bitácoras de `examples/*/`, `entregas/`, los CHANGELOG anteriores a 0.15.0 y `docs/questions.md` cuentan lo que
+pasó con el nombre de entonces (el alias los cubre hasta la 1.0.0). Sí se cambia lo que se ejecuta o se lee para usar
+la app: código, tests, instaladores, locales, interfaz, README, `docs/api.md`, `GLOSSARY.md`, `AGENTS.md` y las guías.
+
+Pasos (cada uno una rama de trabajo → PR → `v/0.15.0`, con commit, bitácora y `/clear`; **sin cola generando**
+desde el paso 2):
+
+1. **GR.5** (rama `claude/gr5`), antes del renombrado para que el diff sea pequeño: `_sync_delivery` solo con
+   `orders.graded` (y el test de FM.T que hoy pasa sin la llamada, de `pending.md`); `_show_gpu_wait` no llama
+   «sobrante» a un pid que no puede asegurar (otro espacio de pids o pid reutilizado: lo dice como posible);
+   `ronda.sh` para con mensaje claro ante el 125 de `grun hold`, como ante el 3. Cada uno con
+   `red-without-fix.sh`.
+2. **Renombrado mecánico** (rama `claude/gvig-rename`): `git mv gimg gvig`, imports, `python3 -m gvig`, la orden
+   `gvig` en `cli.py`, nombres de archivos temporales y atributos `data-gimg-*` → `data-gvig-*`, tests y
+   `tests/golden`. Las variables pasan a `GVIG_*` con **un solo punto de lectura** (`paths.env("X")`: `GVIG_X` y, si
+   no está, `GIMG_X`), con test de las dos y de la prioridad. Carpetas por defecto `~/.config/gvig` y
+   `~/.local/share/gvig`. Check completo; un test de búsqueda impide que vuelva un `gimg` fuera de la lista de alias.
+3. **Alias y migración** (rama `claude/gvig-alias`; modelo `opus`: mueve datos de la persona): el lanzador `gimg`
+   (instalador y `appinstall.py`) llama a `gvig` con un aviso por stderr con la fecha de retirada (1.0.0); el
+   `.desktop`, el icono, el autoarranque y el servicio pasan a `gvig` y la actualización quita los viejos. Al primer
+   arranque, si `~/.config/gvig` o `~/.local/share/gvig` no existen y la vieja sí: con la cola sin trabajo en
+   curso, se mueve y se deja un enlace en la vieja; con trabajo en curso, no migra y lo dice (en `doctor` también).
+   Tests con carpetas temporales: migra, no migra con trabajo, no pisa una nueva que ya existe, el enlace funciona
+   para un `gimg` viejo, y repetirlo no hace nada. Detectar procesos vivos acepta `gimg` y `gvig`.
+4. **Textos y documentación** (rama `claude/gvig-docs`; `sonnet`): locales es/en, interfaz, README es/en,
+   `docs/api.md`, `GLOSSARY.md`, `AGENTS.md`, `.claude/gw/gw-opt-ai.md` y las memorias del agente que nombran
+   `GIMG_*`; CHANGELOG 0.15.0 con la tabla de lo viejo y lo nuevo.
+5. **Prueba en la Deck** (la persona, con la cola parada): instalar 0.15.0 sobre la 0.14.0, comprobar que migra
+   `~/.config/gimg` y `~/.local/share/gimg` con sus enlaces, que `gimg` avisa y funciona, que el `.desktop` abre la
+   app y que la cola pendiente (#2114-#2118) sigue ahí.
+6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
+   cambio y la retirada del alias en la 1.0.0.
 
 ### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
 
