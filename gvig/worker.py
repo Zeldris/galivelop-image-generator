@@ -149,7 +149,8 @@ def _holder_text(value):
     return grun_doctor._plain(value[:HOLDER_TEXT_MAX]).strip()[:HOLDER_TEXT_MAX] or None if isinstance(value, str) else None
 
 
-LEFTOVER_APP = "gimg (leftover?)"  # a holder of ours whose pid is not found here (a hint, not proof: another pid space or a reused pid): an orphan `sd-cli` keeps the GPU on purpose
+OWN_APPS = ("gvig", "gimg")  # the grun name we hold as, and the one of a 0.14 worker that may still hold (alias until 1.0.0)
+LEFTOVER_APP = "gvig (leftover?)"  # a holder of ours whose pid is not found here (a hint, not proof: another pid space or a reused pid): an orphan `sd-cli` keeps the GPU on purpose
 
 
 def _pid_is_gone(pid) -> bool:
@@ -168,7 +169,7 @@ def _show_gpu_wait(entry_id, waited: float) -> None:
         holder = slots.probe("gpu", 0)[1] or {}
         entry = holder.get("entry")
         app, pid = _holder_text(holder.get("app")), _holder_int(holder.get("pid"), 1)
-        if app == "gimg" and pid is not None and _pid_is_gone(pid):
+        if app in OWN_APPS and pid is not None and _pid_is_gone(pid):
             app = LEFTOVER_APP
         queue.set_gpu_wait(entry_id, {
             "app": app, "pid": pid,
@@ -206,7 +207,7 @@ def _holding(eng, entry_id, should_cancel):
             return True
 
     try:
-        with slots.hold(resources, stop, on_wait, app="gimg", entry=entry_id):
+        with slots.hold(resources, stop, on_wait, app="gvig", entry=entry_id):
             waited = _monotonic() - start
             if shown is not None:  # asked since the last look, just before the GPU was let go
                 if should_cancel():

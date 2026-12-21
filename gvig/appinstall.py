@@ -2,6 +2,7 @@
 
 Layout: ``<data>/app/<version>/`` (the release tar.gz without its top folder), ``<data>/app/current`` (a link to the
 active version, switched atomically), ``<data>/install.json`` (the manifest), plus the launcher ``~/.local/bin/gvig``,
+the alias ``~/.local/bin/gimg`` (until 1.0.0: it runs the bridge package ``gimg``, which warns and runs ``gvig``),
 a ``.desktop`` entry and an icon in the user folders. The user folders do not come from ``gvig.paths``: every
 function takes ``home`` so tests never touch the real one. The network is injectable: ``fetch(url)`` returns the bytes,
 ``fetch(url, out)`` writes them into the binary file `out` (the release archive goes to a temporary file, not memory).
@@ -49,9 +50,13 @@ MAX_MEMBERS = 20000
 _HOSTS = ("github.com", "api.github.com")
 _HOST_SUFFIX = ".githubusercontent.com"
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$")
-LAUNCHER_MARK = "# gimg-app-install"
-INSTALAR_MARK = "Escrito por instalar.sh (gimg)"
-DESKTOP_MARK = "X-Gimg-App-Install=true"
+LAUNCHER_MARK = "# gvig-app-install"
+INSTALAR_MARK = "Escrito por instalar.sh (gvig)"
+DESKTOP_MARK = "X-Gvig-App-Install=true"
+# The marks before 0.15.0, when the tool was `gimg`: what they marked is still ours (until 1.0.0).
+OLD_LAUNCHER_MARK = "# gimg-app-install"
+OLD_INSTALAR_MARK = "Escrito por instalar.sh (gimg)"
+OLD_DESKTOP_MARK = "X-Gimg-App-Install=true"
 # `python3 -c BOOT gvig ARGS` runs `python3 -m gvig ARGS` without the current folder in sys.path (`-m` puts it first,
 # so a `gvig/` or `json.py` there would run). It also resolves the links in sys.path and in PYTHONPATH (inherited by
 # the worker a server starts): `<data>/app/current` is a link, and after `gvig app update` switches it a running
@@ -164,6 +169,11 @@ def manifest_path() -> Path:
 
 
 def launcher_path(home=None) -> Path:
+    return _home(home) / ".local" / "bin" / "gvig"
+
+
+def alias_launcher_path(home=None) -> Path:
+    """The old name, written while the release brings the bridge package (0.15.0 until 1.0.0)."""
     return _home(home) / ".local" / "bin" / "gimg"
 
 
@@ -183,10 +193,16 @@ def _check_version(version) -> str:
 
 # ---- texts we write --------------------------------------------------------------------------------------------
 
-def launcher_text(current: Path) -> str:
+def launcher_text(current: Path, module: str = "gvig") -> str:
+    """The launcher running `module` (``gvig``; ``gimg`` for the alias, or a release from before 0.15.0) on `current`."""
     quoted = str(current).replace("'", "'\\''")
-    return ("#!/bin/sh\n%s: escrito por `gvig app install`. Written by `gvig app install`.\n"
-            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -c '%s' gvig \"$@\"\n") % (LAUNCHER_MARK, quoted, BOOT)
+    if module == "gvig":  # after `install.sh --version 0.14.0` the link points to a tree without `gvig/`: run `gimg`
+        pick = "m=gvig; [ -f '%s/gvig/__main__.py' ] || m=gimg\n" % quoted
+        name = '"$m"'
+    else:
+        pick, name = "", module
+    return ("#!/bin/sh\n%s: escrito por `gvig app install`. Written by `gvig app install`.\n%s"
+            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -c '%s' %s \"$@\"\n") % (LAUNCHER_MARK, pick, quoted, BOOT, name)
 
 
 def _exec_quote(path: str) -> str:
@@ -200,16 +216,16 @@ def _exec_quote(path: str) -> str:
     return path
 
 
-def desktop_exec(launcher: Path, current=None) -> str:
+def desktop_exec(launcher: Path, current=None, module: str = "gvig") -> str:
     """The Exec= value: the launcher, or (`current` given: the launcher is not ours) Python on `current` directly."""
     if current is None:
         return "%s ui" % _exec_quote(str(launcher))
-    return "env %s python3 -c %s gvig ui" % (_exec_quote("PYTHONPATH=" + str(current)), _exec_quote(BOOT))
+    return "env %s python3 -c %s %s ui" % (_exec_quote("PYTHONPATH=" + str(current)), _exec_quote(BOOT), module)
 
 
-def desktop_text(launcher: Path, with_icon: bool, current=None) -> str:
+def desktop_text(launcher: Path, with_icon: bool, current=None, module: str = "gvig") -> str:
     lines = ["[Desktop Entry]", "Type=Application", "Name=Galivelop Image Generator",
-             "Comment=Local image generator", "Exec=" + desktop_exec(launcher, current)]
+             "Comment=Local image generator", "Exec=" + desktop_exec(launcher, current, module)]
     if with_icon:
         lines.append("Icon=" + APP_ID)
     lines += ["Terminal=false", "Categories=Graphics;", DESKTOP_MARK]
@@ -225,18 +241,44 @@ def _read_text(path: Path):
         return None
 
 
-def _launcher_is_ours(path: Path, current: Path) -> bool:
+_LAUNCHER_PATH = re.compile(r"PYTHONPATH='((?:[^']|'\\'')*)'")
+
+
+def _names_current(text: str, current: Path) -> bool:
+    """Does the launcher `text` run `current`? Also when it names it through a folder that has since become a link
+    to the data folder (0.15.0 moves ``share/gimg`` to ``share/gvig`` and leaves a link)."""
+    if str(current).replace("'", "'\\''") in text:
+        return True
+    match = _LAUNCHER_PATH.search(text)
+    if not match:
+        return False
+    named = match.group(1).replace("'\\''", "'")
+    return (os.path.basename(named) == current.name
+            and os.path.realpath(os.path.dirname(named)) == os.path.realpath(current.parent))
+
+
+def _launcher_is_ours(path: Path, current: Path, adopt_clone: bool = True) -> bool:
+    """`adopt_clone`: a launcher written by instalar.sh counts as ours (an explicit install replaces it, so `gvig` runs
+    the app); the implicit refresh passes False and leaves it alone."""
     text = _read_text(path)
     if text is None:
         return False
-    if INSTALAR_MARK in text:  # the clone's launcher: an install from a release replaces it, so `gvig` runs the app
+    if adopt_clone and (INSTALAR_MARK in text or OLD_INSTALAR_MARK in text):
         return True
-    return LAUNCHER_MARK in text and str(current).replace("'", "'\\''") in text
+    return (LAUNCHER_MARK in text or OLD_LAUNCHER_MARK in text) and _names_current(text, current)
 
 
 def _desktop_is_ours(path: Path) -> bool:
     text = _read_text(path)
-    return text is not None and DESKTOP_MARK in text
+    return text is not None and (DESKTOP_MARK in text or OLD_DESKTOP_MARK in text)
+
+
+def _tree_module(root: Path):
+    """The package a release tree runs: ``gvig``, or ``gimg`` for a release from before 0.15.0; None if neither."""
+    for module in ("gvig", "gimg"):
+        if (root / module / "__main__.py").is_file():
+            return module
+    return None
 
 
 # ---- release and download --------------------------------------------------------------------------------------
@@ -488,7 +530,7 @@ def install(version=None, fetch=None, home=None, in_use=()) -> dict:
             try:
                 os.chmod(stage, 0o755)
                 extract(archive, stage)
-                if not (stage / "gvig" / "__main__.py").is_file():
+                if _tree_module(stage) is None:
                     raise GvigError("app.bad_archive", reason="gvig/__main__.py")
                 previous = _current_folder(app)
                 folder = _free_folder(app, ver)
@@ -528,12 +570,43 @@ def _icon_source(app: Path, folder: str):
     return svg if svg.is_file() and root in svg.parents else None
 
 
-def _write_user_files(app: Path, folder: str, ver: str, home) -> dict:
-    """Writes the launcher, icon, ``.desktop`` and manifest; on failure removes the files and the (empty) folders it
-    created new and puts back the ones it overwrote (bytes and mode, or a symlink's target)."""
+def refresh_user_files(home=None):
+    """Rewrite the launcher, its alias, the ``.desktop`` entry and the manifest for the installed version, under the
+    install lock and without any download (after a folder move, so a launcher written by an older version gets the
+    current text). A launcher written by instalar.sh (the clone's) is left alone, unlike in `install`. Returns the
+    manifest as `install` does, or None when there is no release install (a clone)."""
+    if not manifest_path().is_file():
+        return None
+    with fsutil.lock(manifest_path()):
+        manifest = read_manifest()
+        app = app_dir()
+        folder = _current_folder(app)
+        if manifest is None or folder is None or not (app / folder).is_dir():
+            return None
+        return _write_user_files(app, folder, manifest["version"], home, manifest.get("installedAt"), False)
+
+
+def launcher_stale(home=None) -> bool:
+    """Is there a release install whose `gvig` launcher is missing, or is ours and not the current text? (after a 0.14
+    `gimg app update`, which writes only the `gimg` launcher). A launcher that is not ours, or the clone's, is not stale."""
+    app = app_dir()
+    folder = _current_folder(app)
+    if read_manifest() is None or folder is None or not (app / folder).is_dir():
+        return False
+    launcher = launcher_path(home)
+    if not os.path.lexists(launcher):
+        return True
+    if not _launcher_is_ours(launcher, app / "current", False):
+        return False
+    return _read_text(launcher) != launcher_text(app / "current", _tree_module(app / folder) or "gvig")
+
+
+def _write_user_files(app: Path, folder: str, ver: str, home, installed_at=None, adopt_clone: bool = True) -> dict:
+    """Writes the launcher, its alias, icon, ``.desktop`` and manifest; on failure removes the files and the (empty)
+    folders it created new and puts back the ones it overwrote or removed (bytes and mode, or a symlink's target)."""
     created, saved, dirs = [], [], []
     try:
-        return _write_user_files_inner(app, folder, ver, home, created, saved, dirs)
+        return _write_user_files_inner(app, folder, ver, home, created, saved, dirs, installed_at, adopt_clone)
     except BaseException:
         for path in created:
             with contextlib.suppress(OSError):
@@ -578,20 +651,33 @@ def _remember(path: Path, saved: list) -> None:
         saved.append((path, None, path.read_bytes(), os.stat(path).st_mode & 0o7777))
 
 
-def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list, dirs: list) -> dict:
-    current = app / "current"
-    launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
-    for path in (launcher, desktop, icon):
-        _new_dirs(path, dirs)
-    skipped = False
-    if os.path.lexists(launcher) and not _launcher_is_ours(launcher, current):
-        skipped = True
+def _put_launcher(path: Path, text: str, current: Path, created: list, saved: list, adopt_clone: bool = True) -> bool:
+    """Writes a launcher unless one that is not ours is in the way (then False)."""
+    if os.path.lexists(path) and not _launcher_is_ours(path, current, adopt_clone):
+        return False
+    if not os.path.lexists(path):
+        created.append(path)
     else:
-        if not os.path.lexists(launcher):
-            created.append(launcher)
-        else:
-            _remember(launcher, saved)
-        _write_executable(launcher, launcher_text(current))
+        _remember(path, saved)
+    _write_executable(path, text)
+    return True
+
+
+def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list, dirs: list,
+                            installed_at=None, adopt_clone: bool = True) -> dict:
+    current = app / "current"
+    launcher, alias, desktop, icon = launcher_path(home), alias_launcher_path(home), desktop_path(home), icon_path(home)
+    for path in (launcher, alias, desktop, icon):
+        _new_dirs(path, dirs)
+    module = _tree_module(app / folder) or "gvig"
+    skipped = not _put_launcher(launcher, launcher_text(current, module), current, created, saved, adopt_clone)
+    if (app / folder / "gimg" / "__main__.py").is_file():  # the bridge (0.15.0 to 1.0.0) or a release before 0.15.0
+        alias_written = _put_launcher(alias, launcher_text(current, "gimg"), current, created, saved, adopt_clone)
+    else:  # a release without the bridge (1.0.0): the old name goes
+        alias_written = False
+        if os.path.lexists(alias) and _launcher_is_ours(alias, current, adopt_clone):
+            _remember(alias, saved)
+            alias.unlink()
     svg = _icon_source(app, folder)
     has_icon = svg is not None
     if has_icon and os.path.lexists(icon) and not icon.is_symlink() and not stat.S_ISREG(os.lstat(icon).st_mode):
@@ -610,11 +696,13 @@ def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: lis
             created.append(desktop)
         else:
             _remember(desktop, saved)
-        text = desktop_text(launcher, has_icon, current if skipped else None)
+        text = desktop_text(launcher, has_icon, current if skipped else None, module)
         fsutil.write_bytes_atomic(desktop, text.encode("utf-8"))
         desktop_written = True
-    manifest = {"version": ver, "installedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    manifest = {"version": ver, "installedAt": installed_at if isinstance(installed_at, str) else now,
                 "app": str(app), "launcher": None if skipped else str(launcher),
+                "aliasLauncher": str(alias) if alias_written else None,
                 "desktop": str(desktop) if desktop_written else None, "icon": str(icon) if has_icon else None}
     fsutil.write_json(manifest_path(), manifest)
     if skipped:
@@ -744,7 +832,7 @@ def _purge(plan: dict, removed: list) -> None:
 
 
 def uninstall(purge=False, confirm=False, home=None) -> dict:
-    """Remove the app, launcher, ``.desktop``, icon and manifest under the install lock (its lock file stays). Data,
+    """Remove the app, launcher and its alias, ``.desktop``, icon and manifest under the install lock (its lock file stays). Data,
     projects, configuration and models stay unless ``purge=True`` and ``confirm=True`` (see `_purge_plan`: an unsafe
     folder refuses the whole uninstall before anything changes). A launcher or ``.desktop`` that gvig did not write
     is left alone. Returns ``{"removed": [...], "kept": [...]}``, plus ``serviceRunning`` when a service or worker may
@@ -779,13 +867,14 @@ def _remove_app(home) -> dict:
     removed, kept = [], []
     app = app_dir()
     manifest = read_manifest() or {}
-    launcher, desktop, icon = launcher_path(home), desktop_path(home), icon_path(home)
-    if os.path.lexists(launcher):
-        if _launcher_is_ours(launcher, app / "current"):
-            launcher.unlink()
-            removed.append(str(launcher))
-        else:
-            kept.append(str(launcher))
+    desktop, icon = desktop_path(home), icon_path(home)
+    for launcher in (launcher_path(home), alias_launcher_path(home)):
+        if os.path.lexists(launcher):
+            if _launcher_is_ours(launcher, app / "current"):
+                launcher.unlink()
+                removed.append(str(launcher))
+            else:
+                kept.append(str(launcher))
     if os.path.lexists(desktop):
         if _desktop_is_ours(desktop):
             desktop.unlink()

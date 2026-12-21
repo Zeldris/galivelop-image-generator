@@ -26,7 +26,7 @@ REAL_TAR = shutil.which("tar")
 
 FAKE_MAIN = """import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as f:
-    f.write(json.dumps({"tool": "gimg", "argv": sys.argv[1:], "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
+    f.write(json.dumps({"tool": "gvig", "argv": sys.argv[1:], "cwd": os.getcwd(), "pythonpath": os.environ.get("PYTHONPATH"),
                         "data": os.environ.get("GVIG_DATA_HOME")}) + "\\n")
 sys.exit(int(os.environ.get("FAKE_GVIG_EXIT", "0")))
 """
@@ -47,13 +47,14 @@ def add(tar, name, data=b"", mode=0o644, kind=tarfile.REGTYPE, linkname=""):
     tar.addfile(info, io.BytesIO(data) if kind == tarfile.REGTYPE else None)
 
 
-def build_tar(extra=(), top=TOP):
+def build_tar(extra=(), top=TOP, package="gvig"):
+    """`package`: ``gimg`` for a release from before 0.15.0."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         add(tar, top + "/", kind=tarfile.DIRTYPE, mode=0o755)
-        add(tar, top + "/gvig/", kind=tarfile.DIRTYPE, mode=0o755)
-        add(tar, top + "/gvig/__init__.py")
-        add(tar, top + "/gvig/__main__.py", FAKE_MAIN.encode())
+        add(tar, top + "/%s/" % package, kind=tarfile.DIRTYPE, mode=0o755)
+        add(tar, top + "/%s/__init__.py" % package)
+        add(tar, top + "/%s/__main__.py" % package, FAKE_MAIN.encode())
         add(tar, top + "/instalar.sh", FAKE_INSTALAR.encode(), mode=0o755)
         for args in extra:
             add(tar, *args)
@@ -190,7 +191,7 @@ class RunTests(InstallBase):
         self.publish()
         done = self.run_script(stdin=SCRIPT.read_text(encoding="utf-8"))
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual([c["tool"] for c in self.calls()], ["gimg", "instalar"])
+        self.assertEqual([c["tool"] for c in self.calls()], ["gvig", "instalar"])
         self.assertNothingLeft()
 
     def test_a_version_and_models_are_passed_on_and_a_leading_v_is_accepted(self):
@@ -207,7 +208,7 @@ class RunTests(InstallBase):
         self.publish()
         done = self.run_script("--no-engine")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual([c["tool"] for c in self.calls()], ["gimg"])
+        self.assertEqual([c["tool"] for c in self.calls()], ["gvig"])
         self.assertEqual(len(self.server.requests), 2)  # SHA256SUMS and the archive: nothing else is downloaded
         self.assertIn("No engine or models (--no-engine)", done.stdout)
         self.assertNothingLeft()
@@ -224,7 +225,7 @@ class RunTests(InstallBase):
                     os.symlink(os.path.join(bindir, entry), bare / entry)
         done = self.run_script("--no-engine", PATH=str(bare))
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual([c["tool"] for c in self.calls()], ["gimg"])
+        self.assertEqual([c["tool"] for c in self.calls()], ["gvig"])
 
 
 class TruncatedDownloadTests(InstallBase):
@@ -355,7 +356,7 @@ class FailureTests(InstallBase):
         done = self.run_script(FAKE_GVIG_EXIT="3")
         self.assertEqual(done.returncode, 1)
         self.assertIn("`gimg app install` failed; the engine and models were not touched", done.stderr)
-        self.assertEqual([c["tool"] for c in self.calls()], ["gimg"])
+        self.assertEqual([c["tool"] for c in self.calls()], ["gvig"])
         self.assertNothingLeft()
 
     def test_a_failing_engine_script_says_the_app_is_installed_and_how_to_retry(self):
@@ -494,6 +495,17 @@ class RealAppInstallTests(InstallBase):
     def run_real(self, *args, **extra):
         return self.run_script("--no-engine", *args, FAKE_API=self.base.replace("/releases", "/api"), **extra)
 
+    def test_a_release_from_before_the_rename_installs_with_its_gimg_package(self):
+        # `--version 0.14.0`: its tree has `gimg/` instead of `gvig/`
+        self.publish(build_tar(package="gimg"))
+        done = self.run_script("--no-engine")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual([c["argv"][:2] for c in self.calls()], [["app", "install"]])
+        self.publish(build_tar(package="other"))
+        done = self.run_script("--no-engine")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("has no gvig/__main__.py", done.stderr)
+
     def test_the_real_app_install_leaves_current_the_manifest_and_the_launcher(self):
         self.publish_real()
         done = self.run_real()
@@ -503,7 +515,7 @@ class RealAppInstallTests(InstallBase):
         self.assertEqual(os.path.realpath(app / "current"), os.path.realpath(app / VERSION))
         manifest = json.loads((self.tmp / "data" / "install.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["version"], VERSION)
-        launchers = [p for p in self.home.rglob("*") if p.is_file() and "gimg-app-install" in p.read_text(errors="ignore")]
+        launchers = [p for p in self.home.rglob("*") if p.is_file() and "gvig-app-install" in p.read_text(errors="ignore")]
         self.assertTrue(launchers, "no launcher written under HOME")
 
     def test_a_pinned_version_installs_too(self):

@@ -124,23 +124,40 @@ SD_SHA=${SD_ZIP##* }
 
 # ---- 2. Lanzador ---------------------------------------------------------------------------------------------
 LAUNCHER_DIR="$HOME/.local/bin"
-LAUNCHER="$LAUNCHER_DIR/gimg"
+LAUNCHER="$LAUNCHER_DIR/gvig"
+ALIAS="$LAUNCHER_DIR/gimg"  # el nombre viejo hasta la 1.0.0: el paquete puente avisa y corre gvig / old name until 1.0.0
 REPO_QUOTED=$(printf '%s' "$REPO" | sed "s/'/'\\\\''/g")
-LAUNCHER_TEXT="#!/bin/sh
-# Escrito por instalar.sh (gimg). Written by instalar.sh.
-PYTHONPATH='$REPO_QUOTED'\"\${PYTHONPATH:+:\$PYTHONPATH}\" exec python3 -m gvig \"\$@\""
+launcher_text() {  # $1: el módulo / the module
+  printf '%s' "#!/bin/sh
+# Escrito por instalar.sh (gvig). Written by instalar.sh.
+PYTHONPATH='$REPO_QUOTED'\"\${PYTHONPATH:+:\$PYTHONPATH}\" exec python3 -m $1 \"\$@\""
+}
+# Nuestro: no existe, o es un archivo con una marca nuestra (de antes o de ahora). Ours: missing, or one of our marks.
+launcher_is_ours() {
+  if [ ! -e "$1" ] && [ ! -L "$1" ]; then return 0; fi
+  [ -f "$1" ] && grep -qE 'Escrito por instalar\.sh \((gvig|gimg)\)|^# (gvig|gimg)-app-install' "$1" 2>/dev/null
+}
+put_launcher() {  # $1: ruta / path, $2: módulo / module
+  text=$(launcher_text "$2")
+  if [ -f "$1" ] && [ "$(cat "$1")" = "$text" ]; then
+    say "[2/6] Lanzador ya al día: $1" "[2/6] Launcher already up to date: $1"
+  elif ! launcher_is_ours "$1"; then
+    say "[2/6] Aviso: $1 no lo escribió gvig; no se toca" "[2/6] Warning: $1 was not written by gvig; it is left alone"
+  elif [ "$DRY" = 1 ]; then
+    say "[dry-run] [2/6] escribiría el lanzador $1 (exec python3 -m $2, desde $REPO)" \
+      "[dry-run] [2/6] would write the launcher $1 (exec python3 -m $2, from $REPO)"
+  else
+    mkdir -p "$LAUNCHER_DIR"
+    printf '%s\n' "$text" >"$1"
+    chmod 755 "$1"
+    say "[2/6] Lanzador escrito: $1" "[2/6] Launcher written: $1"
+  fi
+}
 if [ "$SKIP_LAUNCHER" = 1 ]; then
   say "[2/6] Lanzador omitido (--skip-launcher): no se toca $LAUNCHER" "[2/6] Launcher skipped (--skip-launcher): $LAUNCHER is left alone"
-elif [ -f "$LAUNCHER" ] && [ "$(cat "$LAUNCHER")" = "$LAUNCHER_TEXT" ]; then
-  say "[2/6] Lanzador ya al día: $LAUNCHER" "[2/6] Launcher already up to date: $LAUNCHER"
-elif [ "$DRY" = 1 ]; then
-  say "[dry-run] [2/6] escribiría el lanzador $LAUNCHER (exec python3 -m gvig, desde $REPO)" \
-    "[dry-run] [2/6] would write the launcher $LAUNCHER (exec python3 -m gvig, from $REPO)"
 else
-  mkdir -p "$LAUNCHER_DIR"
-  printf '%s\n' "$LAUNCHER_TEXT" >"$LAUNCHER"
-  chmod 755 "$LAUNCHER"
-  say "[2/6] Lanzador escrito: $LAUNCHER" "[2/6] Launcher written: $LAUNCHER"
+  put_launcher "$LAUNCHER" gvig
+  put_launcher "$ALIAS" gimg
 fi
 case ":$PATH:" in
   *":$LAUNCHER_DIR:"*) ;;

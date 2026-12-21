@@ -216,11 +216,15 @@ main() {
   mkdir "$WORK/src"
   tar -xzf "$WORK/$NAME" -C "$WORK/src" </dev/null || die "no se pudo extraer $NAME" "could not extract $NAME"
   CODE="$WORK/src/$TOP"
-  [ -f "$CODE/gvig/__main__.py" ] || die "$NAME no trae gvig/__main__.py" "$NAME has no gvig/__main__.py"
+  # Una release anterior a 0.15.0 trae el paquete `gimg` en vez de `gvig`. A release before 0.15.0 brings `gimg`.
+  if [ -f "$CODE/gvig/__main__.py" ]; then MODULE=gvig
+  elif [ -f "$CODE/gimg/__main__.py" ]; then MODULE=gimg
+  else die "$NAME no trae gvig/__main__.py" "$NAME has no gvig/__main__.py"
+  fi
 
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."
-  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m gvig app install --version "$VER" </dev/null); then
+  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m "$MODULE" app install --version "$VER" </dev/null); then
     die "falló \`gimg app install\`; no se ha tocado el motor ni los modelos" "\`gimg app install\` failed; the engine and models were not touched"
   fi
   if [ "$NO_ENGINE" = 1 ]; then

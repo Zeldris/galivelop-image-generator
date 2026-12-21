@@ -257,12 +257,25 @@ desde el paso 2):
    `install.sh --version 0.14.0` exigen `gvig/__main__.py`: aceptar los dos y escribir el lanzador y el `.desktop`
    con el módulo que trae el árbol; el `PYTHONPATH` de `<data>/app/current` y los trabajadores viejos lanzados con
    `-m gimg`. Lo de `tests/test_gvig_rename.py` marcado `step 3` se cierra aquí.
+   **Decidido (2026-12-21, Q-91, Q-92):** el puente es un paquete `gimg/` de paso en el árbol (su `__main__` avisa
+   por stderr de la retirada en 1.0.0 y corre `gvig`; se borra en la 1.0.0): la 0.14.0 acepta el tarball y su
+   lanzador `-m gimg` sigue hasta que la 0.15.0 lo reescribe. La migración la hace el arranque de la app y del
+   servicio (no las órdenes de solo lectura), con un lock; `gvig doctor` dice si falta y por qué. P-d4wrx4 se
+   decide tras 0.15.0 (Q-93).
+   **Hecho (2026-12-21):** 3a en `065acf8c` (puente `gimg/`, lanzador `gvig` + alias, `refresh_user_files`) y 3b en
+   `1d63e456` (`gvig/migrate.py`: estados move/relink/already/conflict, marca `.migrated-from-gimg` para rehacer el
+   enlace tras un corte, lock `<base>/.gvig-migrate.lock`, ocupado = servicio, trabajador, entrada `running` o
+   estado ilegible; `paths` usa la carpeta vieja hasta migrar; grun registra `gvig` y acepta `gimg`). Un enlace
+   `gimg` a otro sitio (tarjeta SD) se mueve tal cual; `serve --status/--stop` no migran; el servicio solo borra
+   su registro `gvig`.
 4. **Textos y documentación** (rama `claude/gvig-docs`; `sonnet`): locales es/en, interfaz, README es/en,
    `docs/api.md`, `GLOSSARY.md`, `AGENTS.md`, `.claude/gw/gw-opt-ai.md` y las memorias del agente que nombran
    `GIMG_*`; CHANGELOG 0.15.0 con la tabla de lo viejo y lo nuevo.
 5. **Prueba en la Deck** (la persona, con la cola parada): instalar 0.15.0 sobre la 0.14.0, comprobar que migra
    `~/.config/gimg` y `~/.local/share/gimg` con sus enlaces, que `gimg` avisa y funciona, que el `.desktop` abre la
    app y que la cola pendiente (#2114-#2118) sigue ahí.
+   Comprobar también que una orden `gimg` 0.14 lanzada justo al migrar no arranca un trabajador entre la
+   comprobación de cola y el `rename` (la 0.14 no conoce el lock de la migración; ventana pequeña, aceptada).
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 

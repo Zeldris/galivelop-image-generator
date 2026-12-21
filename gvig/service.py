@@ -304,7 +304,7 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
                 with contextlib.suppress(OSError):
                     os.unlink(state_path())
                 with contextlib.suppress(Exception):  # `os._exit` skips the `finally`: the record goes here
-                    os.unlink(str(registry._record_path("gimg")))
+                    os.unlink(str(registry._record_path("gvig")))
                 os._exit(130)
             stop_event.set()
 
@@ -322,7 +322,7 @@ def run(port=None, idle_s=None, lang=None, announce=None) -> dict:
             os.chmod(state_path(), 0o600)
             # the machine registry (informative: a failure never stops the service), after `serve.json` so that its
             # writes do not delay `--detach`; the server only, not the worker
-            registration = registry.registered("gimg", "server", port=bound, data=paths.data_dir())
+            registration = registry.registered("gvig", "server", port=bound, data=paths.data_dir())
             registration.__enter__()
             thread = server_mod.start_thread(httpd)
             _launcher = launcher

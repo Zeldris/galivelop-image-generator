@@ -919,6 +919,36 @@ def _run(args, out: _Out) -> int:
     return 0
 
 
+def _migrate(out: _Out) -> None:
+    """Move the gimg folders to gvig (0.15.0, `gvig.migrate`) at the start of `serve` and `ui` only; one line on stderr
+    per folder that moved or could not move, never on stdout (``--json``). Then, if a release install has no current
+    `gvig` launcher (the 0.14 updater writes only the old one), writes it; a failure is a warning, never raised."""
+    from . import appinstall, migrate
+    report = migrate.run()
+    for item in report:
+        status, old, new = item["status"], item["old"], item["new"]
+        if status == "migrated":
+            text = out.t("cli.warn.migrated", old=old, new=new)
+        elif status == "busy":
+            text = out.t("cli.warn.migrate_busy", reason=out.t("migrate.busy." + item["reason"]))
+        elif status == "conflict":
+            text = out.t("cli.warn.migrate_conflict", old=old, new=new)
+        elif status == "failed":
+            text = out.t("cli.warn.migrate_failed", old=old, new=new, error=item["reason"])
+        else:
+            continue
+        print(text, file=sys.stderr)
+        if item.get("refresh"):
+            print(out.t("cli.warn.migrate_refresh_failed", error=item["refresh"]), file=sys.stderr)
+    if any(i["folder"] == "data" and i["status"] == "migrated" for i in report):
+        return  # `migrate.run` rewrote the launchers already
+    try:
+        if appinstall.launcher_stale():
+            appinstall.refresh_user_files()
+    except Exception as exc:  # noqa: BLE001 - the command goes on without the launcher
+        print(out.t("cli.warn.migrate_refresh_failed", error=str(exc)), file=sys.stderr)
+
+
 def _serve(args, out: _Out) -> int:
     def show(state):
         if out.as_json:
@@ -948,6 +978,7 @@ def _serve(args, out: _Out) -> int:
         state = service.stop()
         out.data(state) if out.as_json else out.line("cli.out.serve_stopping", pid=state["pid"])
         return 0
+    _migrate(out)  # before the service lock or state touches the folders
     if args.detach:
         show(service.detach(args.port, args.idle_min, out.lang))
         return 0
@@ -982,6 +1013,7 @@ def _open_browser(url: str) -> bool:
 
 
 def _ui(args, out: _Out) -> int:
+    _migrate(out)
     if service.autostart_enabled():
         state = service.ensure_running(out.lang, lambda text: print(text, file=sys.stderr))
     else:
