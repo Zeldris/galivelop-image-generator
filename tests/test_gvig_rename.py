@@ -28,7 +28,7 @@ ALIASES = [
     (r"gvig/tile\.py", r"gimg", "backups left by a pre-0.15 run", "format"),
     (r"tests/test_tile\.py", r"gimg", "test of pre-0.15 backups", "format"),
     (r"gvig/(paths|doctor)\.py|arrancar\.sh", r"\.config/gimg|share/gimg|\) / \"gimg\"|Path\(base\) / |\(\"\.(config|local)\", \"(share\", \")?gimg\"", "default folder moves with the migration", "step 3"),
-    (r"tests/test_(paths|doctor)\.py", r"/gimg|\.config/gimg|share/gimg", "default folder moves with the migration", "step 3"),
+    (r"tests/test_(paths|doctor|models)\.py", r"/gimg|\.config/gimg|share/gimg", "default folder moves with the migration", "step 3"),
     # Step 3: launcher name, install marks, grun app name, old folders.
     (r"gvig/appinstall\.py", r"gimg-app-install|instalar\.sh \(gimg\)|X-Gimg-App-Install", "marks of old installs", "step 3"),
     (r"gvig/appinstall\.py", r'"bin" / "gimg"', "launcher name ~/.local/bin/gimg", "step 3"),
