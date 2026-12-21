@@ -501,6 +501,9 @@ class RealAppInstallTests(InstallBase):
         done = self.run_script("--no-engine")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual([c["argv"][:2] for c in self.calls()], [["app", "install"]])
+        # the closing text names the command that release really has
+        self.assertIn("%s doctor" % ("gim" + "g"), done.stdout + done.stderr)
+        self.assertNotIn("gvig doctor", done.stdout + done.stderr)
         self.publish(build_tar(package="other"))
         done = self.run_script("--no-engine")
         self.assertNotEqual(done.returncode, 0)

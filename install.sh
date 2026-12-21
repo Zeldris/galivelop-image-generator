@@ -225,7 +225,7 @@ main() {
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."
   if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m "$MODULE" app install --version "$VER" </dev/null); then
-    die "falló \`gvig app install\`; no se ha tocado el motor ni los modelos" "\`gvig app install\` failed; the engine and models were not touched"
+    die "falló \`$MODULE app install\`; no se ha tocado el motor ni los modelos" "\`$MODULE app install\` failed; the engine and models were not touched"
   fi
   if [ "$NO_ENGINE" = 1 ]; then
     say "[4/4] Sin motor ni modelos (--no-engine)." "[4/4] No engine or models (--no-engine)."
@@ -239,7 +239,7 @@ main() {
         "the app is installed, but the engine or models failed; retry with \`sh install.sh --version $VER\` (it resumes what was downloaded)"
     fi
   fi
-  say "Hecho: gvig $VER instalado. Prueba \`gvig doctor\`." "Done: gvig $VER installed. Try \`gvig doctor\`."
+  say "Hecho: $MODULE $VER instalado. Prueba \`$MODULE doctor\`." "Done: $MODULE $VER installed. Try \`$MODULE doctor\`."
 }
 
 { main "$@"; }

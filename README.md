@@ -220,7 +220,9 @@ Or `git clone` this repo and run `./instalar.sh` (D24):
 
 0.15.0 renames the command and the package from `gimg` to `gvig`. The folders `~/.config/gimg` and `~/.local/share/gimg`
 move by themselves to `~/.config/gvig` and `~/.local/share/gvig` on the first start of the app or the service with no
-job running (a link with the old name is left). The `gimg` command keeps working, with a warning on stderr, until 1.0.0.
+job running (a link with the old name is left), that is, from `gvig serve` or `gvig ui`; until then the other commands
+keep using the old folders. A 0.14 has no `gvig` command yet: get 0.15 with `gimg app update`, or run `install.sh`
+again. The `gimg` command keeps working, with a warning on stderr, until 1.0.0.
 `gvig doctor` says whether the move is still pending and why.
 
 Linux with Vulkan only (the Steam Deck is the reference machine); other machines arrive in F7. The manual checks on the

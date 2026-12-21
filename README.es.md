@@ -222,7 +222,9 @@ O `git clone` de este repo y `./instalar.sh` (D24):
 
 La 0.15.0 cambia el nombre de la orden y del paquete de `gimg` a `gvig`. Las carpetas `~/.config/gimg` y
 `~/.local/share/gimg` pasan solas a `~/.config/gvig` y `~/.local/share/gvig` en el primer arranque de la app o del
-servicio sin ningún trabajo en marcha (queda un enlace con el nombre viejo). La orden `gimg` sigue funcionando, con un
+servicio (`gvig serve` o `gvig ui`) sin ningún trabajo en marcha (queda un enlace con el nombre viejo); hasta entonces
+las demás órdenes siguen usando las carpetas viejas. Una 0.14 aún no tiene la orden `gvig`: la 0.15 se consigue con
+`gimg app update` o volviendo a ejecutar `install.sh`. La orden `gimg` sigue funcionando, con un
 aviso por stderr, hasta la 1.0.0. `gvig doctor` dice si el movimiento sigue pendiente y por qué.
 
 Solo Linux con Vulkan (la Steam Deck es la máquina de referencia); otros equipos llegan en F7. Las comprobaciones

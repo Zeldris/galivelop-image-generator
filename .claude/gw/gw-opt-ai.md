@@ -10,7 +10,7 @@ las crea una vez; desde entonces son del proyecto.
   texto ni RAG: cada llamada es `gen_ai.operation.name = image_generation` (operación propia de gvig, D26; el
   `log-format.md` del flujo aún no la lista).
 - Los nombres de modelo (`flux2-klein-4b-q8`, `zimage-turbo-q6`, `qwen-image-…`) y sus archivos viven en el
-  catálogo de gvig (`gvig models`) y en los perfiles de cada proyecto (`examples/<proyecto>/galivelop-images.json`);
+  catálogo de gvig (`gvig/models.json`) y en los perfiles de cada proyecto (`examples/<proyecto>/galivelop-images.json`);
   no se copian aquí.
 - Reparto acordado con la persona: FLUX solo bocetos; Z-Image-Turbo q6 a 8 pasos para calidad; Qwen-Image solo
   fotorrealismo o detalle muy concreto.
@@ -28,6 +28,8 @@ las crea una vez; desde entonces son del proyecto.
   `app.image.min_free_mb`, y `app.image.width/height/steps` para comparar a igual tamaño.
 
 ## Perfiles de máquina
+
+> Las rutas `~/.config/gvig` y `~/.local/share/gvig` existen tras el primer `gvig serve` o `gvig ui` del equipo; antes, los datos siguen en las carpetas `gimg`.
 
 - `steam-deck-libre` (**el mínimo** y el de uso real): Steam Deck, Vulkan, `maxVram vulkan0=7`, 7000 MB libres
   mínimos, 1 Mpx máximo. Archivo: `~/.config/gvig/steam-deck-libre.json`.
