@@ -1156,6 +1156,64 @@ class GvigAliasTests(Base):
         self.assertIn(str(self.bin / "gimg"), result["removed"])
         self.assertEqual(list(self.bin.iterdir()), [])
 
+    def test_the_gvig_launcher_falls_back_to_gimg_when_current_becomes_a_014_tree(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.15.0 ['ui']\n")
+        old = self.data / "app" / "0.14.0"  # what `install.sh --version 0.14.0` leaves: no `gvig/`, `current` switched
+        (old / "gimg").mkdir(parents=True)
+        (old / "gimg" / "__main__.py").write_text("import sys\nprint('0.14.0', sys.argv[1:])\n")
+        A._switch_current(self.data / "app", "0.14.0")
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui", "a b").stdout, "0.14.0 ['ui', 'a b']\n")
+        self.assertEqual(self.run_sh(self.bin / "gimg", "ui").stdout, "0.14.0 ['ui']\n")
+        A._switch_current(self.data / "app", "0.15.0")
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.15.0 ['ui']\n")
+        quoted = self.tmp / "it's" / "app" / "current"  # a quote in the path stays valid shell
+        (quoted.parent / "0.14.0" / "gimg").mkdir(parents=True)
+        (quoted.parent / "0.14.0" / "gimg" / "__main__.py").write_text("print('quoted')\n")
+        quoted.symlink_to("0.14.0")
+        launcher = self.tmp / "quoted-launcher"
+        launcher.write_text(A.launcher_text(quoted))
+        self.assertEqual(self.run_sh(launcher).stdout, "quoted\n")
+
+    def test_an_implicit_refresh_leaves_the_clones_launchers_alone_but_an_install_replaces_them(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        clone = "#!/bin/sh\n# %s. Written by instalar.sh.\nexec python3 -m gvig \"$@\"\n"
+        (self.bin / "gvig").write_text(clone % A.INSTALAR_MARK)
+        (self.bin / "gimg").write_text(clone % A.OLD_INSTALAR_MARK)
+        manifest = A.refresh_user_files(home=self.home)
+        self.assertEqual((self.bin / "gvig").read_text(), clone % A.INSTALAR_MARK)
+        self.assertEqual((self.bin / "gimg").read_text(), clone % A.OLD_INSTALAR_MARK)
+        self.assertTrue(manifest["launcherSkipped"] and manifest["desktopDirect"] and manifest["launcher"] is None)
+        self.assertIsNone(manifest["aliasLauncher"])
+        self.assertFalse(A.launcher_stale(self.home))  # not ours: nothing to refresh
+        self.assertEqual(self.install()["launcher"], str(self.bin / "gvig"))  # an explicit install adopts them
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+
+    def test_ui_and_serve_write_the_gvig_launcher_after_a_014_update_wrote_only_gimg(self):
+        from gvig import cli
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        (self.bin / "gvig").unlink()  # a 0.14 `gimg app update` leaves its own launcher and no `gvig`
+        old = A.launcher_text(self.current_path, "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        self.assertTrue(A.launcher_stale(self.home))
+        env = {"HOME": str(self.home), "XDG_DATA_HOME": ""}  # explicit GVIG_DATA_HOME: migrate.run moves nothing
+        with mock.patch.dict(os.environ, env):
+            cli._migrate(cli._Out("en", False))
+            self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+            self.assertFalse(A.launcher_stale(self.home))
+            with mock.patch.object(A, "refresh_user_files") as refresh:  # up to date: no rewrite
+                cli._migrate(cli._Out("en", False))
+            refresh.assert_not_called()
+            (self.bin / "gvig").unlink()
+            err = io.StringIO()
+            with mock.patch.object(A, "refresh_user_files", side_effect=OSError("disk full")), \
+                    contextlib.redirect_stderr(err):
+                cli._migrate(cli._Out("en", False))  # a failure is a warning, never raised
+            self.assertIn("disk full", err.getvalue())
+
     def test_refresh_rewrites_a_014_launcher_that_names_the_data_folder_through_a_link(self):
         self.assertIsNone(A.refresh_user_files(home=self.home))  # no release install: a clone
         self.assertFalse(os.path.lexists(self.data / "install.json"))

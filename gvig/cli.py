@@ -921,9 +921,11 @@ def _run(args, out: _Out) -> int:
 
 def _migrate(out: _Out) -> None:
     """Move the gimg folders to gvig (0.15.0, `gvig.migrate`) at the start of `serve` and `ui` only; one line on stderr
-    per folder that moved or could not move, never on stdout (``--json``)."""
-    from . import migrate
-    for item in migrate.run():
+    per folder that moved or could not move, never on stdout (``--json``). Then, if a release install has no current
+    `gvig` launcher (the 0.14 updater writes only the old one), writes it; a failure is a warning, never raised."""
+    from . import appinstall, migrate
+    report = migrate.run()
+    for item in report:
         status, old, new = item["status"], item["old"], item["new"]
         if status == "migrated":
             text = out.t("cli.warn.migrated", old=old, new=new)
@@ -938,6 +940,13 @@ def _migrate(out: _Out) -> None:
         print(text, file=sys.stderr)
         if item.get("refresh"):
             print(out.t("cli.warn.migrate_refresh_failed", error=item["refresh"]), file=sys.stderr)
+    if any(i["folder"] == "data" and i["status"] == "migrated" for i in report):
+        return  # `migrate.run` rewrote the launchers already
+    try:
+        if appinstall.launcher_stale():
+            appinstall.refresh_user_files()
+    except Exception as exc:  # noqa: BLE001 - the command goes on without the launcher
+        print(out.t("cli.warn.migrate_refresh_failed", error=str(exc)), file=sys.stderr)
 
 
 def _serve(args, out: _Out) -> int:

@@ -196,8 +196,13 @@ def _check_version(version) -> str:
 def launcher_text(current: Path, module: str = "gvig") -> str:
     """The launcher running `module` (``gvig``; ``gimg`` for the alias, or a release from before 0.15.0) on `current`."""
     quoted = str(current).replace("'", "'\\''")
-    return ("#!/bin/sh\n%s: escrito por `gvig app install`. Written by `gvig app install`.\n"
-            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -c '%s' %s \"$@\"\n") % (LAUNCHER_MARK, quoted, BOOT, module)
+    if module == "gvig":  # after `install.sh --version 0.14.0` the link points to a tree without `gvig/`: run `gimg`
+        pick = "m=gvig; [ -f '%s/gvig/__main__.py' ] || m=gimg\n" % quoted
+        name = '"$m"'
+    else:
+        pick, name = "", module
+    return ("#!/bin/sh\n%s: escrito por `gvig app install`. Written by `gvig app install`.\n%s"
+            "PYTHONPATH='%s'\"${PYTHONPATH:+:$PYTHONPATH}\" exec python3 -c '%s' %s \"$@\"\n") % (LAUNCHER_MARK, pick, quoted, BOOT, name)
 
 
 def _exec_quote(path: str) -> str:
@@ -252,11 +257,13 @@ def _names_current(text: str, current: Path) -> bool:
             and os.path.realpath(os.path.dirname(named)) == os.path.realpath(current.parent))
 
 
-def _launcher_is_ours(path: Path, current: Path) -> bool:
+def _launcher_is_ours(path: Path, current: Path, adopt_clone: bool = True) -> bool:
+    """`adopt_clone`: a launcher written by instalar.sh counts as ours (an explicit install replaces it, so `gvig` runs
+    the app); the implicit refresh passes False and leaves it alone."""
     text = _read_text(path)
     if text is None:
         return False
-    if INSTALAR_MARK in text or OLD_INSTALAR_MARK in text:  # the clone's: a release install replaces it, so `gvig` runs the app
+    if adopt_clone and (INSTALAR_MARK in text or OLD_INSTALAR_MARK in text):
         return True
     return (LAUNCHER_MARK in text or OLD_LAUNCHER_MARK in text) and _names_current(text, current)
 
@@ -566,7 +573,8 @@ def _icon_source(app: Path, folder: str):
 def refresh_user_files(home=None):
     """Rewrite the launcher, its alias, the ``.desktop`` entry and the manifest for the installed version, under the
     install lock and without any download (after a folder move, so a launcher written by an older version gets the
-    current text). Returns the manifest as `install` does, or None when there is no release install (a clone)."""
+    current text). A launcher written by instalar.sh (the clone's) is left alone, unlike in `install`. Returns the
+    manifest as `install` does, or None when there is no release install (a clone)."""
     if not manifest_path().is_file():
         return None
     with fsutil.lock(manifest_path()):
@@ -575,15 +583,30 @@ def refresh_user_files(home=None):
         folder = _current_folder(app)
         if manifest is None or folder is None or not (app / folder).is_dir():
             return None
-        return _write_user_files(app, folder, manifest["version"], home, manifest.get("installedAt"))
+        return _write_user_files(app, folder, manifest["version"], home, manifest.get("installedAt"), False)
 
 
-def _write_user_files(app: Path, folder: str, ver: str, home, installed_at=None) -> dict:
+def launcher_stale(home=None) -> bool:
+    """Is there a release install whose `gvig` launcher is missing, or is ours and not the current text? (after a 0.14
+    `gimg app update`, which writes only the `gimg` launcher). A launcher that is not ours, or the clone's, is not stale."""
+    app = app_dir()
+    folder = _current_folder(app)
+    if read_manifest() is None or folder is None or not (app / folder).is_dir():
+        return False
+    launcher = launcher_path(home)
+    if not os.path.lexists(launcher):
+        return True
+    if not _launcher_is_ours(launcher, app / "current", False):
+        return False
+    return _read_text(launcher) != launcher_text(app / "current", _tree_module(app / folder) or "gvig")
+
+
+def _write_user_files(app: Path, folder: str, ver: str, home, installed_at=None, adopt_clone: bool = True) -> dict:
     """Writes the launcher, its alias, icon, ``.desktop`` and manifest; on failure removes the files and the (empty)
     folders it created new and puts back the ones it overwrote or removed (bytes and mode, or a symlink's target)."""
     created, saved, dirs = [], [], []
     try:
-        return _write_user_files_inner(app, folder, ver, home, created, saved, dirs, installed_at)
+        return _write_user_files_inner(app, folder, ver, home, created, saved, dirs, installed_at, adopt_clone)
     except BaseException:
         for path in created:
             with contextlib.suppress(OSError):
@@ -628,9 +651,9 @@ def _remember(path: Path, saved: list) -> None:
         saved.append((path, None, path.read_bytes(), os.stat(path).st_mode & 0o7777))
 
 
-def _put_launcher(path: Path, text: str, current: Path, created: list, saved: list) -> bool:
+def _put_launcher(path: Path, text: str, current: Path, created: list, saved: list, adopt_clone: bool = True) -> bool:
     """Writes a launcher unless one that is not ours is in the way (then False)."""
-    if os.path.lexists(path) and not _launcher_is_ours(path, current):
+    if os.path.lexists(path) and not _launcher_is_ours(path, current, adopt_clone):
         return False
     if not os.path.lexists(path):
         created.append(path)
@@ -641,18 +664,18 @@ def _put_launcher(path: Path, text: str, current: Path, created: list, saved: li
 
 
 def _write_user_files_inner(app: Path, folder: str, ver: str, home, created: list, saved: list, dirs: list,
-                            installed_at=None) -> dict:
+                            installed_at=None, adopt_clone: bool = True) -> dict:
     current = app / "current"
     launcher, alias, desktop, icon = launcher_path(home), alias_launcher_path(home), desktop_path(home), icon_path(home)
     for path in (launcher, alias, desktop, icon):
         _new_dirs(path, dirs)
     module = _tree_module(app / folder) or "gvig"
-    skipped = not _put_launcher(launcher, launcher_text(current, module), current, created, saved)
+    skipped = not _put_launcher(launcher, launcher_text(current, module), current, created, saved, adopt_clone)
     if (app / folder / "gimg" / "__main__.py").is_file():  # the bridge (0.15.0 to 1.0.0) or a release before 0.15.0
-        alias_written = _put_launcher(alias, launcher_text(current, "gimg"), current, created, saved)
+        alias_written = _put_launcher(alias, launcher_text(current, "gimg"), current, created, saved, adopt_clone)
     else:  # a release without the bridge (1.0.0): the old name goes
         alias_written = False
-        if os.path.lexists(alias) and _launcher_is_ours(alias, current):
+        if os.path.lexists(alias) and _launcher_is_ours(alias, current, adopt_clone):
             _remember(alias, saved)
             alias.unlink()
     svg = _icon_source(app, folder)
