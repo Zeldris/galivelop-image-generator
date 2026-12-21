@@ -207,7 +207,19 @@ nada; responde en menos de 5 s y sin servicio sigue siendo válido. Rama `claude
 `main`; al cerrar, `gvsd deliver P-vmtr1n --version 0.14.0`. En la misma sesión (Q-72, Q-73), las filas 77-78 del
 Portal (P-g9ab36) van a la cola: `docs/records/cola-portal-2026-12-21.md`, rama `claude/cola-2026-12-21`.
 
-### 0.15.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
+### 0.15.0 · renombrar `gimg` a `gvig` (2026-12-21, Q-79 a Q-83)
+
+Decidido por la persona (2026-12-21): antes del instalador gráfico, para que nazca con `gvig`. **Alcance completo**:
+la orden `gvig`, el paquete `gvig/`, `python3 -m gvig`, las variables `GVIG_*`, `~/.config/gvig` y
+`~/.local/share/gvig`, el lanzador y el `.desktop` de `gimg app` y los textos; el repo sigue siendo
+`galivelop-image-generator` (D38). **Alias `gimg` hasta la 1.0.0**: el lanzador `gimg` llama a `gvig` con un aviso
+y las `GIMG_*` se leen si no hay `GVIG_*`. **Datos**: al primer arranque, si la carpeta nueva no existe, se mueve la
+vieja y se deja un enlace; con trabajo en curso en la cola no migra y lo dice. El contrato de estado ya nace como
+`gvig.status/1` en 0.14.0 (Q-83). Se hace en una rama aparte, sin cola generando, con el check completo, y se avisa
+por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos por
+escribir al empezar la versión.
+
+### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
 
 Pedido de la persona (2026-12-21): hacer el instalador gráfico **siguiendo el de GVTerm**
 (`galivelop-terminal/installer/`, leído por un subagente el 2026-12-21). Allí es un workspace Rust con dos crates:
@@ -223,7 +235,7 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 
 **Decidido por la persona (2026-12-21, Q-74 a Q-78):** idiomas es y en, como la app (no tiene gl); misma versión
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
-`gvterm-dev` y el AppImage solo sale del CI. Si se renombra antes (Q-79), esta versión pasa a 0.16.0 y nace con `gvig`.
+`gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
 
 Pasos (cada uno con commit, bitácora y `/clear`):
 

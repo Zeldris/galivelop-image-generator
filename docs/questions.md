@@ -708,35 +708,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-79
 - Refs: gvig-rename
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Renombrar gimg → gvig (pending.md, 2026-12-09): ¿cuándo? a) antes del instalador gráfico, b) después
 - Recommendation: a) antes del instalador: 0.15.0 = renombrar, 0.16.0 = instalador gráfico; así el instalador nace con gvig (orden, lanzador, carpetas, nombre del AppImage) y no hay que migrarlo después
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-80
 - Refs: gvig-rename
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Renombrar, alcance: a) completo, b) solo el nombre visible (textos y README)
 - Recommendation: a) completo: orden gvig, paquete gvig/, python3 -m gvig, variables GVIG_*, ~/.config/gvig y ~/.local/share/gvig; el repo conserva su nombre (D38)
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-81
 - Refs: gvig-rename
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Renombrar, compatibilidad: a) alias gimg hasta la 1.0.0, b) corte limpio sin alias
 - Recommendation: a) alias gimg hasta la 1.0.0: el lanzador gimg llama a gvig con un aviso y las GIMG_* se leen si no hay GVIG_*; aviso gvsd a Portal, GVTerm y grun con la fecha de retirada
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-82
 - Refs: gvig-rename
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Renombrar, datos (cola, intentos, registro de proyectos): a) mover al primer arranque y dejar enlace, b) copiar y dejar la vieja, c) a mano con una orden gvig migrate
 - Recommendation: a) mover las carpetas al primer arranque de gvig si la nueva no existe y dejar un enlace en la vieja, solo con la cola parada (si hay trabajo en curso, no migra y lo dice)
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-83
 - Refs: gvig-rename
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Contrato de P-vmtr1n: a) schema gvig.status/1 ya, b) dejarlo en gimg.status/1
 - Recommendation: a) llamarlo ya gvig.status/1 en la 0.14.0, que aún no se ha publicado: el Mod de GVTerm nace leyendo el nombre definitivo
+- Answer: a
+- Answered: 2026-12-21
