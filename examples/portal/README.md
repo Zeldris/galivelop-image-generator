@@ -47,6 +47,23 @@ Sustituye a la identidad anterior (fondo oscuro, Sora/Inter, `og` con títulos c
 | 23 | `orders/marca/23-icono-tarkor.json` | `icono` | 1024×1024 | 512×512 | `public/proyectos/tarkor/icono.png` |
 | 23 | `orders/marca/23-icono-workflow.json` | `icono` | 1024×1024 | 512×512 | `public/proyectos/galivelop-workflow/icono.png` |
 
+## Base colocada
+
+Cuando la pieza tiene que repetir una composición ya aprobada (mismo faro, mismas boyas) o fijar dónde va cada forma,
+no se pide a texto solo: se pinta una base y se pide img2img sobre ella.
+
+1. **Base:** formas planas (círculos, elipses, rectángulos, arcos) pintadas con `docs/records/coloca-formas.py`
+   (ffmpeg `geq`, D6) sobre el mar limpio de la q1670, sin espuma, a la medida de generación del perfil. Se guarda en
+   `referencias/<clave>-colocado-q1670.png`.
+2. **Pedido:** `initImage` con esa base y `strength` 0,55, modelo del perfil (Z-Image); un intento por pedido y los
+   candidatos como pedidos distintos con semilla distinta.
+3. **Acabado:** recorte y escala a la medida de entrega con ffmpeg, PNG sin metadatos, en `entregas/<proyecto>/`.
+
+Ejemplo completo: `docs/records/bases-cola-portal-2026-12-21.py` (clase `P` con una transformación para ampliar la
+escena; escribe y valida los pedidos y pinta las bases) y `docs/records/acabado-cola-2026-12-21.py`; el porqué de cada
+decisión, en `docs/records/cola-portal-2026-12-21.md`. Las bases se escriben en el worktree y los pedidos se encolan
+tras fusionar, desde la carpeta principal: el proyecto `portal` de gimg tiene allí su raíz.
+
 ## Pendientes
 
 - **Transparencia y SVG**: #1, #1b, #4, #5, #7-#9, #12, #14, #17 y #20 piden PNG transparente y vectorizado a SVG;

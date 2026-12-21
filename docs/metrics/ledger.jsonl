@@ -2567,3 +2567,4 @@
 {"agent":"main","branch":"v/0.14.0","cacheRead":302314,"cacheWrite":2028,"date":"2026-12-21","input":8,"model":"claude-opus-5-5","output":422,"recorded":"2026-12-21T09:26:05Z","refs":["P-vmtr1n"],"session":"e26b0d70"}
 {"agent":"main","branch":"v/0.14.0","cacheRead":306116,"cacheWrite":1280,"date":"2026-12-21","input":8,"model":"claude-opus-5-5","output":1383,"recorded":"2026-12-21T10:12:58Z","refs":["P-vmtr1n"],"session":"e26b0d70"}
 {"agent":"main","branch":"v/0.14.0","cacheRead":174648,"cacheWrite":30813,"date":"2026-12-21","input":8,"model":"claude-opus-5-5","output":2263,"recorded":"2026-12-21T10:37:25Z","refs":["P-vmtr1n"],"session":"73144787"}
+{"agent":"main","branch":"v/0.14.0","cacheRead":214482,"cacheWrite":2898,"date":"2026-12-21","input":8,"model":"claude-opus-5-5","output":1079,"recorded":"2026-12-21T10:38:04Z","refs":["P-q86f7j"],"session":"73144787"}

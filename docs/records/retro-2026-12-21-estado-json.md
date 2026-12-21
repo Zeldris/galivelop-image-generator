@@ -44,4 +44,16 @@ planes de 0.15.0 (renombrar a gvig) y 0.16.0 (instalador gráfico).
    `examples/pilot/ronda.sh` (GR.4, 2). Para 0.15.0, que ya toca todo `gimg/` con el renombrado. Ningún otro script
    tiene dos o más leves abiertos.
 
-**Estado:** pendiente de la persona.
+**Estado:** aprobada con las recomendaciones (2026-12-21, Q-84 a Q-88). P3 aplicada en
+`.claude/gw/gw-opt-tokens.md` («Ajustes en vigor»), P4 en `examples/portal/README.md` («Base colocada»), P5 en
+`.claude/gw/gw-orchestrate-dealer.md`; P6 entra en 0.15.0 (`docs/plan/fm.md`); P1 y P2 van al flujo, en
+`## For Galivelop-workflow`.
+
+## For Galivelop-workflow
+
+- `merge-branch.sh` y `merge-main.py` (y un `switch-branch` del flujo) apartan `docs/metrics/ledger.jsonl`, fusionan o
+  cambian de rama y vuelven a unir sus líneas solos, con un test que compruebe que la unión conserva todas las líneas
+  de los dos lados (P1: ~8 llamadas a mano por sesión, ~0,9 M).
+- `gw-orchestrate-dealer`: el encargo pide devolver `git show --stat HEAD`, y la sesión principal contrasta con esa
+  lista los archivos que el subagente dice haber tocado antes de fusionar (P2: un subagente dio por hechos
+  `CHANGELOG.md` y `docs/api.md` sin tocarlos).

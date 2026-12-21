@@ -219,6 +219,11 @@ vieja y se deja un enlace; con trabajo en curso en la cola no migra y lo dice. E
 por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos por
 escribir al empezar la versión.
 
+**Dentro, el barrido GR.5** (aprobado el 2026-12-21, retro 0.14.0, P6/Q-88), ya que el renombrado toca todo `gimg/`:
+los dos leves de `gimg/worker.py` de `docs/records/pending.md` (`_sync_delivery` corre sin `orders.graded`;
+`_show_gpu_wait` toma por sobrante un `gimg` vivo en otro espacio de pids) y el 125 de `grun hold` en
+`examples/pilot/ronda.sh`, cada uno con su test que falla sin el arreglo.
+
 ### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
 
 Pedido de la persona (2026-12-21): hacer el instalador gráfico **siguiendo el de GVTerm**
@@ -236,6 +241,13 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 **Decidido por la persona (2026-12-21, Q-74 a Q-78):** idiomas es y en, como la app (no tiene gl); misma versión
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
 `gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
+
+**Ventana propia con la interfaz web (P-q86f7j, aceptada el 2026-12-21, Q-89):** además del panel de instalación, el
+AppImage abre la app en una ventana de Freya que muestra dentro la interfaz web actual (`freya-webview`, WebKitGTK en
+Linux) en vez del navegador; no se rehace la interfaz ni se depende de Chrome. `freya-webview` es experimental y la
+Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si sale bien la prueba SM-97 de
+galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
+P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
 
 Pasos (cada uno con commit, bitácora y `/clear`):
 

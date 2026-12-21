@@ -753,42 +753,54 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-84
 - Refs: P-vmtr1n
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P1 (al flujo): ¿merge-branch.sh y merge-main.py guardan y vuelven a unir solos el ledger de métricas (con test de que no pierde líneas)? a) sí, al flujo b) no
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-85
 - Refs: P-vmtr1n
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P2 (al flujo): ¿el encargo de gw-orchestrate-dealer pide devolver git show --stat HEAD y la principal lo contrasta? a) sí, al flujo b) no
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-86
 - Refs: P-vmtr1n
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P3: ¿se apunta en gw-opt-tokens.md que los arreglos de concurrencia de la cola van a Sonnet (con red-without-fix y revisión de los arreglos)? a) sí b) no, que sigan en Opus
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-87
 - Refs: P-vmtr1n
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P4 y P5: ¿apartado «Base colocada» en examples/portal/README.md y línea de «encolar desde la carpeta principal» en .claude/gw/gw-orchestrate-dealer.md? a) sí, las dos b) solo P4 c) ninguna
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-88
 - Refs: P-vmtr1n
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Retro 0.14.0, P6: ¿barrido GR.5 (2 leves de gimg/worker.py y el 125 de ronda.sh) dentro de 0.15.0? a) sí, en 0.15.0 b) versión propia después c) no
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
 
 ## Q-89
 - Refs: P-q86f7j
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Petición P-q86f7j (de galivelop-social-manage): ¿el instalador de 0.16.0 entrega un AppImage con ventana propia de Freya (freya-webview, WebKitGTK) que muestra la interfaz web actual? Se planea ya en docs/plan/fm.md y se construye solo si su prueba SM-97 sale bien (WebKitGTK no está en la Steam Deck: iría dentro del AppImage). a) aceptar así b) rechazar c) aceptar pero sin planear hasta que salga SM-97
 - Recommendation: a
+- Answer: a
+- Answered: 2026-12-21
