@@ -257,6 +257,11 @@ desde el paso 2):
    `install.sh --version 0.14.0` exigen `gvig/__main__.py`: aceptar los dos y escribir el lanzador y el `.desktop`
    con el módulo que trae el árbol; el `PYTHONPATH` de `<data>/app/current` y los trabajadores viejos lanzados con
    `-m gimg`. Lo de `tests/test_gvig_rename.py` marcado `step 3` se cierra aquí.
+   **Decidido (2026-12-21, Q-91, Q-92):** el puente es un paquete `gimg/` de paso en el árbol (su `__main__` avisa
+   por stderr de la retirada en 1.0.0 y corre `gvig`; se borra en la 1.0.0): la 0.14.0 acepta el tarball y su
+   lanzador `-m gimg` sigue hasta que la 0.15.0 lo reescribe. La migración la hace el arranque de la app y del
+   servicio (no las órdenes de solo lectura), con un lock; `gvig doctor` dice si falta y por qué. P-d4wrx4 se
+   decide tras 0.15.0 (Q-93).
 4. **Textos y documentación** (rama `claude/gvig-docs`; `sonnet`): locales es/en, interfaz, README es/en,
    `docs/api.md`, `GLOSSARY.md`, `AGENTS.md`, `.claude/gw/gw-opt-ai.md` y las memorias del agente que nombran
    `GIMG_*`; CHANGELOG 0.15.0 con la tabla de lo viejo y lo nuevo.
