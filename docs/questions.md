@@ -807,7 +807,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-90
 - Refs: P-agx27b
-- Status: open
+- Status: answered
 - Asked: 2026-12-21
 - Question: Petición P-agx27b de galivelop-social-manage: los AppImage de todas las apps viven en ~/Desktop/galivelop-apps/ (el instalador lo deja ahí; menú, icono y actualización apuntan a esa ruta). a) aceptar, b) rechazar
 - Recommendation: a) aceptar: hoy no hay AppImage, así que basta apuntarlo como regla de 0.16.0 (el AppImage de gvig vive en ~/Desktop/galivelop-apps/; menú, icono y actualización apuntan ahí); cuesta una línea del plan ahora y se cumple al construir el instalador
+- Answer: a
+- Answered: 2026-12-21

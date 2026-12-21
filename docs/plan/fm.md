@@ -284,6 +284,13 @@ Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si 
 galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
 P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
 
+**Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
+`~/Desktop/galivelop-apps/` (se crea si no existe), como el de GVTerm (`galivelop-terminal-linux.AppImage`); la
+entrada de menú, el icono y la actualización apuntan a esa ruta, y actualizar reemplaza el archivo ahí, sin copias en
+otros sitios. Hoy no hay AppImage (el instalador es `install.sh`), así que no hay nada instalado que mover. El icono
+del archivo, del menú y de la ventana es el logo de la app, `docs/icono.svg`, comprobado como icono de escritorio
+(una tinta, sin fondo, contraste sobre fondo claro y oscuro).
+
 Pasos (cada uno con commit, bitácora y `/clear`):
 
 1. **Esqueleto** copiado de GVTerm: workspace, `rust-toolchain.toml`, `cargo.sh`, `tema.rs` con la paleta de esta
