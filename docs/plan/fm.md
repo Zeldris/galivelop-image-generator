@@ -202,7 +202,7 @@ siguiente). El punto 4 (base del servidor y lanzador de grun) queda fuera. Cada 
 ### 0.14.0 · estado del servicio en JSON (P-vmtr1n, 2026-12-21)
 
 Petición de `galivelop-terminal` (T64, Vista Ecosistema), aceptada por la persona (Q-71). `gimg --json serve --status`
-añade `schema: "gimg.status/1"`, `engine`, `worker`, `paused`, `model` (y su memoria si se sabe) y `job`, sin quitar
+añade `schema: "gvig.status/1"`, `engine`, `worker`, `paused`, `model` (y su memoria si se sabe) y `job`, sin quitar
 nada; responde en menos de 5 s y sin servicio sigue siendo válido. Rama `claude/status-json` → PR → `v/0.14.0` → PR →
 `main`; al cerrar, `gvsd deliver P-vmtr1n --version 0.14.0`. En la misma sesión (Q-72, Q-73), las filas 77-78 del
 Portal (P-g9ab36) van a la cola: `docs/records/cola-portal-2026-12-21.md`, rama `claude/cola-2026-12-21`.
