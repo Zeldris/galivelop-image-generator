@@ -149,7 +149,7 @@ def _holder_text(value):
     return grun_doctor._plain(value[:HOLDER_TEXT_MAX]).strip()[:HOLDER_TEXT_MAX] or None if isinstance(value, str) else None
 
 
-LEFTOVER_APP = "gvig (leftover?)"  # a holder of ours whose pid is not found here (a hint, not proof: another pid space or a reused pid): an orphan `sd-cli` keeps the GPU on purpose
+LEFTOVER_APP = "gimg (leftover?)"  # a holder of ours whose pid is not found here (a hint, not proof: another pid space or a reused pid): an orphan `sd-cli` keeps the GPU on purpose
 
 
 def _pid_is_gone(pid) -> bool:

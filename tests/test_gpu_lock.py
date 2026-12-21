@@ -251,14 +251,14 @@ class WorkerWaitTests(GpuBase):
         wait = queue.get(1)["gpuWait"]
         return wait["app"], wait["pid"], wait["entry"]
 
-    def test_a_dead_holder_of_gvig_is_named_a_leftover(self):
+    def test_a_dead_holder_of_gimg_is_named_a_leftover(self):
         self.push()
         queue.claim()
         self.hold_worker_lock()
         proc = subprocess.Popen([sys.executable, "-c", "pass"])
         proc.wait()
-        self.assertEqual(self.show({"app": "gvig", "pid": proc.pid, "entry": 1}), ("gvig (leftover?)", proc.pid, 1))
-        self.assertEqual(self.show({"app": "gvig", "pid": os.getpid(), "entry": 1}), ("gvig", os.getpid(), 1))
+        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover?)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gimg", "pid": os.getpid(), "entry": 1}), ("gimg", os.getpid(), 1))
         self.assertEqual(self.show({"app": "gvoice", "pid": proc.pid, "entry": 1}), ("gvoice", proc.pid, 1))
 
     def test_the_record_of_the_holder_is_checked(self):
