@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCANNED = ("gvig/", "tests/", "install.sh", "instalar.sh", "arrancar.sh", "releases.py", "examples/pilot/", ".claude/gw.json")
+SCANNED = ("gvig/", "gimg/", "tests/", "install.sh", "instalar.sh", "arrancar.sh", "releases.py", "examples/pilot/", ".claude/gw.json")
 SKIPPED = ("gvig/_vendor/", "gvig/locales/", "tests/test_gvig_rename.py")
 
 ALIASES = [
@@ -29,21 +29,18 @@ ALIASES = [
     (r"tests/test_tile\.py", r"gimg", "test of pre-0.15 backups", "format"),
     (r"gvig/(paths|doctor)\.py|arrancar\.sh", r"\.config/gimg|share/gimg|\) / \"gimg\"|Path\(base\) / |\(\"\.(config|local)\", \"(share\", \")?gimg\"", "default folder moves with the migration", "step 3"),
     (r"tests/test_(paths|doctor|models)\.py", r"/gimg|\.config/gimg|share/gimg", "default folder moves with the migration", "step 3"),
-    # Step 3: launcher name, install marks, grun app name, old folders.
-    (r"gvig/appinstall\.py", r"gimg-app-install|instalar\.sh \(gimg\)|X-Gimg-App-Install", "marks of old installs", "step 3"),
-    (r"gvig/appinstall\.py", r'"bin" / "gimg"', "launcher name ~/.local/bin/gimg", "step 3"),
-    (r"gvig/appinstall\.py", r'\("gimg", "gvig"\)', "detection of old folders", "step 3"),
-    (r"instalar\.sh", r'LAUNCHER="\$LAUNCHER_DIR/gimg"|instalar\.sh \(gimg\)', "launcher name and mark", "step 3"),
-    (r"gvig/doctor\.py", r'which\("gimg"\)|/ "gimg"\)\.is_file', "looks for the old launcher", "step 3"),
+    # The `gimg` alias launcher and the bridge package (0.15.0 to 1.0.0), and the marks of the installs before 0.15.0.
+    (r"gimg/__init__\.py|gimg/__main__\.py", r"(?i)gimg", "the bridge package itself", "alias"),
+    (r"gvig/appinstall\.py", r'OLD_(LAUNCHER|INSTALAR)_MARK = "|OLD_DESKTOP_MARK = "X-Gimg', "marks of the installs before 0.15", "alias"),
+    (r"gvig/appinstall\.py", r'"bin" / "gimg"|"gimg"\)|"gimg" / "__main__\.py"|\("gvig", "gimg"\)|\("gimg", "gvig"\)|share/gimg|`gimg`|``gimg``|\bgimg/', "alias launcher, bridge and trees before 0.15", "alias"),
+    (r"(install|instalar)\.sh", r'ALIAS="\$LAUNCHER_DIR/gimg"|\(gvig\|gimg\)|MODULE=gimg|gimg/__main__\.py|put_launcher "\$ALIAS" gimg|`gimg`', "alias launcher and trees before 0.15", "alias"),
+    (r"gvig/doctor\.py", r"The `gimg` alias", "the alias is not checked", "alias"),
+    # Step 3: grun app name, old folders.
     (r"gvig/(doctor|engine_sdcpp|worker)\.py", r'app="gimg"', "grun app name", "step 3"),
     (r"gvig/worker\.py", r'LEFTOVER_APP = "gimg|app == "gimg"', "grun app name", "step 3"),
     (r"gvig/service\.py", r'"gimg"', "grun registry name", "step 3"),
-    (r"tests/test_appinstall\.py", r'"bin" / "gimg"|bin/gimg|instalar\.sh \(gimg\)', "launcher name and mark", "step 3"),
-    (r"tests/test_(cli_app|doctor|instalar)\.py", r'"bin" / "gimg"|bin/gimg|\["gimg"\]', "launcher name", "step 3"),
-    (r"tests/test_instalar\.py", r'stub / "gimg"|the `gimg` launcher', "stub of the gimg launcher doctor looks for", "step 3"),
     (r"tests/test_gpu_lock\.py", r'"gimg"|of_gimg|gimg \(leftover', "grun app name", "step 3"),
     (r"tests/test_grun_registry\.py", r'gimg-%d|"gimg"', "grun app name", "step 3"),
-    (r"tests/test_install_sh\.py", r'"tool": "gimg"|\["gimg"\]|\["gimg", "instalar"\]|gimg-app-install', "launcher name and mark", "step 3"),
     # Step 4: user-facing texts.
     (r"gvig/brandsheet\.py", r"<!-- gimg brand md", "marker text of the md block", "texts"),
     (r"(install|instalar)\.sh", r"gimg (app install|doctor|\$VER)|`gimg ", "say/die texts", "texts"),
@@ -60,6 +57,8 @@ ALIASES = [
     (r"tests/test_(compose|compose_worker|draft|img2img|png|progress|recompose)\.py", r'"gimg"', "key of the PNG text chunk", "format"),
     (r"tests/test_compose\.py", r"gimg:", "prefix of the compose message about the chunk", "format"),
     (r"tests/test_doc_options\.py", r"gimg\|gvig", "accepts both command names in docs", "format"),
+    # Last, so the entries above match first: the rest of the tests of the alias, the bridge and the old marks.
+    (r"tests/test_(appinstall|instalar|install_sh)\.py", r"gimg", "tests of the alias, the bridge and the old marks", "alias"),
 ]
 
 

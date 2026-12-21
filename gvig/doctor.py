@@ -119,11 +119,12 @@ def _python() -> Check:
 
 
 def _launcher() -> Check:
-    found = shutil.which("gimg")
+    """The `gvig` launcher. The `gimg` alias (until 1.0.0) is not checked: missing it is not an error."""
+    found = shutil.which("gvig")
     if found:
         return Check("launcher", OK, "doctor.launcher.ok", {"path": found})
     folder = Path.home() / ".local" / "bin"
-    if (folder / "gimg").is_file():
+    if (folder / "gvig").is_file():
         return Check("launcher", WARN, "doctor.launcher.not_in_path", {"dir": str(folder)},
                      "doctor.fix.path", {"line": 'export PATH="$HOME/.local/bin:$PATH"'})
     return Check("launcher", FAIL, "doctor.launcher.missing", {"dir": str(folder)},

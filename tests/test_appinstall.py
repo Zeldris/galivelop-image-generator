@@ -116,7 +116,7 @@ class InstallTests(Base):
         self.assertEqual(self.current(), "0.12.0")
         self.assertTrue((self.data / "app" / "0.12.0" / "gvig" / "__main__.py").is_file())
         self.assertFalse((self.data / "app" / "0.12.0" / "galivelop-image-generator-v0.12.0").exists())
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         self.assertTrue(os.access(launcher, os.X_OK))
         self.assertIn("PYTHONPATH='%s'" % (self.data / "app" / "current"), launcher.read_text())
         desktop = (self.home / ".local/share/applications/galivelop-image-generator.desktop").read_text()
@@ -211,7 +211,7 @@ class InstallTests(Base):
         self.assertEqual(ctx.exception.code, "app.bad_archive")
 
     def test_foreign_launcher_is_not_overwritten(self):
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\necho mine\n")
         self.net.add("0.12.0")
@@ -221,9 +221,9 @@ class InstallTests(Base):
         self.assertIsNone(json.loads((self.data / "install.json").read_text())["launcher"])
 
     def test_launcher_written_by_instalar_sh_is_replaced(self):
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
-        launcher.write_text("#!/bin/sh\n# Escrito por instalar.sh (gimg). Written by instalar.sh.\nexec python3 -m gvig \"$@\"\n")
+        launcher.write_text("#!/bin/sh\n# Escrito por instalar.sh (gvig). Written by instalar.sh.\nexec python3 -m gvig \"$@\"\n")
         self.net.add("0.12.0")
         manifest = self.install()
         self.assertFalse(manifest.get("launcherSkipped"))
@@ -309,7 +309,7 @@ class UninstallTests(Base):
         self.assertEqual(result["kept"], [])
         self.assertFalse((self.data / "app").exists())
         self.assertFalse((self.data / "install.json").exists())
-        self.assertFalse((self.home / ".local/bin/gimg").exists())
+        self.assertFalse((self.home / ".local/bin/gvig").exists())
         self.assertFalse((self.home / ".local/share/applications/galivelop-image-generator.desktop").exists())
         self.assertFalse((self.home / ".local/share/icons/hicolor/scalable/apps/galivelop-image-generator.svg").exists())
         self.assertTrue((self.data / "projects" / "p" / "x.json").exists())
@@ -321,7 +321,7 @@ class UninstallTests(Base):
             A.uninstall(purge=True, home=self.home)
         self.assertEqual(ctx.exception.code, "app.purge_unconfirmed")
         self.assertTrue((self.data / "app").exists())  # nothing was touched
-        self.assertTrue((self.home / ".local/bin/gimg").exists())
+        self.assertTrue((self.home / ".local/bin/gvig").exists())
         A.uninstall(purge=True, confirm=True, home=self.home)
         for gone in (self.data, self.tmp / "config"):
             self.assertFalse(gone.exists(), gone)
@@ -344,7 +344,7 @@ class UninstallTests(Base):
 
     def assert_refused(self, env=None, path=None, **patches):
         """A purge with `env` is refused with app.unsafe_purge naming `path`, and nothing at all changes."""
-        launcher = self.home / ".local/bin/gimg"
+        launcher = self.home / ".local/bin/gvig"
         before = sorted(str(p) for p in self.tmp.rglob("*"))
         with mock.patch.dict(os.environ, env or {}), contextlib.ExitStack() as stack:
             for target, value in patches.items():
@@ -425,7 +425,7 @@ class UninstallTests(Base):
         self.assertEqual(ctx.exception.params, {"path": str(app), "reason": "Permission denied"})
 
     def test_foreign_launcher_and_desktop_are_kept(self):
-        launcher = self.home / ".local/bin/gimg"
+        launcher = self.home / ".local/bin/gvig"
         desktop = self.home / ".local/share/applications/galivelop-image-generator.desktop"
         launcher.write_text("#!/bin/sh\necho theirs\n")
         desktop.write_text("[Desktop Entry]\nName=theirs\n")
@@ -520,7 +520,7 @@ class LeveTests(Base):
 
     def test_a_dangling_launcher_symlink_is_not_overwritten_or_removed_as_ours(self):
         (self.home / ".local" / "bin").mkdir(parents=True)
-        link = self.home / ".local" / "bin" / "gimg"
+        link = self.home / ".local" / "bin" / "gvig"
         link.symlink_to(self.tmp / "nowhere")
         self.net.add("0.12.0")
         self.assertTrue(self.install().get("launcherSkipped"))
@@ -913,12 +913,12 @@ class ReviewTests(Base):
         main = "import sys\nprint('0.12.0', sys.argv[1:], sys.argv[0].endswith('__main__.py'))\n"
         self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"gvig/__init__.py": "", "gvig/__main__.py": main}))
         self.install()
-        out = self.run_in(["sh", str(self.home / ".local/bin/gimg"), "ui", "a b"], self.planted())
+        out = self.run_in(["sh", str(self.home / ".local/bin/gvig"), "ui", "a b"], self.planted())
         self.assertEqual(out, "0.12.0 ['ui', 'a b'] True\n")
 
     def test_desktop_entry_runs_python_directly_when_the_launcher_is_foreign(self):
         # M6: the entry must not run a launcher gvig did not write (and M7 holds for it too)
-        launcher = self.home / ".local/bin/gimg"
+        launcher = self.home / ".local/bin/gvig"
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\necho theirs\n")
         main = "import sys\nprint('0.12.0', sys.argv[1:])\n"
@@ -988,7 +988,7 @@ class ReviewTests(Base):
     def test_launcher_keeps_importing_from_the_folder_it_started_from(self):
         # M1 of the block review: `current` is a link in PYTHONPATH; an update must not change a running process' code
         app = self.boot_release()
-        out = self.run_in(["sh", str(self.home / ".local/bin/gimg")], self.planted())
+        out = self.run_in(["sh", str(self.home / ".local/bin/gvig")], self.planted())
         self.assertEqual(out, "0.12.0 %s\n" % (app / "0.12.0"))  # a worker it starts inherits the resolved folder
         self.assertEqual(self.current(), "0.12.1")
 
@@ -1046,6 +1046,135 @@ class ReviewTests(Base):
         self.addCleanup(os.chmod, path, 0o644)
         out = self._probe_bounded()
         self.assertIsInstance(out.get("error"), PermissionError)
+
+
+ROOT = Path(__file__).resolve().parent.parent
+BRIDGE = (ROOT / "gimg" / "__main__.py").read_text(encoding="utf-8")
+
+
+def tree_015(version="0.15.0"):
+    """A 0.15-like release: the `gvig` package and the `gimg` bridge (the real one) beside it."""
+    return {"gvig/__init__.py": "", "gvig/__main__.py": "import sys\nprint(%r, sys.argv[1:])\n" % version,
+            "gimg/__init__.py": "", "gimg/__main__.py": BRIDGE, "docs/icono.svg": "<svg/>"}
+
+
+class GvigAliasTests(Base):
+    """0.15.0 step 3: the `gvig` launcher, the `gimg` alias (until 1.0.0) and the marks of the installs before it."""
+
+    def setUp(self):
+        super().setUp()
+        self.bin = self.home / ".local" / "bin"
+        self.current_path = self.data / "app" / "current"
+        self.desktop = self.home / ".local/share/applications/galivelop-image-generator.desktop"
+
+    def run_sh(self, path, *args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["GVIG_LANG"] = "en"
+        return subprocess.run(["sh", str(path), *args], cwd=str(self.tmp), env=env, capture_output=True, text=True,
+                              timeout=60)
+
+    def test_the_bridge_warns_on_stderr_only_and_runs_gvig(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["PYTHONPATH"] = str(ROOT)
+        for lang, word in (("en", "Warning: `gimg` is now `gvig`"), ("es", "Aviso: `gimg` ahora se llama `gvig`")):
+            env["GVIG_LANG"] = lang
+            old = subprocess.run(["python3", "-m", "gimg", "version"], cwd=str(self.tmp), env=env, capture_output=True,
+                                 text=True, timeout=60)
+            new = subprocess.run(["python3", "-m", "gvig", "version"], cwd=str(self.tmp), env=env, capture_output=True,
+                                 text=True, timeout=60)
+            self.assertEqual((old.returncode, old.stdout), (new.returncode, new.stdout))  # stdout stays clean (--json)
+            self.assertEqual(len(old.stderr.splitlines()), 1, old.stderr)
+            self.assertIn(word, old.stderr)
+            self.assertIn("1.0.0", old.stderr)
+
+    def test_a_release_with_only_the_gimg_package_runs_it_from_the_launcher_and_the_entry(self):
+        # `--version 0.14.0`: the tree from before the rename has `gimg/`, not `gvig/`
+        main = "import sys\nprint('0.14.0', sys.argv[1:])\n"
+        self.net.add("0.14.0", tar_bytes=make_tar("0.14.0", files={"gimg/__init__.py": "", "gimg/__main__.py": main}))
+        manifest = self.install()
+        self.assertEqual(manifest["launcher"], str(self.bin / "gvig"))
+        self.assertIn("' gimg \"$@\"", (self.bin / "gvig").read_text())
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.14.0 ['ui']\n")
+        self.assertEqual(self.run_sh(self.bin / "gimg", "ui").stdout, "0.14.0 ['ui']\n")
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), self.desktop.read_text())
+        exec_direct = A.desktop_exec(self.bin / "gvig", self.current_path, "gimg")
+        self.assertTrue(exec_direct.endswith(" gimg ui"), exec_direct)
+
+    def test_a_015_release_writes_the_gvig_launcher_the_gimg_alias_and_an_entry_running_gvig(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        manifest = self.install()
+        self.assertEqual((manifest["launcher"], manifest["aliasLauncher"]), (str(self.bin / "gvig"), str(self.bin / "gimg")))
+        saved = json.loads((self.data / "install.json").read_text())
+        self.assertEqual(saved["aliasLauncher"], str(self.bin / "gimg"))
+        self.assertIn(A.LAUNCHER_MARK, (self.bin / "gimg").read_text())
+        ran = self.run_sh(self.bin / "gvig", "ui")
+        self.assertEqual((ran.stdout, ran.stderr), ("0.15.0 ['ui']\n", ""))
+        alias = self.run_sh(self.bin / "gimg", "ui", "a b")
+        self.assertEqual(alias.stdout, "0.15.0 ['ui', 'a b']\n")
+        self.assertIn("`gimg` is now `gvig`", alias.stderr)
+        text = self.desktop.read_text()
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), text)
+        self.assertIn(A.DESKTOP_MARK, text)
+
+    def test_the_launcher_and_entry_of_a_014_install_are_replaced_and_a_foreign_alias_is_not(self):
+        self.bin.mkdir(parents=True)
+        self.desktop.parent.mkdir(parents=True)
+        old = A.launcher_text(self.current_path, "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        (self.bin / "gvig").write_text("#!/bin/sh\n# %s\n" % A.OLD_INSTALAR_MARK)  # a clone's launcher from before
+        self.desktop.write_text("[Desktop Entry]\nExec=gimg ui\n%s\n" % A.OLD_DESKTOP_MARK)
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        manifest = self.install()
+        self.assertFalse(manifest.get("launcherSkipped"))
+        self.assertEqual((self.bin / "gimg").read_text(), A.launcher_text(self.current_path, "gimg"))
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+        self.assertIn(A.DESKTOP_MARK, self.desktop.read_text())
+        (self.bin / "gimg").write_text("#!/bin/sh\necho mine\n")
+        self.net.add("0.15.1", tar_bytes=make_tar("0.15.1", files=tree_015("0.15.1")))
+        A.update(fetch=self.net, home=self.home)
+        self.assertEqual((self.bin / "gimg").read_text(), "#!/bin/sh\necho mine\n")
+        self.assertIsNone(json.loads((self.data / "install.json").read_text())["aliasLauncher"])
+
+    def test_a_release_without_the_bridge_removes_our_alias_and_a_failed_write_puts_it_back(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        before = (self.bin / "gimg").read_text()
+        self.net.add("1.0.0")  # make_tar's default: `gvig/` only
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                A.update(fetch=self.net, home=self.home)
+        self.assertEqual((self.bin / "gimg").read_text(), before)
+        A.update(fetch=self.net, home=self.home)
+        self.assertFalse(os.path.lexists(self.bin / "gimg"))
+        self.assertTrue((self.bin / "gvig").is_file())
+
+    def test_uninstall_removes_both_launchers(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        result = A.uninstall(home=self.home)
+        self.assertIn(str(self.bin / "gvig"), result["removed"])
+        self.assertIn(str(self.bin / "gimg"), result["removed"])
+        self.assertEqual(list(self.bin.iterdir()), [])
+
+    def test_refresh_rewrites_a_014_launcher_that_names_the_data_folder_through_a_link(self):
+        self.assertIsNone(A.refresh_user_files(home=self.home))  # no release install: a clone
+        self.assertFalse(os.path.lexists(self.data / "install.json"))
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        installed_at = self.install()["installedAt"]
+        old_data = self.tmp / "old-data"  # the 0.14 folder, now a link to the moved one (step 3b)
+        old_data.symlink_to(self.data)
+        old = A.launcher_text(old_data / "app" / "current", "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        (self.bin / "gvig").unlink()
+        self.desktop.write_text("[Desktop Entry]\nExec=gimg ui\n%s\n" % A.OLD_DESKTOP_MARK)
+        manifest = A.refresh_user_files(home=self.home)
+        self.assertEqual(manifest["installedAt"], installed_at)
+        self.assertEqual((self.bin / "gimg").read_text(), A.launcher_text(self.current_path, "gimg"))
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), self.desktop.read_text())
+        self.assertEqual(self.current(), "0.15.0")
+        foreign_dir = self.tmp / "elsewhere" / "app" / "current"  # a launcher of ours for another data folder is not ours
+        self.assertFalse(A._names_current(A.launcher_text(foreign_dir), self.current_path))
 
 
 if __name__ == "__main__":

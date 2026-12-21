@@ -83,8 +83,8 @@ class InstallUpdate(AppCli):
         code, out, err = self.run_cli("app", "install")
         self.assertEqual((code, err), (0, ""))
         self.assertIn("app 0.12.0 installed in %s" % (self.data / "app"), out)
-        self.assertIn("launcher: %s" % (self.home / ".local" / "bin" / "gimg"), out)
-        self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
+        self.assertIn("launcher: %s" % (self.home / ".local" / "bin" / "gvig"), out)
+        self.assertTrue((self.home / ".local" / "bin" / "gvig").is_file())
 
     def test_install_a_given_version_json(self):
         self.net.add("0.12.0")
@@ -94,7 +94,7 @@ class InstallUpdate(AppCli):
         self.assertEqual(json.loads(out)["version"], "0.11.9")
 
     def test_foreign_launcher_is_reported(self):
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\necho mine\n")
         self.net.add("0.12.0")
@@ -134,7 +134,7 @@ class InstallUpdate(AppCli):
         self.assertEqual((code, out), (1, ""))
         self.assertIn("could not download", err)
         self.assertIn("offline", err)
-        self.assertFalse((self.home / ".local" / "bin" / "gimg").exists())
+        self.assertFalse((self.home / ".local" / "bin" / "gvig").exists())
 
     def test_error_message_follows_the_language(self):
         self.net.offline = True
@@ -162,7 +162,7 @@ class Uninstall(AppCli):
         code, out, err = self.run_cli("app", "uninstall")
         self.assertEqual((code, err), (0, ""))
         self.assertIn("are kept", out)
-        self.assertFalse((self.home / ".local" / "bin" / "gimg").exists())
+        self.assertFalse((self.home / ".local" / "bin" / "gvig").exists())
         self.assertFalse((self.data / "app").exists())
         self.assertTrue((self.data / "projects" / "p").is_dir())
         self.assertTrue((self.tmp / "models" / "m.gguf").is_file())
@@ -171,7 +171,7 @@ class Uninstall(AppCli):
         code, out, err = self.run_cli("app", "uninstall", "--purge")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("needs explicit confirmation", err)
-        self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
+        self.assertTrue((self.home / ".local" / "bin" / "gvig").is_file())
         self.assertTrue((self.data / "projects" / "p").is_dir())
 
     def test_purge_with_yes_deletes_the_data_and_only_catalog_files_of_outside_models(self):
@@ -186,7 +186,7 @@ class Uninstall(AppCli):
             code, out, err = self.run_cli("app", "uninstall", "--purge", "--yes")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("is not deleted, and nothing was", err)
-        self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
+        self.assertTrue((self.home / ".local" / "bin" / "gvig").is_file())
 
     def test_purge_asks_in_a_terminal_and_the_word_confirms(self):
         with mock.patch("builtins.input", return_value="purge") as ask:

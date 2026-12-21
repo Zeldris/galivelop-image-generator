@@ -61,7 +61,7 @@ class DoctorBase(unittest.TestCase):
         self.meminfo = self.tmp / "meminfo"
         for d in (self.home / ".local" / "bin", self.bin, self.data, self.config):
             d.mkdir(parents=True)
-        script(self.home / ".local" / "bin" / "gimg", "exit 0")
+        script(self.home / ".local" / "bin" / "gvig", "exit 0")
         script(self.bin / "ffmpeg", 'echo "ffmpeg version 9.9-test Copyright"')
         script(self.bin / "rsvg-convert", 'echo "rsvg-convert version 1.2.3"')
         self.set_meminfo(20_000_000)
@@ -140,7 +140,7 @@ class PythonTests(DoctorBase):
 
 class LauncherTests(DoctorBase):
     def test_missing_launcher_fails_and_says_how_to_install_it(self):
-        (self.home / ".local" / "bin" / "gimg").unlink()
+        (self.home / ".local" / "bin" / "gvig").unlink()
         check = self.one("launcher")
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.launcher.missing"))
         self.assertRegex(check.fix("en"), r"instalar\.sh --only-cli$")
