@@ -25,7 +25,7 @@ class MarkdownTests(PortalEnv):
             path = ROOT / "docs" / "marcas" / name / "hoja.md"
             found = B.extract_block(path.read_text(encoding="utf-8"), path)
             self.assertEqual(found, B.markdown(name),
-                             "%s: el bloque no coincide con marca.json; arréglalo con: gimg brand md %s --write %s --lang es"
+                             "%s: el bloque no coincide con marca.json; arréglalo con: gvig brand md %s --write %s --lang es"
                              % (path, name, path))
 
     def test_check_on_a_file_without_the_block_is_stale(self):

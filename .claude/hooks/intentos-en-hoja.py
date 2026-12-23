@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gancho PreToolUse de Read: al leer suelto un `.png` de intentos (`.../attempts/q...`) no bloquea, avisa de que
-conviene revisarlos en una hoja de contactos (`gimg sheet`). 44 imágenes sueltas arrastraron 4-5 M de tokens
+conviene revisarlos en una hoja de contactos (`gvig sheet`). 44 imágenes sueltas arrastraron 4-5 M de tokens
 (`.claude/gw/gw-opt-tokens.md`, sesión c7c2a076). Avisa igual con las capturas del scratchpad (28 sueltas,
 ~2,2 M en la revisión de la interfaz de `ccr-85e9d14e-zt7p8b`), salvo que el nombre diga que ya es una hoja; la primera
 captura suelta de cada sesión pasa sin aviso (mirar una sola es legítimo) y avisa desde la segunda (con o sin
@@ -18,10 +18,10 @@ import tempfile
 import time
 
 AVISO = ('Cada imagen suelta (intento o captura) se arrastra en cada llamada: para revisarlas, una hoja: '
-         '`gimg sheet IMAGEN... --out hoja.png` (una hoja de 6 cuesta como una imagen).')
+         '`gvig sheet IMAGEN... --out hoja.png` (una hoja de 6 cuesta como una imagen).')
 
 
-PREFIJO = 'gimg-captura-'
+PREFIJO = 'gvig-captura-'
 IMAGENES = ('.png', '.jpg', '.jpeg', '.webp')
 
 
@@ -29,7 +29,7 @@ VIDA_MARCA = 24 * 3600  # las marcas de sesión más viejas se borran
 
 
 def _limpiar(carpeta):
-    """Borra las marcas `gimg-captura-*` de más de un día (las de sesiones ya acabadas)."""
+    """Borra las marcas `gvig-captura-*` de más de un día (las de sesiones ya acabadas)."""
     limite = time.time() - VIDA_MARCA
     try:
         nombres = os.listdir(carpeta)
@@ -61,7 +61,7 @@ def _carpeta_propia():
     symlink, de otro usuario o con permisos de grupo/otros. Devuelve su ruta o None."""
     uid = os.getuid() if hasattr(os, 'getuid') else None
     quien = str(uid) if uid is not None else getpass.getuser()
-    carpeta = os.path.join(tempfile.gettempdir(), 'gimg-capturas-' + quien)
+    carpeta = os.path.join(tempfile.gettempdir(), 'gvig-capturas-' + quien)
     try:
         try:
             os.mkdir(carpeta, 0o700)

@@ -602,7 +602,7 @@ class RenderTests(ProjectBase):
             compose.render(self.root, self.profile(compose={"template": "t.svg", "fields": ["title"]}),
                            self.raw, self.out, {})
         self.assertEqual(png.size(self.out), (1200, 630))
-        self.assertIn("gimg:", err.getvalue())
+        self.assertIn("gvig:", err.getvalue())
         self.assertIn("Expecting value", err.getvalue())  # the reason is the JSON parser's
 
     def test_scale_alone_without_a_template(self):

@@ -1,8 +1,8 @@
 #!/bin/sh
 # install.sh: instala gvig sin clonar el repositorio: descarga la release de GitHub, comprueba su sha256 con SHA256SUMS
-# antes de extraer nada, deja la aplicación en <datos>/app (`gimg app install`) y luego el motor y los modelos
+# antes de extraer nada, deja la aplicación en <datos>/app (`gvig app install`) y luego el motor y los modelos
 # (`instalar.sh`). Asset de cada release. Installs gvig without cloning: downloads the GitHub release, checks its sha256
-# against SHA256SUMS before extracting, installs the app (`gimg app install`) and then the engine and models.
+# against SHA256SUMS before extracting, installs the app (`gvig app install`) and then the engine and models.
 #
 # Uso / Usage:
 #   curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh
@@ -24,8 +24,8 @@
 # accepted; when it is set the output says «TEST MODE».
 #
 # Pasos / Steps: la release se baja a una carpeta temporal que se borra al salir; el tar.gz se descarta si su sha256 no
-# es el de SHA256SUMS o si trae rutas absolutas, `..` o enlaces; la instalación la hace `gimg app install` del propio
-# tar.gz (no se reimplementa aquí) y el motor, `instalar.sh --skip-launcher` (el lanzador es el de `gimg app install`).
+# es el de SHA256SUMS o si trae rutas absolutas, `..` o enlaces; la instalación la hace `gvig app install` del propio
+# tar.gz (no se reimplementa aquí) y el motor, `instalar.sh --skip-launcher` (el lanzador es el de `gvig app install`).
 # SHA256SUMS viene del mismo sitio que el tar.gz: protege de descargas corruptas, no de una release manipulada.
 
 REPO_URL="https://github.com/Zeldris/galivelop-image-generator/releases"
@@ -225,7 +225,7 @@ main() {
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."
   if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m "$MODULE" app install --version "$VER" </dev/null); then
-    die "falló \`gimg app install\`; no se ha tocado el motor ni los modelos" "\`gimg app install\` failed; the engine and models were not touched"
+    die "falló \`$MODULE app install\`; no se ha tocado el motor ni los modelos" "\`$MODULE app install\` failed; the engine and models were not touched"
   fi
   if [ "$NO_ENGINE" = 1 ]; then
     say "[4/4] Sin motor ni modelos (--no-engine)." "[4/4] No engine or models (--no-engine)."
@@ -239,7 +239,7 @@ main() {
         "the app is installed, but the engine or models failed; retry with \`sh install.sh --version $VER\` (it resumes what was downloaded)"
     fi
   fi
-  say "Hecho: gimg $VER instalado. Prueba \`gimg doctor\`." "Done: gimg $VER installed. Try \`gimg doctor\`."
+  say "Hecho: $MODULE $VER instalado. Prueba \`$MODULE doctor\`." "Done: $MODULE $VER installed. Try \`$MODULE doctor\`."
 }
 
 { main "$@"; }
