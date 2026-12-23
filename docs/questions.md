@@ -984,3 +984,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: entregar las dos y parar hasta que contesten
 - Answer: a
 - Answered: 2026-12-23
+
+## Q-110
+- Refs: gw-0.11.0
+- Status: open
+- Asked: 2026-12-23
+- Question: gw-update 0.10.2 a 0.11.0: aplicar (120 archivos del flujo, incluidos .githooks y .claude/gw/scripts), reponer a mano el cambio propio de commit-message.py (Next:), poner checkWrapper de gvrun y core.hooksPath relativo (a), o aplicar sin checkWrapper (b)
+- Recommendation: a: aplicar todo
