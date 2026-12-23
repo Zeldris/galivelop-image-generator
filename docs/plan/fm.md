@@ -304,6 +304,18 @@ Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si 
 galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
 P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
 
+**Resultado de SM-97 (2026-12-21, hilo de P-q86f7j):** sirve, a falta de su prueba a mano en la Deck. `freya-webview`
+0.4.3 en un AppImage con WebKitGTK dentro (`galivelop-social-manage`, `window/` y `window/build.sh`, commit `20ae40b`,
+rama `claude/0.8.0-sm97`): en la Deck abre; clics, formularios, teclado, rueda y tamaño, probados solo en Xvfb.
+Memoria: 251-261 MiB frente a 404-405 MiB de Chrome; redibuja sin parar (~3 % de CPU). Al construirlo aquí:
+- **`freya-webview` solo existe para Freya 0.4** y el instalador de GVTerm que se copia usa Freya 0.5.4: antes del
+  paso 1 hay que decidir si la ventana va en un binario aparte con Freya 0.4 o si todo baja a 0.4.
+- Definir qué hacen los enlaces externos y `target=_blank` (por defecto no vuelven o no hacen nada).
+- No pasar `LD_LIBRARY_PATH` a los procesos hijos, y arrancar el servidor antes de abrir la ventana.
+
+**Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
+modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
+
 **Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
 `~/Desktop/galivelop-apps/` (se crea si no existe), como el de GVTerm (`galivelop-terminal-linux.AppImage`); la
 entrada de menú, el icono y la actualización apuntan a esa ruta, y actualizar reemplaza el archivo ahí, sin copias en

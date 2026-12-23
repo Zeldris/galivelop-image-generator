@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/apertura-fondo-miniatura",
+  "profile": "discord",
+  "prompt": "Epic fantasy game asset, straight frontal view of an old wall panel made of wide horizontal dark wood planks, edge to edge. Aged dark wood in #1b130c and #332415 with raised straight grain, matte and worn, a few fine cracks. Warm raking light from the upper left falls softly on the left half, where the planks turn to #46311d; the right half is plain calm planks in near black brown #1b130c, even and empty. Along the top edge and along the bottom edge runs one thin straight inlaid strip of old carved gold #b8862b with dark patina #7a5a1e in its recesses, each strip one twentieth of the picture height. Between the two strips both halves are bare wood. Physically plausible materials, crisp edges, no haze.",
+  "seed": 9101,
+  "draft": false,
+  "count": 1
+}
