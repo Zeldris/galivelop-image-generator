@@ -319,7 +319,8 @@ Memoria: 251-261 MiB frente a 404-405 MiB de Chrome; redibuja sin parar (~3 % de
   subiendo en los repos. El instalador va con ella, como el de GVTerm.
 - **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3, última 0.5.0-rc.7; antes de la 0.5
   Freya lo sustituyó por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript y
-  no sirve para `gvig/ui`. Con Freya estable, la ventana necesita otra pieza: **Q-94**, antes del paso 1.
+  no sirve para `gvig/ui` tal como está. La persona no quiere que JavaScript sea el límite: **Q-94** (interfaz nativa en
+  Freya, ventana con wry o navegador), antes del paso 1.
 - Definir qué hacen los enlaces externos y `target=_blank` (por defecto no vuelven o no hacen nada).
 - No pasar `LD_LIBRARY_PATH` a los procesos hijos, y arrancar el servidor antes de abrir la ventana.
 
