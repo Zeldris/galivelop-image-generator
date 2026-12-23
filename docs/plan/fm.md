@@ -304,6 +304,9 @@ Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si 
 galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
 P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
 
+**Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
+modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
+
 **Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
 `~/Desktop/galivelop-apps/` (se crea si no existe), como el de GVTerm (`galivelop-terminal-linux.AppImage`); la
 entrada de menú, el icono y la actualización apuntan a esa ruta, y actualizar reemplaza el archivo ahí, sin copias en
