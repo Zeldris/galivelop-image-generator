@@ -966,3 +966,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: ok
 - Answer: ok
 - Answered: 2026-12-23
+
+## Q-108
+- Refs: P-wf1y7h
+- Status: open
+- Asked: 2026-12-23
+- Question: P-wf1y7h (GVV-9): aceptar las 8 ilustraciones y 2 capturas de la presentación del canal, antes del /gw-update
+- Recommendation: a: aceptar y hacer solo consola y cierre, y parar hasta que contesten

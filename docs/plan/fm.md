@@ -298,6 +298,10 @@ en la 0.14.0. El resto (`gpu.lock`, `slots/`, `waiting/`, `apps/`) es compatible
 **Rodeo en la Deck** (Q-105): el archivo está en `resources.json.apartado`; no se restaura hasta que las copias viejas
 estén al día. La CPU queda en 1 plaza en vez de 2.
 
+**Ya no urge (A-rkc2g8, 2026-12-23):** `gvrun` lee los dos nombres y el archivo está restaurado en la Deck con
+`grun.resources/0`; `gvig doctor` sale en orden con la copia antigua. La 0.15.1 espera la etiqueta `v0.11.0` de
+galivelop-runtime, que aún no existe. Hasta que no quede ninguna copia antigua, el archivo no cambia de nombre de formato.
+
 **Depende de P-91a8zn** (galivelop-runtime): que `gvrun` acepte los dos nombres y etiquete una versión con el renombrado.
 
 1. Traer la copia: `python3 -m gvrun vendor --dest <repo>/gvig/_vendor` desde un clon limpio de la etiqueta; escribe
@@ -307,7 +311,7 @@ estén al día. La CPU queda en 1 plaza en vez de 2.
    `worker.py`, `doctor.py` y `engine_sdcpp.py`, los tests y `examples/pilot/ronda.sh`. **Cuidado con
    `tests/__init__.py`**: fija variables `GRUN_*` para aislar los tests; sin cambiarlas pueden llegar al Ollama real.
 3. Test nuevo, rojo sin el arreglo: con `resources.json` en cada uno de los dos nombres de formato, gvig toma la GPU.
-4. En la Deck, con permiso de la persona: restaurar el archivo, `gvig doctor` y una imagen de verdad.
+4. En la Deck: `gvig doctor` y una imagen de verdad con la copia nueva (el archivo ya está restaurado).
 
 **Antes, con el `/gw-update` a la 0.11.0** (Q-104): `checkWrapper` en `.claude/gw.json` con `gvrun hold cpu --app gvig`
 (valor en `gvsd show A-04ck1j`), para que el check completo pida turno de CPU. No envolver `gvig` con `hold gpu`.
