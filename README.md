@@ -9,7 +9,7 @@ as the engine and the Steam Deck as the reference machine (D4). No dependencies:
 
 ## Status
 
-Version **0.14.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
+Version **0.15.0**, phases **F0-F4 done** and on `main`: projects, orders, attempts, chosen candidate and delivery,
 persistent queue, CLI, real engine (`sd-cli`, with `instalar.sh`), composition and brand measurement, local HTTP API
 and browser interface; from the brand process (FM), cropping (0.6.0), the brand sheet as data (0.7.0) and the brand
 piece (0.8.0). Still pending: manual checks on the Deck (pilot rounds, a full walk through the interface in
@@ -42,7 +42,10 @@ what is published ship first, as a patch:
 | 0.10.3 | **Brand rule check**: `gvig check` with per-rule report and evidence, soft cover rule for the Portal; not yet wired to the worker (FC.5 deferred) |
 | 0.11.0 | **Tray**: the agent tray (`todo`/`answer`), API and Tray tab |
 | 0.13.0 | **Shared GPU**: gvig takes turns on the GPU with the other Galivelop applications |
-| later | F5 WMF pilot, F6, F7 and, last, gamepad and touch, up to 1.0.0 |
+| 0.14.0 | **JSON status**: `gvig --json serve --status` with the `gvig.status/1` contract for the other applications |
+| 0.15.0 | **From `gimg` to `gvig`**: the command, the package, the variables and the folders; `gimg` stays as an alias until 1.0.0 |
+| 0.16.0 | **Graphical installer** in Freya |
+| later | **Native interface** in Freya, in a version of its own; F5 WMF pilot, F6, F7 and, last, gamepad and touch, up to 1.0.0 |
 
 ## How a project connects
 

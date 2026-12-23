@@ -10,7 +10,7 @@ la biblioteca estándar (D6).
 
 ## Estado
 
-Versión **0.14.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
+Versión **0.15.0**, fases **F0-F4 hechas** y en `main`: proyectos, pedidos, intentos, elegida y entrega, cola
 persistente, CLI, motor real (`sd-cli`, con `instalar.sh`), composición y medida de marca, API HTTP local e interfaz en
 el navegador; del proceso de marca (FM), recortar (0.6.0), la hoja de marca como datos (0.7.0) y la pieza de marca
 (0.8.0). Quedan comprobaciones manuales en la Deck (rondas del piloto, recorrido de la interfaz en el navegador),
@@ -43,7 +43,10 @@ los arreglos de lo publicado salen antes, como parche:
 | 0.10.3 | **Comprobación de reglas de marca**: `gvig check` con informe por regla y evidencia, regla blanda de portada del Portal; aún sin enganchar al trabajador (FC.5 aplazada) |
 | 0.11.0 | **Bandeja**: la bandeja del agente (`todo`/`answer`), API y pestaña Bandeja |
 | 0.13.0 | **GPU compartida**: gvig se turna en la GPU con las demás aplicaciones de Galivelop |
-| después | F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
+| 0.14.0 | **Estado en JSON**: `gvig --json serve --status` con el contrato `gvig.status/1` para las demás aplicaciones |
+| 0.15.0 | **De `gimg` a `gvig`**: la orden, el paquete, las variables y las carpetas; `gimg` sigue como alias hasta la 1.0.0 |
+| 0.16.0 | **Instalador gráfico** en Freya |
+| después | **Interfaz nativa** en Freya, en su propia versión; F5 piloto WMF, F6, F7 y, al final, mando y táctil, hasta la 1.0.0 |
 
 ## Cómo se conecta un proyecto
 

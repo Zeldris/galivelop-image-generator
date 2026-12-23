@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.15.0] - 2026-12-23
+
 ### Cambiado
 
 - La orden y el paquete de Python pasan a ser `gvig` (0.15.0; el producto era `gimg` hasta la 0.14). Todos los textos, mensajes, arreglos sugeridos y documentos vigentes dicen `gvig`. Los nombres antiguos siguen funcionando hasta la 1.0.0 y entonces se quitan:

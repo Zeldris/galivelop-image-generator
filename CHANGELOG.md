@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Changed
 
 - The command and the Python package are now `gvig` (0.15.0; the product was `gimg` until 0.14). Every text, message, fix hint and current document says `gvig`. Old names keep working until 1.0.0, then they are removed:
