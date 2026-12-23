@@ -375,3 +375,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-23 | 77 portada Share Dealer c (P-g9ab36) | q2116 | 7,5 | no: cabo cortado entre las boyas y botella entre boya y muelle |
 | 2026-12-23 | 78 OG Share Dealer a (P-g9ab36) | q2117 | 8 | no: contorno grueso, hierro suelto en el muelle y reflejo grande |
 | 2026-12-23 | 78 OG Share Dealer b (P-g9ab36) | q2118, acento recoloreado | 8,5 (comp. 3 · tintas 2 · prohibidos 2 · estilo 1 · técnica 0,5) | composición exacta y legible en pequeño; el mar es más gráfico que el q1670. Azul pasado a `#4391d7` (cajas 1021,74,1074,103 y 975,294,1062,349). Se presenta a la persona |
+| 2026-12-23 | fondo de la miniatura (q2123), 77 portada Share Dealer (q2115) y 78 OG Share Dealer (q2118) | retocadas | APROBADAS por la persona | entregadas en `entregas/galivelop-social-manage/apertura/fondo-miniatura.png` y `entregas/galivelop-shared-dealer/`; la 77 a (#2124) se cancela sin generar |
