@@ -285,8 +285,8 @@ desde el paso 2):
    **Hecho en la Deck (2026-12-23), por el agente a petición de la persona**, con las carpetas reales, fuera
    del sandbox: `instalar.sh --only-cli` y `gvig ui` movieron las dos carpetas y dejaron los enlaces; mismos
    archivos y tamaños (4.395 en datos), cola idéntica (200), 40 imágenes de intentos servidas bien, `gimg` avisa
-   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Falta generar una imagen con la
-   0.15.0 (sale con P-4khz0p) y mirar la interfaz en el navegador a ojo.
+   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Generar también va: #2128-2130
+   (P-4khz0p), unos 5 min cada una. Falta mirar la interfaz en el navegador a ojo.
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 
