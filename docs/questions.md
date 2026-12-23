@@ -849,3 +849,59 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) sin WebKitGTK en el AppImage y en la línea de GVTerm; la API ya separa la interfaz del servidor. Coste: rehacer unas 7.500 líneas de JS y CSS (los editores de recorte, composición y retoque son lo difícil) y mantener las dos interfaces mientras dure; por eso no cabe en la 0.16.0. Orden: cola y galería, pedidos y puntuación, editores al final. Cambia lo acordado en P-q86f7j (no rehacer la interfaz): hay que contarlo en su hilo
 - Answer: a
 - Answered: 2026-12-23
+
+## Q-95
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P1: al cerrar un paso, la petición de /clear dice el modelo del paso siguiente (docs/ramas-version.md)
+- Recommendation: ok
+
+## Q-96
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P2: en un renombrado mecánico, el revisor lee solo lo que queda tras aplicar la misma sustitución al árbol de antes (REVIEW.md)
+- Recommendation: ok
+
+## Q-97
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P3: el cuerpo del PR se escribe en una llamada y la orden que lo crea va sola, con ruta literal, en la siguiente (.claude/gw/pr.md)
+- Recommendation: ok
+
+## Q-98
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P4: ninguna imagen se entrega a otro repo sin su nota escrita (AGENTS.md, Reglas del proyecto)
+- Recommendation: ok
+
+## Q-99
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P5: si la sesión corre en la Deck, el agente ensaya con copia y pide permiso para la prueba real (AGENTS.md, Reglas del proyecto)
+- Recommendation: ok
+
+## Q-100
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P6: barrido GR.6 de gvig/appinstall.py (cinco leves) dentro de la 0.16.0
+- Recommendation: ok
+
+## Q-101
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P7: actualizar el flujo a la 0.11.0 con /gw-update, como tarea aparte antes de la 0.16.0
+- Recommendation: ok
+
+## Q-102
+- Refs: FM
+- Status: open
+- Asked: 2026-12-23
+- Question: Con la retro decidida: PR de v/0.15.0 a main, fusionarlo con el CI en verde y publicar la release v0.15.0
+- Recommendation: ok
