@@ -921,3 +921,48 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: ok
 - Answer: ok
 - Answered: 2026-12-23
+
+## Q-103
+- Refs: P-kv6m4d
+- Status: answered
+- Asked: 2026-12-23
+- Question: P-kv6m4d (GVV-9): aceptar y dibujar los tres faros en esta Deck; no se suben a un repo público
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-104
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Turno de CPU de gvrun (checkWrapper, A-04ck1j) en .claude/gw.json tras publicar la 0.15.0, con el /gw-update a la 0.11.0
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-105
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Apartar ~/.local/state/galivelop/resources.json (gvrun.resources/0), que impide generar a gvig: renombrado a resources.json.apartado
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-106
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Publicar la 0.15.0 como está, con el fallo de resources.json dicho en las notas, y arreglarlo en la 0.15.1 con la copia nueva de gvrun
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-107
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Petición a galivelop-runtime: aceptar los dos nombres de formato y etiquetar una versión (P-91a8zn)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23

@@ -290,6 +290,28 @@ desde el paso 2):
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 
+### 0.15.1 · copia nueva de gvrun (2026-12-23, Q-106)
+
+**Fallo:** la copia `gvig/_vendor/grun` (0.1.0) solo lee `grun.resources/0`. Con `~/.local/state/galivelop/resources.json`
+en `gvrun.resources/0`, `slots.hold` da `machine.bad_resources` y gvig no genera nada; `gvig doctor` lo dice. También pasa
+en la 0.14.0. El resto (`gpu.lock`, `slots/`, `waiting/`, `apps/`) es compatible, visto en el código, sin probarlo.
+**Rodeo en la Deck** (Q-105): el archivo está en `resources.json.apartado`; no se restaura hasta que las copias viejas
+estén al día. La CPU queda en 1 plaza en vez de 2.
+
+**Depende de P-91a8zn** (galivelop-runtime): que `gvrun` acepte los dos nombres y etiquete una versión con el renombrado.
+
+1. Traer la copia: `python3 -m gvrun vendor --dest <repo>/gvig/_vendor` desde un clon limpio de la etiqueta; escribe
+   `_vendor/gvrun`, así que `_vendor/grun` se borra a mano. No se parchea la copia: `tests/test_grun_vendor.py`
+   comprueba sus hashes (`PINNED` se actualiza).
+2. Cambiar los nombres: `GrunError` → `GvrunError`, `GRUN_*` → `GVRUN_*` y los imports de `gvig/service.py`, `engine.py`,
+   `worker.py`, `doctor.py` y `engine_sdcpp.py`, los tests y `examples/pilot/ronda.sh`. **Cuidado con
+   `tests/__init__.py`**: fija variables `GRUN_*` para aislar los tests; sin cambiarlas pueden llegar al Ollama real.
+3. Test nuevo, rojo sin el arreglo: con `resources.json` en cada uno de los dos nombres de formato, gvig toma la GPU.
+4. En la Deck, con permiso de la persona: restaurar el archivo, `gvig doctor` y una imagen de verdad.
+
+**Antes, con el `/gw-update` a la 0.11.0** (Q-104): `checkWrapper` en `.claude/gw.json` con `gvrun hold cpu --app gvig`
+(valor en `gvsd show A-04ck1j`), para que el check completo pida turno de CPU. No envolver `gvig` con `hold gpu`.
+
 ### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
 
 Pedido de la persona (2026-12-21): hacer el instalador gráfico **siguiendo el de GVTerm**
