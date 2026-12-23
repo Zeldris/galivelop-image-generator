@@ -975,3 +975,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: aceptar y hacer solo consola y cierre, y parar hasta que contesten
 - Answer: a
 - Answered: 2026-12-23
+
+## Q-109
+- Refs: P-wf1y7h
+- Status: open
+- Asked: 2026-12-23
+- Question: P-wf1y7h: consola (9) y cierre (8,5), retocadas: entregar las dos (a), o hacer un tercer intento de cierre antes de entregar (b)
+- Recommendation: a: entregar las dos y parar hasta que contesten
