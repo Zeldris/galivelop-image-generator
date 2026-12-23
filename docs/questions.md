@@ -840,3 +840,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: c) se mira tras cerrar 0.15.0: P-d4wrx4 (gmod como fuente de modelos y máquina) toca las mismas rutas que el paso 3 mueve; aceptarla ahora mezclaría dos cambios de carpetas en una versión
 - Answer: c
 - Answered: 2026-12-21
+
+## Q-94
+- Refs: P-q86f7j
+- Status: open
+- Asked: 2026-12-23
+- Question: Ventana propia de la 0.16.0 con Freya estable (0.5.4), sin freya-webview (retirado): a) instalador en Freya 0.5.4 y la ventana de la app en un binario pequeño aparte con wry (WebKitGTK), sin Freya, b) la ventana aparte con Freya 0.4.3 y freya-webview, congelada, c) sin ventana propia: abrir el navegador como hoy
+- Recommendation: a) wry es la pieza que freya-webview usaba por dentro, así que la prueba SM-97 (WebKitGTK en el AppImage, menos memoria que Chrome) sirve en gran parte, y la ventana no depende de la versión de Freya; se repite la prueba en pequeño en la Deck antes de construirla

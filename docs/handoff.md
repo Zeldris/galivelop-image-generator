@@ -9,7 +9,7 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `v/0.15.0` (pasos 1-4 fusionados). Presupuesto de compactaciones: 1. |
-| **Fase / tarea** | 0.15.0 = renombrar `gimg` a `gvig` con el barrido GR.5 dentro; 0.16.0 instalador gráfico con ventana Freya (P-q86f7j; SM-97 salió bien, falta su prueba a mano en la Deck; antes del paso 1, decidir Freya 0.4 o 0.5). Ambas en `docs/plan/fm.md`. |
+| **Fase / tarea** | 0.15.0 = renombrar `gimg` a `gvig` con el barrido GR.5 dentro; 0.16.0 instalador gráfico con ventana Freya (P-q86f7j; SM-97 salió bien, falta su prueba a mano en la Deck; Freya, la última estable; antes del paso 1, Q-94: qué muestra la interfaz web). Ambas en `docs/plan/fm.md`. |
 | **Último punto estable** | `main` en `26a77166` (PR #79, CI verde, fusión confirmada por la persona 2026-12-21), etiqueta y release `v0.14.0` (`releases.py check` en verde), versión anunciada por gvsd (N-erp1ht). |
 | **Siguiente paso** | 0.15.0, pasos 1-6 en `docs/plan/fm.md`: 1-4 fusionados en `v/0.15.0` (PR #80-#83) y, además, P-sr1f68 (PR #84, 2026-12-23, CI verde). Falta: **paso 5, prueba en la Deck por la persona** (ensayada por el agente el 2026-12-23, sin fallos graves; órdenes en el plan; rama `claude/prueba-deck-0.15.0`); luego paso 6, PR de `v/0.15.0` a `main` con sus tres fases. Dos leves del paso 4, en pendientes. Después: 0.16.0 instalador. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |

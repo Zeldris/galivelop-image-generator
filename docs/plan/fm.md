@@ -315,8 +315,11 @@ P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, 
 0.4.3 en un AppImage con WebKitGTK dentro (`galivelop-social-manage`, `window/` y `window/build.sh`, commit `20ae40b`,
 rama `claude/0.8.0-sm97`): en la Deck abre; clics, formularios, teclado, rueda y tamaño, probados solo en Xvfb.
 Memoria: 251-261 MiB frente a 404-405 MiB de Chrome; redibuja sin parar (~3 % de CPU). Al construirlo aquí:
-- **`freya-webview` solo existe para Freya 0.4** y el instalador de GVTerm que se copia usa Freya 0.5.4: antes del
-  paso 1 hay que decidir si la ventana va en un binario aparte con Freya 0.4 o si todo baja a 0.4.
+- **Freya, la última versión estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
+  subiendo en los repos. El instalador va con ella, como el de GVTerm.
+- **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3, última 0.5.0-rc.7; antes de la 0.5
+  Freya lo sustituyó por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript y
+  no sirve para `gvig/ui`. Con Freya estable, la ventana necesita otra pieza: **Q-94**, antes del paso 1.
 - Definir qué hacen los enlaces externos y `target=_blank` (por defecto no vuelven o no hacen nada).
 - No pasar `LD_LIBRARY_PATH` a los procesos hijos, y arrancar el servidor antes de abrir la ventana.
 
