@@ -34,7 +34,7 @@
     "env \"PATH=$(dirname \"$(command -v python3)\"):/usr/bin:/bin\" python3 -m unittest discover -s tests -t .",
     "python3 .claude/gw/scripts/ci-local.py --validate"
   ],
-  "checkWrapper": "sh -c 'if command -v gvrun >/dev/null; then exec gvrun hold cpu --app gvig -- \"$@\"; fi; exec \"$@\"' sh",
+  "checkWrapper": "sh -c 'if command -v gvrun >/dev/null; then gvrun hold cpu --timeout 0 --app gvig -- true >/dev/null 2>&1; case $? in 0|75) exec gvrun hold cpu --app gvig -- \"$@\";; esac; echo \"checkWrapper: gvrun fails (see: gvrun status); running without a CPU turn\" >&2; fi; exec \"$@\"' sh",
   "worktreeLinks": [
     "node_modules",
     ".venv"

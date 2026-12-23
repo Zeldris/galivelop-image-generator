@@ -202,3 +202,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   (`appinstall.status` compara con `==`): usar `_version_key`, como `update`; (3) tras migrar, `machineProfile` de
   `config.json` sigue con la ruta absoluta de `~/.config/gimg/` y solo vale por el enlace: reescribirla al migrar, o
   que `doctor` avise, antes de que alguien borre el enlace (1.0.0).
+- **gw 0.11.0, leves de la fase 1 (2026-12-23), `checkWrapper` de `.claude/gw.json`:** (1) la espera de la plaza de CPU no
+  tiene tope y cuenta dentro de los 90 min del push; quién la tiene, con `gvrun status`; (2) no envolver `check.sh` ni el push
+  con otro `gvrun hold cpu` (con una sola plaza se esperaría a sí mismo). Para el flujo: `doctor.py` solo mira la primera
+  palabra del `checkWrapper` (`sh`), y `whole-read.py:880` toma por `git add` un `git --no-pager grep add <archivo>`.
