@@ -175,7 +175,7 @@ class CheckRowsTests(SheetApi):
         self.project("bare", rel=None)
         row = self.rows("bare")["sheet.present"]
         self.assertEqual(row["status"], "warn")
-        self.assertIn("gimg brand init --project bare", row["fix"])
+        self.assertIn("gvig brand init --project bare", row["fix"])
 
     def test_broken_extends_fails(self):
         self.project("orphan", {"schemaVersion": 1, "name": "orphan", "extends": "ghost"})

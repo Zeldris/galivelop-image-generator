@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desglose de un registro de gimg para gw-opt-ai (solo stdlib).
+"""Desglose de un registro de gvig para gw-opt-ai (solo stdlib).
 
 Complementa a measure.py de la skill, que agrupa por perfil, tarea y modelo: aquí se agrupa por perfil, modelo,
 tamaño, pasos y borrador, y se separan las fases (carga, muestreo, decodificado del VAE), los s/paso y la memoria

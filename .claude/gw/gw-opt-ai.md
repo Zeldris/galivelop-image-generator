@@ -6,11 +6,11 @@ las crea una vez; desde entonces son del proyecto.
 
 ## Motores y modelos
 
-- Un solo motor: **stable-diffusion.cpp** (`sd-cli`, backend Vulkan), lanzado por `gimg/engine.py`. No hay
-  texto ni RAG: cada llamada es `gen_ai.operation.name = image_generation` (operación propia de gimg, D26; el
+- Un solo motor: **stable-diffusion.cpp** (`sd-cli`, backend Vulkan), lanzado por `gvig/engine.py`. No hay
+  texto ni RAG: cada llamada es `gen_ai.operation.name = image_generation` (operación propia de gvig, D26; el
   `log-format.md` del flujo aún no la lista).
 - Los nombres de modelo (`flux2-klein-4b-q8`, `zimage-turbo-q6`, `qwen-image-…`) y sus archivos viven en el
-  catálogo de gimg (`gimg models`) y en los perfiles de cada proyecto (`examples/<proyecto>/galivelop-images.json`);
+  catálogo de gvig (`gvig/models.json`) y en los perfiles de cada proyecto (`examples/<proyecto>/galivelop-images.json`);
   no se copian aquí.
 - Reparto acordado con la persona: FLUX solo bocetos; Z-Image-Turbo q6 a 8 pasos para calidad; Qwen-Image solo
   fotorrealismo o detalle muy concreto.
@@ -29,11 +29,13 @@ las crea una vez; desde entonces son del proyecto.
 
 ## Perfiles de máquina
 
+> Las rutas `~/.config/gvig` y `~/.local/share/gvig` existen tras el primer `gvig serve` o `gvig ui` del equipo; antes, los datos siguen en las carpetas `gimg`.
+
 - `steam-deck-libre` (**el mínimo** y el de uso real): Steam Deck, Vulkan, `maxVram vulkan0=7`, 7000 MB libres
-  mínimos, 1 Mpx máximo. Archivo: `~/.config/gimg/steam-deck-libre.json`.
-- `steam-deck`: el preset por defecto de gimg (rondas r1-r8 del 2026-11-04 al 10).
-- Se fija con `machineProfile` en `~/.config/gimg/config.json` o `GIMG_MACHINE_PROFILE`. El registro está siempre
-  activo: gimg escribe una línea por generación en `~/.local/share/gimg/projects/<proyecto>/log.jsonl`.
+  mínimos, 1 Mpx máximo. Archivo: `~/.config/gvig/steam-deck-libre.json`.
+- `steam-deck`: el preset por defecto de gvig (rondas r1-r8 del 2026-11-04 al 10).
+- Se fija con `machineProfile` en `~/.config/gvig/config.json` o `GVIG_MACHINE_PROFILE`. El registro está siempre
+  activo: gvig escribe una línea por generación en `~/.local/share/gvig/projects/<proyecto>/log.jsonl`.
 
 ## Ajustes
 
@@ -44,7 +46,7 @@ la ronda se monta antes de medir (queda en `piloto/`, fuera de git, porque lleva
 mkdir -p piloto/opt-ai
 # DESDE = primer `ts` de la ronda (prefijo ISO; vacío = todo el registro)
 DESDE=2026-11-11T22
-cat ~/.local/share/gimg/projects/*/log.jsonl \
+cat ~/.local/share/gvig/projects/*/log.jsonl \
   | DESDE="$DESDE" python3 -c "import json,os,sys; d=os.environ['DESDE']
 for l in sys.stdin:
     r=json.loads(l)
@@ -62,7 +64,7 @@ cold_ms: 100
 ```
 
 `cold_ms: 100` marca como frío el 100 % de las llamadas: `sd-cli` carga el modelo en cada imagen (no hay servidor
-residente). Es el comportamiento esperado, no un hallazgo, mientras gimg no tenga motor residente.
+residente). Es el comportamiento esperado, no un hallazgo, mientras gvig no tenga motor residente.
 
 ## Banco de pruebas
 
@@ -70,8 +72,8 @@ Lanzado el 2026-11-11 (P2), con la GPU libre: un pedido fijo, `examples/portal/o
 (claves `opt-ai/14-*` del proyecto `portal`), semillas 1-3, a 1024×1024 en **`steam-deck-libre`**: FLUX definitivo, FLUX
 borrador y Z-Image. Registro en `piloto/opt-ai/base-2026-11-11.jsonl` (es el `previous`), hoja en
 `piloto/opt-ai/base-2026-11-11.png`. Para repetirlo: `order submit --model <id> [--draft|--no-draft]` con una copia
-del pedido (`key` `opt-ai/…`, `count` 3). Una pasada con otro perfil de máquina: `gimg serve --stop`, encolar con
-`GIMG_AUTOSTART=0` y `GIMG_MACHINE_PROFILE=<json> gimg work` (si no, el trabajador del servicio la corre con el perfil
+del pedido (`key` `opt-ai/…`, `count` 3). Una pasada con otro perfil de máquina: `gvig serve --stop`, encolar con
+`GVIG_AUTOSTART=0` y `GVIG_MACHINE_PROFILE=<json> gvig work` (si no, el trabajador del servicio la corre con el perfil
 normal).
 
 Resultado (desglose, n=3 cada uno): FLUX definitivo 1024² 278 s (carga 6, muestreo 231, VAE 44; 28,8 s/paso);
@@ -107,8 +109,8 @@ banco en frío, se investiga aparte (P4 del 17-11).
 
 ## Script de parada
 
-`gimg serve --stop` (con `GIMG_CONFIG_HOME` y `GIMG_DATA_HOME` fijados desde el sandbox): para el servicio y su
-trabajador; la cola se queda como esté (en pausa o no). Comprobar después con `gimg serve --status` y que no queda
+`gvig serve --stop` (con `GVIG_CONFIG_HOME` y `GVIG_DATA_HOME` fijados desde el sandbox): para el servicio y su
+trabajador; la cola se queda como esté (en pausa o no). Comprobar después con `gvig serve --status` y que no queda
 ningún `sd-cli` (`pgrep -a sd-cli`).
 
 ## Ya en marcha
@@ -123,8 +125,8 @@ ningún `sd-cli` (`pgrep -a sd-cli`).
 - **A1, aprobada a prueba** (2026-11-12): iconos a 768² (295 s frente a 551 s). Se aplica solo si, en la prueba con 25a,
   25c y 26a, la persona no ve diferencia, también en el SVG a 24 px. **Prueba lanzada el 2026-11-13** (perfil
   `prueba768` de `examples/portal/`, pedidos en `piloto/opt-ai/a1/`, misma semilla que q799, q803 y q839: q872-874). **Resultado:** 302-306 s frente a 548-567 s (−45 %); a 24 px en SVG (`trace --ink-only`) se leen igual. **Aplicada (2026-11-13), por marca:** el perfil `cuadrado` del Portal genera a 768² y entrega a 1024; las demás marcas siguen con sus medidas hasta probarlo; `prueba768` retirado.
-- **Ronda del 13-11, aprobadas por la persona (2026-11-13):** figuras geométricas por código (`gimg brand rose`, para
-  la 04b) y `gimg brand fit` para encajar el motivo de una banda en su zona; las dos, fusionadas en `hojas-repos` el 2026-11-13.
+- **Ronda del 13-11, aprobadas por la persona (2026-11-13):** figuras geométricas por código (`gvig brand rose`, para
+  la 04b) y `gvig brand fit` para encajar el motivo de una banda en su zona; las dos, fusionadas en `hojas-repos` el 2026-11-13.
 - **Ronda del 14-11 (`ronda-2026-11-14`), aprobadas por la persona el 2026-11-14, sin aplicar todavía:**
   - **P1:** el perfil `icono` del Portal genera a 768² y entrega a 1024, como A1 (550 s frente a 291 s, −47 %). Antes,
     prueba: `23b-icono-voz` con la misma semilla a 768² frente a su intento a 1024², en hoja y en SVG a 24 px (que no
@@ -149,13 +151,13 @@ ningún `sd-cli` (`pgrep -a sd-cli`).
   banco de la mañana coincidió con tests en la CPU (descartado). **Banco en frío (#1364-1366):** 58,1 s/paso y
   541 s de media frente a 57,7 y 537 del banco base: sin regresión del motor ni de la máquina; los 60,7 s/paso de la
   ronda son de la carga continua (calor) y de la memoria; lo cubre la regla por megapíxel (P3). Registro en
-  `~/.local/share/gimg/projects/portal/log.jsonl` (claves `opt-ai/p4-14-banco-frio`).
+  `~/.local/share/gvig/projects/portal/log.jsonl` (claves `opt-ai/p4-14-banco-frio`).
 - **Ronda del 17-11 tarde (`ronda-2026-11-17b`, q1412-1424 y q1367-1370), aprobadas por la persona el 2026-11-17:**
   17 llamadas Z-Image sin errores; iconos 512² p50 177 s (la P2 de la mañana confirmada), portadas p95 585 s, social
   589 s/Mpx, memoria libre mínima ≥ 4,1 GB. **P1:** tope propio de iconos 512² y regla por megapíxel desde 0,5 Mpx
   (en «Tiempos aceptables»). **P2:** al juzgar 31f, desglose de la composición FLUX (q1425-1428) y del img2img de
   Z-Image, y su cifra a «Tiempos aceptables». Cierre de la ronda: el servicio corre en el equipo y el sandbox no lo para
-  (`flatpak-spawn --host` denegado); lo para la persona con `gimg serve --stop` desde su terminal.
+  (`flatpak-spawn --host` denegado); lo para la persona con `gvig serve --stop` desde su terminal.
 - **Ronda del 30-11 (`ronda-2026-11-30`, 452 llamadas, 17-11 → 30-11), aprobadas por la persona el 2026-11-30 (Q-1 a Q-4):**
   hallazgos: 35 pedidos fallados en 4 s por `engine.low_memory` al arrancar (28-11 21:52, 4,6 GB libres); `social`
   Z-Image p95 816 s por 23 llamadas con < 4,2 GB libres (sin ellas, p95 551 s: A2 no se cumplió esos días);

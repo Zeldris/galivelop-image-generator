@@ -42,21 +42,11 @@ ALIASES = [
     (r"gvig/worker\.py", r'OWN_APPS = \("gvig", "gimg"\)', "grun name of a 0.14 worker that may still hold", "alias"),
     (r"tests/test_migrate\.py", r"(?i)gimg", "tests the folder move", "alias"),
     (r"tests/test_gpu_lock\.py", r'"gimg"|of_a_0_14_gimg', "a 0.14 worker holding the GPU as gimg", "alias"),
-    # Step 4: user-facing texts.
-    (r"gvig/brandsheet\.py", r"<!-- gimg brand md", "marker text of the md block", "texts"),
-    (r"(install|instalar)\.sh", r"gimg (app install|doctor|\$VER)|`gimg ", "say/die texts", "texts"),
-    (r"tests/test_brandsheet_md\.py", r"gimg brand md", "marker and fix text", "texts"),
-    (r"tests/test_cli_app\.py", r"gimg (app update|serve)", "message text", "texts"),
-    (r"tests/test_doctor\.py", r"gimg (will wait|esperará|brand md)", "message text", "texts"),
-    (r"tests/test_hooks_sesion\.py", r"gimg sheet|gimg-captura", "hook texts and temp names", "texts"),
-    (r"tests/test_instalar\.py", r"would run: gimg doctor", "say text", "texts"),
-    (r"tests/test_install_sh\.py", r"Done: gimg|Hecho: gimg|`gimg app install`", "say/die texts", "texts"),
-    (r"tests/test_ollama_wait\.py", r"gimg queue resume", "message text", "texts"),
-    (r"tests/test_server_sheet\.py", r"gimg brand init", "fix text", "texts"),
     # Format: never removed.
+    (r"gvig/brandsheet\.py", r"<!-- gimg brand md", "marker in existing hoja.md files", "format"),
+    (r"tests/test_brandsheet_md\.py", r"<!-- gimg brand md", "marker in existing hoja.md files", "format"),
     (r"gvig/(compose|worker)\.py", r'"gimg"', "key of the PNG text chunk", "format"),
     (r"tests/test_(compose|compose_worker|draft|img2img|png|progress|recompose)\.py", r'"gimg"', "key of the PNG text chunk", "format"),
-    (r"tests/test_compose\.py", r"gimg:", "prefix of the compose message about the chunk", "format"),
     (r"tests/test_doc_options\.py", r"gimg\|gvig", "accepts both command names in docs", "format"),
     # Last, so the entries above match first: the rest of the tests of the alias, the bridge and the old marks.
     (r"tests/test_(appinstall|instalar|install_sh)\.py", r"gimg", "tests of the alias, the bridge and the old marks", "alias"),

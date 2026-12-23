@@ -62,17 +62,17 @@ no se pide a texto solo: se pinta una base y se pide img2img sobre ella.
 Ejemplo completo: `docs/records/bases-cola-portal-2026-12-21.py` (clase `P` con una transformación para ampliar la
 escena; escribe y valida los pedidos y pinta las bases) y `docs/records/acabado-cola-2026-12-21.py`; el porqué de cada
 decisión, en `docs/records/cola-portal-2026-12-21.md`. Las bases se escriben en el worktree y los pedidos se encolan
-tras fusionar, desde la carpeta principal: el proyecto `portal` de gimg tiene allí su raíz.
+tras fusionar, desde la carpeta principal: el proyecto `portal` de gvig tiene allí su raíz.
 
 ## Pendientes
 
 - **Transparencia y SVG**: #1, #1b, #4, #5, #7-#9, #12, #14, #17 y #20 piden PNG transparente y vectorizado a SVG;
-  gimg aún no lo hace (salen sobre fondo opaco).
+  gvig aún no lo hace (salen sobre fondo opaco).
 - **#12 y #20 (tiras finas)**: se generan más altas (`separador` 1536×128 → 1200×100; `legal` 1920×128 → 1200×80) y
   falta recortar/vectorizar a 1200×24 y 1200×80. #12 pide 50:1 y el modelo no da tiras tan finas.
 - **Versión oscura** de lo que va sobre papel (#10, #11, #16, #18, #19, #1b…): líneas `#e6eef3` sobre `#0d171e`, o SVG coloreado por CSS.
 - **#24 `og` por proyecto**: sin pedidos hasta saber el motivo de cada proyecto (mismo prompt que #3, con el motivo en vez de la rosa de los vientos; perfil `social`).
 - #1/#1b piden chaflán de 28/128 y trazo de 12/128 exactos: se afinan al vectorizar.
-- Referencia: la hoja pide pasar la portada social (#3) como referencia al resto; elegida el 2026-11-10 por delegación: intento 10 de `marca/03-portada-social` (`gimg choose portal marca/03-portada-social social 10`).
+- Referencia: la hoja pide pasar la portada social (#3) como referencia al resto; elegida el 2026-11-10 por delegación: intento 10 de `marca/03-portada-social` (`gvig choose portal marca/03-portada-social social 10`).
 - **Dirección del 2026-11-11 («el mar pone el dónde, la tecnología pone el qué», `docs/marcas/portal/hoja.md` §6):** los motivos de 06-10, 13-18 y 23 pasan a ser de software sobre la carta; los iconos (07, 08, 09, 14, 23) van en línea simple, tinta `#13212b` sobre `#fbfcfd`, sin el cuadrado con chaflán; `separador` y `legal` pasan a `zimage-turbo-q6` (8 pasos) y `patron` lleva `tileable: "xy"`; las 06 de diseño y publicado ya no llevan la referencia de #3. Las imágenes elegidas antes de esa fecha (manifiesto y `entrega/`) son de los prompts anteriores.
 - **Desvío del bloque común de la hoja (2026-11-10):** en la tanda 1, «sky blue #0072a8» dio `#1aa6df` (70 % de los píxeles, 0 % de `#0072a8`) y «45-degree cut corners» puso marcos y esquinas blancas en 3 de 4. «deep ocean blue» dio marino (`#13212b`, 64 %); aquí se pide «medium cerulean ocean blue #0072a8» y «full-bleed edge to edge, no border, no frame»; el chaflán de iconos y tarjetas va por CSS o al vectorizar. Excepciones: el monograma (01, 01b, 05) cambia «no text, no letters» por «no other text», y donde el cuadrado con chaflán es el motivo (04, 07, 08, 09, 16), «no border, no frame» pasa a «no outer image border».

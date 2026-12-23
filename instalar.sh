@@ -7,7 +7,7 @@
 #   (sin argumentos)       motor + modelos por defecto del catálogo / engine + the catalog's default models
 #   --with <id>            añade otro modelo del catálogo (repetible) / adds another catalog model (repeatable)
 #   --only-cli             solo el lanzador `gvig` / only the `gvig` launcher
-#   --skip-launcher        no escribe el lanzador (lo trae `gimg app install`) / does not write the launcher (`gimg app install` does)
+#   --skip-launcher        no escribe el lanzador (lo trae `gvig app install`) / does not write the launcher (`gvig app install` does)
 #   --models-from <dir>    enlaza los archivos ya presentes, tras comprobar su sha256 / links files already there
 #   --dry-run              imprime lo que haría, sin descargar ni escribir nada / prints what it would do
 #
@@ -329,8 +329,8 @@ fi
 
 # ---- 6. Comprobación -------------------------------------------------------------------------------------------
 if [ "$DRY" = 1 ]; then
-  say "[dry-run] [6/6] correría: gimg doctor" "[dry-run] [6/6] would run: gimg doctor"
+  say "[dry-run] [6/6] correría: gvig doctor" "[dry-run] [6/6] would run: gvig doctor"
   exit 0
 fi
-say "[6/6] gimg doctor" "[6/6] gimg doctor"
+say "[6/6] gvig doctor" "[6/6] gvig doctor"
 py -m gvig doctor

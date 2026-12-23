@@ -378,8 +378,8 @@ class OllamaTests(DoctorBase):
         check = self.one("ollama", ollama_url=server.url)
         self.assertEqual((check.status, check.key), (doctor.FAIL, "doctor.ollama.loaded"))
         self.assertEqual(check.fix("en"), "ollama stop llama3:8b; ollama stop nomic-embed")
-        self.assertIn("gimg will wait", check.message("en"))
-        self.assertIn("gimg esperará", check.message("es"))
+        self.assertIn("gvig will wait", check.message("en"))
+        self.assertIn("gvig esperará", check.message("es"))
         os.environ["GVIG_ENGINE"] = "fake"
         self.assertEqual(self.one("ollama", ollama_url=server.url).status, doctor.WARN)
 
@@ -625,7 +625,7 @@ class SheetMarkdownTests(Env):
         self.declare(text=block)
         row = self.rows()["sheet.markdown"]
         self.assertEqual((row.status, row.key, row.fix_key), (doctor.FAIL, "doctor.sheet.md_differs", "doctor.sheet.fix_md"))
-        self.assertIn("gimg brand md portal --write " + str((self.root / "hoja.md").resolve()), row.fix("es"))
+        self.assertIn("gvig brand md portal --write " + str((self.root / "hoja.md").resolve()), row.fix("es"))
 
     def test_no_markers_fails(self):
         self.declare(text="# Hoja sin bloque\n")

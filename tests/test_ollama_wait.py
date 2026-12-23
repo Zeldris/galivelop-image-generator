@@ -186,7 +186,7 @@ class OllamaWaitTests(GpuBase):
         self.assertEqual((self.clock.now, eng.calls), (1800, 31))
         self.assertIn("entry 1 waited too long for Ollama", err)
         self.assertIn("ollama stop m", err)
-        self.assertIn("gimg queue resume", err)
+        self.assertIn("gvig queue resume", err)
         self.assertNotIn("free memory", err)
 
     def test_memory_and_ollama_share_one_clock_and_show_one_wait(self):
