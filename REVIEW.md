@@ -10,6 +10,9 @@ creada.
 ## Cómo se informa
 
 - Un diff se revisa una sola vez: `/code-review` desde la principal, sin lanzar además un `gw-reviewer` sobre el mismo diff (duplicó 0,86M de entrada de Opus el 2026-12-16).
+- Renombrado mecánico: quien encarga la revisión aplica la misma sustitución al árbol de antes y el revisor lee solo la
+  diferencia que queda, más la lista de nombres que se conservan a propósito, que vigila un test (como
+  `tests/test_gvig_rename.py`). (criterio; retro 0.15.0: la revisión entera costó 8,6M de entrada para seis hallazgos)
 - Antes de dar un hallazgo, intenta refutarlo: busca el código, el test o el gancho que ya lo cubre. Solo se informa
   de lo que sobrevive, con la ruta y la línea. (criterio)
 - Los hallazgos se escriben también en un archivo fuera del árbol (el scratchpad, o

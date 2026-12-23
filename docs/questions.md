@@ -852,56 +852,72 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-95
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P1: al cerrar un paso, la petición de /clear dice el modelo del paso siguiente (docs/ramas-version.md)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-96
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P2: en un renombrado mecánico, el revisor lee solo lo que queda tras aplicar la misma sustitución al árbol de antes (REVIEW.md)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-97
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P3: el cuerpo del PR se escribe en una llamada y la orden que lo crea va sola, con ruta literal, en la siguiente (.claude/gw/pr.md)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-98
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P4: ninguna imagen se entrega a otro repo sin su nota escrita (AGENTS.md, Reglas del proyecto)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-99
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P5: si la sesión corre en la Deck, el agente ensaya con copia y pide permiso para la prueba real (AGENTS.md, Reglas del proyecto)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-100
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P6: barrido GR.6 de gvig/appinstall.py (cinco leves) dentro de la 0.16.0
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-101
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Retro 0.15.0 P7: actualizar el flujo a la 0.11.0 con /gw-update, como tarea aparte antes de la 0.16.0
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
 
 ## Q-102
 - Refs: FM
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Con la retro decidida: PR de v/0.15.0 a main, fusionarlo con el CI en verde y publicar la release v0.15.0
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23

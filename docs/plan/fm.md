@@ -308,6 +308,14 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
 `gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
 
+**Antes de empezarla (retro 0.15.0, Q-101):** actualizar el flujo a la 0.11.0 con `/gw-update`, como tarea aparte.
+
+**Barrido GR.6 dentro de la 0.16.0 (retro 0.15.0, Q-100): `gvig/appinstall.py` y vecinos.** Cinco leves, descritos en
+`docs/records/pending.md`: `app status` anuncia una actualización si lo instalado es más nuevo (0.15.0 paso 5, 2); doble
+descarga de `install.sh` y `app install` (0.12.0, 17); `GET /api/app` sin caché de GitHub (0.12.0, 20); `doctor` propone
+`instalar.sh --only-cli` con la aplicación instalada (0.15.0 paso 5, 1); `machineProfile` conserva la ruta de
+`~/.config/gimg` (0.15.0 paso 5, 3).
+
 **Ventana propia (P-q86f7j, aceptada el 2026-12-21, Q-89): interfaz nativa en Freya, en su propia versión después de la
 0.16.0 (persona, 2026-12-23, Q-94 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
 Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
