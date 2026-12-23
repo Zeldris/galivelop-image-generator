@@ -282,11 +282,11 @@ desde el paso 2):
    publicada, actualizada con un paquete local 0.15.0: con el servicio vivo no migra y lo dice; parado, migra y el
    `.desktop` pasa a `gvig ui`. La carrera con una orden 0.14 no se ha ensayado. Esta Deck no tiene la aplicación
    instalada (no hay `.desktop`) y #2114-#2118 ya se dibujaron.
-   **Hecho en la Deck (2026-12-23), por el agente a petición de la persona**, con las carpetas reales y desde el
-   sandbox de VS Code: `instalar.sh --only-cli` y `gvig ui` movieron las dos carpetas y dejaron los enlaces; mismos
+   **Hecho en la Deck (2026-12-23), por el agente a petición de la persona**, con las carpetas reales, fuera
+   del sandbox: `instalar.sh --only-cli` y `gvig ui` movieron las dos carpetas y dejaron los enlaces; mismos
    archivos y tamaños (4.395 en datos), cola idéntica (200), 40 imágenes de intentos servidas bien, `gimg` avisa
-   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Sin probar: generar una imagen con la
-   0.15.0 (el sandbox no tiene GPU) y mirar la interfaz en el navegador a ojo.
+   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Falta generar una imagen con la
+   0.15.0 (sale con P-4khz0p) y mirar la interfaz en el navegador a ojo.
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 
