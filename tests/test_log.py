@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import engine, log
-from gimg.errors import GimgError
+from gvig import engine, log
+from gvig.errors import GvigError
 
 SPEC = {"seed": 5, "prompt": "p", "references": ["a"],
         "params": {"width": 64, "height": 32, "steps": 4, "cfg": 1.5, "sampler": "euler", "model": "m"}}
@@ -26,8 +26,8 @@ class LogTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name).resolve()
-        env = mock.patch.dict(os.environ, {"GIMG_CONFIG_HOME": str(self.tmp / "c"),
-                                           "GIMG_DATA_HOME": str(self.tmp / "d")})
+        env = mock.patch.dict(os.environ, {"GVIG_CONFIG_HOME": str(self.tmp / "c"),
+                                           "GVIG_DATA_HOME": str(self.tmp / "d")})
         env.start()
         self.addCleanup(env.stop)
 
@@ -78,13 +78,13 @@ class LogTests(unittest.TestCase):
 
     def test_bad_project(self):
         for bad in ("../x", "a/b", "", "/etc"):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 log.append(bad, {})
             self.assertIn(cm.exception.code, ("log.bad_project", "path.dotdot"))
 
     def test_bad_project_names(self):
         for bad in (".", "..", "A", "-x", "a\n", "a b"):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 log.log_path(bad)
             self.assertEqual(cm.exception.code, "log.bad_project", bad)
 

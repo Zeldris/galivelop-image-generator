@@ -1,11 +1,11 @@
-"""`gimg queue pause` / `resume` (R1): the mark, the worker that stops taking entries, the service that launches none."""
+"""`gvig queue pause` / `resume` (R1): the mark, the worker that stops taking entries, the service that launches none."""
 import contextlib
 import io
 import json
 import unittest
 from unittest import mock
 
-from gimg import cli, engine, queue, service, worker
+from gvig import cli, engine, queue, service, worker
 from tests.test_queue import QueueBase
 
 
@@ -140,7 +140,7 @@ class PauseTests(QueueBase):
 
 
 class GpuWaitListTests(QueueBase):
-    """GR.2: `gimg queue list` says a running entry waits for the GPU, and for whom."""
+    """GR.2: `gvig queue list` says a running entry waits for the GPU, and for whom."""
 
     def listing(self, wait, lang="en"):
         self.push()
@@ -178,7 +178,7 @@ class GpuWaitListTests(QueueBase):
 
 
 class OllamaWaitListTests(QueueBase):
-    """GR.2: `gimg queue list` says a running entry waits for Ollama, and for which models."""
+    """GR.2: `gvig queue list` says a running entry waits for Ollama, and for which models."""
 
     def listing(self, models, lang="en"):
         self.push()

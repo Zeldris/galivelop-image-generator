@@ -20,29 +20,29 @@ las notas: lo de ≥ 9 se autoaprueba (`docs/records/nota-marca-autoaprobacion.m
    (`compare/main...<rama>`), `docs/records/pedido-generador-*.md` y las filas de `docs/marca.md` sin «entregado».
    Hecho cuando cada petición tiene fila, proyecto, pieza, perfil, acento, motivo y ruta de destino.
 2. **Restar lo ya cubierto.** Cruza cada petición con `docs/records/cola-portal-*.md` (columna «Estado»), con
-   `gimg order list portal` y con `piloto/portal-marca/portal-web-final/<slug>/` (LEEME). Hecho cuando cada petición
+   `gvig order list portal` y con `piloto/portal-marca/portal-web-final/<slug>/` (LEEME). Hecho cuando cada petición
    cae en una sola casilla: **nueva**, **encolada**, **generada sin puntuar**, **elegida** o **por aplicar en el
    Portal** (una pieza ya entregada que solo hay que copiar). Lo que no se pueda casar va a `questions.py add` con recomendación.
 3. **Pedir lo nuevo.** Una sola semilla por pedido. Las portadas y los OG parten de una base pintada sobre el mar q1670
    (img2img 0,5-0,55): si la fila pide «la figura de la tarjeta» del proyecto, se copia el script de
    `docs/records/bases-cola-portal-2026-12-06.py` (formas de la tarjeta elegida, más grandes; `coloca-formas.py` las pinta);
-   para figuras nuevas, el de `bases-cola-portal-2026-12-04.py`. Los iconos, SVG por código o `gimg brand trace`. Un pedido
+   para figuras nuevas, el de `bases-cola-portal-2026-12-04.py`. Los iconos, SVG por código o `gvig brand trace`. Un pedido
    que ya existe en `examples/portal/orders/marca/` se deja como está y el nuevo lleva la letra siguiente (`49b`). Los
    prompts siguen la hoja de marca del proyecto (`docs/marcas/<marca>/hoja.md`) y el estilo del Portal: grabado sobre el
-   mar, acento del proyecto, sin texto en la imagen. Se envían con `gimg order submit portal <archivo.json>`. Hecho cuando
-   cada petición nueva tiene su pedido en gimg.
-4. **Cola.** Con `python3 -m gimg serve --status` el servicio vive. **Memoria antes de encolar:** `free -m` (columna
+   mar, acento del proyecto, sin texto en la imagen. Se envían con `gvig order submit portal <archivo.json>`. Hecho cuando
+   cada petición nueva tiene su pedido en gvig.
+4. **Cola.** Con `python3 -m gvig serve --status` el servicio vive. **Memoria antes de encolar:** `free -m` (columna
    `available`) pasa de 7000 MB para arrancar una generación y de 1500 MB mientras corre (el vigilante la mata por debajo).
    Si no llega, pide a la persona que cierre sesiones de Claude, WezTerm o Firefox, y comprueba el arranque: una entrada
-   `running` con `memoryWait` (`gimg queue list --json`) está esperando memoria, no generando; la GPU
+   `running` con `memoryWait` (`gvig queue list --json`) está esperando memoria, no generando; la GPU
    (`/sys/class/drm/card*/device/gpu_busy_percent`) y el proceso `sd-cli` dicen la verdad. El Portal va el primero:
-   `gimg queue move <id> top`, del último al primero; con la cola parada, `gimg queue resume`.
+   `gvig queue move <id> top`, del último al primero; con la cola parada, `gvig queue resume`.
 5. **Vigilar y puntuar.** Cada pieza son unos 7 minutos (`Estimado por intento` al encolar), más otros 7 por cada segunda
-   ronda: se da ese plazo a la persona. Una espera en segundo plano (`until` sobre `gimg queue list`) despierta la sesión
-   cuando la cola se vacía; no se termina el turno sin ella. Las imágenes se miran en una hoja (`gimg sheet … --out`), no una a una, y se
+   ronda: se da ese plazo a la persona. Una espera en segundo plano (`until` sobre `gvig queue list`) despierta la sesión
+   cuando la cola se vacía; no se termina el turno sin ella. Las imágenes se miran en una hoja (`gvig sheet … --out`), no una a una, y se
    puntúan con la rúbrica. Una entrada `failed` por `engine.watch_memory` se reencola con la misma spec (`queue.enqueue` y
    `move top`). Hecho cuando todo intento tiene nota apuntada en la tabla de la rúbrica.
-6. **Decidir.** ≥ 9: `gimg choose <proyecto> <clave> <perfil> <n>` y entrega. Por debajo: una segunda ronda por pieza con
+6. **Decidir.** ≥ 9: `gvig choose <proyecto> <clave> <perfil> <n>` y entrega. Por debajo: una segunda ronda por pieza con
    otra semilla, fuerza 0,5 y el fallo nombrado en el prompt; tras dos rondas sin 9, hoja a la persona (en
    `portal-web-final/portal/pendiente/`) con las dos mejores y mi preferida. Hecho cuando cada pieza está elegida, en
    segunda ronda o presentada. Lo que la persona elige por debajo de 9 se entrega igual y el LEEME lo dice.

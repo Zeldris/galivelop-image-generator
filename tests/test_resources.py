@@ -7,8 +7,8 @@ import unittest
 
 from unittest import mock
 
-from gimg import brand, brandshop, cli, delivery, orders, paths, resources as R, sheetedit
-from gimg.errors import GimgError
+from gvig import brand, brandshop, cli, delivery, orders, paths, resources as R, sheetedit
+from gvig.errors import GvigError
 from tests.test_brand_orders import SHEET
 from tests.test_brandsheet import PORTAL, Env
 from tests.test_delivery import DeliveryBase
@@ -68,7 +68,7 @@ class ListingTests(DeliveryBase):
         sheet["acceptance"]["references"] = ["./" + ROOT, "refs/r.png"]
         path.write_text(json.dumps(sheet))
         (card,) = [r for r in R.listing("proj")["resources"] if r["reference"] and r["source"] == "delivered"]
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             R.change_reference("proj", "add", card["path"])
         self.assertEqual(ctx.exception.code, "resources.already_reference")
         R.change_reference("proj", "remove", card["path"])
@@ -165,14 +165,14 @@ class ChangeTests(Env):
             sheet["acceptance"]["references"].append("refs/v.svg")
             (self.portal / "marca.json").write_text(json.dumps(sheet))
             return out
-        with mock.patch.object(sheetedit, "own_sheet", racing), self.assertRaises(GimgError) as cm:
+        with mock.patch.object(sheetedit, "own_sheet", racing), self.assertRaises(GvigError) as cm:
             R.change_reference("portal", "add", "refs/n.png")
         self.assertEqual(cm.exception.code, "brandsheet.changed")
         self.assertNotIn("refs/n.png", self.own(self.portal))
 
     def test_error_codes(self):
         def code(*a, **k):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 R.change_reference(*a, **k)
             return cm.exception.code
         self.assertEqual(code("portal", "add", "refs/missing.png"), "resources.not_found")
@@ -192,7 +192,7 @@ class ChangeTests(Env):
         self.assertEqual((self.portal / "marca.json").read_bytes(), before)
 
     def test_inherit_without_own_list_passes_sheetedit_error(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             R.change_reference("dev", "inherit")
         self.assertEqual(cm.exception.code, "brandsheet.not_own")
 

@@ -16,10 +16,10 @@ las crea una vez; desde entonces son del proyecto.
 - `.claude/hooks/leer-entero.py` (PreToolUse de Read): rechaza leer `docs/plan.md` entero sin `offset`/`limit` y dice
   el `grep` que basta (aprobado el 2026-10-27). Otro documento grande se añade a `GRANDES`.
 - `.claude/hooks/intentos-en-hoja.py` (T1, PreToolUse de Read): al leer un `.png` de `attempts/q…` avisa, sin bloquear,
-  de que se revisen en una hoja (`gimg sheet`); aprobado el 2026-11-12.
+  de que se revisen en una hoja (`gvig sheet`); aprobado el 2026-11-12.
   Desde el 2026-11-13 avisa también de las capturas `.png` del scratchpad cuyo nombre no diga `hoja`/`sheet`: cada
-  ronda de capturas de la interfaz se monta con `gimg sheet` y se mira suelta solo la que la hoja señale (aprobado ese día).
-- `gimg sheet IMAGEN... --out hoja.png`: hoja de contactos con rótulos; las rondas se revisan con una hoja, no con
+  ronda de capturas de la interfaz se monta con `gvig sheet` y se mira suelta solo la que la hoja señale (aprobado ese día).
+- `gvig sheet IMAGEN... --out hoja.png`: hoja de contactos con rótulos; las rondas se revisan con una hoja, no con
   imágenes sueltas (una hoja de 6 cuesta como una imagen; aprobado el 2026-11-04).
 - Subagentes que escriben código mientras la principal sigue: en worktree (`isolation: "worktree"`) y de vuelta con
   `merge-branch.sh`, nunca en el árbol principal (el gancho de parada bloqueó 5 vueltas × ~105k el 2026-11-04; aprobado
@@ -44,7 +44,7 @@ las crea una vez; desde entonces son del proyecto.
 - Aquí `logRows` está apagado: las filas de la bitácora se editan a mano, sin `handoff.py set-row` ni
   `GW_SHARED_LOG` (descubrirlo costó 4 llamadas el 2026-11-05; aprobado ese día).
 
-- Subir de versión: `python3 releases.py bump X.Y.Z` cambia `gimg/__init__.py`, los dos CHANGELOG (pasa
+- Subir de versión: `python3 releases.py bump X.Y.Z` cambia `gvig/__init__.py`, los dos CHANGELOG (pasa
   `[Unreleased]`/`[Sin publicar]` a la sección fechada) y la línea «Versión» de `README.md` y `README.en.md`; no se
   buscan esos archivos a mano (el cierre de 0.8.0 los redescubrió: ~30-40k; aprobado el 2026-11-26).
 

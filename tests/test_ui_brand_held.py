@@ -5,7 +5,7 @@ from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
 
-COMPONENTS = Path(__file__).resolve().parent.parent / "gimg" / "ui" / "js" / "components"
+COMPONENTS = Path(__file__).resolve().parent.parent / "gvig" / "ui" / "js" / "components"
 
 
 def part(name, start, end):

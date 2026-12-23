@@ -1,4 +1,4 @@
-"""`gimg brand rose` (gimg/brand.py): the compass rose drawn by code as an exact SVG."""
+"""`gvig brand rose` (gvig/brand.py): the compass rose drawn by code as an exact SVG."""
 import json
 import math
 import re

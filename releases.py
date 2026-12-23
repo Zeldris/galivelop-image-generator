@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versiones, etiquetas y releases de GitHub de `gimg` (pedido de la persona del 2026-11-05, `docs/plan.md`).
+"""Versiones, etiquetas y releases de GitHub de `gvig` (pedido de la persona del 2026-11-05, `docs/plan.md`).
 
     python3 releases.py suggest          # versión que piden los commits desde la última etiqueta vX.Y.Z (solo sugiere)
     python3 releases.py bump 0.5.0 [--date 2026-11-05]
@@ -10,7 +10,7 @@
     python3 releases.py verify-tag v0.4.0 [--ref HEAD]
                                          # ¿la etiqueta es igual a __version__ en ese commit? (lo llama release.yml)
     python3 releases.py check [--ref origin/main]
-                                         # ¿la versión de gimg en esa rama tiene etiqueta vX.Y.Z y release?
+                                         # ¿la versión de gvig en esa rama tiene etiqueta vX.Y.Z y release?
 
 `suggest`: `tipo!:` o `BREAKING CHANGE` suben la menor mientras la versión sea 0.x (la mayor desde 1.0); `feat`, la
 menor; `fix` y `perf`, el parche; sin nada de eso, ninguna. `bump` sale con 1 y dice el motivo si la versión no es
@@ -66,11 +66,11 @@ def notes(version, root=R):
 
 
 def version_at(ref, run=subprocess.run):
-    """La `__version__` de `gimg/__init__.py` en `ref`."""
-    done = run(["git", "show", f"{ref}:gimg/__init__.py"], cwd=R, capture_output=True, text=True, check=True)
+    """La `__version__` de `gvig/__init__.py` en `ref`."""
+    done = run(["git", "show", f"{ref}:gvig/__init__.py"], cwd=R, capture_output=True, text=True, check=True)
     found = _VERSION.search(done.stdout)
     if not found:
-        raise ValueError(f"gimg/__init__.py de {ref} no tiene __version__")
+        raise ValueError(f"gvig/__init__.py de {ref} no tiene __version__")
     return found.group(1)
 
 
@@ -89,7 +89,7 @@ def check(ref, run=subprocess.run):
         return 2, f"releases: no se puede comprobar ({exc})"
     missing = []
     if not tags.strip():
-        missing.append(f"la etiqueta: git tag -a {tag} <commit> -m 'gimg {version}' && git push origin {tag}")
+        missing.append(f"la etiqueta: git tag -a {tag} <commit> -m 'gvig {version}' && git push origin {tag}")
     if release.returncode != 0:
         err = (release.stderr or "").strip()
         if "HTTP 404" not in err or not re.search(r"not found", err, re.I):
@@ -103,8 +103,8 @@ def check(ref, run=subprocess.run):
         missing.append(f"la release: python3 releases.py notes {version} | "
                        f"gh release create {tag} --verify-tag --title '{version}' --notes-file -")
     if missing:
-        return 1, f"releases: a gimg {version} ({ref}) le falta " + "; y ".join(missing)
-    return 0, f"releases: gimg {version} ({ref}) tiene etiqueta y release"
+        return 1, f"releases: a gvig {version} ({ref}) le falta " + "; y ".join(missing)
+    return 0, f"releases: gvig {version} ({ref}) tiene etiqueta y release"
 
 
 def readme_versions(root=R):
@@ -145,11 +145,11 @@ def bump(version, date=None, root=R):
     date = date or datetime.date.today().isoformat()
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
         raise ValueError(f"la fecha {date} no tiene la forma AAAA-MM-DD")
-    init = root / "gimg" / "__init__.py"
+    init = root / "gvig" / "__init__.py"
     text = init.read_text(encoding="utf-8")
     found = _VERSION.search(text)
     if not found:
-        raise ValueError("gimg/__init__.py no tiene __version__")
+        raise ValueError("gvig/__init__.py no tiene __version__")
     if _parse(found.group(1)) is None or new <= _parse(found.group(1)):
         raise ValueError(f"{version} no es mayor que la versión actual {found.group(1)}")
     writes = [(init, text[:found.start(1)] + version + text[found.end(1):])]

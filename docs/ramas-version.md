@@ -12,3 +12,8 @@ dos pasos. 0.13.0 se hizo en una sola sesión: 162 llamadas a 122k de media y 5 
 Si `recover.py --state` avisa de presupuesto superado, se para y se pide `/clear`. Sin ella, el diff de la fase 1 contra `origin/main` mezcla todo lo de la rama de trabajo.
 
 **Al fusionar un PR de trabajo a `v/X.Y.Z` (retro 0.13.1):** el último commit de la rama de trabajo deja el «Siguiente paso» de la bitácora en «fusionado, falta …», para que la sesión siguiente no tenga que comprobar si el PR sigue abierto.
+
+**La petición de `/clear` nombra el modelo del paso siguiente (retro 0.15.0, Q-95):** «`/clear` y `/model sonnet`» si el
+paso reparte o es mecánico; «`/clear` y `/model opus`», con el motivo en la misma línea, si es diseño, migración de datos
+o una causa que no se ve. El «Siguiente paso» de la bitácora lleva el mismo modelo. Las ocho sesiones de la 0.15.0
+fueron en Opus.

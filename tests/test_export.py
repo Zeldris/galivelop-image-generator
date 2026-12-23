@@ -1,4 +1,4 @@
-"""`gimg export`: escalado, BMP, ICO y WebP sin pérdida escritos con stdlib. La estructura se mira a mano; los píxeles
+"""`gvig export`: escalado, BMP, ICO y WebP sin pérdida escritos con stdlib. La estructura se mira a mano; los píxeles
 se comparan exactos al decodificar con ffmpeg (se salta sin ffmpeg salvo en el CI, como `tests/test_sheet.py`)."""
 import io
 import json
@@ -13,8 +13,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli, export, png
-from gimg.errors import GimgError
+from gvig import cli, export, png
+from gvig.errors import GvigError
 
 EN_CI = os.environ.get("CI") == "true"
 CON_FFMPEG = unittest.skipUnless(EN_CI or shutil.which("ffmpeg"), "hace falta ffmpeg")
@@ -53,7 +53,7 @@ class Base(unittest.TestCase):
         return path
 
     def error(self, *args, **kw):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             export.export(*args, **kw)
         return cm.exception
 
@@ -80,7 +80,7 @@ class FitTests(unittest.TestCase):
         self.assertEqual(export.fit(4, 2, data, 1, 1), bytearray([150, 150, 150, 255]))
 
     def test_no_amplia(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             export.fit(10, 10, ruido(10, 10), 20, 5)
         self.assertEqual(cm.exception.code, "export.upscale")
         self.assertIn("no amplía", cm.exception.message("es"))
@@ -205,7 +205,7 @@ class WebpTests(Base):
         self.assertLess(len(export.webp_bytes(200, 100, degradado(200, 100))), 200 * 100 * 4 // 2)
 
     def test_demasiado_grande(self):
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             export.webp_bytes(export.MAX_WEBP_SIDE + 1, 1, bytearray(4 * (export.MAX_WEBP_SIDE + 1)))
         self.assertEqual(cm.exception.code, "export.too_big")
         self.assertIn("16384", cm.exception.message("es"))

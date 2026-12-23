@@ -1,4 +1,4 @@
-"""`instalar.sh` (F2.5): only with a temporary HOME, a fake catalog (`GIMG_CATALOG`) and a fake `curl` that serves local files:
+"""`instalar.sh` (F2.5): only with a temporary HOME, a fake catalog (`GVIG_CATALOG`) and a fake `curl` that serves local files:
 nothing is downloaded, installed or written outside the temporary folders. The real engine download (the zip and its
 sha256) is manual on the Deck: no zip with that sum can be made here."""
 import hashlib
@@ -12,7 +12,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from gimg import __version__, engine_sdcpp
+from gvig import __version__, engine_sdcpp
 from tests.test_doctor import body, script, small_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,8 +51,8 @@ class InstalarBase(unittest.TestCase):
         self.data, self.config = self.tmp / "data", self.tmp / "config"
 
     def env(self, **extra):
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIMG_", "XDG_"))}
-        env.update(HOME=str(self.home), GIMG_LANG="en", FAKE_CURL_LOG=str(self.curl_log), FAKE_SERVE=str(self.serve),
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GVIG_", "XDG_"))}
+        env.update(HOME=str(self.home), GVIG_LANG="en", FAKE_CURL_LOG=str(self.curl_log), FAKE_SERVE=str(self.serve),
                    PATH="%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", os.environ["PATH"]))
         env.update(extra)
         return env
@@ -101,25 +101,25 @@ class DryRunTests(InstalarBase):
     def test_only_cli_dry_run_says_what_it_would_write_and_writes_nothing(self):
         done = self.run_script("--dry-run", "--only-cli")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        launcher = self.home / ".local" / "bin" / "gimg"
-        self.assertIn("[dry-run] [2/6] would write the launcher %s (exec python3 -m gimg, from %s)" % (launcher, ROOT), done.stdout)
+        launcher = self.home / ".local" / "bin" / "gvig"
+        self.assertIn("[dry-run] [2/6] would write the launcher %s (exec python3 -m gvig, from %s)" % (launcher, ROOT), done.stdout)
         self.assertIn("Launcher only (--only-cli)", done.stdout)
         self.assertNotIn("[3/6]", done.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_only_cli_dry_run_in_spanish(self):
-        done = self.run_script("--dry-run", "--only-cli", GIMG_LANG="es")
+        done = self.run_script("--dry-run", "--only-cli", GVIG_LANG="es")
         self.assertIn("escribiría el lanzador", done.stdout)
         self.assertIn("Solo el lanzador", done.stdout)
 
     def test_skip_launcher_dry_run_says_it_leaves_the_launcher_alone_and_still_plans_the_rest(self):
-        done = self.run_script("--dry-run", "--skip-launcher", GIMG_MODELS_HOME=str(self.tmp / "m"))
+        done = self.run_script("--dry-run", "--skip-launcher", GVIG_MODELS_HOME=str(self.tmp / "m"))
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         self.assertIn("[2/6] Launcher skipped (--skip-launcher): %s is left alone" % launcher, done.stdout)
         self.assertNotIn("would write the launcher", done.stdout)
         self.assertIn("[dry-run] [3/6] would download", done.stdout)  # engine and models are still planned
-        spanish = self.run_script("--dry-run", "--skip-launcher", GIMG_LANG="es", GIMG_MODELS_HOME=str(self.tmp / "m"))
+        spanish = self.run_script("--dry-run", "--skip-launcher", GVIG_LANG="es", GVIG_MODELS_HOME=str(self.tmp / "m"))
         self.assertIn("Lanzador omitido (--skip-launcher)", spanish.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
 
@@ -138,8 +138,8 @@ class DryRunTests(InstalarBase):
 
     def test_dry_run_lists_the_default_model_files_and_the_engine_and_never_calls_curl(self):
         models = self.tmp / "models"
-        done = self.run_script("--dry-run", GIMG_MODELS_HOME=str(models), GIMG_DATA_HOME=str(self.data),
-                               GIMG_CONFIG_HOME=str(self.config))
+        done = self.run_script("--dry-run", GVIG_MODELS_HOME=str(models), GVIG_DATA_HOME=str(self.data),
+                               GVIG_CONFIG_HOME=str(self.config))
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         out = done.stdout
         self.assertIn("[dry-run] [3/6] would download https://github.com/leejet/stable-diffusion.cpp/releases/download/%s/%s"
@@ -151,14 +151,14 @@ class DryRunTests(InstalarBase):
         self.assertIn("flux2-klein-4b-q8/vae:", out)
         self.assertNotIn("flux3-klein-q8", out)  # optional: only with --with
         self.assertIn('would set "engine": "sdcpp" in %s/config.json' % self.config, out)
-        self.assertIn("[dry-run] [6/6] would run: gimg doctor", out)
+        self.assertIn("[dry-run] [6/6] would run: gvig doctor", out)
         self.assertFalse(self.curl_log.exists())
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(models.exists() or self.data.exists() or self.config.exists())
 
     def test_with_adds_other_models_and_repeats(self):
         done = self.run_script("--dry-run", "--with", "flux3-klein-q8", "--with", "flux2-klein-4b-q8",
-                               GIMG_MODELS_HOME=str(self.tmp / "m"))
+                               GVIG_MODELS_HOME=str(self.tmp / "m"))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("flux3-klein-q8/diffusion: would download", done.stdout)
         self.assertEqual(done.stdout.count("flux2-klein-4b-q8/diffusion:"), 1)  # asked twice, installed once
@@ -175,7 +175,7 @@ class DryRunTests(InstalarBase):
         (source / "text").mkdir(parents=True)
         (source / "text" / "Qwen3-4B-Q4_K_M.gguf").write_bytes(b"x")
         (source / "full_encoder_small_decoder.safetensors").write_bytes(b"x")
-        done = self.run_script("--dry-run", "--models-from", str(source), GIMG_MODELS_HOME=str(models))
+        done = self.run_script("--dry-run", "--models-from", str(source), GVIG_MODELS_HOME=str(models))
         out = done.stdout
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("diffusion: flux-2-klein-4b-Q8_0.gguf is already there; its sha256 would be checked", out)
@@ -193,18 +193,18 @@ class DryRunTests(InstalarBase):
 
 
 class LauncherTests(InstalarBase):
-    def test_only_cli_writes_a_launcher_that_runs_gimg_from_the_repo_and_is_idempotent(self):
+    def test_only_cli_writes_a_launcher_that_runs_gvig_from_the_repo_and_is_idempotent(self):
         done = self.run_script("--only-cli")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         self.assertTrue(os.access(launcher, os.X_OK))
         text = launcher.read_text(encoding="utf-8")
-        self.assertIn('exec python3 -m gimg "$@"', text)
+        self.assertIn('exec python3 -m gvig "$@"', text)
         self.assertIn("PYTHONPATH='%s'" % ROOT, text)
         ran = subprocess.run([str(launcher), "version"], capture_output=True, text=True, cwd=str(self.tmp),
-                             env=self.env(GIMG_DATA_HOME=str(self.data), GIMG_CONFIG_HOME=str(self.config)))
+                             env=self.env(GVIG_DATA_HOME=str(self.data), GVIG_CONFIG_HOME=str(self.config)))
         self.assertEqual((ran.returncode, ran.stdout.strip()), (0, __version__), ran.stderr)
-        self.assertEqual(sorted(p.name for p in self.home.rglob("*") if p.is_file()), ["gimg"])  # nothing else written
+        self.assertEqual(sorted(p.name for p in self.home.rglob("*") if p.is_file()), ["gimg", "gvig"])  # nothing else written
         again = self.run_script("--only-cli")
         self.assertIn("Launcher already up to date", again.stdout)
 
@@ -214,12 +214,61 @@ class LauncherTests(InstalarBase):
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         self.assertIn("Launcher skipped (--skip-launcher)", done.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
-        launcher.write_text("#!/bin/sh\n# written by gimg app install\n", encoding="utf-8")
+        launcher.write_text("#!/bin/sh\n# written by gvig app install\n", encoding="utf-8")
         done = self.run_script("--only-cli", "--skip-launcher")
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(launcher.read_text(encoding="utf-8"), "#!/bin/sh\n# written by gimg app install\n")
+        self.assertEqual(launcher.read_text(encoding="utf-8"), "#!/bin/sh\n# written by gvig app install\n")
+
+
+class GvigAliasLauncherTests(InstalarBase):
+    """0.15.0 step 3: `gvig` plus the `gimg` alias, which warns on stderr and runs gvig (until 1.0.0)."""
+
+    def run_launcher(self, name):
+        return subprocess.run([str(self.home / ".local" / "bin" / name), "version"], capture_output=True, text=True,
+                              cwd=str(self.tmp), env=self.env(GVIG_DATA_HOME=str(self.data), GVIG_CONFIG_HOME=str(self.config)))
+
+    def test_the_gimg_alias_warns_on_stderr_and_runs_gvig(self):
+        done = self.run_script("--only-cli")
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        alias = self.home / ".local" / "bin" / "gimg"
+        self.assertIn("Launcher written: %s" % alias, done.stdout)
+        self.assertIn('exec python3 -m gimg "$@"', alias.read_text(encoding="utf-8"))
+        ran = self.run_launcher("gimg")
+        self.assertEqual((ran.returncode, ran.stdout.strip()), (0, __version__), ran.stderr)
+        self.assertIn("Warning: `gimg` is now `gvig`", ran.stderr)
+        self.assertEqual(self.run_launcher("gvig").stderr, "")
+
+    def test_an_old_launcher_of_ours_is_replaced_and_a_foreign_one_is_left_alone(self):
+        folder = self.home / ".local" / "bin"
+        folder.mkdir(parents=True)
+        (folder / "gimg").write_text("#!/bin/sh\n# Escrito por instalar.sh (gimg). Written by instalar.sh.\n", encoding="utf-8")
+        (folder / "gvig").write_text("#!/bin/sh\necho mine\n", encoding="utf-8")
+        done = self.run_script("--only-cli")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Warning: %s was not written by gvig; it is left alone" % (folder / "gvig"), done.stdout)
+        self.assertEqual((folder / "gvig").read_text(encoding="utf-8"), "#!/bin/sh\necho mine\n")
+        self.assertIn("Escrito por instalar.sh (gvig)", (folder / "gimg").read_text(encoding="utf-8"))
+        self.assertIn('exec python3 -m gimg "$@"', (folder / "gimg").read_text(encoding="utf-8"))
+
+
+    def test_launchers_written_by_app_install_are_replaced_by_the_clones(self):
+        from gvig import appinstall
+        folder = self.home / ".local" / "bin"
+        folder.mkdir(parents=True)
+        current = self.data / "app" / "current"
+        old_mark = appinstall.launcher_text(current, "gimg").replace(appinstall.LAUNCHER_MARK, appinstall.OLD_LAUNCHER_MARK)
+        (folder / "gvig").write_text(appinstall.launcher_text(current), encoding="utf-8")
+        (folder / "gimg").write_text(old_mark, encoding="utf-8")
+        done = self.run_script("--only-cli")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("left alone", done.stdout)
+        for name, module in (("gvig", "gvig"), ("gimg", "gimg")):
+            text = (folder / name).read_text(encoding="utf-8")
+            self.assertIn("Escrito por instalar.sh (gvig)", text)
+            self.assertIn('exec python3 -m %s "$@"' % module, text)
+            self.assertNotIn("app-install", text)
 
 
 class FullRunBase(InstalarBase):
@@ -240,9 +289,9 @@ class FullRunBase(InstalarBase):
         (self.config / "config.json").write_text('{"keep": 1, "machineProfile": "steam-deck"}', encoding="utf-8")
         dead = subprocess.run(["python3", "-c", "import socket; s=socket.socket(); s.bind(('127.0.0.1',0)); print(s.getsockname()[1])"],
                               capture_output=True, text=True).stdout.strip()
-        self.base_env = dict(GIMG_CATALOG=str(self.catalog_file), GIMG_DATA_HOME=str(self.data), GIMG_CONFIG_HOME=str(self.config),
-                             GIMG_MODELS_HOME=str(self.models), GIMG_MEMINFO=str(self.meminfo),
-                             GIMG_OLLAMA_URL="http://127.0.0.1:" + dead)
+        self.base_env = dict(GVIG_CATALOG=str(self.catalog_file), GVIG_DATA_HOME=str(self.data), GVIG_CONFIG_HOME=str(self.config),
+                             GVIG_MODELS_HOME=str(self.models), GVIG_MEMINFO=str(self.meminfo),
+                             GVIG_OLLAMA_URL="http://127.0.0.1:" + dead)
 
     def go(self, *args, **extra):
         return self.run_script(*args, **dict(self.base_env, **extra))
@@ -272,22 +321,22 @@ class FullRunTests(FullRunBase):
         self.assertEqual(json.loads((self.config / "config.json").read_text()),
                          {"engine": "sdcpp", "keep": 1, "machineProfile": "steam-deck"})  # other keys stay
         self.assertFalse((self.models / "diffusion" / "d2.gguf").exists())  # the optional model was not asked for
-        self.assertTrue((self.home / ".local" / "bin" / "gimg").is_file())
+        self.assertTrue((self.home / ".local" / "bin" / "gvig").is_file())
 
     def test_skip_launcher_in_a_full_run_installs_engine_and_models_but_writes_no_launcher(self):
         source = self.tmp / "tarkor"
         source.mkdir()
         for kind, entry in self.files_of("m-default").items():
             (source / entry["name"]).write_bytes(body(kind))
-        stub = self.tmp / "stubbin"  # `gimg app install` provides the launcher in real life; doctor wants one in the PATH
+        stub = self.tmp / "stubbin"  # `gvig app install` provides the `gvig` launcher in real life; doctor wants one in the PATH
         stub.mkdir()
-        (stub / "gimg").write_text("#!/bin/sh\nexit 0\n")
-        (stub / "gimg").chmod(0o755)
+        (stub / "gvig").write_text("#!/bin/sh\nexit 0\n")
+        (stub / "gvig").chmod(0o755)
         done = self.go("--models-from", str(source), "--skip-launcher",
                        PATH="%s:%s:%s:%s" % (self.fakebin, self.home / ".local" / "bin", stub, os.environ["PATH"]))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("[2/6] Launcher skipped (--skip-launcher)", done.stdout)
-        self.assertFalse((self.home / ".local" / "bin" / "gimg").exists())
+        self.assertFalse((self.home / ".local" / "bin" / "gvig").exists())
         self.assertEqual(json.loads((self.config / "config.json").read_text())["engine"], "sdcpp")
         self.assertTrue((self.models / "diffusion" / "d.gguf").is_symlink())
 
@@ -367,7 +416,7 @@ class FullRunTests(FullRunBase):
         self.assertIn("the sha256 of v.safetensors does not match", done.stderr)
         neither = self.path_without("sha256sum", "shasum")
         for lang, message in (("en", "sha256sum (or shasum) is missing"), ("es", "falta sha256sum (o shasum)")):
-            done = self.go("--dry-run", GIMG_LANG=lang, PATH="%s:%s" % (self.fakebin, neither))
+            done = self.go("--dry-run", GVIG_LANG=lang, PATH="%s:%s" % (self.fakebin, neither))
             self.assertEqual(done.returncode, 1, done.stdout)
             self.assertIn(message, done.stderr)
             self.assertNotIn("[2/6]", done.stdout)
@@ -439,7 +488,7 @@ class EngineDownloadTests(FullRunBase):
             (self.source / entry["name"]).write_bytes(body(kind))
         self.copy = self.tmp / "repo-copy"
         self.copy.mkdir()
-        os.symlink(ROOT / "gimg", self.copy / "gimg")  # the script finds gimg/ next to itself
+        os.symlink(ROOT / "gvig", self.copy / "gvig")  # the script finds gvig/ next to itself
         self.script_path = self.copy / "instalar.sh"
 
     def fix_zip(self, sha):
@@ -479,7 +528,7 @@ class EngineDownloadTests(FullRunBase):
         self.engine.mkdir(parents=True)
         script(self.engine / "sd-cli", "exit 0")
         (self.engine / ".zip-sha256").write_text("0" * 64 + "\n")
-        done = self.go("--models-from", str(self.source), GIMG_LANG="es")
+        done = self.go("--models-from", str(self.source), GVIG_LANG="es")
         self.assertEqual(done.returncode, 1)
         self.assertIn("el sha256 del zip del motor no cuadra (esperado %s)" % ("1" * 64), done.stderr)
         self.assertEqual((self.engine / ".zip-sha256").read_text(), "0" * 64 + "\n")

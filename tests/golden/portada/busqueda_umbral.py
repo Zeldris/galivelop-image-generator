@@ -1,6 +1,6 @@
 import re,sys,itertools
 sys.path.insert(0,'.')
-from gimg.check import grid as G, prims as P
+from gvig.check import grid as G, prims as P
 base='piloto/portal-marca/portal-web-final/portal/'
 rows=[l.split('|') for l in open('tests/golden/portada/marcas.md') if re.match(r'\| \d+ ',l)]
 fam=["NAVY=#0f2a4d,#1b3a66","BLUE=#2f6fa8,#4a86b8,#6a9cc4","LIGHT=#cfe0ec,#a9c6dc","CREAM=#f2ecda,#ffffff,#e8e2cf","GREEN=#3f8f4a"]

@@ -1,4 +1,4 @@
-"""FC.2: acceptance rules, the `gimg check` executor, its evidence image and the sheet schema."""
+"""FC.2: acceptance rules, the `gvig check` executor, its evidence image and the sheet schema."""
 import io
 import json
 import shutil
@@ -8,8 +8,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import check, cli, png, schema as S
-from gimg.errors import GimgError
+from gvig import check, cli, png, schema as S
+from gvig.errors import GvigError
 
 W, B = (255, 255, 255, 255), (0, 0, 0, 255)
 
@@ -33,7 +33,7 @@ class Base(unittest.TestCase):
         self.img.write_bytes(png.rgba_bytes(100, 100, bytes(pix)))
 
     def code(self, fn, *a, **k):
-        with self.assertRaises(GimgError) as c:
+        with self.assertRaises(GvigError) as c:
             fn(*a, **k)
         return c.exception
 

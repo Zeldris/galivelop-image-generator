@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import brandsheet as B, cli
-from gimg.errors import GimgError
+from gvig import brandsheet as B, cli
+from gvig.errors import GvigError
 from tests.test_brandsheet_portal import PortalEnv, SHEETS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,7 +25,7 @@ class MarkdownTests(PortalEnv):
             path = ROOT / "docs" / "marcas" / name / "hoja.md"
             found = B.extract_block(path.read_text(encoding="utf-8"), path)
             self.assertEqual(found, B.markdown(name),
-                             "%s: el bloque no coincide con marca.json; arréglalo con: gimg brand md %s --write %s --lang es"
+                             "%s: el bloque no coincide con marca.json; arréglalo con: gvig brand md %s --write %s --lang es"
                              % (path, name, path))
 
     def test_check_on_a_file_without_the_block_is_stale(self):
@@ -38,7 +38,7 @@ class MarkdownTests(PortalEnv):
 
     def test_check_is_es_without_explicit_lang(self):
         path = ROOT / "docs" / "marcas" / "portal" / "hoja.md"
-        with mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+        with mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             self.assertEqual(self.cli("brand", "md", "portal", "--check", str(path))[0], 0)
             code, out, _ = self.cli("brand", "md", "portal", "--lang", "en")
         self.assertIn("### Sheet data", out)
@@ -57,7 +57,7 @@ class MarkdownTests(PortalEnv):
         real = B._view("portal")
         real["closing"] = "x <!-- gimg brand md: end --> y"
         with mock.patch.object(B, "_view", return_value=real):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 B.markdown("portal")
         self.assertEqual(ctx.exception.code, "brandsheet.markdown_marker_in_data")
         self.assertEqual(ctx.exception.params["field"], "closing")
@@ -82,7 +82,7 @@ class MarkdownTests(PortalEnv):
     def test_broken_markers_raise_their_code(self):
         block = B.markdown("portal")
         for text in (B.MD_START + "\nx\n", "x\n" + B.MD_END + "\n", block + block, B.MD_END + "\n" + B.MD_START + "\n"):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 B.replace_block(text, block, "hoja.md")
             self.assertEqual(ctx.exception.code, "brandsheet.markdown_markers")
             self.assertEqual(ctx.exception.params["path"], "hoja.md")

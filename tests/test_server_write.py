@@ -7,8 +7,8 @@ import unittest
 from unittest import mock
 from urllib.parse import quote
 
-from gimg.errors import GimgError
-from gimg import fsutil, orders, queue, schema, server
+from gvig.errors import GvigError
+from gvig import fsutil, orders, queue, schema, server
 from tests.test_server_read import NAME, ORDER, ReadBase
 
 TOOLS = shutil.which("ffmpeg") is not None and shutil.which("rsvg-convert") is not None
@@ -44,7 +44,7 @@ class WriteBase(ReadBase):
         profile = self.tmp / "tight.json"
         profile.write_text(json.dumps({"name": "tight", "minFreeMemoryMb": 1, "watchMemoryMb": 1,
                                        "maxReferences": 1, "timeoutS": 5, "maxSteps": 2, "maxPixels": 1048576}))
-        env = mock.patch.dict(os.environ, {"GIMG_MACHINE_PROFILE": str(profile)})
+        env = mock.patch.dict(os.environ, {"GVIG_MACHINE_PROFILE": str(profile)})
         env.start()
         self.addCleanup(env.stop)
 
@@ -82,7 +82,7 @@ class SubmitTests(WriteBase):
     def test_bad_engine_queues_nothing(self):
         from unittest import mock
         import os
-        with mock.patch.dict(os.environ, {"GIMG_ENGINE": "nope"}):
+        with mock.patch.dict(os.environ, {"GVIG_ENGINE": "nope"}):
             self.bad("POST", self.orders_url(), self.order(), 500, "engine.unknown")
         self.assertEqual(queue.list_entries(), [])
 
@@ -240,7 +240,7 @@ class MeasureTests(WriteBase):
 
     def test_measure_retries_a_failed_read_even_if_the_file_is_back(self):
         url = self.att(self.key, self.profile, 1, "/measure")
-        gone = GimgError("measure.tool_failed", tool="ffmpeg", reason="No such file or directory")
+        gone = GvigError("measure.tool_failed", tool="ffmpeg", reason="No such file or directory")
         # a discard and its undo while it is read: the read fails and the file is already back when it is checked
         with mock.patch.object(server.measure, "measure", side_effect=[gone, {"yavg": 1}]) as read:
             self.assertEqual(self.ok("GET", url)["yavg"], 1)
@@ -267,7 +267,7 @@ class MeasureTests(WriteBase):
 
     def test_measure_retries_the_size_read_of_base_with_zone(self):
         url = self.att(self.key, self.profile, 1, "/measure") + "?base=1&zone=0,0,10,10&text=%23ffffff"
-        gone = GimgError("measure.unreadable", path="x")
+        gone = GvigError("measure.unreadable", path="x")
         with mock.patch.object(server.measure, "image_size", side_effect=[gone, (64, 64)]) as size, \
                 mock.patch.object(server.compose, "zone_to_raw", return_value=(0, 0, 10, 10)), \
                 mock.patch.object(server.measure, "measure", return_value={"yavg": 1, "contrast": {}}):

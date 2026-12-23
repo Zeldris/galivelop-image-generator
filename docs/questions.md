@@ -804,3 +804,120 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a
 - Answer: a
 - Answered: 2026-12-21
+
+## Q-90
+- Refs: P-agx27b
+- Status: answered
+- Asked: 2026-12-21
+- Question: Petición P-agx27b de galivelop-social-manage: los AppImage de todas las apps viven en ~/Desktop/galivelop-apps/ (el instalador lo deja ahí; menú, icono y actualización apuntan a esa ruta). a) aceptar, b) rechazar
+- Recommendation: a) aceptar: hoy no hay AppImage, así que basta apuntarlo como regla de 0.16.0 (el AppImage de gvig vive en ~/Desktop/galivelop-apps/; menú, icono y actualización apuntan ahí); cuesta una línea del plan ahora y se cumple al construir el instalador
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-91
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-21
+- Question: Actualizar de 0.14.0 a 0.15.0 con 'gimg app update': la 0.14.0 exige gimg/__main__.py en el tarball y su lanzador corre 'python3 -m gimg'. a) paquete gimg/ de paso que reexporta gvig, b) publicar antes una 0.14.1 puente que acepte los dos, c) no se puede actualizar desde la app: reinstalar con install.sh
+- Recommendation: a) un paquete gimg/ de paso en el árbol (gimg/__main__.py avisa por stderr de la retirada en 1.0.0 y corre gvig): la 0.14.0 acepta el tarball y su lanzador viejo (-m gimg) sigue funcionando hasta que el primer arranque de la 0.15.0 lo reescribe; se borra en la 1.0.0 con el alias. Sin publicar una 0.14.1 que nadie instalaría antes
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-92
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-21
+- Question: Cuándo migra ~/.config/gimg y ~/.local/share/gimg a gvig (mover + enlace en la vieja, sin cola en curso): a) al arrancar la app o el servicio, b) en cualquier orden de gvig, c) solo con una orden explícita 'gvig app migrate'
+- Recommendation: a) migra solo el arranque de la app y del servicio (gvig ui, gvig serve, gvig queue …) con un lock, y 'gvig doctor' dice si falta migrar y por qué; las órdenes de solo lectura no migran
+- Answer: a
+- Answered: 2026-12-21
+
+## Q-93
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-21
+- Question: Petición P-d4wrx4 de galivelop-models (usar gmod como fuente de los modelos y la máquina de gimg), en estado 'seen': a) aceptar para 0.15.0, b) rechazar, c) dejarla vista y decidir tras 0.15.0
+- Recommendation: c) se mira tras cerrar 0.15.0: P-d4wrx4 (gmod como fuente de modelos y máquina) toca las mismas rutas que el paso 3 mueve; aceptarla ahora mezclaría dos cambios de carpetas en una versión
+- Answer: c
+- Answered: 2026-12-21
+
+## Q-94
+- Refs: P-q86f7j
+- Status: answered
+- Asked: 2026-12-23
+- Question: Ventana propia de la app con Freya estable (0.5.4), ya sin freya-webview (retirado); la persona dice que JavaScript no tiene que ser el límite (2026-12-23): a) interfaz nativa en Freya sobre la API HTTP actual, en una versión propia y por partes; la 0.16.0 trae el instalador y la app sigue abriendo el navegador, b) conservar la interfaz web en una ventana aparte con wry (WebKitGTK), ya en la 0.16.0, c) seguir en el navegador, sin ventana propia
+- Recommendation: a) sin WebKitGTK en el AppImage y en la línea de GVTerm; la API ya separa la interfaz del servidor. Coste: rehacer unas 7.500 líneas de JS y CSS (los editores de recorte, composición y retoque son lo difícil) y mantener las dos interfaces mientras dure; por eso no cabe en la 0.16.0. Orden: cola y galería, pedidos y puntuación, editores al final. Cambia lo acordado en P-q86f7j (no rehacer la interfaz): hay que contarlo en su hilo
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-95
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P1: al cerrar un paso, la petición de /clear dice el modelo del paso siguiente (docs/ramas-version.md)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-96
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P2: en un renombrado mecánico, el revisor lee solo lo que queda tras aplicar la misma sustitución al árbol de antes (REVIEW.md)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-97
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P3: el cuerpo del PR se escribe en una llamada y la orden que lo crea va sola, con ruta literal, en la siguiente (.claude/gw/pr.md)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-98
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P4: ninguna imagen se entrega a otro repo sin su nota escrita (AGENTS.md, Reglas del proyecto)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-99
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P5: si la sesión corre en la Deck, el agente ensaya con copia y pide permiso para la prueba real (AGENTS.md, Reglas del proyecto)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-100
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P6: barrido GR.6 de gvig/appinstall.py (cinco leves) dentro de la 0.16.0
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-101
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Retro 0.15.0 P7: actualizar el flujo a la 0.11.0 con /gw-update, como tarea aparte antes de la 0.16.0
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-102
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Con la retro decidida: PR de v/0.15.0 a main, fusionarlo con el CI en verde y publicar la release v0.15.0
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23

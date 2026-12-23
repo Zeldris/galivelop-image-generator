@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import compose, delivery, engine, fsutil, i18n, log, orders, png, queue
-from gimg.errors import GimgError
+from gvig import compose, delivery, engine, fsutil, i18n, log, orders, png, queue
+from gvig.errors import GvigError
 from tests.test_compose_worker import BASE, CON_HERRAMIENTAS, ComposeWorkerBase
 
 
@@ -105,7 +105,7 @@ class ChoiceOfAttemptTests(RecomposeBase):
 
         def render_then_choose(*args, **kw):
             result = render(*args, **kw)
-            delivery.choose("proj", "a", "og", 2)  # `gimg choose 2` lands between the render and the redelivery
+            delivery.choose("proj", "a", "og", 2)  # `gvig choose 2` lands between the render and the redelivery
             return result
 
         with mock.patch.object(compose, "render", render_then_choose):
@@ -154,7 +154,7 @@ class BusyTests(RecomposeBase):
         before = (self.delivered().read_bytes(), orders.get("proj", "a", "og"), self.names("og"))
         render = FakeRender()
         with self.lock(1), mock.patch.object(compose, "render", render):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose.recompose("proj", "a", "og", 1, {"title": "New"})
             self.assertEqual((cm.exception.code, cm.exception.params), ("compose.busy", {"attempt": 1}))
             self.assertEqual(cm.exception.message("en"), i18n.t("error.compose.busy", "en", attempt=1))
@@ -201,7 +201,7 @@ class BusyTests(RecomposeBase):
         self.made(choose=None)
         working = self.folder("og") / ".compose-c1-abc"
         working.mkdir()
-        with self.lock(1), self.assertRaises(GimgError):
+        with self.lock(1), self.assertRaises(GvigError):
             compose.recompose("proj", "a", "og")
         self.assertTrue(working.exists())
 
@@ -216,7 +216,7 @@ class SameFileTests(RecomposeBase):
     def refused(self):
         before = (orders.get("proj", "a", "og"), self.names("og"), (self.folder("og") / "q1.png").read_bytes())
         render = FakeRender()
-        with mock.patch.object(compose, "render", render), self.assertRaises(GimgError) as cm:
+        with mock.patch.object(compose, "render", render), self.assertRaises(GvigError) as cm:
             compose.recompose("proj", "a", "og", 1, {"title": "x"})
         self.assertEqual((cm.exception.code, cm.exception.params["reason"], render.calls),
                          ("compose.write_failed", "it is the raw image", []))
@@ -269,7 +269,7 @@ class NothingToDoTests(RecomposeBase):
         self.run_worker()
         before = (orders.get("proj", "a", "plain"), self.names("plain"))
         with mock.patch.object(compose, "render", side_effect=AssertionError("render was called")):
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 compose.recompose("proj", "a", "plain")
         self.assertEqual((cm.exception.code, cm.exception.params), ("compose.nothing_to_do", {"profile": "plain"}))
         self.assertEqual((orders.get("proj", "a", "plain"), self.names("plain")), before)  # no .raw.png copy either
@@ -286,7 +286,7 @@ class NothingToDoTests(RecomposeBase):
 class ProfileStopsComposingTests(RecomposeBase):
     def test_after_a_failed_composition_a_profile_without_compose_frees_the_attempt_to_be_chosen(self):
         self.made(choose=None)
-        with mock.patch.object(compose, "render", side_effect=GimgError("compose.tool_failed", tool="x", reason="y")):
+        with mock.patch.object(compose, "render", side_effect=GvigError("compose.tool_failed", tool="x", reason="y")):
             self.assertEqual(self.code(compose.recompose, "proj", "a", "og"), "compose.tool_failed")
         self.assertEqual(self.code(orders.choose, "proj", "a", "og", 1), "order.choose_uncomposed")
         self.profiles({"og": dict(BASE)})  # no compose, no target
@@ -323,8 +323,8 @@ class OldAttemptTests(RecomposeBase):
     def test_a_failed_recomposition_of_an_old_attempt_keeps_the_copy_and_does_not_overwrite_it_next_time(self):
         self.made(choose=None)
         old = self.make_old(1)
-        fail = FakeRender(fail=GimgError("compose.tool_failed", tool="ffmpeg", reason="boom"))
-        with mock.patch.object(compose, "render", fail), self.assertRaises(GimgError):
+        fail = FakeRender(fail=GvigError("compose.tool_failed", tool="ffmpeg", reason="boom"))
+        with mock.patch.object(compose, "render", fail), self.assertRaises(GvigError):
             compose.recompose("proj", "a", "og")
         att = self.attempt("og")
         self.assertEqual((att["image"], att["composeError"]["code"]), ("attempts/q1.png", "compose.tool_failed"))
@@ -356,7 +356,7 @@ class FailureTests(RecomposeBase):
 
     def test_a_failed_render_is_recorded_on_the_attempt_and_raised_again(self):
         self.made(choose=None)
-        exc = self.failing(GimgError("compose.tool_failed", tool="ffmpeg", reason="boom"))
+        exc = self.failing(GvigError("compose.tool_failed", tool="ffmpeg", reason="boom"))
         self.assertEqual(exc.code, "compose.tool_failed")
         att = self.attempt("og")
         self.assertEqual(att["composeError"], {"code": "compose.tool_failed", "params": {"tool": "ffmpeg", "reason": "boom"}})
@@ -374,10 +374,10 @@ class FailureTests(RecomposeBase):
         self.made(count=2, choose=1)
         delivery.choose("proj", "a", "og", 2)
         before = (self.delivered().read_bytes(), self.manifest())
-        compose_failed = FakeRender(fail=GimgError("compose.tool_failed", tool="ffmpeg", reason="boom"))
-        with mock.patch.object(compose, "render", compose_failed), self.assertRaises(GimgError):
+        compose_failed = FakeRender(fail=GvigError("compose.tool_failed", tool="ffmpeg", reason="boom"))
+        with mock.patch.object(compose, "render", compose_failed), self.assertRaises(GvigError):
             compose.recompose("proj", "a", "og", 1)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             delivery.undo("proj", "a", "og")
         self.assertEqual((cm.exception.code, cm.exception.params), ("order.undo_uncomposed", {"attempt": 1}))
         self.assertEqual((self.delivered().read_bytes(), self.manifest()), before)  # the raw image was not delivered
@@ -386,13 +386,13 @@ class FailureTests(RecomposeBase):
     def test_the_delivered_file_is_not_touched_when_the_render_fails(self):
         self.made(choose=1)
         before = (self.delivered().read_bytes(), self.manifest())
-        self.failing(GimgError("compose.tool_missing", tool="rsvg-convert"), text={"title": "x"})
+        self.failing(GvigError("compose.tool_missing", tool="rsvg-convert"), text={"title": "x"})
         self.assertEqual((self.delivered().read_bytes(), self.manifest()), before)
         self.assertEqual(orders.get("proj", "a", "og")["text"]["title"], "x")  # the text was saved first (decision 5)
 
     def test_a_params_value_that_is_not_json_is_kept_as_text(self):
         self.made(choose=None)
-        self.failing(GimgError("compose.tool_failed", tool="ffmpeg", reason=Path("/x")))
+        self.failing(GvigError("compose.tool_failed", tool="ffmpeg", reason=Path("/x")))
         self.assertEqual(self.attempt("og")["composeError"]["params"]["reason"], "/x")
 
 
@@ -421,8 +421,8 @@ class LogTests(RecomposeBase):
 
     def test_a_failed_recomposition_writes_the_error_code_and_no_template(self):
         self.made(choose=None)
-        with mock.patch.object(compose, "render", FakeRender(fail=GimgError("compose.timeout", tool="ffmpeg", seconds=1))), \
-                self.assertRaises(GimgError):
+        with mock.patch.object(compose, "render", FakeRender(fail=GvigError("compose.timeout", tool="ffmpeg", seconds=1))), \
+                self.assertRaises(GvigError):
             compose.recompose("proj", "a", "og")
         line = self.log_lines()[-1]
         self.assertEqual((line["app.image.compose_error"], line["app.image.recompose"]), ("compose.timeout", True))
@@ -484,7 +484,7 @@ class WithToolsTests(RecomposeBase):
         self.made(choose=1)
         before = self.delivered().read_bytes()
         (self.root / "t.svg").write_text("<svg", encoding="utf-8")
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             compose.recompose("proj", "a", "og")
         self.assertEqual((cm.exception.code, cm.exception.params["tool"]), ("compose.tool_failed", "rsvg-convert"))
         self.assertTrue(cm.exception.params["reason"])

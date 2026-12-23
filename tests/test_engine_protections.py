@@ -15,9 +15,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from gimg import engine, engine_sdcpp, log, orders, queue, worker
-from gimg.engine_sdcpp import SdCppEngine
-from gimg.errors import GimgError
+from gvig import engine, engine_sdcpp, log, orders, queue, worker
+from gvig.engine_sdcpp import SdCppEngine
+from gvig.errors import GvigError
 from tests.test_engine_sdcpp import (FAKE, MODEL, Base, MEMINFO_TEXT, alive, dead_ollama_url, protections_off_env,
                                      wait_for_file)
 from tests.test_queue import QueueBase
@@ -118,7 +118,7 @@ class ProtBase(Base):
         job = self.job()
         out = Path(job.output)
         shutil.rmtree(out.parent, ignore_errors=True)
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.make(machine, free).generate(job, lambda: False)
         self.assertEqual(cm.exception.code, code)
         self.assertFalse(self.argv_file.exists(), "sd-cli was started")
@@ -155,13 +155,13 @@ class MeminfoParsingTests(unittest.TestCase):
             good, bad = Path(tmp) / "good", Path(tmp) / "bad"
             good.write_text(MEMINFO_TEXT)
             bad.write_bytes(b"MemAvailable: \xff\xfe kB\n")
-            with mock.patch.dict(os.environ, {"GIMG_MEMINFO": str(good)}):
+            with mock.patch.dict(os.environ, {"GVIG_MEMINFO": str(good)}):
                 self.assertEqual(engine_sdcpp.read_meminfo_mb(), 20000)
-            with mock.patch.dict(os.environ, {"GIMG_MEMINFO": str(bad)}):
+            with mock.patch.dict(os.environ, {"GVIG_MEMINFO": str(bad)}):
                 self.assertIsNone(engine_sdcpp.read_meminfo_mb())
-            with mock.patch.dict(os.environ, {"GIMG_MEMINFO": str(Path(tmp) / "nope")}):  # no /proc here
+            with mock.patch.dict(os.environ, {"GVIG_MEMINFO": str(Path(tmp) / "nope")}):  # no /proc here
                 self.assertIsNone(engine_sdcpp.read_meminfo_mb())
-            with mock.patch.dict(os.environ, {"GIMG_MEMINFO": tmp}):  # a folder cannot be read
+            with mock.patch.dict(os.environ, {"GVIG_MEMINFO": tmp}):  # a folder cannot be read
                 self.assertIsNone(engine_sdcpp.read_meminfo_mb())
 
 
@@ -186,7 +186,7 @@ class MemoryBeforeStartTests(ProtBase):
             self.assertIn("memory check skipped", Path(res.log_path).read_text())
 
     def test_the_default_reader_without_proc_skips_the_check_too(self):
-        self.env(GIMG_MEMINFO=str(self.tmp / "no-proc-here"))
+        self.env(GVIG_MEMINFO=str(self.tmp / "no-proc-here"))
         self.env(FAKE_SD_ARGV=str(self.argv_file))
         res = SdCppEngine(self.machine, poll_s=0.05).generate(self.job(), lambda: False)
         self.assertIsNone(res.min_free_mb)
@@ -201,14 +201,14 @@ class MemoryBeforeStartTests(ProtBase):
         self.assertEqual(self.go(zero, free=1).min_free_mb, 1)
 
     def test_ollama_is_looked_at_before_the_memory(self):
-        self.env(GIMG_OLLAMA_URL="ftp://nope")  # engine.ollama_url, though the memory is low too
+        self.env(GVIG_OLLAMA_URL="ftp://nope")  # engine.ollama_url, though the memory is low too
         self.refused("engine.ollama_url", free=1)
 
 
 class OllamaTests(ProtBase):
     def serve(self, **kw):
         server = FakeOllama(self, **kw)
-        self.env(GIMG_OLLAMA_URL=server.url)
+        self.env(GVIG_OLLAMA_URL=server.url)
         return server
 
     def test_abort_names_the_loaded_models(self):
@@ -227,7 +227,7 @@ class OllamaTests(ProtBase):
         self.refused("engine.ollama_loaded", machine)
 
     def test_abort_with_the_service_off_goes_on(self):
-        self.env(GIMG_OLLAMA_URL=dead_ollama_url())
+        self.env(GVIG_OLLAMA_URL=dead_ollama_url())
         self.assertTrue(Path(self.go().log_path).is_file())
 
     def test_abort_with_nothing_loaded_goes_on(self):
@@ -268,23 +268,23 @@ class OllamaTests(ProtBase):
 
     def test_url_of_the_profile_and_the_environment_wins(self):
         server = FakeOllama(self, models=[loaded("viaprofile")])
-        os.environ.pop("GIMG_OLLAMA_URL")
+        os.environ.pop("GVIG_OLLAMA_URL")
         err = self.refused("engine.ollama_loaded", self.machine_with(ollamaUrl=server.url + "/"))  # trailing /
         self.assertEqual(err.params["models"], "viaprofile")
-        self.env(GIMG_OLLAMA_URL=dead_ollama_url())  # the environment beats the profile: nothing loaded there
+        self.env(GVIG_OLLAMA_URL=dead_ollama_url())  # the environment beats the profile: nothing loaded there
         self.go(self.machine_with(ollamaUrl=server.url))
 
     def test_the_default_url_is_the_local_ollama(self):
-        os.environ.pop("GIMG_OLLAMA_URL")
+        os.environ.pop("GVIG_OLLAMA_URL")
         self.assertEqual(engine_sdcpp.ollama_url(self.machine), "http://localhost:11434")
         self.assertEqual(engine_sdcpp.ollama_url({"engine": {"ollamaUrl": "https://h:1/x/"}}), "https://h:1/x")
 
     def test_a_url_that_is_not_http_is_refused_before_anything_is_opened(self):
         for url in ("file:///etc/passwd", "ftp://h/", "localhost:11434", "http://", "http://a b", "http://h\nx"):
-            self.env(GIMG_OLLAMA_URL=url)
+            self.env(GVIG_OLLAMA_URL=url)
             err = self.refused("engine.ollama_url")
             self.assertEqual(err.params["url"], url)
-            self.assertIn("GIMG_OLLAMA_URL", err.message("en"))
+            self.assertIn("GVIG_OLLAMA_URL", err.message("en"))
 
     # edge cases of /api/ps: each one counts as "nothing loaded" (or only what is well formed)
 
@@ -462,13 +462,13 @@ class WorkerTests(QueueBase):
     def setUp(self):
         super().setUp()
         self.protections = protections_off_env(self.tmp)
-        env = mock.patch.dict(os.environ, {"GIMG_MODELS_HOME": str(self.tmp / "models"), "GIMG_SD_CLI": str(FAKE),
+        env = mock.patch.dict(os.environ, {"GVIG_MODELS_HOME": str(self.tmp / "models"), "GVIG_SD_CLI": str(FAKE),
                                            **self.protections})
         env.start()
         self.addCleanup(env.stop)
         for var in ("FAKE_SD_SLEEP", "FAKE_SD_REPORT_ZERO", "FAKE_SD_CHILD_PID"):
             os.environ.pop(var, None)
-        from gimg import limits, models
+        from gvig import limits, models
         self.machine = limits.load_machine("steam-deck")
         for kind, entry in models.load_catalog()["models"][MODEL]["files"].items():
             (self.tmp / "models" / kind).mkdir(parents=True, exist_ok=True)
@@ -535,7 +535,7 @@ class LocaleTests(unittest.TestCase):
     CODES = ("low_memory", "ollama_loaded", "ollama_url", "watch_memory", "driver_no_memory")
 
     def test_the_guard_messages_exist_in_both_languages_and_differ(self):
-        from gimg import i18n
+        from gvig import i18n
         params = dict(free_mb=1, needed_mb=2, models="m", hint="h", url="u", watch_mb=3)
         for code in self.CODES:
             en, es = i18n.t("error.engine." + code, "en", **params), i18n.t("error.engine." + code, "es", **params)

@@ -7,8 +7,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import png, trace
-from gimg.errors import GimgError
+from gvig import png, trace
+from gvig.errors import GvigError
 
 NS = "{http://www.w3.org/2000/svg}"
 GOLD, DARK, LIGHT = (184, 134, 43), (58, 52, 45), (255, 233, 168)
@@ -127,7 +127,7 @@ class PngReadTests(unittest.TestCase):
             path = self.dir / "c.png"
             path.write_bytes(png.SIGNATURE + png.chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
                              + idat + png.chunk(b"IEND", b""))
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 png.read_rgba(path)
             return cm.exception.params["reason"]
         self.assertIn("image data is missing", reason(b""))
@@ -138,7 +138,7 @@ class PngReadTests(unittest.TestCase):
         def reason(data):
             path = self.dir / "x.png"
             path.write_bytes(data)
-            with self.assertRaises(GimgError) as cm:
+            with self.assertRaises(GvigError) as cm:
                 png.read_rgba(path)
             self.assertEqual(cm.exception.code, "png.invalid")
             return cm.exception.params["reason"]

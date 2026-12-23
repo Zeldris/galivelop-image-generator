@@ -13,17 +13,17 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import cli, engine, engine_sdcpp, limits, models, queue, worker
-from gimg._vendor.grun import slots
-from gimg.engine_sdcpp import SdCppEngine
-from gimg.errors import GimgError
+from gvig import cli, engine, engine_sdcpp, limits, models, queue, worker
+from gvig._vendor.grun import slots
+from gvig.engine_sdcpp import SdCppEngine
+from gvig.errors import GvigError
 from tests.test_engine_sdcpp import FAKE, MODEL, protections_off_env, wait_for_file
 from tests.test_queue import QueueBase
 
 ROOT = Path(__file__).resolve().parent.parent
-HOLDER = ("import sys\nfrom gimg._vendor.grun import slots\n"
+HOLDER = ("import sys\nfrom gvig._vendor.grun import slots\n"
           "with slots.hold('gpu', app='other', entry='job-7'):\n    print('held', flush=True)\n    sys.stdin.read()\n")
-WORKER = ("from gimg import worker\nfrom gimg.engine_sdcpp import SdCppEngine\n"
+WORKER = ("from gvig import worker\nfrom gvig.engine_sdcpp import SdCppEngine\n"
           "worker.run(engine=SdCppEngine(poll_s=0.05, kill_grace_s=2))\n")
 
 
@@ -51,8 +51,8 @@ class GpuBase(QueueBase):
         self.state = self.tmp / "state"
         self.state.mkdir()
         env = mock.patch.dict(os.environ, {
-            "GALIVELOP_STATE_HOME": str(self.state), "GIMG_MODELS_HOME": str(self.tmp / "models"),
-            "GIMG_SD_CLI": str(FAKE), **protections_off_env(self.tmp)})
+            "GALIVELOP_STATE_HOME": str(self.state), "GVIG_MODELS_HOME": str(self.tmp / "models"),
+            "GVIG_SD_CLI": str(FAKE), **protections_off_env(self.tmp)})
         env.start()
         self.addCleanup(env.stop)
         for var in [n for n in os.environ if n.startswith("FAKE_SD_")]:
@@ -89,7 +89,7 @@ class GpuBase(QueueBase):
         thread.start()
 
         def stop():  # a failed test must not leave it waiting
-            with contextlib.suppress(GimgError):
+            with contextlib.suppress(GvigError):
                 queue.cancel(1)
             thread.join(15)
         self.addCleanup(stop)
@@ -122,7 +122,7 @@ class WorkerWaitTests(GpuBase):
         self.assertNotIn("gpuWait", entry)
         self.assertFalse(queue.is_paused())
 
-    def test_gpu_wait_is_gone_and_the_holder_is_gimg_while_it_generates(self):
+    def test_gpu_wait_is_gone_and_the_holder_is_gvig_while_it_generates(self):
         self.push()
         seen = []
 
@@ -137,7 +137,7 @@ class WorkerWaitTests(GpuBase):
         thread.join(15)
         wait, (busy, holder) = seen[0]
         self.assertIsNone(wait)
-        self.assertEqual((busy, holder["app"], holder["pid"], holder["entry"]), (True, "gimg", os.getpid(), 1))
+        self.assertEqual((busy, holder["app"], holder["pid"], holder["entry"]), (True, "gvig", os.getpid(), 1))
         self.assertFalse(gpu_busy())
 
     def test_cancel_while_waiting(self):
@@ -251,13 +251,16 @@ class WorkerWaitTests(GpuBase):
         wait = queue.get(1)["gpuWait"]
         return wait["app"], wait["pid"], wait["entry"]
 
-    def test_a_dead_holder_of_gimg_is_named_a_leftover(self):
+    def test_a_dead_holder_of_ours_is_named_a_leftover(self):
         self.push()
         queue.claim()
         self.hold_worker_lock()
         proc = subprocess.Popen([sys.executable, "-c", "pass"])
         proc.wait()
-        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gimg (leftover)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gvig", "pid": proc.pid, "entry": 1}), ("gvig (leftover?)", proc.pid, 1))
+        self.assertEqual(self.show({"app": "gvig", "pid": os.getpid(), "entry": 1}), ("gvig", os.getpid(), 1))
+        # a 0.14 worker holds as "gimg": also ours
+        self.assertEqual(self.show({"app": "gimg", "pid": proc.pid, "entry": 1}), ("gvig (leftover?)", proc.pid, 1))
         self.assertEqual(self.show({"app": "gimg", "pid": os.getpid(), "entry": 1}), ("gimg", os.getpid(), 1))
         self.assertEqual(self.show({"app": "gvoice", "pid": proc.pid, "entry": 1}), ("gvoice", proc.pid, 1))
 
@@ -344,7 +347,7 @@ class LowMemoryTests(GpuBase):
             def generate(self, job, should_cancel):
                 calls.append(1)
                 if len(calls) < 3:
-                    raise GimgError("engine.low_memory", free_mb=1, needed_mb=2)
+                    raise GvigError("engine.low_memory", free_mb=1, needed_mb=2)
                 return super().generate(job, should_cancel)
         with mock.patch.object(worker, "_monotonic", lambda: clock[0]), mock.patch.object(slots, "hold", slow), \
                 mock.patch.object(worker, "_sleep", lambda s: clock.__setitem__(0, clock[0] + s)):
@@ -371,7 +374,7 @@ class BrokenLockTests(GpuBase):
         self.assertEqual((entry["state"], entry["error"]), ("done", None))
 
     def check_languages(self, text):
-        """`text(lang)` is whole in its language: gimg's part and the reason of grun."""
+        """`text(lang)` is whole in its language: gvig's part and the reason of grun."""
         es, en = text("es"), text("en")
         parts = {"es": ("no se puede tomar la GPU", "el archivo de recursos"),
                  "en": ("cannot take the GPU", "the resources file")}
@@ -385,7 +388,7 @@ class BrokenLockTests(GpuBase):
     def test_the_reason_is_in_the_language_of_who_reads_it(self):
         (self.state / "resources.json").write_text("{")
         self.push()
-        self.env(GIMG_LANG="es")  # the process speaks Spanish and its worker was asked for English
+        self.env(GVIG_LANG="es")  # the process speaks Spanish and its worker was asked for English
         entry, err = self.run_here(self.sd())
         self.assertIn("the resources file", err)
         self.assertNotIn("el archivo de recursos", err)
@@ -406,7 +409,7 @@ class BrokenLockTests(GpuBase):
     def test_the_engine_alone_says_gpu_lock(self):
         (self.state / "resources.json").write_text("{")
         job = engine.EngineJob(prompt="a", width=64, height=32, seed=1, model=MODEL, output=str(self.tmp / "o.png"))
-        with self.assertRaises(GimgError) as cm:
+        with self.assertRaises(GvigError) as cm:
             self.sd(machine=limits.load_machine("steam-deck")).generate(job, lambda: False)
         self.assertEqual(cm.exception.code, "engine.gpu_lock")
         self.check_languages(cm.exception.message)

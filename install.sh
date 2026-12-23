@@ -1,8 +1,8 @@
 #!/bin/sh
-# install.sh: instala gimg sin clonar el repositorio: descarga la release de GitHub, comprueba su sha256 con SHA256SUMS
-# antes de extraer nada, deja la aplicación en <datos>/app (`gimg app install`) y luego el motor y los modelos
-# (`instalar.sh`). Asset de cada release. Installs gimg without cloning: downloads the GitHub release, checks its sha256
-# against SHA256SUMS before extracting, installs the app (`gimg app install`) and then the engine and models.
+# install.sh: instala gvig sin clonar el repositorio: descarga la release de GitHub, comprueba su sha256 con SHA256SUMS
+# antes de extraer nada, deja la aplicación en <datos>/app (`gvig app install`) y luego el motor y los modelos
+# (`instalar.sh`). Asset de cada release. Installs gvig without cloning: downloads the GitHub release, checks its sha256
+# against SHA256SUMS before extracting, installs the app (`gvig app install`) and then the engine and models.
 #
 # Uso / Usage:
 #   curl -fsSL https://github.com/Zeldris/galivelop-image-generator/releases/latest/download/install.sh | sh
@@ -18,20 +18,20 @@
 # If the download is cut short nothing runs: all the work is in `main`, called on the last line inside `{ ...; }` (cut
 # anywhere, it is a syntax error, not a call without arguments).
 #
-# GIMG_RELEASE_BASE: SOLO PARA TESTS. Sustituye https://github.com/Zeldris/galivelop-image-generator/releases (el
+# GVIG_RELEASE_BASE: SOLO PARA TESTS. Sustituye https://github.com/Zeldris/galivelop-image-generator/releases (el
 # servidor de los tests la apunta a uno local, y entonces se admite http); si está puesta, la salida lo avisa con
 # «MODO DE PRUEBA». TESTS ONLY: replaces that base URL; the tests point it at a local server, and then plain http is
 # accepted; when it is set the output says «TEST MODE».
 #
 # Pasos / Steps: la release se baja a una carpeta temporal que se borra al salir; el tar.gz se descarta si su sha256 no
-# es el de SHA256SUMS o si trae rutas absolutas, `..` o enlaces; la instalación la hace `gimg app install` del propio
-# tar.gz (no se reimplementa aquí) y el motor, `instalar.sh --skip-launcher` (el lanzador es el de `gimg app install`).
+# es el de SHA256SUMS o si trae rutas absolutas, `..` o enlaces; la instalación la hace `gvig app install` del propio
+# tar.gz (no se reimplementa aquí) y el motor, `instalar.sh --skip-launcher` (el lanzador es el de `gvig app install`).
 # SHA256SUMS viene del mismo sitio que el tar.gz: protege de descargas corruptas, no de una release manipulada.
 
 REPO_URL="https://github.com/Zeldris/galivelop-image-generator/releases"
 ARCHIVE_PREFIX="galivelop-image-generator"
 
-case "${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+case "${GVIG_LANG:-${GIMG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}" in
   es*) LANG_UI=es ;;
   *) LANG_UI=en ;;
 esac
@@ -54,16 +54,16 @@ cleanup() {
   if [ -n "${WORK:-}" ]; then rm -rf "$WORK"; fi
 }
 
-# fetch <url> <destino>: curl o wget, con reintentos; solo https salvo con GIMG_RELEASE_BASE.
+# fetch <url> <destino>: curl o wget, con reintentos; solo https salvo con GVIG_RELEASE_BASE.
 fetch() {
   if have curl; then
-    if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
+    if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
       curl -fsSL --retry 3 -o "$2" "$1" </dev/null
     else
       curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$2" "$1" </dev/null
     fi
   else
-    if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
+    if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
       wget -q -t 3 -O "$2" "$1" </dev/null
     else
       wget -q -t 3 --https-only -O "$2" "$1" </dev/null
@@ -156,11 +156,11 @@ main() {
     done
   fi
 
-  BASE=${GIMG_RELEASE_BASE:-$REPO_URL}
+  BASE=${GVIG_RELEASE_BASE:-$REPO_URL}
   BASE=${BASE%/}
-  if [ -n "${GIMG_RELEASE_BASE:-}" ]; then
-    say "MODO DE PRUEBA: GIMG_RELEASE_BASE=$BASE sustituye a GitHub (solo para tests; se admite http)." \
-      "TEST MODE: GIMG_RELEASE_BASE=$BASE replaces GitHub (tests only; plain http is accepted)."
+  if [ -n "${GVIG_RELEASE_BASE:-}" ]; then
+    say "MODO DE PRUEBA: GVIG_RELEASE_BASE=$BASE sustituye a GitHub (solo para tests; se admite http)." \
+      "TEST MODE: GVIG_RELEASE_BASE=$BASE replaces GitHub (tests only; plain http is accepted)."
   fi
   if [ -n "$VERSION" ]; then
     URL_DIR="$BASE/download/v$VERSION"
@@ -168,7 +168,7 @@ main() {
     URL_DIR="$BASE/latest/download"
   fi
 
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/gimg-install.XXXXXX") || die "no se pudo crear una carpeta temporal" "could not create a temporary folder"
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/gvig-install.XXXXXX") || die "no se pudo crear una carpeta temporal" "could not create a temporary folder"
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
@@ -216,12 +216,16 @@ main() {
   mkdir "$WORK/src"
   tar -xzf "$WORK/$NAME" -C "$WORK/src" </dev/null || die "no se pudo extraer $NAME" "could not extract $NAME"
   CODE="$WORK/src/$TOP"
-  [ -f "$CODE/gimg/__main__.py" ] || die "$NAME no trae gimg/__main__.py" "$NAME has no gimg/__main__.py"
+  # Una release anterior a 0.15.0 trae el paquete `gimg` en vez de `gvig`. A release before 0.15.0 brings `gimg`.
+  if [ -f "$CODE/gvig/__main__.py" ]; then MODULE=gvig
+  elif [ -f "$CODE/gimg/__main__.py" ]; then MODULE=gimg
+  else die "$NAME no trae gvig/__main__.py" "$NAME has no gvig/__main__.py"
+  fi
 
   # ---- 4. Aplicación, motor y modelos --------------------------------------------------------------------
   say "[3/4] Instalando la aplicación $VER..." "[3/4] Installing the app $VER..."
-  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m gimg app install --version "$VER" </dev/null); then
-    die "falló \`gimg app install\`; no se ha tocado el motor ni los modelos" "\`gimg app install\` failed; the engine and models were not touched"
+  if ! (cd "$CODE" && PYTHONPATH="$CODE" PYTHONDONTWRITEBYTECODE=1 python3 -m "$MODULE" app install --version "$VER" </dev/null); then
+    die "falló \`$MODULE app install\`; no se ha tocado el motor ni los modelos" "\`$MODULE app install\` failed; the engine and models were not touched"
   fi
   if [ "$NO_ENGINE" = 1 ]; then
     say "[4/4] Sin motor ni modelos (--no-engine)." "[4/4] No engine or models (--no-engine)."
@@ -235,7 +239,7 @@ main() {
         "the app is installed, but the engine or models failed; retry with \`sh install.sh --version $VER\` (it resumes what was downloaded)"
     fi
   fi
-  say "Hecho: gimg $VER instalado. Prueba \`gimg doctor\`." "Done: gimg $VER installed. Try \`gimg doctor\`."
+  say "Hecho: $MODULE $VER instalado. Prueba \`$MODULE doctor\`." "Done: $MODULE $VER installed. Try \`$MODULE doctor\`."
 }
 
 { main "$@"; }

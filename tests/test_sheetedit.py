@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest import mock
 
-from gimg import brandsheet as B, fsutil, paths, projects, sheetedit as E
+from gvig import brandsheet as B, fsutil, paths, projects, sheetedit as E
 from tests.test_brandsheet import PORTAL, Env
 
 CHILD = {"schemaVersion": 1, "name": "dev", "extends": "portal", "closing": "Child closing."}
@@ -339,7 +339,7 @@ class ReviewFixesBTests(EditEnv):
         self.assertEqual(self.code(B.load_bytes, b"\xff", "x").code, "brandsheet.unreadable")
         self.assertEqual(self.code(B.load_bytes, b"{}", "x").code, "brandsheet.invalid")
 
-    def test_one_global_lock_in_gimg_data_for_parent_and_child(self):
+    def test_one_global_lock_in_gvig_data_for_parent_and_child(self):
         seen = []
 
         @contextlib.contextmanager
@@ -444,8 +444,8 @@ class EditViewTests(EditEnv):
         return bad
 
     def refused(self, fn, *args, **kwargs):
-        from gimg.errors import GimgError
-        with self.assertRaises(GimgError) as ctx:
+        from gvig.errors import GvigError
+        with self.assertRaises(GvigError) as ctx:
             fn(*args, **kwargs)
         return ctx.exception
 

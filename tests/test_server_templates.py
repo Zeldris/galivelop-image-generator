@@ -4,7 +4,7 @@ The server and the CLI share `compose.templates_of`; what composes for real is i
 import json
 import unittest
 
-from gimg import orders, queue
+from gvig import orders, queue
 from tests import test_server_write
 from tests.test_server_read import NAME
 
@@ -46,8 +46,8 @@ class TemplatesRouteTests(TemplateApiBase):
 
 
 ELEMS = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'>"
-         "<text id='gimg-title' data-gimg-box='10 20 300 80' data-gimg-color='#FFFFFF'>{{title}}</text>"
-         "<g id='gimg-logo' data-gimg-box='10 500 120 60'/></svg>")
+         "<text id='gvig-title' data-gvig-box='10 20 300 80' data-gvig-color='#FFFFFF'>{{title}}</text>"
+         "<g id='gvig-logo' data-gvig-box='10 500 120 60'/></svg>")
 
 
 class ElementsInListTests(TemplateApiBase):

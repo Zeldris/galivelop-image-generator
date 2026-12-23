@@ -9,6 +9,32 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.15.0] - 2026-12-23
+
+### Cambiado
+
+- La orden y el paquete de Python pasan a ser `gvig` (0.15.0; el producto era `gimg` hasta la 0.14). Todos los textos, mensajes, arreglos sugeridos y documentos vigentes dicen `gvig`. Los nombres antiguos siguen funcionando hasta la 1.0.0 y entonces se quitan:
+
+  | Antes (0.14) | Ahora |
+  | --- | --- |
+  | `gimg` | `gvig` |
+  | `python3 -m gimg` | `python3 -m gvig` |
+  | `GIMG_*` (entorno) | `GVIG_*` (los nombres `GIMG_*` se siguen leyendo como alternativa) |
+  | `~/.config/gimg` | `~/.config/gvig` |
+  | `~/.local/share/gimg` | `~/.local/share/gvig` |
+  | lanzador `~/.local/bin/gimg` | `~/.local/bin/gvig`; `gimg` queda como alias que avisa por stderr y ejecuta `gvig` |
+  | marcas `# gimg-app-install`, `Escrito por instalar.sh (gimg)`, `X-Gimg-App-Install` | `# gvig-app-install`, `Escrito por instalar.sh (gvig)`, `X-Gvig-App-Install` (las viejas se siguen reconociendo como nuestras) |
+  | `id="gimg-…"`, `data-gimg-*` en las plantillas de composición | `id="gvig-…"`, `data-gvig-*` (las plantillas guardadas antes de la 0.15 se siguen leyendo) |
+  | nombres temporales `gimg-captura*` del gancho de sesión | `gvig-captura*` |
+
+  La entrada `.desktop` y el icono conservan su nombre (`galivelop-image-generator`). La clave `gimg` del trozo de texto del PNG y el marcador `<!-- gimg brand md` de los `hoja.md` no cambian: son formatos en disco.
+- Migración: en el primer arranque de `gvig serve` o `gvig ui` sin ningún trabajo en marcha (ni servicio, ni trabajador vivo, ni entrada en ejecución), las carpetas `~/.config/gimg` y `~/.local/share/gimg` pasan a `~/.config/gvig` y `~/.local/share/gvig` y queda un enlace con el nombre viejo. Hasta entonces se usan las viejas. Si existen las dos, no se junta ni se borra nada y se usa la nueva. `gvig doctor` dice si el movimiento está pendiente, por qué no ocurriría ahora, o el conflicto.
+- El alias `gimg` y el paquete puente `gimg/` avisan por stderr y ejecutan `gvig`; se quitan en la 1.0.0.
+
+### Corregido
+
+- Mientras espera la GPU, un titular `gvig` (o `gimg`, de un trabajador 0.14 aún vivo) cuyo pid no se encuentra sale como «gvig (leftover?)»: puede ser un sobrante, pero también un titular vivo en otro espacio de pids o un pid reutilizado.
+
 ## [0.14.0] - 2026-12-21
 
 ### Añadido

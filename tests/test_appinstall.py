@@ -18,14 +18,14 @@ from pathlib import Path
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import appinstall as A, fsutil, models, paths, queue
-from gimg.errors import GimgError
+from gvig import appinstall as A, fsutil, models, paths, queue
+from gvig.errors import GvigError
 
 
 def make_tar(version, extra=(), files=None, top=None):
     """A release-like tar.gz; `extra` are ready TarInfo (+ data) tuples."""
     top = top or "galivelop-image-generator-v%s" % version
-    files = files if files is not None else {"gimg/__init__.py": "", "gimg/__main__.py": "print(%r)\n" % version,
+    files = files if files is not None else {"gvig/__init__.py": "", "gvig/__main__.py": "print(%r)\n" % version,
                                              "docs/icono.svg": "<svg/>"}
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
@@ -75,7 +75,7 @@ class FakeNet:
 
     def get(self, url):
         if self.offline:
-            raise GimgError("app.no_network", url=url, reason="offline")
+            raise GvigError("app.no_network", url=url, reason="offline")
         if url == A.API_LATEST:
             return json.dumps(self.releases[self.latest]).encode()
         for tag, rel in self.releases.items():
@@ -83,7 +83,7 @@ class FakeNet:
                 return json.dumps(rel).encode()
         if url in self.files:
             return self.files[url]
-        raise GimgError("app.no_network", url=url, reason="404")
+        raise GvigError("app.no_network", url=url, reason="404")
 
 
 class Base(unittest.TestCase):
@@ -93,8 +93,8 @@ class Base(unittest.TestCase):
         self.tmp = Path(tmp.name).resolve()
         self.home = self.tmp / "home"
         self.home.mkdir()
-        env = {"GIMG_DATA_HOME": str(self.tmp / "data"), "GIMG_CONFIG_HOME": str(self.tmp / "config"),
-               "GIMG_MODELS_HOME": str(self.tmp / "models")}
+        env = {"GVIG_DATA_HOME": str(self.tmp / "data"), "GVIG_CONFIG_HOME": str(self.tmp / "config"),
+               "GVIG_MODELS_HOME": str(self.tmp / "models")}
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -114,9 +114,9 @@ class InstallTests(Base):
         manifest = self.install()
         self.assertEqual(manifest["version"], "0.12.0")
         self.assertEqual(self.current(), "0.12.0")
-        self.assertTrue((self.data / "app" / "0.12.0" / "gimg" / "__main__.py").is_file())
+        self.assertTrue((self.data / "app" / "0.12.0" / "gvig" / "__main__.py").is_file())
         self.assertFalse((self.data / "app" / "0.12.0" / "galivelop-image-generator-v0.12.0").exists())
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         self.assertTrue(os.access(launcher, os.X_OK))
         self.assertIn("PYTHONPATH='%s'" % (self.data / "app" / "current"), launcher.read_text())
         desktop = (self.home / ".local/share/applications/galivelop-image-generator.desktop").read_text()
@@ -131,7 +131,7 @@ class InstallTests(Base):
 
     def test_sha_mismatch_installs_nothing(self):
         self.net.add("0.12.0", sums="%s  galivelop-image-generator-v0.12.0.tar.gz\n" % ("0" * 64))
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.install()
         self.assertEqual(ctx.exception.code, "app.sha_mismatch")
         self.assertFalse((self.data / "app" / "0.12.0").exists())
@@ -140,24 +140,24 @@ class InstallTests(Base):
 
     def test_missing_asset_and_missing_sum_have_their_own_error(self):
         self.net.add("0.12.0", assets=False)
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.install()
         self.assertEqual(ctx.exception.code, "app.asset_missing")
         net = FakeNet()
         net.add("0.12.0", sums="%s  other.tar.gz\n" % ("0" * 64))
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A.install(fetch=net, home=self.home)
         self.assertEqual(ctx.exception.code, "app.sha_missing")
 
     def test_sha_is_checked_before_the_archive_is_opened(self):
         self.net.add("0.12.0", tar_bytes=b"not a tar at all", sums="%s  galivelop-image-generator-v0.12.0.tar.gz\n" % ("1" * 64))
         with mock.patch.object(A.tarfile, "open", side_effect=AssertionError("opened")):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 self.install()
         self.assertEqual(ctx.exception.code, "app.sha_mismatch")
 
     def test_bad_version_is_rejected(self):
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A.install("../x", fetch=self.net, home=self.home)
         self.assertEqual(ctx.exception.code, "app.bad_version")
 
@@ -179,10 +179,10 @@ class InstallTests(Base):
             "dotdot": [reg(top + "../evil")],
             "link out": [link(top + "l", "../../outside")],
             "absolute link": [link(top + "l", "/etc/passwd")],
-            "hard link": [link(top + "h", "gimg/__main__.py", tarfile.LNKTYPE)],
+            "hard link": [link(top + "h", "gvig/__main__.py", tarfile.LNKTYPE)],
             # each link looks inside on its own; together `k` is the parent of the folder (review M3)
             "link chain": [link(top + "a", "."), link(top + "k", "a/..")],
-            "inner link": [link(top + "alias", "gimg")],
+            "inner link": [link(top + "alias", "gvig")],
             "fifo": [link(top + "f", "", tarfile.FIFOTYPE)],
             "loose file": [reg("loose")],
         }
@@ -190,7 +190,7 @@ class InstallTests(Base):
             with self.subTest(label):
                 net = FakeNet()
                 net.add("0.12.0", tar_bytes=make_tar("0.12.0", extra))
-                with self.assertRaises(GimgError) as ctx:
+                with self.assertRaises(GvigError) as ctx:
                     A.install(fetch=net, home=self.home)
                 self.assertEqual(ctx.exception.code, "app.unsafe_archive")
                 self.assertFalse((self.data / "install.json").exists())
@@ -200,18 +200,18 @@ class InstallTests(Base):
     def test_garbage_is_a_bad_archive(self):
         net = FakeNet()
         net.add("0.13.0", tar_bytes=b"garbage")
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A.install("0.13.0", fetch=net, home=self.home)
         self.assertEqual(ctx.exception.code, "app.bad_archive")
 
     def test_archive_without_the_package_is_rejected(self):
         self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"README": "x"}))
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.install()
         self.assertEqual(ctx.exception.code, "app.bad_archive")
 
     def test_foreign_launcher_is_not_overwritten(self):
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\necho mine\n")
         self.net.add("0.12.0")
@@ -221,9 +221,9 @@ class InstallTests(Base):
         self.assertIsNone(json.loads((self.data / "install.json").read_text())["launcher"])
 
     def test_launcher_written_by_instalar_sh_is_replaced(self):
-        launcher = self.home / ".local" / "bin" / "gimg"
+        launcher = self.home / ".local" / "bin" / "gvig"
         launcher.parent.mkdir(parents=True)
-        launcher.write_text("#!/bin/sh\n# Escrito por instalar.sh (gimg). Written by instalar.sh.\nexec python3 -m gimg \"$@\"\n")
+        launcher.write_text("#!/bin/sh\n# Escrito por instalar.sh (gvig). Written by instalar.sh.\nexec python3 -m gvig \"$@\"\n")
         self.net.add("0.12.0")
         manifest = self.install()
         self.assertFalse(manifest.get("launcherSkipped"))
@@ -272,13 +272,13 @@ class StatusUpdateTests(Base):
         for bad in ({"tar_bytes": make_tar("0.12.1", files={"README": "x"})},
                     {"tar_bytes": make_tar("0.12.1"), "sums": "%s  galivelop-image-generator-v0.12.1.tar.gz\n" % ("2" * 64)}):
             self.net.add("0.12.1", **bad)
-            with self.assertRaises(GimgError):
+            with self.assertRaises(GvigError):
                 A.update(fetch=self.net, home=self.home)
             self.assertEqual((self.current(), (self.data / "install.json").read_text()), before)
             self.assertFalse((self.data / "app" / "0.12.1").exists())
             self.assertEqual(sorted(p.name for p in (self.data / "app").iterdir()), ["0.12.0", "current"])
         self.net.offline = True
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A.update(fetch=self.net, home=self.home)
         self.assertEqual(ctx.exception.code, "app.no_network")
         self.assertEqual(self.current(), "0.12.0")
@@ -309,7 +309,7 @@ class UninstallTests(Base):
         self.assertEqual(result["kept"], [])
         self.assertFalse((self.data / "app").exists())
         self.assertFalse((self.data / "install.json").exists())
-        self.assertFalse((self.home / ".local/bin/gimg").exists())
+        self.assertFalse((self.home / ".local/bin/gvig").exists())
         self.assertFalse((self.home / ".local/share/applications/galivelop-image-generator.desktop").exists())
         self.assertFalse((self.home / ".local/share/icons/hicolor/scalable/apps/galivelop-image-generator.svg").exists())
         self.assertTrue((self.data / "projects" / "p" / "x.json").exists())
@@ -317,11 +317,11 @@ class UninstallTests(Base):
         self.assertTrue((self.tmp / "config" / "config.json").exists())
 
     def test_purge_needs_confirm_and_then_deletes_data_and_config(self):
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A.uninstall(purge=True, home=self.home)
         self.assertEqual(ctx.exception.code, "app.purge_unconfirmed")
         self.assertTrue((self.data / "app").exists())  # nothing was touched
-        self.assertTrue((self.home / ".local/bin/gimg").exists())
+        self.assertTrue((self.home / ".local/bin/gvig").exists())
         A.uninstall(purge=True, confirm=True, home=self.home)
         for gone in (self.data, self.tmp / "config"):
             self.assertFalse(gone.exists(), gone)
@@ -329,27 +329,27 @@ class UninstallTests(Base):
 
     def test_purge_of_models_inside_data_goes_with_the_data(self):
         with mock.patch.dict(os.environ):
-            del os.environ["GIMG_MODELS_HOME"]
+            del os.environ["GVIG_MODELS_HOME"]
             (self.data / "models" / "diffusion").mkdir(parents=True)
             (self.data / "models" / "diffusion" / "x.gguf").write_text("x")
             A.uninstall(purge=True, confirm=True, home=self.home)
         self.assertFalse(self.data.exists())
 
     def test_purge_refuses_the_home_folder(self):
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(self.home)}):
-            with self.assertRaises(GimgError) as ctx:
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(self.home)}):
+            with self.assertRaises(GvigError) as ctx:
                 A.uninstall(purge=True, confirm=True, home=self.home)
         self.assertEqual(ctx.exception.code, "app.unsafe_purge")
         self.assertTrue(self.home.exists())
 
     def assert_refused(self, env=None, path=None, **patches):
         """A purge with `env` is refused with app.unsafe_purge naming `path`, and nothing at all changes."""
-        launcher = self.home / ".local/bin/gimg"
+        launcher = self.home / ".local/bin/gvig"
         before = sorted(str(p) for p in self.tmp.rglob("*"))
         with mock.patch.dict(os.environ, env or {}), contextlib.ExitStack() as stack:
             for target, value in patches.items():
                 stack.enter_context(mock.patch(target, value))
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.uninstall(purge=True, confirm=True, home=self.home)
         self.assertEqual(ctx.exception.code, "app.unsafe_purge")
         if path is not None:
@@ -358,7 +358,7 @@ class UninstallTests(Base):
         self.assertEqual(sorted(str(p) for p in self.tmp.rglob("*")), before)
 
     def test_purge_keeps_an_outside_models_folder_and_its_other_files(self):
-        # review G1: GIMG_MODELS_HOME may be an SD card with other things on it: only the catalog's files go
+        # review G1: GVIG_MODELS_HOME may be an SD card with other things on it: only the catalog's files go
         catalog = models.load_catalog()
         model = sorted(catalog["models"])[0]
         name = catalog["models"][model]["files"]["diffusion"]["name"]
@@ -375,32 +375,32 @@ class UninstallTests(Base):
             self.assertTrue(kept.exists(), kept)
 
     def test_purge_refuses_the_user_data_folder_even_with_the_manifest_in_it(self):
-        # review G1: GIMG_DATA_HOME=~/.local/share (install.json lands there too) holds the user's own folders
+        # review G1: GVIG_DATA_HOME=~/.local/share (install.json lands there too) holds the user's own folders
         share = self.home / ".local" / "share"
-        with mock.patch.dict(os.environ, {"GIMG_DATA_HOME": str(share)}):
+        with mock.patch.dict(os.environ, {"GVIG_DATA_HOME": str(share)}):
             A.install(fetch=self.net, home=self.home)
             self.assertTrue((share / "install.json").is_file())
             self.assert_refused(path=share)
         self.assertTrue((share / "applications" / "galivelop-image-generator.desktop").exists())
 
-    def test_purge_refuses_folders_that_are_not_gimgs(self):
+    def test_purge_refuses_folders_that_are_not_gvigs(self):
         other = self.tmp / "Documents"
         other.mkdir()
         (other / "letter.txt").write_text("dear")
-        self.assert_refused({"GIMG_DATA_HOME": str(other)}, other)
+        self.assert_refused({"GVIG_DATA_HOME": str(other)}, other)
         config = self.home / ".config"
         config.mkdir()
-        (config / "config.json").write_text("{}")  # gimg's mark, but it is the user's whole configuration folder
-        self.assert_refused({"GIMG_CONFIG_HOME": str(config)}, config)
+        (config / "config.json").write_text("{}")  # gvig's mark, but it is the user's whole configuration folder
+        self.assert_refused({"GVIG_CONFIG_HOME": str(config)}, config)
 
-    def test_purge_refuses_a_folder_holding_the_cwd_another_gimg_folder_or_a_mount_point(self):
-        self.assert_refused(path=self.data, **{"gimg.appinstall.os.getcwd": lambda: str(self.data / "projects")})
+    def test_purge_refuses_a_folder_holding_the_cwd_another_gvig_folder_or_a_mount_point(self):
+        self.assert_refused(path=self.data, **{"gvig.appinstall.os.getcwd": lambda: str(self.data / "projects")})
         nested = self.data / "config"
         nested.mkdir()
         (nested / "config.json").write_text("{}")
-        self.assert_refused({"GIMG_CONFIG_HOME": str(nested)}, self.data)
+        self.assert_refused({"GVIG_CONFIG_HOME": str(nested)}, self.data)
         real = os.path.ismount
-        self.assert_refused(path=self.data, **{"gimg.appinstall.os.path.ismount":
+        self.assert_refused(path=self.data, **{"gvig.appinstall.os.path.ismount":
                                                lambda p: Path(p) == self.data or real(p)})
 
     def test_uninstall_waits_for_the_install_lock_and_keeps_its_file(self):
@@ -419,13 +419,13 @@ class UninstallTests(Base):
     def test_a_file_error_is_app_remove_failed(self):
         app = self.data / "app"
         with mock.patch.object(A.shutil, "rmtree", side_effect=PermissionError(13, "Permission denied", str(app))):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.uninstall(home=self.home)
         self.assertEqual(ctx.exception.code, "app.remove_failed")
         self.assertEqual(ctx.exception.params, {"path": str(app), "reason": "Permission denied"})
 
     def test_foreign_launcher_and_desktop_are_kept(self):
-        launcher = self.home / ".local/bin/gimg"
+        launcher = self.home / ".local/bin/gvig"
         desktop = self.home / ".local/share/applications/galivelop-image-generator.desktop"
         launcher.write_text("#!/bin/sh\necho theirs\n")
         desktop.write_text("[Desktop Entry]\nName=theirs\n")
@@ -450,7 +450,7 @@ class LeveTests(Base):
     def test_a_tag_that_is_not_the_asked_version_is_refused(self):
         self.net.add("0.12.1")
         self.net.releases["v0.12.1"]["tag_name"] = "v0.12.2"
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.install("0.12.1")
         self.assertEqual(ctx.exception.code, "app.bad_release")
 
@@ -460,7 +460,7 @@ class LeveTests(Base):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
             self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
-                with self.assertRaises(GimgError) as ctx:
+                with self.assertRaises(GvigError) as ctx:
                     A.fetch_url(url)
             self.assertEqual(ctx.exception.code, want)
 
@@ -470,7 +470,7 @@ class LeveTests(Base):
             err = urllib.error.HTTPError(url, code, "m", {}, None)
             self.addCleanup(err.close)  # an HTTPError without fp holds a temp file: closing it avoids a GC ResourceWarning
             with mock.patch.object(A, "_open", side_effect=err):
-                with self.assertRaises(GimgError) as ctx:
+                with self.assertRaises(GvigError) as ctx:
                     A.fetch_url(url, io.BytesIO())
             self.assertEqual(ctx.exception.code, "app.no_network")
             self.assertIn(str(code), ctx.exception.params["reason"])
@@ -507,7 +507,7 @@ class LeveTests(Base):
     def test_a_failed_first_install_restores_the_launcher_instalar_sh_wrote(self):
         launcher = A.launcher_path(self.home)
         launcher.parent.mkdir(parents=True)
-        original = ("#!/bin/sh\n# %s\nexec python3 -m gimg \"$@\"\n" % A.INSTALAR_MARK).encode()
+        original = ("#!/bin/sh\n# %s\nexec python3 -m gvig \"$@\"\n" % A.INSTALAR_MARK).encode()
         launcher.write_bytes(original)
         os.chmod(launcher, 0o750)
         self.net.add("0.12.0")
@@ -520,7 +520,7 @@ class LeveTests(Base):
 
     def test_a_dangling_launcher_symlink_is_not_overwritten_or_removed_as_ours(self):
         (self.home / ".local" / "bin").mkdir(parents=True)
-        link = self.home / ".local" / "bin" / "gimg"
+        link = self.home / ".local" / "bin" / "gvig"
         link.symlink_to(self.tmp / "nowhere")
         self.net.add("0.12.0")
         self.assertTrue(self.install().get("launcherSkipped"))
@@ -539,7 +539,7 @@ class LeveTests(Base):
 
     def test_a_full_disk_is_not_a_bad_archive(self):
         with mock.patch.object(A, "_extract_member", side_effect=OSError(28, "No space left on device")):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.extract(make_tar("0.12.0"), self.tmp / "d")
         self.assertEqual(ctx.exception.code, "app.write_failed")
         self.assertIn("No space", ctx.exception.params["reason"])
@@ -720,7 +720,7 @@ class LeveTests(Base):
         self.assertEqual(A._exec_quote("/a b"), '"/a b"')
         self.assertEqual(A._exec_quote('/a"b'), r'"/a\\"b"')
         self.assertEqual(A._exec_quote("/a\\b"), r'"/a\\\\b"')
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             A._exec_quote("/a\nb")
         self.assertEqual(ctx.exception.code, "app.bad_path")
 
@@ -747,9 +747,9 @@ class DefaultFetchTests(unittest.TestCase):
 
         with mock.patch.object(A.urllib.request, "build_opener", return_value=Opener()):
             self.assertEqual(A.fetch_url(self.URL), b"ok")
-        self.assertEqual(seen, {"ua": "gimg", "timeout": A.TIMEOUT})
+        self.assertEqual(seen, {"ua": "gvig", "timeout": A.TIMEOUT})
         with mock.patch.object(A, "_open", side_effect=A.urllib.error.URLError("down")):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.fetch_url(self.URL)
         self.assertEqual(ctx.exception.code, "app.no_network")
 
@@ -764,7 +764,7 @@ class DefaultFetchTests(unittest.TestCase):
                     "file:///etc/passwd", "ftp://github.com/x", None):
             with self.subTest(url):
                 with mock.patch.object(A, "_open") as opened:
-                    with self.assertRaises(GimgError) as ctx:
+                    with self.assertRaises(GvigError) as ctx:
                         A.fetch_url(url)
                 self.assertEqual(ctx.exception.code, "app.bad_url")
                 opened.assert_not_called()
@@ -772,7 +772,7 @@ class DefaultFetchTests(unittest.TestCase):
     def test_a_redirect_off_github_is_refused(self):
         handler = A._CheckedRedirect()
         req = urllib.request.Request(self.URL)
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             handler.redirect_request(req, None, 302, "Found", {}, "https://evil.test/x.tar.gz")
         self.assertEqual(ctx.exception.code, "app.bad_url")
         allowed = handler.redirect_request(req, None, 302, "Found", {}, "https://release-assets.githubusercontent.com/a")
@@ -781,7 +781,7 @@ class DefaultFetchTests(unittest.TestCase):
     def test_size_cap_and_whole_download_deadline(self):
         # review M4/M5: a capped read into memory, a capped stream into a file, and a deadline over all reads
         with mock.patch.object(A, "_open", return_value=Resp(b"x" * 100)), mock.patch.object(A, "MAX_SMALL", 10):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.fetch_url(self.URL)
         self.assertEqual((ctx.exception.code, ctx.exception.params["limit"]), ("app.too_large", 0))
         sink = io.BytesIO()
@@ -789,13 +789,13 @@ class DefaultFetchTests(unittest.TestCase):
             self.assertEqual(A.fetch_url(self.URL, sink), 100)
         self.assertEqual(sink.getvalue(), b"x" * 100)
         with mock.patch.object(A, "_open", return_value=Resp(b"x" * 100)), mock.patch.object(A, "MAX_DOWNLOAD", 10):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.fetch_url(self.URL, io.BytesIO())
         self.assertEqual(ctx.exception.code, "app.too_large")
         clock = itertools.count(0, A.DEADLINE)
         with mock.patch.object(A, "_open", return_value=Resp(b"x" * (1 << 18))), \
                 mock.patch.object(A.time, "monotonic", side_effect=lambda: next(clock)):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 A.fetch_url(self.URL, io.BytesIO())
         self.assertEqual(ctx.exception.code, "app.no_network")
         self.assertIn("longer than %d s" % A.DEADLINE, ctx.exception.params["reason"])
@@ -834,7 +834,7 @@ class ReviewTests(Base):
         real_switch = A._switch_current
 
         def switch(app, folder):
-            seen.append((folder, (app / "0.12.0" / "gimg" / "__main__.py").is_file()))
+            seen.append((folder, (app / "0.12.0" / "gvig" / "__main__.py").is_file()))
             real_switch(app, folder)
 
         with mock.patch.object(A, "_switch_current", side_effect=switch):
@@ -869,7 +869,7 @@ class ReviewTests(Base):
             with self.subTest(cap):
                 dest = self.tmp / ("x-%s" % "".join(cap))
                 with mock.patch.multiple(A, **cap):
-                    with self.assertRaises(GimgError) as ctx:
+                    with self.assertRaises(GvigError) as ctx:
                         A.extract(data, dest)
                 self.assertEqual(ctx.exception.code, "app.archive_too_large")
                 self.assertEqual(list(dest.rglob("*")), [])
@@ -878,7 +878,7 @@ class ReviewTests(Base):
         # M4: the cap holds whatever `fetch` does, and nothing is installed
         self.net.add("0.12.0")
         with mock.patch.object(A, "MAX_DOWNLOAD", 100):
-            with self.assertRaises(GimgError) as ctx:
+            with self.assertRaises(GvigError) as ctx:
                 self.install()
         self.assertEqual((ctx.exception.code, ctx.exception.params["limit"]), ("app.too_large", 0))
         self.assertEqual(self.folders(), [])
@@ -888,17 +888,17 @@ class ReviewTests(Base):
         # M5
         self.net.add("0.12.0")
         self.net.releases["v0.12.0"]["assets"][0]["browser_download_url"] = "https://evil.test/x.tar.gz"
-        with self.assertRaises(GimgError) as ctx:
+        with self.assertRaises(GvigError) as ctx:
             self.install()
         self.assertEqual((ctx.exception.code, ctx.exception.params["url"]), ("app.bad_url", "https://evil.test/x.tar.gz"))
         self.assertEqual(self.net.calls, [A.API_LATEST])
 
     def planted(self):
-        """A working folder with a `gimg` package and a `runpy.py` that must never run."""
+        """A working folder with a `gvig` package and a `runpy.py` that must never run."""
         cwd = self.tmp / "work"
-        (cwd / "gimg").mkdir(parents=True)
-        (cwd / "gimg" / "__init__.py").write_text("")
-        (cwd / "gimg" / "__main__.py").write_text("print('PLANTED')\n")
+        (cwd / "gvig").mkdir(parents=True)
+        (cwd / "gvig" / "__init__.py").write_text("")
+        (cwd / "gvig" / "__main__.py").write_text("print('PLANTED')\n")
         (cwd / "runpy.py").write_text("print('PLANTED RUNPY')\n")
         return cwd
 
@@ -909,20 +909,20 @@ class ReviewTests(Base):
         return done.stdout
 
     def test_launcher_does_not_run_code_from_the_current_folder(self):
-        # M7: `python3 -m gimg` puts the current folder first in sys.path
+        # M7: `python3 -m gvig` puts the current folder first in sys.path
         main = "import sys\nprint('0.12.0', sys.argv[1:], sys.argv[0].endswith('__main__.py'))\n"
-        self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"gimg/__init__.py": "", "gimg/__main__.py": main}))
+        self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"gvig/__init__.py": "", "gvig/__main__.py": main}))
         self.install()
-        out = self.run_in(["sh", str(self.home / ".local/bin/gimg"), "ui", "a b"], self.planted())
+        out = self.run_in(["sh", str(self.home / ".local/bin/gvig"), "ui", "a b"], self.planted())
         self.assertEqual(out, "0.12.0 ['ui', 'a b'] True\n")
 
     def test_desktop_entry_runs_python_directly_when_the_launcher_is_foreign(self):
-        # M6: the entry must not run a launcher gimg did not write (and M7 holds for it too)
-        launcher = self.home / ".local/bin/gimg"
+        # M6: the entry must not run a launcher gvig did not write (and M7 holds for it too)
+        launcher = self.home / ".local/bin/gvig"
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\necho theirs\n")
         main = "import sys\nprint('0.12.0', sys.argv[1:])\n"
-        self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"gimg/__init__.py": "", "gimg/__main__.py": main}))
+        self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files={"gvig/__init__.py": "", "gvig/__main__.py": main}))
         manifest = self.install()
         self.assertTrue(manifest["launcherSkipped"] and manifest["desktopDirect"])
         text = (self.home / ".local/share/applications/galivelop-image-generator.desktop").read_text()
@@ -932,13 +932,13 @@ class ReviewTests(Base):
         self.assertEqual(self.run_in(shlex.split(exec_line), self.planted()), "0.12.0 ['ui']\n")
 
     def test_desktop_exec_quotes_a_folder_with_spaces(self):
-        current = Path("/srv/u/my data/gimg/app/current")
-        args = shlex.split(A.desktop_exec(Path("/x/gimg"), current))
+        current = Path("/srv/u/my data/gvig/app/current")
+        args = shlex.split(A.desktop_exec(Path("/x/gvig"), current))
         self.assertEqual(args[:2], ["env", "PYTHONPATH=%s" % current])
-        self.assertEqual(args[2:4] + args[5:], ["python3", "-c", "gimg", "ui"])
+        self.assertEqual(args[2:4] + args[5:], ["python3", "-c", "gvig", "ui"])
 
     def test_a_running_service_keeps_its_version_and_asks_for_a_restart(self):
-        # M9: never prune the version a `gimg serve` runs, and say it must be restarted
+        # M9: never prune the version a `gvig serve` runs, and say it must be restarted
         self.net.add("0.12.0")
         self.install()
         with mock.patch.object(A, "versions_in_use", return_value={"0.12.0"}):
@@ -970,25 +970,25 @@ class ReviewTests(Base):
 
     def boot_release(self):
         """0.12.0 whose __main__ switches `current` to an installed copy (0.12.1) and then imports a module lazily,
-        like a server that imports after `gimg app update`; it prints where the module came from and PYTHONPATH."""
+        like a server that imports after `gvig app update`; it prints where the module came from and PYTHONPATH."""
         main = ("import os\n"
-                "app = os.path.join(os.environ['GIMG_DATA_HOME'], 'app')\n"
+                "app = os.path.join(os.environ['GVIG_DATA_HOME'], 'app')\n"
                 "os.symlink('0.12.1', os.path.join(app, '.switch'))\n"
                 "os.replace(os.path.join(app, '.switch'), os.path.join(app, 'current'))\n"
-                "from gimg import lazy\n"
+                "from gvig import lazy\n"
                 "print(lazy.WHERE, os.environ['PYTHONPATH'].split(os.pathsep)[0])\n")
-        files = {"gimg/__init__.py": "", "gimg/__main__.py": main, "gimg/lazy.py": "WHERE = '0.12.0'\n"}
+        files = {"gvig/__init__.py": "", "gvig/__main__.py": main, "gvig/lazy.py": "WHERE = '0.12.0'\n"}
         self.net.add("0.12.0", tar_bytes=make_tar("0.12.0", files=files))
         self.install()
         app = self.data / "app"
         shutil.copytree(app / "0.12.0", app / "0.12.1")
-        (app / "0.12.1" / "gimg" / "lazy.py").write_text("WHERE = '0.12.1'\n")
+        (app / "0.12.1" / "gvig" / "lazy.py").write_text("WHERE = '0.12.1'\n")
         return app
 
     def test_launcher_keeps_importing_from_the_folder_it_started_from(self):
         # M1 of the block review: `current` is a link in PYTHONPATH; an update must not change a running process' code
         app = self.boot_release()
-        out = self.run_in(["sh", str(self.home / ".local/bin/gimg")], self.planted())
+        out = self.run_in(["sh", str(self.home / ".local/bin/gvig")], self.planted())
         self.assertEqual(out, "0.12.0 %s\n" % (app / "0.12.0"))  # a worker it starts inherits the resolved folder
         self.assertEqual(self.current(), "0.12.1")
 
@@ -1000,13 +1000,13 @@ class ReviewTests(Base):
         self.assertEqual(self.current(), "0.12.1")
 
     def test_versions_in_use_probe(self):
-        with mock.patch("gimg.queue.worker_alive", return_value=False), mock.patch("gimg.service.status", return_value=None):
+        with mock.patch("gvig.queue.worker_alive", return_value=False), mock.patch("gvig.service.status", return_value=None):
             self.assertEqual(A.versions_in_use(), set())
-        with mock.patch("gimg.queue.worker_alive", return_value=False), \
-                mock.patch("gimg.service.status", return_value={"pid": 1, "port": 1, "url": "u", "version": "0.12.0"}):
+        with mock.patch("gvig.queue.worker_alive", return_value=False), \
+                mock.patch("gvig.service.status", return_value={"pid": 1, "port": 1, "url": "u", "version": "0.12.0"}):
             self.assertEqual(A.versions_in_use(), {"0.12.0"})
         for alive in (True, None):
-            with mock.patch("gimg.queue.worker_alive", return_value=alive), mock.patch("gimg.service.status", return_value=None):
+            with mock.patch("gvig.queue.worker_alive", return_value=alive), mock.patch("gvig.service.status", return_value=None):
                 self.assertIsNone(A.versions_in_use())
 
     def _probe_bounded(self):
@@ -1025,7 +1025,7 @@ class ReviewTests(Base):
         return out
 
     def test_versions_in_use_probe_never_blocks_on_a_fifo(self):
-        for name, path in (("lock", queue.worker_lock_path()), ("state", __import__("gimg.service", fromlist=["x"]).state_path())):
+        for name, path in (("lock", queue.worker_lock_path()), ("state", __import__("gvig.service", fromlist=["x"]).state_path())):
             with self.subTest(name):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if path.exists():
@@ -1046,6 +1046,193 @@ class ReviewTests(Base):
         self.addCleanup(os.chmod, path, 0o644)
         out = self._probe_bounded()
         self.assertIsInstance(out.get("error"), PermissionError)
+
+
+ROOT = Path(__file__).resolve().parent.parent
+BRIDGE = (ROOT / "gimg" / "__main__.py").read_text(encoding="utf-8")
+
+
+def tree_015(version="0.15.0"):
+    """A 0.15-like release: the `gvig` package and the `gimg` bridge (the real one) beside it."""
+    return {"gvig/__init__.py": "", "gvig/__main__.py": "import sys\nprint(%r, sys.argv[1:])\n" % version,
+            "gimg/__init__.py": "", "gimg/__main__.py": BRIDGE, "docs/icono.svg": "<svg/>"}
+
+
+class GvigAliasTests(Base):
+    """0.15.0 step 3: the `gvig` launcher, the `gimg` alias (until 1.0.0) and the marks of the installs before it."""
+
+    def setUp(self):
+        super().setUp()
+        self.bin = self.home / ".local" / "bin"
+        self.current_path = self.data / "app" / "current"
+        self.desktop = self.home / ".local/share/applications/galivelop-image-generator.desktop"
+
+    def run_sh(self, path, *args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["GVIG_LANG"] = "en"
+        return subprocess.run(["sh", str(path), *args], cwd=str(self.tmp), env=env, capture_output=True, text=True,
+                              timeout=60)
+
+    def test_the_bridge_warns_on_stderr_only_and_runs_gvig(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["PYTHONPATH"] = str(ROOT)
+        for lang, word in (("en", "Warning: `gimg` is now `gvig`"), ("es", "Aviso: `gimg` ahora se llama `gvig`")):
+            env["GVIG_LANG"] = lang
+            old = subprocess.run(["python3", "-m", "gimg", "version"], cwd=str(self.tmp), env=env, capture_output=True,
+                                 text=True, timeout=60)
+            new = subprocess.run(["python3", "-m", "gvig", "version"], cwd=str(self.tmp), env=env, capture_output=True,
+                                 text=True, timeout=60)
+            self.assertEqual((old.returncode, old.stdout), (new.returncode, new.stdout))  # stdout stays clean (--json)
+            self.assertEqual(len(old.stderr.splitlines()), 1, old.stderr)
+            self.assertIn(word, old.stderr)
+            self.assertIn("1.0.0", old.stderr)
+
+    def test_a_release_with_only_the_gimg_package_runs_it_from_the_launcher_and_the_entry(self):
+        # `--version 0.14.0`: the tree from before the rename has `gimg/`, not `gvig/`
+        main = "import sys\nprint('0.14.0', sys.argv[1:])\n"
+        self.net.add("0.14.0", tar_bytes=make_tar("0.14.0", files={"gimg/__init__.py": "", "gimg/__main__.py": main}))
+        manifest = self.install()
+        self.assertEqual(manifest["launcher"], str(self.bin / "gvig"))
+        self.assertIn("' gimg \"$@\"", (self.bin / "gvig").read_text())
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.14.0 ['ui']\n")
+        self.assertEqual(self.run_sh(self.bin / "gimg", "ui").stdout, "0.14.0 ['ui']\n")
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), self.desktop.read_text())
+        exec_direct = A.desktop_exec(self.bin / "gvig", self.current_path, "gimg")
+        self.assertTrue(exec_direct.endswith(" gimg ui"), exec_direct)
+
+    def test_a_015_release_writes_the_gvig_launcher_the_gimg_alias_and_an_entry_running_gvig(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        manifest = self.install()
+        self.assertEqual((manifest["launcher"], manifest["aliasLauncher"]), (str(self.bin / "gvig"), str(self.bin / "gimg")))
+        saved = json.loads((self.data / "install.json").read_text())
+        self.assertEqual(saved["aliasLauncher"], str(self.bin / "gimg"))
+        self.assertIn(A.LAUNCHER_MARK, (self.bin / "gimg").read_text())
+        ran = self.run_sh(self.bin / "gvig", "ui")
+        self.assertEqual((ran.stdout, ran.stderr), ("0.15.0 ['ui']\n", ""))
+        alias = self.run_sh(self.bin / "gimg", "ui", "a b")
+        self.assertEqual(alias.stdout, "0.15.0 ['ui', 'a b']\n")
+        self.assertIn("`gimg` is now `gvig`", alias.stderr)
+        text = self.desktop.read_text()
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), text)
+        self.assertIn(A.DESKTOP_MARK, text)
+
+    def test_the_launcher_and_entry_of_a_014_install_are_replaced_and_a_foreign_alias_is_not(self):
+        self.bin.mkdir(parents=True)
+        self.desktop.parent.mkdir(parents=True)
+        old = A.launcher_text(self.current_path, "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        (self.bin / "gvig").write_text("#!/bin/sh\n# %s\n" % A.OLD_INSTALAR_MARK)  # a clone's launcher from before
+        self.desktop.write_text("[Desktop Entry]\nExec=gimg ui\n%s\n" % A.OLD_DESKTOP_MARK)
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        manifest = self.install()
+        self.assertFalse(manifest.get("launcherSkipped"))
+        self.assertEqual((self.bin / "gimg").read_text(), A.launcher_text(self.current_path, "gimg"))
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+        self.assertIn(A.DESKTOP_MARK, self.desktop.read_text())
+        (self.bin / "gimg").write_text("#!/bin/sh\necho mine\n")
+        self.net.add("0.15.1", tar_bytes=make_tar("0.15.1", files=tree_015("0.15.1")))
+        A.update(fetch=self.net, home=self.home)
+        self.assertEqual((self.bin / "gimg").read_text(), "#!/bin/sh\necho mine\n")
+        self.assertIsNone(json.loads((self.data / "install.json").read_text())["aliasLauncher"])
+
+    def test_a_release_without_the_bridge_removes_our_alias_and_a_failed_write_puts_it_back(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        before = (self.bin / "gimg").read_text()
+        self.net.add("1.0.0")  # make_tar's default: `gvig/` only
+        with mock.patch.object(A.fsutil, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                A.update(fetch=self.net, home=self.home)
+        self.assertEqual((self.bin / "gimg").read_text(), before)
+        A.update(fetch=self.net, home=self.home)
+        self.assertFalse(os.path.lexists(self.bin / "gimg"))
+        self.assertTrue((self.bin / "gvig").is_file())
+
+    def test_uninstall_removes_both_launchers(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        result = A.uninstall(home=self.home)
+        self.assertIn(str(self.bin / "gvig"), result["removed"])
+        self.assertIn(str(self.bin / "gimg"), result["removed"])
+        self.assertEqual(list(self.bin.iterdir()), [])
+
+    def test_the_gvig_launcher_falls_back_to_gimg_when_current_becomes_a_014_tree(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.15.0 ['ui']\n")
+        old = self.data / "app" / "0.14.0"  # what `install.sh --version 0.14.0` leaves: no `gvig/`, `current` switched
+        (old / "gimg").mkdir(parents=True)
+        (old / "gimg" / "__main__.py").write_text("import sys\nprint('0.14.0', sys.argv[1:])\n")
+        A._switch_current(self.data / "app", "0.14.0")
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui", "a b").stdout, "0.14.0 ['ui', 'a b']\n")
+        self.assertEqual(self.run_sh(self.bin / "gimg", "ui").stdout, "0.14.0 ['ui']\n")
+        A._switch_current(self.data / "app", "0.15.0")
+        self.assertEqual(self.run_sh(self.bin / "gvig", "ui").stdout, "0.15.0 ['ui']\n")
+        quoted = self.tmp / "it's" / "app" / "current"  # a quote in the path stays valid shell
+        (quoted.parent / "0.14.0" / "gimg").mkdir(parents=True)
+        (quoted.parent / "0.14.0" / "gimg" / "__main__.py").write_text("print('quoted')\n")
+        quoted.symlink_to("0.14.0")
+        launcher = self.tmp / "quoted-launcher"
+        launcher.write_text(A.launcher_text(quoted))
+        self.assertEqual(self.run_sh(launcher).stdout, "quoted\n")
+
+    def test_an_implicit_refresh_leaves_the_clones_launchers_alone_but_an_install_replaces_them(self):
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        clone = "#!/bin/sh\n# %s. Written by instalar.sh.\nexec python3 -m gvig \"$@\"\n"
+        (self.bin / "gvig").write_text(clone % A.INSTALAR_MARK)
+        (self.bin / "gimg").write_text(clone % A.OLD_INSTALAR_MARK)
+        manifest = A.refresh_user_files(home=self.home)
+        self.assertEqual((self.bin / "gvig").read_text(), clone % A.INSTALAR_MARK)
+        self.assertEqual((self.bin / "gimg").read_text(), clone % A.OLD_INSTALAR_MARK)
+        self.assertTrue(manifest["launcherSkipped"] and manifest["desktopDirect"] and manifest["launcher"] is None)
+        self.assertIsNone(manifest["aliasLauncher"])
+        self.assertFalse(A.launcher_stale(self.home))  # not ours: nothing to refresh
+        self.assertEqual(self.install()["launcher"], str(self.bin / "gvig"))  # an explicit install adopts them
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+
+    def test_ui_and_serve_write_the_gvig_launcher_after_a_014_update_wrote_only_gimg(self):
+        from gvig import cli
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        self.install()
+        (self.bin / "gvig").unlink()  # a 0.14 `gimg app update` leaves its own launcher and no `gvig`
+        old = A.launcher_text(self.current_path, "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        self.assertTrue(A.launcher_stale(self.home))
+        env = {"HOME": str(self.home), "XDG_DATA_HOME": ""}  # explicit GVIG_DATA_HOME: migrate.run moves nothing
+        with mock.patch.dict(os.environ, env):
+            cli._migrate(cli._Out("en", False))
+            self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+            self.assertFalse(A.launcher_stale(self.home))
+            with mock.patch.object(A, "refresh_user_files") as refresh:  # up to date: no rewrite
+                cli._migrate(cli._Out("en", False))
+            refresh.assert_not_called()
+            (self.bin / "gvig").unlink()
+            err = io.StringIO()
+            with mock.patch.object(A, "refresh_user_files", side_effect=OSError("disk full")), \
+                    contextlib.redirect_stderr(err):
+                cli._migrate(cli._Out("en", False))  # a failure is a warning, never raised
+            self.assertIn("disk full", err.getvalue())
+
+    def test_refresh_rewrites_a_014_launcher_that_names_the_data_folder_through_a_link(self):
+        self.assertIsNone(A.refresh_user_files(home=self.home))  # no release install: a clone
+        self.assertFalse(os.path.lexists(self.data / "install.json"))
+        self.net.add("0.15.0", tar_bytes=make_tar("0.15.0", files=tree_015()))
+        installed_at = self.install()["installedAt"]
+        old_data = self.tmp / "old-data"  # the 0.14 folder, now a link to the moved one (step 3b)
+        old_data.symlink_to(self.data)
+        old = A.launcher_text(old_data / "app" / "current", "gimg").replace(A.LAUNCHER_MARK, A.OLD_LAUNCHER_MARK)
+        (self.bin / "gimg").write_text(old)
+        (self.bin / "gvig").unlink()
+        self.desktop.write_text("[Desktop Entry]\nExec=gimg ui\n%s\n" % A.OLD_DESKTOP_MARK)
+        manifest = A.refresh_user_files(home=self.home)
+        self.assertEqual(manifest["installedAt"], installed_at)
+        self.assertEqual((self.bin / "gimg").read_text(), A.launcher_text(self.current_path, "gimg"))
+        self.assertEqual((self.bin / "gvig").read_text(), A.launcher_text(self.current_path))
+        self.assertIn("Exec=%s ui" % (self.bin / "gvig"), self.desktop.read_text())
+        self.assertEqual(self.current(), "0.15.0")
+        foreign_dir = self.tmp / "elsewhere" / "app" / "current"  # a launcher of ours for another data folder is not ours
+        self.assertFalse(A._names_current(A.launcher_text(foreign_dir), self.current_path))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest import mock
 
-from gimg import cli, fsutil, orders, queue, worker
+from gvig import cli, fsutil, orders, queue, worker
 from tests.test_brand_orders import CoreBase, brand_order
 from tests.test_brandsheet import SUBJECT
 from tests.test_queue import QueueBase

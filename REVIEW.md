@@ -10,6 +10,9 @@ creada.
 ## Cómo se informa
 
 - Un diff se revisa una sola vez: `/code-review` desde la principal, sin lanzar además un `gw-reviewer` sobre el mismo diff (duplicó 0,86M de entrada de Opus el 2026-12-16).
+- Renombrado mecánico: quien encarga la revisión aplica la misma sustitución al árbol de antes y el revisor lee solo la
+  diferencia que queda, más la lista de nombres que se conservan a propósito, que vigila un test (como
+  `tests/test_gvig_rename.py`). (criterio; retro 0.15.0: la revisión entera costó 8,6M de entrada para seis hallazgos)
 - Antes de dar un hallazgo, intenta refutarlo: busca el código, el test o el gancho que ya lo cubre. Solo se informa
   de lo que sobrevive, con la ruta y la línea. (criterio)
 - Los hallazgos se escriben también en un archivo fuera del árbol (el scratchpad, o
@@ -84,7 +87,7 @@ creada.
   test falla o se marca pendiente a la vista, no se apaga en silencio. (criterio)
 - Un arreglo que separa dos condiciones antes unidas (dos campos de estado, dos banderas) tiene tests de cada
   una sola y en los dos sentidos, también donde vuelven a juntarse al usarse (retro 2026-11-17, P2). (criterio)
-- Un archivo que escriben dos scripts o dos versiones (el lanzador `gimg` de `instalar.sh` y de `gimg app install`): cada
+- Un archivo que escriben dos scripts o dos versiones (el lanzador `gvig` de `instalar.sh` y de `gvig app install`, y el alias `gimg` hasta la 1.0.0): cada
   uno reconoce la marca del otro y un test instala con uno encima del otro (retro 0.12.0, P3). (criterio)
 - Un test de una salida generada (SVG, XML, JSON) la parsea o la compara entera, nunca solo por su principio
   (`startswith`): un atributo repetido pasaba así (retro 2026-11-17 barrido de color, P2). En `SquareTests`, toda
@@ -125,11 +128,11 @@ creada.
   que rechazan `\n`, `\x00`, rutas absolutas, `~` y segmentos `..`, y la guardia de verdad resuelve la ruta (con
   enlaces) y comprueba que queda dentro; el regex de un esquema solo ayuda al editor.
 - **Esquemas con semántica estándar.** Los esquemas los leen también otros validadores (ajv, el editor; D17): un
-  `pattern` sigue ECMA-262 y un tipo sigue JSON Schema 2020-12. Que `gimg/schema.py` dé otro resultado que el
+  `pattern` sigue ECMA-262 y un tipo sigue JSON Schema 2020-12. Que `gvig/schema.py` dé otro resultado que el
   estándar sobre el mismo dato es un hallazgo.
 - **CHANGELOG por fase.** Un PR que cierra una fase (o trae algo visible para el usuario) añade su entrada en
   `CHANGELOG.md` y `CHANGELOG.es.md`; las notas de cada release de GitHub salen de ahí (`releases.py notes`). Que
   falte es un hallazgo medio. (criterio)
-- **Tabla de estados HTTP.** `gimg/server.py` mapea todos los códigos de error, también los de órdenes solo de CLI, y
+- **Tabla de estados HTTP.** `gvig/server.py` mapea todos los códigos de error, también los de órdenes solo de CLI, y
   `tests/test_server.py` lo exige: un código nuevo va a esa tabla o a la lista de 500 del test. Que esté sin endpoint
   no es un hallazgo; que falte, sí (lo pilla el test). (criterio)

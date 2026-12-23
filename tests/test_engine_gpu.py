@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gimg import engine, engine_sdcpp, log
+from gvig import engine, engine_sdcpp, log
 from tests.test_engine_protections import ProtBase
 
 MACHINE = {"name": "steam-deck"}

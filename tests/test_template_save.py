@@ -1,4 +1,4 @@
-"""F4c.2 (D40): the three sources of templates, saving the template of an attempt as a new one (`gimg template save`
+"""F4c.2 (D40): the three sources of templates, saving the template of an attempt as a new one (`gvig template save`
 and its route) and `measure` over the base image.
 
 The attempt comes from the fake engine; with no tools the composition fails and the attempt keeps its `composeError`,
@@ -6,8 +6,8 @@ which is what `save_template` falls back to, so nothing here needs ffmpeg."""
 import json
 import unittest
 
-from gimg import compose, doctor, orders, paths
-from gimg.errors import GimgError
+from gvig import compose, doctor, orders, paths
+from gvig.errors import GvigError
 from tests import test_elements, test_server_write
 from tests.test_server_read import NAME
 
@@ -112,7 +112,7 @@ class StoredLayoutTests(SaveBase):
             self.ok("POST", self.att(self.key, self.profile, 1, "/compose"), {"layout": {"title": box}})
         self.ok("POST", self.url, self.body(), 201)
         saved = (self.data / "mio.svg").read_text(encoding="utf-8")
-        self.assertIn('data-gimg-box="10 20 200 40"', saved)
+        self.assertIn('data-gvig-box="10 20 200 40"', saved)
         self.assertIn("translate(10 20) scale(0.5 0.5) translate(-100 -200)", saved)
         self.assertEqual([e["box"] for e in compose.elements(saved, (1200, 630)) if e["id"] == "title"], [box])
 

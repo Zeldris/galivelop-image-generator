@@ -5,8 +5,8 @@ import io
 from unittest import mock
 
 import tests  # noqa: F401  (isolates the environment)
-from gimg import engine, engine_sdcpp, limits, queue, worker
-from gimg.errors import GimgError
+from gvig import engine, engine_sdcpp, limits, queue, worker
+from gvig.errors import GvigError
 from tests.test_engine_protections import FakeOllama, loaded
 from tests.test_gpu_lock import GpuBase, gpu_busy
 from tests.test_worker_low_memory import Clock
@@ -25,7 +25,7 @@ class ScriptedEngine(engine.FakeEngine):
         self.calls += 1
         what = self.plan(self.calls)
         if what == LOW:
-            raise GimgError("engine.low_memory", free_mb=1, needed_mb=2)
+            raise GvigError("engine.low_memory", free_mb=1, needed_mb=2)
         if what == OLLAMA:
             raise engine.OllamaLoadedError(["m"])
         return super().generate(job, should_cancel)
@@ -54,7 +54,7 @@ class OllamaWaitTests(GpuBase):
 
     def serve(self, **kw):
         server = FakeOllama(self, **kw)
-        self.env(GIMG_OLLAMA_URL=server.url)
+        self.env(GVIG_OLLAMA_URL=server.url)
         return server
 
     def real(self):
@@ -186,7 +186,7 @@ class OllamaWaitTests(GpuBase):
         self.assertEqual((self.clock.now, eng.calls), (1800, 31))
         self.assertIn("entry 1 waited too long for Ollama", err)
         self.assertIn("ollama stop m", err)
-        self.assertIn("gimg queue resume", err)
+        self.assertIn("gvig queue resume", err)
         self.assertNotIn("free memory", err)
 
     def test_memory_and_ollama_share_one_clock_and_show_one_wait(self):

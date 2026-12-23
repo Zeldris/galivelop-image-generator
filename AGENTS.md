@@ -152,4 +152,8 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
      Breve; una regla comprobable se convierte en un script. -->
 
 - Instalar: nada (Python 3.10+ solo stdlib, D6).
+- Una imagen se entrega a otro repo con su nota ya escrita en `docs/records/nota-marca-autoaprobacion.md`, y el mensaje
+  de entrega la dice.
+- Si la sesión corre en la Deck, lo que haya que probar en ella lo ensaya el agente con una copia de los datos y pide
+  permiso para la prueba real; a la persona le queda lo que se mira a ojo.
 - Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`. **Ramas de versión** (rama de trabajo → PR → `v/X.Y.Z` → PR → `main`): `docs/ramas-version.md`.

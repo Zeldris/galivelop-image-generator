@@ -216,13 +216,79 @@ la orden `gvig`, el paquete `gvig/`, `python3 -m gvig`, las variables `GVIG_*`, 
 y las `GIMG_*` se leen si no hay `GVIG_*`. **Datos**: al primer arranque, si la carpeta nueva no existe, se mueve la
 vieja y se deja un enlace; con trabajo en curso en la cola no migra y lo dice. El contrato de estado ya nace como
 `gvig.status/1` en 0.14.0 (Q-83). Se hace en una rama aparte, sin cola generando, con el check completo, y se avisa
-por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos por
-escribir al empezar la versión.
+por gvsd a los repos que llaman a la orden (Portal, grun, GVTerm) con la fecha de retirada del alias. Pasos
+más abajo.
 
 **Dentro, el barrido GR.5** (aprobado el 2026-12-21, retro 0.14.0, P6/Q-88), ya que el renombrado toca todo `gimg/`:
 los dos leves de `gimg/worker.py` de `docs/records/pending.md` (`_sync_delivery` corre sin `orders.graded`;
 `_show_gpu_wait` toma por sobrante un `gimg` vivo en otro espacio de pids) y el 125 de `grun hold` en
 `examples/pilot/ronda.sh`, cada uno con su test que falla sin el arreglo.
+
+**Medido al empezar (2026-12-21):** 5.226 apariciones de `gimg` en 1.005 archivos; 72 en `gimg/`, 101 en `tests/`, el
+resto en registros, pedidos de `examples/` y entregas. **Lo histórico no se reescribe**: `docs/records/`, los pedidos
+y bitácoras de `examples/*/`, `entregas/`, los CHANGELOG anteriores a 0.15.0 y `docs/questions.md` cuentan lo que
+pasó con el nombre de entonces (el alias los cubre hasta la 1.0.0). Sí se cambia lo que se ejecuta o se lee para usar
+la app: código, tests, instaladores, locales, interfaz, README, `docs/api.md`, `GLOSSARY.md`, `AGENTS.md` y las guías.
+
+Pasos (cada uno una rama de trabajo → PR → `v/0.15.0`, con commit, bitácora y `/clear`; **sin cola generando**
+desde el paso 2):
+
+1. **GR.5** (rama `claude/gr5`), antes del renombrado para que el diff sea pequeño: `_sync_delivery` solo con
+   `orders.graded` (y el test de FM.T que hoy pasa sin la llamada, de `pending.md`); `_show_gpu_wait` no llama
+   «sobrante» a un pid que no puede asegurar (otro espacio de pids o pid reutilizado: lo dice como posible);
+   `ronda.sh` para con mensaje claro ante el 125 de `grun hold`, como ante el 3. Cada uno con
+   `red-without-fix.sh`.
+2. **Renombrado mecánico** (rama `claude/gvig-rename`): `git mv gimg gvig`, imports, `python3 -m gvig`, la orden
+   `gvig` en `cli.py`, nombres de archivos temporales y atributos `data-gimg-*` → `data-gvig-*`, tests y
+   `tests/golden`. Las variables pasan a `GVIG_*` con **un solo punto de lectura** (`paths.env("X")`: `GVIG_X` y, si
+   no está, `GIMG_X`), con test de las dos y de la prioridad. Carpetas por defecto `~/.config/gvig` y
+   `~/.local/share/gvig`. Check completo; un test de búsqueda impide que vuelva un `gimg` fuera de la lista de alias.
+3. **Alias y migración** (rama `claude/gvig-alias`; modelo `opus`: mueve datos de la persona): el lanzador `gimg`
+   (instalador y `appinstall.py`) llama a `gvig` con un aviso por stderr con la fecha de retirada (1.0.0); el
+   `.desktop`, el icono, el autoarranque y el servicio pasan a `gvig` y la actualización quita los viejos. Al primer
+   arranque, si `~/.config/gvig` o `~/.local/share/gvig` no existen y la vieja sí: con la cola sin trabajo en
+   curso, se mueve y se deja un enlace en la vieja; con trabajo en curso, no migra y lo dice (en `doctor` también).
+   Tests con carpetas temporales: migra, no migra con trabajo, no pisa una nueva que ya existe, el enlace funciona
+   para un `gimg` viejo, y repetirlo no hace nada. Detectar procesos vivos acepta `gimg` y `gvig`.
+   Lo que el paso 2 dejó a este paso (revisión del bloque, 2026-12-21): las carpetas por defecto siguen en
+   `~/.config/gimg` y `~/.local/share/gimg` (`paths.py`, `arrancar.sh`, `doctor.py`) y pasan a `gvig` junto con la
+   migración, nunca antes; una 0.14.0 que corre `gimg app update` exige `gimg/__main__.py` en el tarball (o un
+   `gimg/` de paso que reexporte `gvig`, o una 0.14.x puente que acepte los dos); `app install --version 0.14.0` y
+   `install.sh --version 0.14.0` exigen `gvig/__main__.py`: aceptar los dos y escribir el lanzador y el `.desktop`
+   con el módulo que trae el árbol; el `PYTHONPATH` de `<data>/app/current` y los trabajadores viejos lanzados con
+   `-m gimg`. Lo de `tests/test_gvig_rename.py` marcado `step 3` se cierra aquí.
+   **Decidido (2026-12-21, Q-91, Q-92):** el puente es un paquete `gimg/` de paso en el árbol (su `__main__` avisa
+   por stderr de la retirada en 1.0.0 y corre `gvig`; se borra en la 1.0.0): la 0.14.0 acepta el tarball y su
+   lanzador `-m gimg` sigue hasta que la 0.15.0 lo reescribe. La migración la hace el arranque de la app y del
+   servicio (no las órdenes de solo lectura), con un lock; `gvig doctor` dice si falta y por qué. P-d4wrx4 se
+   decide tras 0.15.0 (Q-93).
+   **Hecho (2026-12-21):** 3a en `065acf8c` (puente `gimg/`, lanzador `gvig` + alias, `refresh_user_files`) y 3b en
+   `1d63e456` (`gvig/migrate.py`: estados move/relink/already/conflict, marca `.migrated-from-gimg` para rehacer el
+   enlace tras un corte, lock `<base>/.gvig-migrate.lock`, ocupado = servicio, trabajador, entrada `running` o
+   estado ilegible; `paths` usa la carpeta vieja hasta migrar; grun registra `gvig` y acepta `gimg`). Un enlace
+   `gimg` a otro sitio (tarjeta SD) se mueve tal cual; `serve --status/--stop` no migran; el servicio solo borra
+   su registro `gvig`.
+4. **Textos y documentación** (rama `claude/gvig-docs`; `sonnet`): locales es/en, interfaz, README es/en,
+   `docs/api.md`, `GLOSSARY.md`, `AGENTS.md`, `.claude/gw/gw-opt-ai.md` y las memorias del agente que nombran
+   `GIMG_*`; CHANGELOG 0.15.0 con la tabla de lo viejo y lo nuevo.
+5. **Prueba en la Deck** (la persona, con la cola parada): instalar 0.15.0 sobre la 0.14.0, comprobar que migra
+   `~/.config/gimg` y `~/.local/share/gimg` con sus enlaces, que `gimg` avisa y funciona, que el `.desktop` abre la
+   app y que la cola pendiente (#2114-#2118) sigue ahí.
+   Comprobar también que una orden `gimg` 0.14 lanzada justo al migrar no arranca un trabajador entre la
+   comprobación de cola y el `rename` (la 0.14 no conoce el lock de la migración; ventana pequeña, aceptada).
+   **Ensayado por el agente (2026-12-23)** en carpetas aisladas, con copia de la configuración y la cola reales; los
+   datos de la Deck no se han tocado. (a) Instalación desde el repositorio, que es la de esta Deck: migra, deja los
+   enlaces, `gimg` avisa por stderr, la cola conserva sus 200 entradas y repetirlo no hace nada. (b) Aplicación 0.14.0
+   publicada, actualizada con un paquete local 0.15.0: con el servicio vivo no migra y lo dice; parado, migra y el
+   `.desktop` pasa a `gvig ui`. La carrera con una orden 0.14 no se ha ensayado. Esta Deck no tiene la aplicación
+   instalada (no hay `.desktop`) y #2114-#2118 ya se dibujaron.
+   **Hecho en la Deck (2026-12-23), por el agente a petición de la persona**, con las carpetas reales, fuera
+   del sandbox: `instalar.sh --only-cli` y `gvig ui` movieron las dos carpetas y dejaron los enlaces; mismos
+   archivos y tamaños (4.395 en datos), cola idéntica (200), 40 imágenes de intentos servidas bien, `gimg` avisa
+   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Generar también va: #2128-2130
+   (P-4khz0p), unos 5 min cada una. Falta mirar la interfaz en el navegador a ojo.
+6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
+   cambio y la retirada del alias en la 1.0.0.
 
 ### 0.16.0 · instalador gráfico en pasos (2026-12-21, paso 6 de 0.12.0)
 
@@ -242,12 +308,38 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
 `gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
 
-**Ventana propia con la interfaz web (P-q86f7j, aceptada el 2026-12-21, Q-89):** además del panel de instalación, el
-AppImage abre la app en una ventana de Freya que muestra dentro la interfaz web actual (`freya-webview`, WebKitGTK en
-Linux) en vez del navegador; no se rehace la interfaz ni se depende de Chrome. `freya-webview` es experimental y la
-Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si sale bien la prueba SM-97 de
-galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
-P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
+**Antes de empezarla (retro 0.15.0, Q-101):** actualizar el flujo a la 0.11.0 con `/gw-update`, como tarea aparte.
+
+**Barrido GR.6 dentro de la 0.16.0 (retro 0.15.0, Q-100): `gvig/appinstall.py` y vecinos.** Cinco leves, descritos en
+`docs/records/pending.md`: `app status` anuncia una actualización si lo instalado es más nuevo (0.15.0 paso 5, 2); doble
+descarga de `install.sh` y `app install` (0.12.0, 17); `GET /api/app` sin caché de GitHub (0.12.0, 20); `doctor` propone
+`instalar.sh --only-cli` con la aplicación instalada (0.15.0 paso 5, 1); `machineProfile` conserva la ruta de
+`~/.config/gimg` (0.15.0 paso 5, 3).
+
+**Ventana propia (P-q86f7j, aceptada el 2026-12-21, Q-89): interfaz nativa en Freya, en su propia versión después de la
+0.16.0 (persona, 2026-12-23, Q-94 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
+Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
+- **Freya, siempre la última estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
+  subiendo en los repos. Vale para el instalador y para la app.
+- **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3; antes de la 0.5 Freya lo sustituyó
+  por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript. SM-97 (commit
+  `20ae40b` de galivelop-social-manage: 251-261 MiB frente a 404-405 de Chrome) queda como referencia de memoria.
+- **Cómo:** cliente en Rust de la API HTTP de `gvig serve`; el servidor sigue en Python solo stdlib (D6), sin WebKitGTK
+  ni Chrome. Se rehacen unas 7.500 líneas de JS y CSS, por partes: (1) cola y galería, (2) pedidos y puntuación,
+  (3) marca, (4) editores de recorte, composición y retoque. La interfaz web se mantiene mientras dure.
+- **Al empezarla:** escribir sus pasos y su versión (y si va antes o después de `gmod`), decidir con la persona qué pasa
+  con la interfaz web al terminar, arrancar el servidor antes de abrir la ventana y no pasar `LD_LIBRARY_PATH` a los
+  procesos hijos. La entrega de P-q86f7j es el AppImage que abre la app en ventana propia.
+
+**Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
+modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
+
+**Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
+`~/Desktop/galivelop-apps/` (se crea si no existe), como el de GVTerm (`galivelop-terminal-linux.AppImage`); la
+entrada de menú, el icono y la actualización apuntan a esa ruta, y actualizar reemplaza el archivo ahí, sin copias en
+otros sitios. Hoy no hay AppImage (el instalador es `install.sh`), así que no hay nada instalado que mover. El icono
+del archivo, del menú y de la ventana es el logo de la app, `docs/icono.svg`, comprobado como icono de escritorio
+(una tinta, sin fondo, contraste sobre fondo claro y oscuro).
 
 Pasos (cada uno con commit, bitácora y `/clear`):
 

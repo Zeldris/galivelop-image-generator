@@ -5,8 +5,8 @@ import json
 import os
 from unittest import mock
 
-from gimg import delivery, failures, grade, orders, queue, worker
-from gimg.errors import GimgError
+from gvig import delivery, failures, grade, orders, queue, worker
+from gvig.errors import GvigError
 from tests.test_batches import free
 from tests.test_brand_orders import CoreBase, brand_order
 
@@ -29,7 +29,7 @@ class WorkerGrade(CoreBase):
 
         err = io.StringIO()
         with mock.patch.object(grade, "grade", fake), contextlib.redirect_stderr(err), \
-                mock.patch.dict(os.environ, {"GIMG_LANG": "en"}):
+                mock.patch.dict(os.environ, {"GVIG_LANG": "en"}):
             worker.run()
         return seen, err.getvalue()
 
@@ -89,7 +89,7 @@ class WorkerGrade(CoreBase):
 
     def test_the_grade_keeps_the_version_of_the_sheet_it_was_graded_with(self):
         self.submit(brand_order(count=1))
-        with mock.patch("gimg.brandsheet.resolve", return_value={"version": "hojanueva123", "acceptance": {}}):
+        with mock.patch("gvig.brandsheet.resolve", return_value={"version": "hojanueva123", "acceptance": {}}):
             self.run_worker(6.5)
         [att] = self.attempts()
         self.assertNotEqual(att["sheetVersion"], "hojanueva123")
@@ -140,7 +140,9 @@ class WorkerSyncDelivery(CoreBase):
 
     def test_a_low_grade_leaves_pendiente_empty(self):
         self.submit(brand_order(count=1))
-        self.run_worker(3.0)
+        with mock.patch.object(delivery, "try_sync", wraps=delivery.try_sync) as sync:
+            self.run_worker(3.0)
+        sync.assert_called_once()  # the sync is what keeps a low grade out of pendiente/
         self.assertEqual(self.pending(), [])
 
     def test_a_free_order_does_not_sync(self):
@@ -151,7 +153,7 @@ class WorkerSyncDelivery(CoreBase):
 
     def test_a_sync_problem_is_printed_and_the_entry_is_done(self):
         self.submit(brand_order(count=1))
-        problem = GimgError("delivery.foreign_file", path="x")
+        problem = GvigError("delivery.foreign_file", path="x")
         with mock.patch.object(delivery, "try_sync", return_value=problem):
             _, err = self.run_worker(8.0)
         self.assertEqual(queue.get(1)["state"], "done")
