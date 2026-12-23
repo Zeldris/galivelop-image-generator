@@ -276,6 +276,17 @@ desde el paso 2):
    app y que la cola pendiente (#2114-#2118) sigue ahí.
    Comprobar también que una orden `gimg` 0.14 lanzada justo al migrar no arranca un trabajador entre la
    comprobación de cola y el `rename` (la 0.14 no conoce el lock de la migración; ventana pequeña, aceptada).
+   **Ensayado por el agente (2026-12-23)** en carpetas aisladas, con copia de la configuración y la cola reales; los
+   datos de la Deck no se han tocado. (a) Instalación desde el repositorio, que es la de esta Deck: migra, deja los
+   enlaces, `gimg` avisa por stderr, la cola conserva sus 200 entradas y repetirlo no hace nada. (b) Aplicación 0.14.0
+   publicada, actualizada con un paquete local 0.15.0: con el servicio vivo no migra y lo dice; parado, migra y el
+   `.desktop` pasa a `gvig ui`. La carrera con una orden 0.14 no se ha ensayado. Esta Deck no tiene la aplicación
+   instalada (no hay `.desktop`) y #2114-#2118 ya se dibujaron.
+   **Hecho en la Deck (2026-12-23), por el agente a petición de la persona**, con las carpetas reales y desde el
+   sandbox de VS Code: `instalar.sh --only-cli` y `gvig ui` movieron las dos carpetas y dejaron los enlaces; mismos
+   archivos y tamaños (4.395 en datos), cola idéntica (200), 40 imágenes de intentos servidas bien, `gimg` avisa
+   solo por stderr, `gvig doctor` «Todo en orden», y repetirlo no mueve nada. Sin probar: generar una imagen con la
+   0.15.0 (el sandbox no tiene GPU) y mirar la interfaz en el navegador a ojo.
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 
@@ -297,21 +308,20 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
 `gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
 
-**Ventana propia con la interfaz web (P-q86f7j, aceptada el 2026-12-21, Q-89):** además del panel de instalación, el
-AppImage abre la app en una ventana de Freya que muestra dentro la interfaz web actual (`freya-webview`, WebKitGTK en
-Linux) en vez del navegador; no se rehace la interfaz ni se depende de Chrome. `freya-webview` es experimental y la
-Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si sale bien la prueba SM-97 de
-galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
-P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
-
-**Resultado de SM-97 (2026-12-21, hilo de P-q86f7j):** sirve, a falta de su prueba a mano en la Deck. `freya-webview`
-0.4.3 en un AppImage con WebKitGTK dentro (`galivelop-social-manage`, `window/` y `window/build.sh`, commit `20ae40b`,
-rama `claude/0.8.0-sm97`): en la Deck abre; clics, formularios, teclado, rueda y tamaño, probados solo en Xvfb.
-Memoria: 251-261 MiB frente a 404-405 MiB de Chrome; redibuja sin parar (~3 % de CPU). Al construirlo aquí:
-- **`freya-webview` solo existe para Freya 0.4** y el instalador de GVTerm que se copia usa Freya 0.5.4: antes del
-  paso 1 hay que decidir si la ventana va en un binario aparte con Freya 0.4 o si todo baja a 0.4.
-- Definir qué hacen los enlaces externos y `target=_blank` (por defecto no vuelven o no hacen nada).
-- No pasar `LD_LIBRARY_PATH` a los procesos hijos, y arrancar el servidor antes de abrir la ventana.
+**Ventana propia (P-q86f7j, aceptada el 2026-12-21, Q-89): interfaz nativa en Freya, en su propia versión después de la
+0.16.0 (persona, 2026-12-23, Q-94 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
+Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
+- **Freya, siempre la última estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
+  subiendo en los repos. Vale para el instalador y para la app.
+- **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3; antes de la 0.5 Freya lo sustituyó
+  por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript. SM-97 (commit
+  `20ae40b` de galivelop-social-manage: 251-261 MiB frente a 404-405 de Chrome) queda como referencia de memoria.
+- **Cómo:** cliente en Rust de la API HTTP de `gvig serve`; el servidor sigue en Python solo stdlib (D6), sin WebKitGTK
+  ni Chrome. Se rehacen unas 7.500 líneas de JS y CSS, por partes: (1) cola y galería, (2) pedidos y puntuación,
+  (3) marca, (4) editores de recorte, composición y retoque. La interfaz web se mantiene mientras dure.
+- **Al empezarla:** escribir sus pasos y su versión (y si va antes o después de `gmod`), decidir con la persona qué pasa
+  con la interfaz web al terminar, arrancar el servidor antes de abrir la ventana y no pasar `LD_LIBRARY_PATH` a los
+  procesos hijos. La entrega de P-q86f7j es el AppImage que abre la app en ventana propia.
 
 **Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
 modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
