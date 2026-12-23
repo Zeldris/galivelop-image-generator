@@ -196,3 +196,8 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - **0.12.1 FM.I, observaciones de la fase 1 sobre el barrido de leves (2026-12-16), `gimg/appinstall.py`:** (2) un servicio del repo con la misma versión instalada da el aviso (se compara por versión, no por ruta): cerrado como aceptable (persona, 2026-12-17). ((1) aviso de `--purge`, (3) `_remember` y (4) carpetas del rollback, hechos en FM.J.)
 - **0.13.0, leves de la espera de la GPU (2026-12-17):** los siete pasan a GR.4, barrido de la versión siguiente (`docs/plan/fm.md`, «GR.4»; Q-67).
 - **0.15.0 paso 4, leves de la revisión (2026-12-21):** (1) el marcador del bloque de `gvig/brandsheet.py` (`MD_START`) sigue diciendo «do not edit by hand: gimg brand md --write», orden que deja de existir en la 1.0.0: cambiar solo el texto visible manteniendo `MD_PREFIX` (comprobar que el reconocimiento de los hoja.md existentes no depende del texto entero); (2) `tests/test_gvig_rename.py` no vigila locales, README, `docs/api.md` ni `.claude/`: un `gimg` nuevo en textos pasaría; ampliar `SCANNED` con su lista de alias (y quitar del docstring el paso «texts», ya sin entradas). Antes de la 1.0.0.
+- **0.15.0 paso 5, leves del ensayo (2026-12-23):** (1) tras un `gimg app update` desde la 0.14 y antes del primer
+  `gvig ui`, `gvig doctor` da FALLO por falta del lanzador `gvig` y propone `instalar.sh --only-cli`, que lo fija a la
+  carpeta de esa versión (funciona; la siguiente actualización lo reescribe): con la aplicación instalada, proponer
+  `gvig ui`; (2) `gvig app status` dice «hay una actualización» si lo instalado es más nuevo que lo publicado
+  (`appinstall.status` compara con `==`): usar `_version_key`, como `update`.

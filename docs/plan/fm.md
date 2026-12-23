@@ -276,6 +276,13 @@ desde el paso 2):
    app y que la cola pendiente (#2114-#2118) sigue ahí.
    Comprobar también que una orden `gimg` 0.14 lanzada justo al migrar no arranca un trabajador entre la
    comprobación de cola y el `rename` (la 0.14 no conoce el lock de la migración; ventana pequeña, aceptada).
+   **Ensayado por el agente (2026-12-23)** en carpetas aisladas, con copia de la configuración y la cola reales; los
+   datos de la Deck no se han tocado. (a) Instalación desde el repositorio, que es la de esta Deck: migra, deja los
+   enlaces, `gimg` avisa por stderr, la cola conserva sus 200 entradas y repetirlo no hace nada. (b) Aplicación 0.14.0
+   publicada, actualizada con un paquete local 0.15.0: con el servicio vivo no migra y lo dice; parado, migra y el
+   `.desktop` pasa a `gvig ui`. La carrera con una orden 0.14 no se ha ensayado. Esta Deck no tiene la aplicación
+   instalada (no hay `.desktop`) y #2114-#2118 ya se dibujaron: la prueba de la persona es
+   `bash instalar.sh --only-cli`, `gvig ui`, mirar la cola y la galería, `gimg queue list` y `gvig doctor`.
 6. **Cierre:** fases 2-3 y release en el PR de `v/0.15.0` a `main`; `gvsd notify` a Portal, grun y GVTerm con el
    cambio y la retirada del alias en la 1.0.0.
 
