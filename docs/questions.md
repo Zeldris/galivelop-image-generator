@@ -843,7 +843,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-94
 - Refs: P-q86f7j
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Ventana propia de la app con Freya estable (0.5.4), ya sin freya-webview (retirado); la persona dice que JavaScript no tiene que ser el límite (2026-12-23): a) interfaz nativa en Freya sobre la API HTTP actual, en una versión propia y por partes; la 0.16.0 trae el instalador y la app sigue abriendo el navegador, b) conservar la interfaz web en una ventana aparte con wry (WebKitGTK), ya en la 0.16.0, c) seguir en el navegador, sin ventana propia
 - Recommendation: a) sin WebKitGTK en el AppImage y en la línea de GVTerm; la API ya separa la interfaz del servidor. Coste: rehacer unas 7.500 líneas de JS y CSS (los editores de recorte, composición y retoque son lo difícil) y mantener las dos interfaces mientras dure; por eso no cabe en la 0.16.0. Orden: cola y galería, pedidos y puntuación, editores al final. Cambia lo acordado en P-q86f7j (no rehacer la interfaz): hay que contarlo en su hilo
+- Answer: a
+- Answered: 2026-12-23

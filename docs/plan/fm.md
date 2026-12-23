@@ -304,25 +304,20 @@ La app sigue siendo Python solo stdlib (D6): Rust solo en `installer/`.
 y misma release que gimg; solo AppImage y `.deb`; un panel único como GVTerm; se compila en local con la distrobox
 `gvterm-dev` y el AppImage solo sale del CI. Va después del cambio de nombre (Q-79): nace con `gvig`.
 
-**Ventana propia con la interfaz web (P-q86f7j, aceptada el 2026-12-21, Q-89):** además del panel de instalación, el
-AppImage abre la app en una ventana de Freya que muestra dentro la interfaz web actual (`freya-webview`, WebKitGTK en
-Linux) en vez del navegador; no se rehace la interfaz ni se depende de Chrome. `freya-webview` es experimental y la
-Steam Deck no trae WebKitGTK: iría dentro del AppImage. **Se construye solo si sale bien la prueba SM-97 de
-galivelop-social-manage** (funciona y gasta menos memoria que Chrome), cuyo resultado llega por el hilo de
-P-q86f7j; si sale mal, se decide con la persona. La entrega: este plan ahora y, después, el AppImage con la ventana.
-
-**Resultado de SM-97 (2026-12-21, hilo de P-q86f7j):** sirve, a falta de su prueba a mano en la Deck. `freya-webview`
-0.4.3 en un AppImage con WebKitGTK dentro (`galivelop-social-manage`, `window/` y `window/build.sh`, commit `20ae40b`,
-rama `claude/0.8.0-sm97`): en la Deck abre; clics, formularios, teclado, rueda y tamaño, probados solo en Xvfb.
-Memoria: 251-261 MiB frente a 404-405 MiB de Chrome; redibuja sin parar (~3 % de CPU). Al construirlo aquí:
-- **Freya, la última versión estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
-  subiendo en los repos. El instalador va con ella, como el de GVTerm.
-- **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3, última 0.5.0-rc.7; antes de la 0.5
-  Freya lo sustituyó por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript y
-  no sirve para `gvig/ui` tal como está. La persona no quiere que JavaScript sea el límite: **Q-94** (interfaz nativa en
-  Freya, ventana con wry o navegador), antes del paso 1.
-- Definir qué hacen los enlaces externos y `target=_blank` (por defecto no vuelven o no hacen nada).
-- No pasar `LD_LIBRARY_PATH` a los procesos hijos, y arrancar el servidor antes de abrir la ventana.
+**Ventana propia (P-q86f7j, aceptada el 2026-12-21, Q-89): interfaz nativa en Freya, en su propia versión después de la
+0.16.0 (persona, 2026-12-23, Q-94 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
+Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
+- **Freya, siempre la última estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
+  subiendo en los repos. Vale para el instalador y para la app.
+- **`freya-webview` está retirado** (comprobado el 2026-12-23): última estable 0.4.3; antes de la 0.5 Freya lo sustituyó
+  por `freya-html` (marc2332/freya#2157: WRY inestable y sin Wayland), que no ejecuta JavaScript. SM-97 (commit
+  `20ae40b` de galivelop-social-manage: 251-261 MiB frente a 404-405 de Chrome) queda como referencia de memoria.
+- **Cómo:** cliente en Rust de la API HTTP de `gvig serve`; el servidor sigue en Python solo stdlib (D6), sin WebKitGTK
+  ni Chrome. Se rehacen unas 7.500 líneas de JS y CSS, por partes: (1) cola y galería, (2) pedidos y puntuación,
+  (3) marca, (4) editores de recorte, composición y retoque. La interfaz web se mantiene mientras dure.
+- **Al empezarla:** escribir sus pasos y su versión (y si va antes o después de `gmod`), decidir con la persona qué pasa
+  con la interfaz web al terminar, arrancar el servidor antes de abrir la ventana y no pasar `LD_LIBRARY_PATH` a los
+  procesos hijos. La entrega de P-q86f7j es el AppImage que abre la app en ventana propia.
 
 **Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
 modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
