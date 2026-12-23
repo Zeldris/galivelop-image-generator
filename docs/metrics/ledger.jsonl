@@ -2727,3 +2727,4 @@
 {"agent":"main","branch":"claude/prueba-deck-0.15.0","cacheRead":540227,"cacheWrite":10794,"date":"2026-12-23","input":12,"model":"claude-opus-5-6","output":4386,"recorded":"2026-12-23T18:14:32Z","refs":[],"session":"e7dc95b4"}
 {"agent":"main","branch":"claude/prueba-deck-0.15.0","cacheRead":233406,"cacheWrite":1865,"date":"2026-12-23","input":6,"model":"claude-opus-5-6","output":649,"recorded":"2026-12-23T18:14:37Z","refs":[],"session":"e7dc95b4"}
 {"agent":"main","branch":"claude/cierre-0.15.0","cacheRead":356626,"cacheWrite":2733,"date":"2026-12-23","input":8,"model":"claude-opus-5-6","output":2479,"recorded":"2026-12-23T18:17:09Z","refs":[],"session":"e7dc95b4"}
+{"agent":"main","branch":"claude/cierre-0.15.0","cacheRead":751206,"cacheWrite":16351,"date":"2026-12-23","input":14,"model":"claude-opus-5-6","output":4933,"recorded":"2026-12-23T18:40:26Z","refs":[],"session":"e7dc95b4"}
