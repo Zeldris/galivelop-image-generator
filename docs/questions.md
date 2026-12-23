@@ -926,7 +926,7 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Refs: P-kv6m4d
 - Status: answered
 - Asked: 2026-12-23
-- Question: P-kv6m4d (GVV-9): aceptar y dibujar los tres faros en esta Deck; no se suben a un repo público
+- Question: P-kv6m4d (GVV-9): aceptar y dibujar las tres tomas en esta Deck; no se suben a un repo público
 - Recommendation: ok
 - Answer: ok
 - Answered: 2026-12-23
