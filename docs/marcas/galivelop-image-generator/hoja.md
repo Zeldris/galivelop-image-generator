@@ -53,7 +53,7 @@ cosas distintas sobre algo heredado, manda la del Portal.
 | Tipografía | Big Shoulders Display, Literata, JetBrains Mono. **Ninguna imagen generada lleva texto.** Las piezas compuestas (`og`) ponen el texto con `compose`: hoy Sora e Inter (`galivelop-images.json` l.41-44); con la ronda plana, las tres de la familia | heredado (l.53); lo de `compose`, propio |
 | Modelo y parámetros | Calidad: `zimage-turbo-q6`, 8 pasos, cfg 1.0, euler, base 1024, `draft {scale 0.5, steps 4}`. FLUX (`flux2-klein-4b-q8`, 6 pasos) solo bocetos. Sin prompt negativo. **Hoy** los perfiles `og` y `social` llevan FLUX a 6 pasos (`galivelop-images.json` l.19-24, l.48-55): son los de las piezas r1-r8 | heredado (l.54) |
 | Mar y tecnología | El mar pone el dónde (carta, isobatas, papel, cerúleo); la tecnología, el qué. Ningún motivo náutico protagonista; las tres excepciones son del Portal y esta hoja no añade ninguna | heredado (l.55, l.295) |
-| **Motivo propio** | **La cola y la elegida, en informática:** una ventana de aplicación con una fila de miniaturas (celdas de una retícula), una marcada con un visto. Grabado: la ventana sobre el mar de carta. Línea simple: la ventana sola. En el prompt: «an application window holding a row of small thumbnails, one of them marked with a tick» (sin número de miniaturas). El toque de violeta va **en la elegida** y en nada más | propio (r9 §6, propuesta del agente del 2026-11-11); sin pieza generada |
+| **Motivo propio** | (Decidido por la persona, 2026-12-23.) **La cola y la elegida, en informática:** una ventana de aplicación con una fila de miniaturas (celdas de una retícula), una marcada con un visto. Grabado: la ventana sobre el mar de carta. Línea simple: la ventana sola. En el prompt: «an application window holding a row of small thumbnails, one of them marked with a tick» (sin número de miniaturas). El toque de violeta va **en la elegida** y en nada más | propio (r9 §6, propuesta del agente del 2026-11-11); sin pieza generada |
 | Dos registros de dibujo | Grabado a dos tintas para lo grande (cabeceras, `og`, portada); línea simple para iconos y símbolo. Los bloques literales son los del Portal; no se mezclan en una pieza | heredado (l.56) |
 | Zonas limpias | La zona de texto se describe en positivo y al principio, como papel; la trama se confina; «filling the whole sheet to every edge» nunca junto a una zona limpia | heredado (l.57) |
 | Recuentos | Sin «exactly N». La rejilla del símbolo (2×2, una celda encendida) **sí depende del número**: lo generado es boceto y el número se fija al vectorizar | heredado (l.58); lo del símbolo, propio |
@@ -255,7 +255,7 @@ Las de «Cómo se comprueba una hoja de producto» (`../portal/hoja.md` l.307-31
 |---|---|---|---|
 | Propósito | Obl. | «Generador de imágenes con IA local: un servicio por máquina que comparten varios proyectos»; para los proyectos del taller (Tarkor/WMF el primero) y quien quiera generar en local sin instalar nada | repo (`README.md` l.5-7; `docs/plan.md` D1, D2, D6) |
 | Idea de marca | Rec. | la hoja de contactos sobre el papel de la carta: muchos intentos en tinta, uno marcado en violeta | propio (r9, aprobada el 2026-11-11) |
-| Lema | Rec. | «Pide, prueba, elige.» | **[P]** (`biblia.md` l.16) |
+| Lema | Rec. | «Pide, prueba, elige.» | aprobado por la persona (2026-12-23) |
 | Tono | Rec. | técnico, sobrio, honesto con el estado real; nunca vende, nada de «magia». Frases cortas, datos antes que adjetivos | repo (`README.md` «Estado»; `biblia.md` l.83) |
 | Idiomas | Opc. | `es` manda; el repo publica también en `en` (`README.en.md`, `docs/en/`), sin pieza en inglés decidida | repo (`es`); `en` **[P]** |
 | Campo semántico | Opc. | dentro: pedido, intento, candidata, descartada, elegida, cola, entrega, manifiesto, perfil, motor, referencia, hoja de contactos; fuera: render, job, cliente, prompt engineering, «magia» | repo (`GLOSSARY.md`) |
@@ -294,13 +294,13 @@ sombra ni redondeo; se genera con gimg sobre croma `#00ff00` y se vectoriza con 
 
 | Pieza | Qué es | Regla | De quién | Hoy |
 |---|---|---|---|---|
-| Símbolo | **Decidido por la persona (2026-11-12): monograma «IG» en una tinta (`#fbfcfd`) sobre el cuadrado con chaflán en el hondo**; sustituye a la rejilla 2×2, que pasa a histórico junto a los logos anteriores (degradado, `rx` 30, Sora), no se copian a repos. **Orden:** `gimg brand square` ya monta el cuadrado con chaflán | cuadrado `#7C5CD6`, chaflán 28/128, «IG» de trazo 12/128 en `#fbfcfd` (4,69:1 sobre el cuadrado) | la forma del cuadrado, heredada; el dibujo, propio | `logos/galivelop-image-generator-b.svg`: `#5B34C9`, `rx` 28, a mano (R1) |
+| Símbolo | **Desde el 2026-12-23 las letras son «GVIG» (decisión de la persona; falta la pieza).** Antes, **decidido por la persona (2026-11-12): monograma «IG» en una tinta (`#fbfcfd`) sobre el cuadrado con chaflán en el hondo**; sustituye a la rejilla 2×2, que pasa a histórico junto a los logos anteriores (degradado, `rx` 30, Sora), no se copian a repos. **Orden:** `gimg brand square` ya monta el cuadrado con chaflán | cuadrado `#7C5CD6`, chaflán 28/128, «IG» de trazo 12/128 en `#fbfcfd` (4,69:1 sobre el cuadrado) | la forma del cuadrado, heredada; el dibujo, propio | `logos/galivelop-image-generator-b.svg`: `#5B34C9`, `rx` 28, a mano (R1) |
 | Símbolo de una tinta | la rejilla sin cuadrado, para papel | `currentColor` (tinta `#13212b` o `#e6eef3`); la celda elegida, rellena en la misma tinta. Es `emblema-mono.svg` de `gimg brand system` | propio | `…-b-linea.svg` con la celda en `#8B5CF6` (R2) |
 | Favicon | el símbolo | el mismo archivo que el símbolo; mínimo 16 px | propio | `gimg/ui/assets/gvig.svg` |
 | Wordmark | «GALIVELOP IG» | Big Shoulders Display 800, mayúsculas, tracking 0,01 em, en `currentColor`, **nunca en el acento** | heredado | no hay (R3) |
 | Lockup horizontal | símbolo + nombre a la derecha | alto de letras 0,45 `S`; hueco 0,25 `S`; margen 0,25 `S`; mínimo `S` ≥ 32 px | heredado | `…-b-lockup.svg`: 700, caja normal, «IG» en `#5B34C9`, hueco 28/128 = 0,22 `S` (R4) |
 | Lockup vertical | símbolo + nombre debajo | ancho del nombre 1,6 `S`; hueco y margen 0,25 `S`; mínimo `S` ≥ 48 px | heredado | no hay; r9 y la biblia decían «nunca el nombre debajo» (`biblia.md` l.72) |
-| Monograma | «GVIG» como wordmark suelto | un wordmark con las mismas reglas, donde no cabe el nombre; **el «IG» del símbolo es el decidido el 2026-11-12** | propio **[P]** (el wordmark); símbolo decidido | no hay (R5) |
+| Monograma | «GVIG» como wordmark suelto | un wordmark con las mismas reglas, donde no cabe el nombre; **«GVIG» decidido por la persona el 2026-12-23, en lugar del «IG» del 2026-11-12** | propio **[P]** (el wordmark); símbolo decidido | no hay (R5) |
 
 Órdenes (las medidas son las de la decisión 4 de la persona; `--spacing` y `--margin` hay que escribirlos porque los
 valores por defecto de `gimg` son 0,12 y 0, `gimg/cli.py` l.123, l.131):
@@ -393,7 +393,7 @@ los interiores huecos; la celda rellena es la única excepción y solo en el sí
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Titular del primer perfil compuesto | Obl. | «Pide, prueba, elige.» (20 caracteres), en `og` | **[P]** (`piezas.json`, r4; el lema es propuesta) |
+| Titular del primer perfil compuesto | Obl. | «Pide, prueba, elige.» (20 caracteres), en `og` | **[P]** (`piezas.json`, r4; el lema, aprobado el 2026-12-23) |
 | Subtítulo | Rec. | «Imágenes con IA local: un servicio por máquina, para varios proyectos.» (70) | **[P]** (`piezas.json`, r4) |
 | Variaciones, ganchos y cierres | Rec. | usados en r5: `square` «¿Diez intentos y una elegida?» / «Así trabaja. Tú eliges; él recuerda cómo se hizo.»; `portrait` «Se enciende cuando se le pide.» / «Nada residente y sin instalar nada: Python 3, solo stdlib.»; `header` «Cada elegida, con su manifiesto.» / «IA local: nada sale de tu equipo.». Sin usar: «Un servicio por máquina, para todos tus proyectos.» · «Sin instalar nada.» | **[P]** (`piezas.json`; `biblia.md` §6) |
 | Longitud máxima por campo | Rec. | la fija la composición: `componer.py` baja el cuerpo hasta 16 px y falla si el texto no cabe en la zona («acorta el título o el subtítulo, o usa otra zona»). Orientativo: titular ≤ 40, subtítulo ≤ 70 (el de r4 está justo en el límite) | repo (`examples/pilot/componer.py`) |
