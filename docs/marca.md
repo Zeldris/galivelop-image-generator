@@ -9,9 +9,10 @@ El detalle y los cálculos están en [`marcas/galivelop-image-generator/hoja.md`
 
 - Nombre de marca: «Galivelop IG», siglas «GVIG» (`docs/plan.md`, D38). La orden y el paquete son `gvig`, antes `gimg`
   (renombrado en la 0.15.0, `tests/test_gvig_rename.py`).
-- Monograma: **pendiente**, sin archivo en este repo. La hoja (sección 4) anota «IG» (2026-11-12); la hoja madre, «J.
-  Monogramas de los proyectos» (2026-12-06), recoge «GVIG». Mientras tanto, el nombre escrito en la tipografía de
-  títulos. `gvig/ui/assets/gvig.svg` es el símbolo anterior (hoja, D25): no usarlo en piezas nuevas.
+- Monograma: **«GVIG»** (decisión de la persona, 2026-12-23; sustituye al «IG» del 2026-11-12). Lo recoge también la hoja
+  madre, «J. Monogramas de los proyectos». El SVG está en el Portal,
+  `public/marca/monogramas/galivelop-image-generator.svg`; en este repo aún no hay copia. `gvig/ui/assets/gvig.svg` es el
+  símbolo anterior (hoja, D25): no usarlo en piezas nuevas.
 
 ## Acento
 
@@ -39,8 +40,10 @@ Sin cambios: los de la hoja madre. Solo son redondos el punto de estado y el ind
 
 ## Motivo
 
-**Pendiente de decidir.** La hoja (fila «Motivo propio», propuesta aún sin pieza) dice: una ventana de aplicación con una
-fila de miniaturas y una elegida, marcada con un visto; el violeta va en la elegida y en nada más.
+**La fila de miniaturas y la elegida** (decisión de la persona, 2026-12-23): una ventana de aplicación con una fila de
+miniaturas; una se marca con un visto y se pone violeta. El violeta va en la elegida y en nada más. Es lo que se mueve en
+los vídeos del proyecto. Elige la persona, no la IA: la escena no puede sugerir lo contrario. Si lleva una cifra
+(intentos hechos, elegidos), es real.
 
 ## Arte
 
