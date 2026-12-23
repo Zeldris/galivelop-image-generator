@@ -14,7 +14,7 @@ Herramienta del taller, sin identidad propia: **familia del Portal** con acento 
 
 - **Qué es:** «Generador de imágenes con IA local: un servicio por máquina que comparten varios proyectos» (`README.md`).
   No conoce el dominio del proyecto (D2) y es reproducible: cada elegida lleva su manifiesto (D13, D34).
-- **Lema [P]:** «Pide, prueba, elige.»
+- **Lema** (aprobado por la persona, 2026-12-23)**:** «Pide, prueba, elige.»
 - **Para quién:** proyectos del taller (Tarkor/WMF el primero) y quien quiera un generador local sin instalar nada
   (Python 3 solo stdlib, D6) en una máquina modesta (la Steam Deck es la de referencia, D4).
 - **Valores y ética:** IA local (nada sale del equipo), nada residente (arranca bajo demanda, D11), el humano elige
@@ -84,7 +84,7 @@ Tras elegir **[P]**:
 - **Tono:** técnico, sobrio y honesto con el estado real; nunca vende.
 - **Campo semántico** (`GLOSSARY.md`): pedido, intento, candidata, descartada, elegida, cola, entrega, manifiesto,
   perfil, motor, referencia. Evitar: render, job, cliente, prompt engineering, «magia».
-- **Lema [P]:** «Pide, prueba, elige.»
+- **Lema** (aprobado por la persona, 2026-12-23)**:** «Pide, prueba, elige.»
 - **Variaciones [P]:** «Un servicio por máquina, para todos tus proyectos.» · «Cada elegida, con su manifiesto.» ·
   «IA local: nada sale de tu equipo.»
 - **Ganchos [P]:** «¿Diez intentos y una elegida? Así trabaja.» · «Se enciende cuando se le pide.»
