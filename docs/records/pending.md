@@ -200,4 +200,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   `gvig ui`, `gvig doctor` da FALLO por falta del lanzador `gvig` y propone `instalar.sh --only-cli`, que lo fija a la
   carpeta de esa versión (funciona; la siguiente actualización lo reescribe): con la aplicación instalada, proponer
   `gvig ui`; (2) `gvig app status` dice «hay una actualización» si lo instalado es más nuevo que lo publicado
-  (`appinstall.status` compara con `==`): usar `_version_key`, como `update`.
+  (`appinstall.status` compara con `==`): usar `_version_key`, como `update`; (3) tras migrar, `machineProfile` de
+  `config.json` sigue con la ruta absoluta de `~/.config/gimg/` y solo vale por el enlace: reescribirla al migrar, o
+  que `doctor` avise, antes de que alguien borre el enlace (1.0.0).
