@@ -255,7 +255,7 @@ Las de «Cómo se comprueba una hoja de producto» (`../portal/hoja.md` l.307-31
 |---|---|---|---|
 | Propósito | Obl. | «Generador de imágenes con IA local: un servicio por máquina que comparten varios proyectos»; para los proyectos del taller (Tarkor/WMF el primero) y quien quiera generar en local sin instalar nada | repo (`README.md` l.5-7; `docs/plan.md` D1, D2, D6) |
 | Idea de marca | Rec. | la hoja de contactos sobre el papel de la carta: muchos intentos en tinta, uno marcado en violeta | propio (r9, aprobada el 2026-11-11) |
-| Lema | Rec. | «Pide, prueba, elige.» | **[P]** (`biblia.md` l.16) |
+| Lema | Rec. | «Pide, prueba, elige.» | aprobado por la persona (2026-12-23) |
 | Tono | Rec. | técnico, sobrio, honesto con el estado real; nunca vende, nada de «magia». Frases cortas, datos antes que adjetivos | repo (`README.md` «Estado»; `biblia.md` l.83) |
 | Idiomas | Opc. | `es` manda; el repo publica también en `en` (`README.en.md`, `docs/en/`), sin pieza en inglés decidida | repo (`es`); `en` **[P]** |
 | Campo semántico | Opc. | dentro: pedido, intento, candidata, descartada, elegida, cola, entrega, manifiesto, perfil, motor, referencia, hoja de contactos; fuera: render, job, cliente, prompt engineering, «magia» | repo (`GLOSSARY.md`) |
@@ -393,7 +393,7 @@ los interiores huecos; la celda rellena es la única excepción y solo en el sí
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Titular del primer perfil compuesto | Obl. | «Pide, prueba, elige.» (20 caracteres), en `og` | **[P]** (`piezas.json`, r4; el lema es propuesta) |
+| Titular del primer perfil compuesto | Obl. | «Pide, prueba, elige.» (20 caracteres), en `og` | **[P]** (`piezas.json`, r4; el lema, aprobado el 2026-12-23) |
 | Subtítulo | Rec. | «Imágenes con IA local: un servicio por máquina, para varios proyectos.» (70) | **[P]** (`piezas.json`, r4) |
 | Variaciones, ganchos y cierres | Rec. | usados en r5: `square` «¿Diez intentos y una elegida?» / «Así trabaja. Tú eliges; él recuerda cómo se hizo.»; `portrait` «Se enciende cuando se le pide.» / «Nada residente y sin instalar nada: Python 3, solo stdlib.»; `header` «Cada elegida, con su manifiesto.» / «IA local: nada sale de tu equipo.». Sin usar: «Un servicio por máquina, para todos tus proyectos.» · «Sin instalar nada.» | **[P]** (`piezas.json`; `biblia.md` §6) |
 | Longitud máxima por campo | Rec. | la fija la composición: `componer.py` baja el cuerpo hasta 16 px y falla si el texto no cabe en la zona («acorta el título o el subtítulo, o usa otra zona»). Orientativo: titular ≤ 40, subtítulo ≤ 70 (el de r4 está justo en el límite) | repo (`examples/pilot/componer.py`) |

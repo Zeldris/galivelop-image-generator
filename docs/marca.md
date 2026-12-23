@@ -54,7 +54,8 @@ La portada del proyecto en la web: `public/proyectos/galivelop-image-generator/p
 
 Técnica, sobria y honesta con el estado real; nunca vende ni habla de «magia»; frases cortas, datos antes que adjetivos
 (hoja, sección 1). Palabras del proyecto: pedido, intento, candidata, elegida, cola, entrega (`GLOSSARY.md`); evitar
-render, job y cliente (hoja, sección 1). El lema «Pide, prueba, elige.» es propuesta, **pendiente** (hoja, sección 1).
+render, job y cliente (hoja, sección 1). Lema: **«Pide, prueba, elige.»** (aprobado por la
+persona, 2026-12-23).
 
 ## Prohibido
 
