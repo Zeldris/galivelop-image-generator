@@ -38,7 +38,8 @@ Las lee la skill `orchestrate-dealer` antes de repartir. Son de este proyecto; s
 - **Las revisiones** (bloque cerrado y fase 1): la sesión principal lanza `/code-review` ella misma, sin `gw-reviewer`
   alrededor, y espera su aviso; la skill ya corre en un fork limpio (aprobado el 2026-12-05: con el revisor, la
   revisión del bloque de 0.8.1 corrió dos veces, 2,8 M de más). El gancho `.claude/hooks/revisor-doble.py` rechaza
-  el `gw-reviewer` cuyo encargo pide `/code-review` (Q-112); uno que lee el diff él mismo dice «sin /code-review».
+  un `gw-reviewer` (Q-112) salvo que su encargo empiece por «Sin /code-review: lee tú el diff.»: su definición se la
+  manda correr aunque el encargo no la nombre.
 - **Un trozo no lleva `gw-reviewer` propio cuando la revisión de bloque viene después en la misma tanda**; solo lo
   conservan los ganchos, las guardas y la concurrencia (candados, procesos). Un mismo rango se revisa una vez: repetirlo
   pide el motivo en la bitácora (retro 0.13.0, Q-65: 7 revisores de trozo, 4,5 M, más 5,6 M de `/code-review` sobre las

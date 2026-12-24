@@ -232,20 +232,27 @@ class RevisorDobleTests(unittest.TestCase):
     def pedir(self, encargo, tipo='gw-reviewer', herramienta='Agent'):
         return revisor_doble.decision({'tool_name': herramienta, 'tool_input': {'subagent_type': tipo, 'prompt': encargo}})
 
-    def test_rechaza_code_review_dentro_de_gw_reviewer_y_dice_quien_lo_lanza(self):
-        for encargo in ('Corre /code-review high main...rama', 'Sin prisa: corre `/code-review` del diff',
-                        'Sin /code-review en los tests; luego lanza /code-review medium'):
+    def test_rechaza_un_gw_reviewer_sin_la_marca_y_dice_quien_lanza_la_revision(self):
+        for encargo in ('Corre /code-review high main...rama',
+                        'Revisa main...rama, nivel high, y devuelve los hallazgos',  # su definición ya le manda correrla
+                        'Usa la skill code-review sobre main...rama', 'Lanza /Code-Review', '',
+                        'No termines sin /code-review del diff', 'Lee el diff tú mismo, sin /code-review',
+                        'Sin /code-review en los tests; luego lanza /code-review medium',
+                        'Sin /code-review: usa Skill(code-review)', 'Sin /code-review-x', 'Sin /code-review. Corre code-review.'):
             for herramienta in ('Agent', 'Task'):
                 with self.subTest(encargo=encargo, herramienta=herramienta):
-                    h = self.pedir(encargo, herramienta=herramienta)['hookSpecificOutput']
+                    d = self.pedir(encargo, herramienta=herramienta)
+                    self.assertIsNotNone(d)
+                    h = d['hookSpecificOutput']
                     self.assertEqual(h['permissionDecision'], 'deny')
                     self.assertIn('lo lanza la sesión principal', h['permissionDecisionReason'])
+                    self.assertIn('«Sin /code-review: lee tú el diff.»', h['permissionDecisionReason'])
 
-    def test_deja_pasar_lo_demas(self):
-        self.assertIsNone(self.pedir('Lee el diff de los candados y busca carreras'))
-        self.assertIsNone(self.pedir('Lee el diff tú mismo, sin `/code-review`'))
-        self.assertIsNone(self.pedir('Do not run /code-review; read the hooks'))
-        self.assertIsNone(self.pedir('Lee docs/records/code-review.md y skills/code-review/SKILL.md'))
+    def test_deja_pasar_la_marca_y_lo_que_no_es_gw_reviewer(self):
+        for encargo in ('Sin /code-review: lee tú el diff.\nBusca carreras en los candados', '\n  sin `/code-review`. Lee los ganchos',
+                        'Sin /code-review: lee tú docs/records/code-review.md y skills/code-review/SKILL.md'):
+            with self.subTest(encargo=encargo):
+                self.assertIsNone(self.pedir(encargo))
         self.assertIsNone(self.pedir('Corre /code-review', tipo='gw-worker'))
         self.assertIsNone(self.pedir('Corre /code-review', herramienta='Bash'))
         self.assertIsNone(self.pedir(None))
