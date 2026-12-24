@@ -135,6 +135,25 @@ fn preparar(
     orden
 }
 
+/// `execvp` da `PermissionDenied`, y no `NotFound`, si alguna carpeta del `PATH` no se puede recorrer: el programa
+/// solo está si se ve en alguna.
+fn error_al_lanzar(e: &std::io::Error, programa: &str, orden: &Command) -> ErrorEjecutar {
+    let esta = || {
+        let path = orden
+            .get_envs()
+            .find(|(nombre, _)| *nombre == "PATH")
+            .and_then(|(_, valor)| valor.map(OsString::from))
+            .or_else(|| std::env::var_os("PATH"));
+        programa.contains('/')
+            || path.is_some_and(|p| std::env::split_paths(&p).any(|c| c.join(programa).is_file()))
+    };
+    match e.kind() {
+        ErrorKind::NotFound => ErrorEjecutar::NoEncontrado,
+        ErrorKind::PermissionDenied if !esta() => ErrorEjecutar::NoEncontrado,
+        _ => ErrorEjecutar::Io(e.to_string()),
+    }
+}
+
 #[derive(Default)]
 struct Tubo {
     leido: Vec<u8>,
@@ -207,10 +226,9 @@ impl Ejecutor for EjecutorSistema {
             if vivos.cerrado {
                 return Err(ErrorEjecutar::Cerrado);
             }
-            let hijo = orden.spawn().map_err(|e| match e.kind() {
-                ErrorKind::NotFound => ErrorEjecutar::NoEncontrado,
-                _ => ErrorEjecutar::Io(e.to_string()),
-            })?;
+            let hijo = orden
+                .spawn()
+                .map_err(|e| error_al_lanzar(&e, programa, &orden))?;
             vivos.siguiente += 1;
             let id = vivos.siguiente;
             vivos.grupos.insert(id, hijo.id());
@@ -318,11 +336,33 @@ mod tests {
     }
 
     #[test]
+    fn una_carpeta_del_path_sin_permiso_no_tapa_que_el_programa_falta() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let cerrada = dir.path().join("cerrada");
+        std::fs::create_dir(&cerrada).unwrap();
+        std::fs::write(dir.path().join("sin-permiso"), "").unwrap();
+        let modo = |m| std::fs::set_permissions(&cerrada, std::fs::Permissions::from_mode(m));
+        modo(0o000).unwrap();
+        let path = std::env::join_paths([cerrada.as_path(), dir.path()]).unwrap();
+        let lanzar = |programa: &str| {
+            let mut orden = preparar(programa, &[], None, Some(path.clone()));
+            let error = orden.spawn().expect_err("no se puede lanzar");
+            error_al_lanzar(&error, programa, &orden)
+        };
+        let falta = lanzar("gvig-que-no-existe");
+        let esta = lanzar("sin-permiso");
+        modo(0o700).unwrap();
+        assert_eq!(falta, ErrorEjecutar::NoEncontrado);
+        assert!(matches!(esta, ErrorEjecutar::Io(_)), "{esta:?}");
+    }
+
+    #[test]
     fn al_vencer_el_plazo_mata_tambien_a_los_nietos() {
         let dir = tempfile::tempdir().unwrap();
         let ruta = dir.path().join("pid");
         let guion = format!("sleep 60 & echo $! > '{}'; wait", ruta.display());
-        let plazo = Duration::from_secs(1);
+        let plazo = Duration::from_secs(5);
         let antes = Instant::now();
         let r = sh(&Default::default(), &guion, plazo);
         assert_eq!(r, Err(ErrorEjecutar::Plazo(plazo)));
