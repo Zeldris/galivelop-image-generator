@@ -525,4 +525,34 @@ mod tests {
         let e = leer_estado(&falso(vec![])).unwrap();
         assert_eq!(e.publicada, Err(ErrorPublicada::SinDescargador));
     }
+
+    /// Prueba de humo contra la orden real, con carpetas propias y la red cortada por un proxy que no existe.
+    #[test]
+    fn la_orden_real_de_este_repo_contesta_lo_que_se_sabe_leer() {
+        let casa = tempfile::tempdir().unwrap();
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let en_casa = |n: &str| format!("{n}={}", casa.path().display());
+        let args = [
+            en_casa("HOME"),
+            en_casa("GVIG_DATA_HOME"),
+            en_casa("GVIG_CONFIG_HOME"),
+            format!("PYTHONPATH={}", repo.display()),
+            "https_proxy=http://127.0.0.1:9".into(),
+            "no_proxy=".into(),
+            "python3".into(),
+            "-m".into(),
+            "gvig".into(),
+            "--json".into(),
+            "app".into(),
+            "status".into(),
+        ];
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        let salida = crate::ejecutor::EjecutorSistema::default()
+            .ejecutar("env", &args, PLAZO_ORDEN)
+            .unwrap();
+        assert!(salida.exito(), "{}", salida.stderr);
+        let estado = interpretar("gvig", &salida.stdout).unwrap();
+        assert_eq!(estado.instalada, None);
+        assert_eq!(estado.publicada, Err(ErrorPublicada::SinDatoDeLaApp));
+    }
 }
