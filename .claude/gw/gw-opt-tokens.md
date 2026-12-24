@@ -250,3 +250,8 @@ las crea una vez; desde entonces son del proyecto.
   paso de una versión (`docs/ramas-version.md`), sin revisor de trozo si la revisión de bloque viene después
   (`.claude/gw/gw-orchestrate-dealer.md`) y la sesión que reparte en `sonnet medium` (`.claude/gw/gw-selector.md`).
   Detalle: `docs/records/retro-2026-12-18-v-0.13.0.md`.
+- **Medida de referencia, 2026-12-24 (actualización del flujo a la 0.11.0 y P-wf1y7h, 3 sesiones):** 248 llamadas,
+  29,0 M de entrada, 5 compactaciones con presupuesto 1; las diez imágenes hechas en la sesión principal fueron lo caro.
+  Aprobado ese día: `revisor-doble.py` rechaza `/code-review` dentro de un `gw-reviewer` (Q-112), los encargos de más de
+  dos imágenes se reparten (Q-113, `.claude/gw/gw-orchestrate-dealer.md`) e `intentos-en-hoja.py` avisa también con
+  `piloto/` (Q-114). Detalle: `docs/records/retro-2026-12-24-gw-0.11.0.md`.

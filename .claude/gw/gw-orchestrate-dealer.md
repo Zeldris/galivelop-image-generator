@@ -37,7 +37,8 @@ Las lee la skill `orchestrate-dealer` antes de repartir. Son de este proyecto; s
   0.7.0, ≥8 en 5 revisiones).
 - **Las revisiones** (bloque cerrado y fase 1): la sesión principal lanza `/code-review` ella misma, sin `gw-reviewer`
   alrededor, y espera su aviso; la skill ya corre en un fork limpio (aprobado el 2026-12-05: con el revisor, la
-  revisión del bloque de 0.8.1 corrió dos veces, 2,8 M de más).
+  revisión del bloque de 0.8.1 corrió dos veces, 2,8 M de más). El gancho `.claude/hooks/revisor-doble.py` rechaza
+  el `gw-reviewer` cuyo encargo pide `/code-review` (Q-112); uno que lee el diff él mismo dice «sin /code-review».
 - **Un trozo no lleva `gw-reviewer` propio cuando la revisión de bloque viene después en la misma tanda**; solo lo
   conservan los ganchos, las guardas y la concurrencia (candados, procesos). Un mismo rango se revisa una vez: repetirlo
   pide el motivo en la bitácora (retro 0.13.0, Q-65: 7 revisores de trozo, 4,5 M, más 5,6 M de `/code-review` sobre las
@@ -47,5 +48,9 @@ Las lee la skill `orchestrate-dealer` antes de repartir. Son de este proyecto; s
   2 del modo automático).
 - **Pedidos de imagen:** el worktree escribe pedidos y bases; se encolan tras fusionar, desde la carpeta principal (el
   proyecto `portal` de gvig tiene allí su raíz; retro 0.14.0, P5).
+- **Encargo de más de dos imágenes** (aprobado el 2026-12-24, Q-113): se reparte, dos piezas por subagente (`opus`, tope
+  de 30 llamadas, la espera de la GPU en segundo plano); cada uno devuelve la nota de cada pieza y una sola hoja. La
+  sesión principal mira la hoja final antes de entregar. Si el encargo queda esperando a otro repo, la tarea siguiente
+  empieza con un `/clear`.
 - **Próxima actualización del flujo:** la rama sale de `main` y se le fusiona la de la anterior si tiene commits de
   bitácora fuera de `main` (`recover.py --state`; retro 2026-11-22, P3).

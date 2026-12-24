@@ -996,42 +996,54 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-111
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P1: Petición a galivelop-workflow por el push que sube un commit sin comprobar, y regla provisional en AGENTS.md (a), o solo la Petición (b)
 - Recommendation: a: las dos cosas
+- Answer: a
+- Answered: 2026-12-24
 
 ## Q-112
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P2: gancho del proyecto que rechaza un gw-reviewer que lance /code-review (toca .claude/settings.json)
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
 
 ## Q-113
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P3: pedidos de más de dos imágenes a subagentes, y /clear entre tareas cuando un pedido queda esperando
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
 
 ## Q-114
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P4: el aviso de imágenes sueltas cubre también piloto/
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
 
 ## Q-115
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P5: enviar al flujo el cambio propio de commit-message.py en la misma Petición
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
 
 ## Q-116
 - Refs: gw-0.11.0
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Retro 0.11.0, P6: no barrer score-chip.js y pasar sus cinco leves a los requisitos de la interfaz en Freya
 - Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24

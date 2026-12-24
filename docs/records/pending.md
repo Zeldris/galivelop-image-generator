@@ -112,7 +112,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   corrió el check completo en un worktree temporal mientras otro check tenía el bloqueo y falló con 640 tests
   (`FileNotFoundError` de `gimg/schemas/project-config.schema.json`, que sí está en `main`). Las ramas de versión se
   crean con `gh api repos/{owner}/{repo}/git/refs -f ref=refs/heads/v/X.Y.Z -f sha=<main>`. Falta ver la causa.
-- **Leves de la fase 1 del PR de cierre 0.9.1 (2026-12-10):** (1) del repo del flujo, por enviar: `merge-branch.sh`,
+- **Leves de la fase 1 del PR de cierre 0.9.1 (2026-12-10):** (1) del repo del flujo, enviado el 2026-12-24 (P-qfgvzh): `merge-branch.sh`,
   `reviewed.sh` y `merge-main.py` eligen el idioma por `docs.primary` y no aceptan o no escriben `Next:`; el cambio de
   `commit-message.py` hecho aquí se perdería al actualizar el flujo. (2) `docs.primary` frente a README: `README.en.md`
   citado en `.claude/gw/gw-opt-tokens.md` y `docs/marcas/galivelop-image-generator/hoja.md`; el docstring de
@@ -138,10 +138,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.10.0 paso 4, leve de la revisión: `gimg/server.py` ~L475 (anterior): `order_show` se traga el error de `delivery.status` (manifiesto corrupto, carpeta fuera de la raíz) y la interfaz no muestra ninguno.
 - 0.10.0 paso 4, leve de la revisión: `locales/es.json`/`en.json` `ui.project.delivery.pending` sin plural («2 pendiente»).
 - 0.10.0 paso 4, leve de la revisión: `project-view.js` ~L64: con el manifiesto roto, el filtro «Pendientes de juicio» sale vacío sin decir por qué.
-- 0.10.0 paso 4, leve de la revisión: `score-chip.js` pierde el foco de teclado al recalcular (aviso y tarjeta).
-- 0.10.0 paso 4, leve de la revisión: `score-chip.js` recrea las regiones `status`/`alert` del aviso de recálculo en cada recarga.
-- 0.10.0 paso 4, leve de la revisión: `score-chip.js` deja el aviso de fallidas/ocupado cuando ya no es cierto.
-- 0.10.0 paso 4, leve de la revisión: `score-chip.js` ~L129: con la hoja rota (`brandsheet.*`) no avisa de nada.
 - 0.10.0 paso 4, leve de la revisión: `order-view.js` ~L122: el ocupado de un solo intento usa el texto del recálculo en bloque.
 - 0.10.0 paso 4, leve de la revisión: `api-mock.js`: `regrade` nunca da `failed` ni `api.heavy_busy`, y no hay notas caducadas sembradas.
 - 0.10.0 paso 6a, leve de la revisión: `sheetedit._unset` de la última `vetoes.groups` propia deja `{"vetoes": {"groups": []}}` (no poda la lista vacía).
@@ -178,7 +174,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - 0.11.0 revisión pasos 3-4 (c): `TYPES` y `REASON_MAX` están copiados en `tray-tab.js` y en `api-mock.js`.
 - 0.11.0 revisión pasos 3-4 (d): «Volver a pedir» pierde una pregunta o un `context` personalizados de la tarea caducada.
 - 0.11.0 revisión pasos 3-4 (e): el sondeo de la cola llama a `refreshTray` sin número de secuencia; una respuesta lenta puede pisar a una nueva.
-- 0.11.0 revisión pasos 3-4 (f): `score-chip` monta un botón de veredicto por cada tarjeta de intento.
 - 0.11.0 revisión pasos 3-4 (g): `TrayCreate` hereda de `TrayRoutes` y repite sus 8 tests.
 - 0.11.0 revisión pasos 3-4 (h): la pastilla lleva a la bandeja vacía del proyecto actual cuando hay pendientes en 2 o más otros proyectos; y `POST …/tray` devuelve 201 también para una tarea ya existente.
 - 0.11.0 revisión paso 5 (c): `gimg/delivery.py` `delivered_file`: tras un `redeliver` con la carpeta de la pieza cambiada, `deliveredTo` podría apuntar al archivo viejo (sin confirmar; la rama del manifiesto ya tiene prueba, FM.T).

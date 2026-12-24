@@ -156,4 +156,6 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
   de entrega la dice.
 - Si la sesión corre en la Deck, lo que haya que probar en ella lo ensaya el agente con una copia de los datos y pide
   permiso para la prueba real; a la persona le queda lo que se mira a ojo.
+- Mientras un push de una rama está en marcha, ningún commit en ella: podría subirse sin comprobar (hasta que
+  galivelop-workflow arregle `push.sh`, P-qfgvzh).
 - Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`. **Ramas de versión** (rama de trabajo → PR → `v/X.Y.Z` → PR → `main`): `docs/ramas-version.md`.

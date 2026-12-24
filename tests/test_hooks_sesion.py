@@ -82,6 +82,15 @@ class IntentosEnHojaTests(unittest.TestCase):
             self.assertIsNone(leer('/tmp/c/scratchpad/otra.png', 's2'))
             self.assertIn('gvig sheet', leer('/x/attempts/q9.png', 's3')['hookSpecificOutput']['additionalContext'])
 
+    def test_las_imagenes_de_piloto_avisan_desde_la_segunda_y_las_hojas_no(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            def leer(ruta):
+                return intentos_en_hoja.decision(
+                    {'tool_name': 'Read', 'session_id': 's1', 'tool_input': {'file_path': ruta}}, carpeta)
+            self.assertIsNone(leer('/r/piloto/gvv9/cierre.png'))
+            self.assertIn('al 100 %', leer('/r/piloto/gvv9/cierre-detalle.png')['hookSpecificOutput']['additionalContext'])
+            self.assertIsNone(leer('/r/piloto/gvv9/hoja-final.png'))
+
     def test_sin_session_id_se_comporta_igual_con_clave_de_reserva(self):
         with tempfile.TemporaryDirectory() as carpeta:
             datos = lambda ruta: {'tool_name': 'Read', 'tool_input': {'file_path': ruta}}  # noqa: E731
@@ -214,6 +223,44 @@ if __name__ == '__main__':
     unittest.main()
 
 
+_spec4 = importlib.util.spec_from_file_location('revisor_doble', R / '.claude' / 'hooks' / 'revisor-doble.py')
+revisor_doble = importlib.util.module_from_spec(_spec4)
+_spec4.loader.exec_module(revisor_doble)
+
+
+class RevisorDobleTests(unittest.TestCase):
+    def pedir(self, encargo, tipo='gw-reviewer', herramienta='Agent'):
+        return revisor_doble.decision({'tool_name': herramienta, 'tool_input': {'subagent_type': tipo, 'prompt': encargo}})
+
+    def test_rechaza_code_review_dentro_de_gw_reviewer_y_dice_quien_lo_lanza(self):
+        for encargo in ('Corre /code-review high main...rama', 'Sin prisa: corre `/code-review` del diff',
+                        'Sin /code-review en los tests; luego lanza /code-review medium'):
+            for herramienta in ('Agent', 'Task'):
+                with self.subTest(encargo=encargo, herramienta=herramienta):
+                    h = self.pedir(encargo, herramienta=herramienta)['hookSpecificOutput']
+                    self.assertEqual(h['permissionDecision'], 'deny')
+                    self.assertIn('lo lanza la sesión principal', h['permissionDecisionReason'])
+
+    def test_deja_pasar_lo_demas(self):
+        self.assertIsNone(self.pedir('Lee el diff de los candados y busca carreras'))
+        self.assertIsNone(self.pedir('Lee el diff tú mismo, sin `/code-review`'))
+        self.assertIsNone(self.pedir('Do not run /code-review; read the hooks'))
+        self.assertIsNone(self.pedir('Lee docs/records/code-review.md y skills/code-review/SKILL.md'))
+        self.assertIsNone(self.pedir('Corre /code-review', tipo='gw-worker'))
+        self.assertIsNone(self.pedir('Corre /code-review', herramienta='Bash'))
+        self.assertIsNone(self.pedir(None))
+
+    def test_esta_registrado_y_falla_abierto(self):
+        import json
+        ajustes = json.loads((R / '.claude' / 'settings.json').read_text(encoding='utf-8'))
+        ordenes = [h['command'] for b in ajustes['hooks']['PreToolUse'] if b['matcher'] == 'Agent|Task' for h in b['hooks']]
+        self.assertTrue(any('revisor-doble.py' in o for o in ordenes))
+        for entrada in ('no es json', '[]', ''):
+            p = subprocess.run([sys.executable, str(R / '.claude' / 'hooks' / 'revisor-doble.py')], input=entrada,
+                               capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual((p.returncode, p.stdout), (0, ''))
+
+
 _spec3 = importlib.util.spec_from_file_location('lectura_bash', R / '.claude' / 'hooks' / 'lectura-bash.py')
 lectura_bash = importlib.util.module_from_spec(_spec3)
 _spec3.loader.exec_module(lectura_bash)
@@ -231,7 +278,7 @@ class LecturaBashTests(unittest.TestCase):
         self.assertEqual(self.aviso('cat docs/handoff.md; head docs/handoff.md').count('docs/handoff.md:'), 1)
 
     def test_avisa_al_leer_la_rubrica_y_dice_el_rango(self):
-        self.assertIn('sed -n 1,23p', self.aviso('sed -n 1,60p docs/records/nota-marca-autoaprobacion.md'))
+        self.assertIn('sed -n 1,26p', self.aviso('sed -n 1,60p docs/records/nota-marca-autoaprobacion.md'))
 
     def test_calla_con_grep_git_add_sed_i_u_otra_herramienta(self):
         for orden in ("grep -n 'Siguiente' docs/handoff.md", 'git add docs/handoff.md && git commit -m x',
@@ -251,9 +298,9 @@ class LecturaBashTests(unittest.TestCase):
             with self.subTest(orden=orden):
                 self.assertIsNone(self.aviso(orden))
 
-    def test_la_rubrica_acaba_antes_de_la_linea_24(self):
+    def test_la_rubrica_acaba_en_la_linea_26(self):
         lineas = (R / 'docs' / 'records' / 'nota-marca-autoaprobacion.md').read_text(encoding='utf-8').splitlines()
-        self.assertEqual(lineas[23], '## Notas')
+        self.assertEqual(lineas[26], '## Notas')
 
     def test_leer_entero_frena_la_rubrica(self):
         d = leer_entero.decision({'tool_name': 'Read', 'tool_input': {

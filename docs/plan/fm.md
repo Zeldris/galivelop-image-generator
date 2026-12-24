@@ -353,6 +353,10 @@ Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
 - **Cómo:** cliente en Rust de la API HTTP de `gvig serve`; el servidor sigue en Python solo stdlib (D6), sin WebKitGTK
   ni Chrome. Se rehacen unas 7.500 líneas de JS y CSS, por partes: (1) cola y galería, (2) pedidos y puntuación,
   (3) marca, (4) editores de recorte, composición y retoque. La interfaz web se mantiene mientras dure.
+- **Requisitos que vienen de los leves de `score-chip.js`** (Q-116; no se arreglan en la web): recalcular una nota no
+  pierde el foco de teclado; las regiones `status` y `alert` se conservan entre recargas; el aviso de fallidas u ocupado
+  desaparece cuando deja de ser cierto; con la hoja de marca rota (`brandsheet.*`) se dice; un solo botón de veredicto,
+  no uno por tarjeta de intento.
 - **Al empezarla:** escribir sus pasos y su versión (y si va antes o después de `gmod`), decidir con la persona qué pasa
   con la interfaz web al terminar, arrancar el servidor antes de abrir la ventana y no pasar `LD_LIBRARY_PATH` a los
   procesos hijos. La entrega de P-q86f7j es el AppImage que abre la app en ventana propia.

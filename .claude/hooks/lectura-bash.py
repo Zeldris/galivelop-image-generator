@@ -14,7 +14,7 @@ import sys
 VIGILADOS = {
     'docs/handoff.md': 'la bitácora ya la da el gancho de inicio; si hace falta otra vez, '
                        '`python3 .claude/gw/scripts/recover.py --state` (o `grep -n` de la fila que busques)',
-    'docs/records/nota-marca-autoaprobacion.md': 'la rúbrica son las líneas 1-23 (`sed -n 1,23p`, una vez por sesión); '
+    'docs/records/nota-marca-autoaprobacion.md': 'la rúbrica son las líneas 1-26 (`sed -n 1,26p`, una vez por sesión); '
                                                  'una nota, `grep -n \'<pedido o q>\'` del archivo',
 }
 PENDIENTES = 'docs/records/pending.md'
