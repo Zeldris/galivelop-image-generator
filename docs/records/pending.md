@@ -206,3 +206,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   tiene tope y cuenta dentro de los 90 min del push; quién la tiene, con `gvrun status`; (2) no envolver `check.sh` ni el push
   con otro `gvrun hold cpu` (con una sola plaza se esperaría a sí mismo). Para el flujo: `doctor.py` solo mira la primera
   palabra del `checkWrapper` (`sh`), y `whole-read.py:880` toma por `git add` un `git --no-pager grep add <archivo>`.
+- **Visor a tamaño grande de `gvig ui` (2026-12-24), leve:** el marco de foco del botón Cerrar/Close queda cortado por abajo
+  (visto a 1600×900 con escala 2, al hacer las capturas de P-wf1y7h).
