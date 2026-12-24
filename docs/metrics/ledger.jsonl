@@ -2817,3 +2817,5 @@
 {"agent":"main","branch":"claude/0.16.0-esqueleto","cacheRead":90522,"cacheWrite":2591,"date":"2026-12-24","input":2,"model":"claude-sonnet-5-6","output":1343,"recorded":"2026-12-24T16:21:37Z","refs":[],"session":"369cdea4"}
 {"agent":"gw-worker","branch":"claude/0.16.0-esqueleto","cacheRead":271206,"cacheWrite":27230,"date":"2026-12-24","input":16,"model":"claude-sonnet-5-6","output":4441,"recorded":"2026-12-24T16:22:45Z","refs":[],"session":"369cdea4"}
 {"agent":"main","branch":"claude/0.16.0-esqueleto","cacheRead":384667,"cacheWrite":7937,"date":"2026-12-24","input":8,"model":"claude-sonnet-5-6","output":1639,"recorded":"2026-12-24T16:22:45Z","refs":[],"session":"369cdea4"}
+{"agent":"main","branch":"claude/0.16.0-esqueleto","cacheRead":202944,"cacheWrite":1178,"date":"2026-12-24","input":4,"model":"claude-sonnet-5-6","output":921,"recorded":"2026-12-24T16:22:54Z","refs":[],"session":"369cdea4"}
+{"agent":"main","branch":"claude/0.16.0-esqueleto","cacheRead":205488,"cacheWrite":1004,"date":"2026-12-24","input":6,"model":"claude-sonnet-5-6","output":49,"recorded":"2026-12-24T16:23:09Z","refs":[],"session":"369cdea4"}
