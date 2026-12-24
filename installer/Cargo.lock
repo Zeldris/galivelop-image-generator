@@ -1695,6 +1695,10 @@ dependencies = [
 [[package]]
 name = "gvig-nucleo"
 version = "0.16.0"
+dependencies = [
+ "serde_json",
+ "tempfile",
+]
 
 [[package]]
 name = "half"
