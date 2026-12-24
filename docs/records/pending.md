@@ -211,3 +211,14 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   reglas de voz que no dice; (8) `marca.rs:657`, URL de ejemplo de GVTerm; (9) `cargo.sh:19-22`: el `rustup` de pacman no
   trae `~/.cargo/env` y `sh` aborta (no probado en un contenedor nuevo); (10) `app/Cargo.toml:29`, `blocking` sin versión
   exacta, fecha ni fuente. Para el paso 5: el `.desktop` del instalador y el de `gvig app install` (`APP_ID`) chocan.
+- **0.16.0 paso 2, leves de la revisión de bloque (2026-12-24), `installer/nucleo/`:** (1) `curl` y `wget` solo se prueban
+  con `Falso` (`estado.rs:185`): falta una prueba real contra un servidor local; (2) con un lanzador `gvig` roto el estado
+  es solo un error, sin versión publicada ni intento con `gimg` (`estado.rs:133`): decidirlo antes del paso 3; (3) la
+  prueba de humo puede ejecutar otro `gvig` desde la carpeta actual (`estado.rs:536`, falta `env --chdir`); (4) mensajes
+  de error solo en español (`estado.rs:43` y `:95`, `ejecutor.rs:39`): en el paso 3, traducir por variante en `textos.rs`;
+  (5) `serde_json` y `tempfile` sin versión exacta, fecha ni fuente, y el 403/429 de GitHub tampoco; (6) URL de la release
+  y orden de versiones copiados de `appinstall.py` sin test que avise si divergen; (7) nada llama a `cerrar()` todavía:
+  conectarlo en el paso 3 o quedan hijos huérfanos (`ejecutor.rs:176`); (8) la rama de `wget` no fuerza HTTPS en las
+  redirecciones (`estado.rs:224`).
+- **`gvig --json app status` (2026-12-24):** los errores salen como texto por stderr (salida 1), no en JSON, y con
+  `published: null` se pierde el motivo.
