@@ -1,9 +1,9 @@
-<!-- galivelop-workflow v0.10.2 -->
+<!-- galivelop-workflow v0.11.0 -->
 # galivelop-image-generator — instrucciones para agentes
 
 Este proyecto se trabaja por relevos: una sesión puede acabarse en cualquier momento (tokens, contenedor, cambio de
 cuenta) y la siguiente tiene que seguir **sin perder nada y sin preguntar por dónde iba**. Todo lo de este archivo
-existe para eso. El flujo es Galivelop-workflow v0.10.2; sus scripts están en `.claude/gw/scripts/`, sus skills
+existe para eso. El flujo es Galivelop-workflow v0.11.0; sus scripts están en `.claude/gw/scripts/`, sus skills
 en `.claude/skills/` y su configuración en `.claude/gw.json` (solo la lee `.claude/gw/scripts/config.py`).
 
 ## Al empezar cualquier sesión
@@ -156,4 +156,6 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
   de entrega la dice.
 - Si la sesión corre en la Deck, lo que haya que probar en ella lo ensaya el agente con una copia de los datos y pide
   permiso para la prueba real; a la persona le queda lo que se mira a ojo.
+- Mientras un push de una rama está en marcha, ningún commit en ella: podría subirse sin comprobar (hasta que
+  galivelop-workflow arregle `push.sh`, P-qfgvzh).
 - Diseño, decisiones D1-D26 y fases F0-F5: `docs/plan.md`. **Ramas de versión** (rama de trabajo → PR → `v/X.Y.Z` → PR → `main`): `docs/ramas-version.md`.

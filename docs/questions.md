@@ -921,3 +921,129 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: ok
 - Answer: ok
 - Answered: 2026-12-23
+
+## Q-103
+- Refs: P-kv6m4d
+- Status: answered
+- Asked: 2026-12-23
+- Question: P-kv6m4d (GVV-9): aceptar y dibujar las tres tomas en esta Deck; no se suben a un repo público
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-104
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Turno de CPU de gvrun (checkWrapper, A-04ck1j) en .claude/gw.json tras publicar la 0.15.0, con el /gw-update a la 0.11.0
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-105
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Apartar ~/.local/state/galivelop/resources.json (gvrun.resources/0), que impide generar a gvig: renombrado a resources.json.apartado
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-106
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Publicar la 0.15.0 como está, con el fallo de resources.json dicho en las notas, y arreglarlo en la 0.15.1 con la copia nueva de gvrun
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-107
+- Refs: FM
+- Status: answered
+- Asked: 2026-12-23
+- Question: Petición a galivelop-runtime: aceptar los dos nombres de formato y etiquetar una versión (P-91a8zn)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-23
+
+## Q-108
+- Refs: P-wf1y7h
+- Status: answered
+- Asked: 2026-12-23
+- Question: P-wf1y7h (GVV-9): aceptar las 8 ilustraciones y 2 capturas de la presentación del canal, antes del /gw-update
+- Recommendation: a: aceptar y hacer solo consola y cierre, y parar hasta que contesten
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-109
+- Refs: P-wf1y7h
+- Status: answered
+- Asked: 2026-12-23
+- Question: P-wf1y7h: consola (9) y cierre (8,5), retocadas: entregar las dos (a), o hacer un tercer intento de cierre antes de entregar (b)
+- Recommendation: a: entregar las dos y parar hasta que contesten
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-110
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-23
+- Question: gw-update 0.10.2 a 0.11.0: aplicar (120 archivos del flujo, incluidos .githooks y .claude/gw/scripts), reponer a mano el cambio propio de commit-message.py (Next:), poner checkWrapper de gvrun y core.hooksPath relativo (a), o aplicar sin checkWrapper (b)
+- Recommendation: a: aplicar todo
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-111
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P1: Petición a galivelop-workflow por el push que sube un commit sin comprobar, y regla provisional en AGENTS.md (a), o solo la Petición (b)
+- Recommendation: a: las dos cosas
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-112
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P2: gancho del proyecto que rechaza un gw-reviewer que lance /code-review (toca .claude/settings.json)
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
+
+## Q-113
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P3: pedidos de más de dos imágenes a subagentes, y /clear entre tareas cuando un pedido queda esperando
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
+
+## Q-114
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P4: el aviso de imágenes sueltas cubre también piloto/
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
+
+## Q-115
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P5: enviar al flujo el cambio propio de commit-message.py en la misma Petición
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24
+
+## Q-116
+- Refs: gw-0.11.0
+- Status: answered
+- Asked: 2026-12-24
+- Question: Retro 0.11.0, P6: no barrer score-chip.js y pasar sus cinco leves a los requisitos de la interfaz en Freya
+- Recommendation: ok
+- Answer: ok
+- Answered: 2026-12-24

@@ -1,4 +1,4 @@
-<!-- galivelop-workflow v0.10.2 -->
+<!-- galivelop-workflow v0.11.0 -->
 # Bitácora (traspaso)
 
 > Léela entera al empezar cualquier sesión. Lo que no está subido no existe: commit + push en cada punto estable,
@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `v/0.15.0` (pasos 1-4 fusionados). Presupuesto de compactaciones: 1. |
-| **Fase / tarea** | 0.15.0 = renombrar `gimg` a `gvig` con el barrido GR.5 dentro; 0.16.0 instalador gráfico en Freya, la última estable; después, en su propia versión, la interfaz nativa en Freya (P-q86f7j, Q-94 a). Ambas en `docs/plan/fm.md`. |
-| **Último punto estable** | `main` en `26a77166` (PR #79, CI verde, fusión confirmada por la persona 2026-12-21), etiqueta y release `v0.14.0` (`releases.py check` en verde), versión anunciada por gvsd (N-erp1ht). |
-| **Siguiente paso** | 0.15.0, pasos 1-6 en `docs/plan/fm.md`: 1-4 fusionados en `v/0.15.0` (PR #80-#83) y, además, P-sr1f68 (PR #84, 2026-12-23, CI verde). Paso 5 hecho en la Deck el 2026-12-23 (el agente, a petición de la persona); PR #86 fusionado (CI verde). Rama nueva: `claude/cierre-0.15.0`. P-4khz0p (tres bocetos para otro repo, aceptada por la persona el 2026-12-23) hecha y entregada por el hilo de gvsd: #2128-2130, sin publicar, en `piloto/gvv9-miniaturas/` (ignorado por git). Con ella queda probado generar con la 0.15.0. **Paso 6 en curso** en esta rama: fase 1 cubierta por los PR de trabajo, versión subida a 0.15.0, retro aprobada y aplicada (Q-95 a Q-101). **PR a `main`, fusión con el CI en verde y release v0.15.0 confirmados por la persona el 2026-12-23 (Q-102).** Falta: PR a `main`, etiqueta y release, y avisos de gvsd a Portal, grun y GVTerm. Leves de los pasos 4 y 5, en pendientes. Después: `/gw-update` a la 0.11.0 y 0.16.0 instalador. |
+| **Rama** | `claude/post-0.15.0`, desde `main` en `44795685`: solo documentos tras publicar. Presupuesto de compactaciones: 1. |
+| **Fase / tarea** | 0.15.0 fusionada en `main`. Después: `/gw-update` a la 0.11.0, 0.15.1 (copia nueva de gvrun), 0.16.0 instalador gráfico en Freya, la última estable, y luego la interfaz nativa en Freya (P-q86f7j, Q-94 a). Todo en `docs/plan/fm.md`. |
+| **Último punto estable** | `main` en `44795685` (PR #87, CI verde, fusión confirmada por la persona 2026-12-23, Q-102 y Q-106), etiqueta y release `v0.15.0` publicadas (`releases.py check` en verde), con el fallo de `resources.json` en sus notas. |
+| **Siguiente paso** | 1) `/gw-update` a la 0.11.0 en `claude/gw-update-0.11.0` (Q-110 a): fases 1 y 2 hechas, retro aprobada y aplicada (Q-111 a Q-116). Código de la fase 2 revisado (3 hallazgos, arreglados). Falta: check completo, `reviewed.sh` y el PR a `main` (con confirmación). En cada actualización, reponer el cambio propio de `commit-message.py` (`0416d23f`). 2) 0.15.1: espera la etiqueta `v0.11.0` de galivelop-runtime (P-91a8zn, A-rkc2g8). 3) 0.16.0 instalador gráfico. **Espera a otro repo:** P-qfgvzh (flujo: `push.sh` y más). P-wf1y7h (GVV-9), cerrada por el Origen el 2026-12-24; sus imágenes, nada al repo público. |
 | **Check** | `bash -n` de los ganchos + `python3 -m unittest discover -s tests -t .` |
 | **Buzón gvsd** | P-9b9n0p (grun, puntos 1-3) entregada el 2026-12-18 con la versión 0.13.0 (`delivered`); el punto 4, opcional, fuera. P-fary9y (GV-15) entregada el 2026-12-17. Aceptadas por la persona el 2026-12-21 (Q-71, Q-72): P-vmtr1n (estado JSON) entregada con 0.14.0 el 2026-12-21 (`delivered`) y P-g9ab36 (filas 77-78 del Portal, a la cola); P-q86f7j (ventana Freya) aceptada el 2026-12-21 (Q-89), para después de la 0.16.0 (Q-94). FC: `docs/plan/fc.md`. Cola del motor en pausa, sin encolar. |
 | **Tarea en curso · `claude/cola-2026-12-23`** | Cola del 2026-12-23 **terminada y entregada** (`docs/records/cola-2026-12-23.md`): P-e29cfc, P-g9ab36, P-7ye3qe y P-t4cpdy. Cola de imágenes vacía. P-sr1f68 (skill de vídeo y `docs/marca.md`) entregada y fusionada (PR #84); falta traer del Portal el SVG del monograma. P-d4wrx4 (gmod) aceptada para después de la 0.16.0 y contestada. Rama fusionada en `v/0.15.0` por PR (2026-12-23); el paso 5 de la 0.15.0 está hecho. |
@@ -26,11 +26,11 @@ hace falta `GW_SHARED_LOG`. Aun así, cada rama toca solo su fila salvo al cerra
 
 ## Hecho (5 últimas)
 
-1. 2026-12-21 — Peticiones P-vmtr1n y P-g9ab36 aceptadas (Q-71..73); plan de 0.14.0 (estado JSON), 0.15.0 (renombrar a gvig, Q-79..83) y 0.16.0 (instalador gráfico como GVTerm, Q-74..78) en docs/plan/fm.md; gvig.status/1 con los 7 hallazgos de la fase 1 arreglados, fusionado en claude/status-json.
-2. 2026-12-18 — 0.13.0, rama claude/grun-gpu (2026-12-17/18): GR.1-GR.3, espera por Ollama, FM.K, FM.L, FM.M, README y CHANGELOG; fase 1 contra v/0.13.0 con 1 grave arreglado (sonda de versions_in_use ante un FIFO, 456b9af4) y 3 leves a pending.md; PR #74 con CI verde, fusionado en v/0.13.0 (7f363cd8) con confirmación de la persona.
-3. 2026-12-17 — 0.12.2 (PR #72 → `v/0.12.2` → PR #73, `main` `72f91959`): leves del instalador (FM.I, FM.J) y Discord en los README; etiqueta y release `v0.12.2`. Retro: `docs/records/retro-2026-12-17-v-0.12.2.md`.
-4. 2026-12-14 — cola nocturna de imágenes (#2054, #2062-#2069): generada, aprobada por la persona y entregada por gvsd (P-gqhy1q, P-1ksw3b, P-mvhw87 en delivered, sobre 7f380ef5); candidatas en entregas/, notas en docs/records/nota-marca-autoaprobacion.md; OG Tarkor oro = recolor (q2054 sacó 7)
-5. 2026-12-13 — 0.11.0 Bandeja (pasos 1-5) fusionada en v/0.11.0 con PR #60; retro de 0.11.0 aprobada el 2026-12-13 (FM.T)
+1. 2026-12-23 — 0.15.0 publicada (PR #87, release v0.15.0); avisos del cambio de nombre a Portal (A-e9sngs), runtime (A-y4yj4w) y terminal (A-eth2jy); P-kv6m4d entregada
+2. 2026-12-21 — Peticiones P-vmtr1n y P-g9ab36 aceptadas (Q-71..73); plan de 0.14.0 (estado JSON), 0.15.0 (renombrar a gvig, Q-79..83) y 0.16.0 (instalador gráfico como GVTerm, Q-74..78) en docs/plan/fm.md; gvig.status/1 con los 7 hallazgos de la fase 1 arreglados, fusionado en claude/status-json.
+3. 2026-12-18 — 0.13.0, rama claude/grun-gpu (2026-12-17/18): GR.1-GR.3, espera por Ollama, FM.K, FM.L, FM.M, README y CHANGELOG; fase 1 contra v/0.13.0 con 1 grave arreglado (sonda de versions_in_use ante un FIFO, 456b9af4) y 3 leves a pending.md; PR #74 con CI verde, fusionado en v/0.13.0 (7f363cd8) con confirmación de la persona.
+4. 2026-12-17 — 0.12.2 (PR #72 → `v/0.12.2` → PR #73, `main` `72f91959`): leves del instalador (FM.I, FM.J) y Discord en los README; etiqueta y release `v0.12.2`. Retro: `docs/records/retro-2026-12-17-v-0.12.2.md`.
+5. 2026-12-14 — cola nocturna de imágenes (#2054, #2062-#2069): generada, aprobada por la persona y entregada por gvsd (P-gqhy1q, P-1ksw3b, P-mvhw87 en delivered, sobre 7f380ef5); candidatas en entregas/, notas en docs/records/nota-marca-autoaprobacion.md; OG Tarkor oro = recolor (q2054 sacó 7)
 
 ## Pendiente
 

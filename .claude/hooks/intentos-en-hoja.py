@@ -2,8 +2,8 @@
 """Gancho PreToolUse de Read: al leer suelto un `.png` de intentos (`.../attempts/q...`) no bloquea, avisa de que
 conviene revisarlos en una hoja de contactos (`gvig sheet`). 44 imágenes sueltas arrastraron 4-5 M de tokens
 (`.claude/gw/gw-opt-tokens.md`, sesión c7c2a076). Avisa igual con las capturas del scratchpad (28 sueltas,
-~2,2 M en la revisión de la interfaz de `ccr-85e9d14e-zt7p8b`), salvo que el nombre diga que ya es una hoja; la primera
-captura suelta de cada sesión pasa sin aviso (mirar una sola es legítimo) y avisa desde la segunda (con o sin
+~2,2 M en la revisión de la interfaz de `ccr-85e9d14e-zt7p8b`) y con las imágenes de `piloto/` (Q-114), salvo que el nombre diga que ya es una hoja; la primera
+imagen suelta de cada sesión pasa sin aviso (mirar una sola es legítimo) y avisa desde la segunda (con o sin
 `session_id`); las marcas de más de un día se limpian. Vale para `.png`, `.jpg`, `.jpeg` y `.webp`.
 
 Lee el JSON del gancho en la entrada estándar; ante cualquier error deja pasar.
@@ -18,7 +18,8 @@ import tempfile
 import time
 
 AVISO = ('Cada imagen suelta (intento o captura) se arrastra en cada llamada: para revisarlas, una hoja: '
-         '`gvig sheet IMAGEN... --out hoja.png` (una hoja de 6 cuesta como una imagen).')
+         '`gvig sheet IMAGEN... --out hoja.png` (una hoja de 6 cuesta como una imagen); '
+         'los detalles al 100 %, recortados y juntos en otra hoja.')
 
 
 PREFIJO = 'gvig-captura-'
@@ -113,7 +114,7 @@ def decision(datos, carpeta=None):
     nombre = ruta.rsplit('/', 1)[-1].lower()
     if not nombre.endswith(IMAGENES):
         return None
-    captura = '/scratchpad/' in ruta and 'hoja' not in nombre and 'sheet' not in nombre
+    captura = ('/scratchpad/' in ruta or '/piloto/' in ruta) and 'hoja' not in nombre and 'sheet' not in nombre
     if '/attempts/q' in ruta or (captura and not _primera_captura(datos, carpeta)):
         return {'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': AVISO}}
     return None
