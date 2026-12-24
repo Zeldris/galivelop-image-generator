@@ -376,7 +376,7 @@ Pasos (cada uno con commit, bitácora y `/clear`):
 1. **Esqueleto** copiado de GVTerm: workspace, `rust-toolchain.toml`, `cargo.sh`, `tema.rs` con la paleta de esta
    marca (acento del repo, familia del Portal), `textos.rs`, `ordenes.rs`, `sin_gpu.rs`, ventana con cabecera y
    tests de `freya-testing` (marca: colores solo en `tema.rs`, contrastes). **Hecho (2026-12-24)**, con Freya 0.5.4.
-2. **Núcleo:** `Ejecutor` (procesos con plazo, matar hijos al cerrar), `gimg --json app status` → instalada,
+2. **Núcleo (hecho, 2026-12-24):** `Ejecutor` (procesos con plazo, matar hijos al cerrar), `gimg --json app status` → instalada,
    publicada y al día; sin gimg instalado, la versión publicada desde la release; tests con `Ejecutor` falso.
 3. **Instalar y actualizar:** descargar `install.sh` y `SHA256SUMS` de la release, verificar y correr el script con
    progreso por líneas (app, motor y modelos, que tardan); `gimg app update`; errores con su motivo.
