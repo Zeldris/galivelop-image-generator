@@ -203,3 +203,11 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
   palabra del `checkWrapper` (`sh`), y `whole-read.py:880` toma por `git add` un `git --no-pager grep add <archivo>`.
 - **Visor a tamaño grande de `gvig ui` (2026-12-24), leve:** el marco de foco del botón Cerrar/Close queda cortado por abajo
   (visto a 1600×900 con escala 2, al hacer las capturas de P-wf1y7h).
+- **0.16.0 paso 1, leves de la revisión de bloque (2026-12-24), `installer/`:** (1) `marca.rs:436` no compara `--ok`,
+  `--warn` ni `--bad` con `tokens.css`; (2) `tema.rs:164` `GROSOR_FOCO` es 2 y `--focus-w` 3px; (3) `tema.rs:141`
+  `PESO_CUERPO` sin usar; (4) `boton.rs` trae `Clase::Normal`, `Principal`, `desactivado`, `id` y `autofoco` sin uso ni
+  test (usarlos en los pasos 3-4 o quitarlos); (5) sin test `contorno_chaflan` (`tema.rs:183`) ni `tema_de`
+  (`tema_linux.rs:10`); (6) `tema.rs:245`, comentario roto por el recorte; (7) `textos.rs:1` atribuye a `docs/marca.md`
+  reglas de voz que no dice; (8) `marca.rs:657`, URL de ejemplo de GVTerm; (9) `cargo.sh:19-22`: el `rustup` de pacman no
+  trae `~/.cargo/env` y `sh` aborta (no probado en un contenedor nuevo); (10) `app/Cargo.toml:29`, `blocking` sin versión
+  exacta, fecha ni fuente. Para el paso 5: el `.desktop` del instalador y el de `gvig app install` (`APP_ID`) chocan.
