@@ -6,6 +6,9 @@ siempre. Lo aprobado con 8 antes del corte a 9 (og GVIG q1573, icono artifacts q
 (`gimg measure` solo da números): la pone el agente con esta rúbrica, de §12 «Aceptación» y §14 de cada
 `docs/marcas/<marca>/hoja.md` y de «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
+**Peticiones de otro repo** (la persona, 2026-12-24): el visto bueno lo da el Origen, no la persona. Antes de entregar, un
+script comprueba cada punto pedido; si todo cumple se entrega, y lo que no se pueda cumplir se dice en el hilo.
+
 **Un intento por pedido** (la persona, 2026-11-29): con la nota, tres intentos por tanda ya no compensan; se cancelaron
 los intentos segundo y tercero de todo lo que estaba en cola (127) y los pedidos nuevos llevan una sola semilla. Una
 «ronda» es ahora un intento: tras dos sin 9, lo mejor en 8,5 se presenta a la persona.
@@ -387,3 +390,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-23 | `cierre` de P-wf1y7h, retoque pedido por el Origen sobre el intento 2 | semilla 9204, `retoca.py` | 9 (comp. 3 · tintas 1,5 · prohibidos 2 · estilo 2 · técnica 0,5) | APROBADA por la persona el 2026-12-23. Los tres retoques hechos; quedan una zona baja algo empastada al ampliar y un gris oscuro que no es azul tinta |
 | 2026-12-24 | las seis láminas restantes de P-wf1y7h (Z-Image Turbo sobre boceto; no se publican, sin describir aquí): `orilla`, `playa`, `isla`, `bajo-el-agua`, `faro-noche`, `miniatura` | semillas 9305 / la de `orilla` / 9307 / 9308 / 9209 / 9210, todas retocadas | 9 (comp. 3 · tintas 2 · prohibidos 2 · estilo 1,5 · técnica 0,5) / 9 (2,5 · 2 · 2 · 2 · 0,5) / 9,5 (3 · 2 · 2 · 2 · 0,5) / 9 (3 · 2 · 2 · 1,5 · 0,5) / 9 (3 · 2 · 2 · 1,5 · 0,5) / 9 (3 · 2 · 2 · 1,5 · 0,5) | nota tras el retoque; APROBADAS por la persona el 2026-12-24. `playa` no tiene generación propia: usa el mar de `orilla`. Los intentos anteriores, descartados sin nota (lavado gris o foto) |
 | 2026-12-24 | `programa-es`, `programa-en` y su faro, de P-wf1y7h (dibujado con el programa, un intento) | semilla 9103, 1024×1024 | 9,5 (comp. 3 · tintas 1,5 · prohibidos 2 · estilo 2 · técnica 1) | autoaprobadas (≥ 9), sin retoque, y vistas bien por la persona el 2026-12-24; el papel sale crema y no `#fbfcfd` |
+| 2026-12-24 | `programa-es`, `programa-en` y su faro, de P-wf1y7h, devueltas por el Origen y rehechas con los ajustes de la toma-2 | semilla 9103, 512×512, intento q2 del programa | 8,5, la de la toma-2 (mismos píxeles) | ENTREGADAS por cumplir lo pedido, comprobado con `comprueba.py` (19 puntos); el visto bueno es del Origen. Ventana de 1024×576 con zoom 3,125 para que el dibujo ocupe el 86,9 % del alto (máximo del visor con 512 px, 87,1 %; antes 90,2 %); papel crema |
