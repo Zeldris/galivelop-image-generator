@@ -25,6 +25,50 @@ fn la_cabecera_lleva_el_nombre_y_los_dos_idiomas() {
 }
 
 #[test]
+fn pulsar_en_cambia_el_idioma_y_la_opcion_activa() {
+    /// El nombre del grupo de idiomas y el de la opción activa.
+    fn leer(prueba: &TestingRunner) -> (Vec<String>, Vec<String>) {
+        let nombres = |rol: AccessibilityRole, activa: bool| {
+            prueba.find_many(|_, elemento| {
+                let datos = elemento.accessibility();
+                let nodo = &datos.builder;
+                (nodo.role() == rol && (!activa || nodo.is_selected() == Some(true)))
+                    .then(|| nodo.label().map(str::to_string))
+                    .flatten()
+            })
+        };
+        (
+            nombres(AccessibilityRole::Group, false),
+            nombres(AccessibilityRole::Button, true),
+        )
+    }
+    let entorno = Entorno {
+        idioma: Idioma::Es,
+        sigue_tema: false,
+    };
+    let mut prueba = launch_test(app_con(entorno));
+    prueba.sync_and_update();
+    assert_eq!(
+        leer(&prueba),
+        (vec!["Idioma".to_string()], vec!["Español".to_string()])
+    );
+
+    let en = prueba
+        .find(|nodo, elemento| {
+            Label::try_downcast(elemento)
+                .filter(|l| l.text == "EN")
+                .map(|_| nodo.layout().area.center())
+        })
+        .expect("no hay botón EN");
+    prueba.click_cursor((f64::from(en.x), f64::from(en.y)));
+    prueba.sync_and_update();
+    assert_eq!(
+        leer(&prueba),
+        (vec!["Language".to_string()], vec!["English".to_string()])
+    );
+}
+
+#[test]
 fn los_dos_idiomas_traen_todos_los_textos_y_el_ingles_traducido() {
     let (es, en) = (ES.todos(), EN.todos());
     assert_eq!(es.len(), en.len());
@@ -87,8 +131,17 @@ fn una_orden_corre_fuera_y_vuelve_y_mientras_no_entra_otra() {
         let ocupado = use_ocupado::<u8>();
         let mut vueltas = use_state(Vec::<u8>::new);
         use_hook(move || {
+            // El de la ventana es el que monta la pantalla.
+            let ventana = thread::current().id();
             for cual in [1, 2] {
-                ocupado.lanzar(cual, move || cual, move |r| vueltas.write().push(r));
+                ocupado.lanzar(
+                    cual,
+                    move || (cual, thread::current().id()),
+                    move |(r, hilo)| {
+                        assert_ne!(hilo, ventana, "la orden corrió en el hilo de la ventana");
+                        vueltas.write().push(r);
+                    },
+                );
             }
         });
         label().text(format!("{:?} {:?}", ocupado.en_curso(), vueltas.read()))
