@@ -1047,3 +1047,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: ok
 - Answer: ok
 - Answered: 2026-12-24
+
+## Q-117
+- Refs: P-tkp2qw
+- Status: open
+- Asked: 2026-12-25
+- Question: ¿Entrenamos el LoRA de Tarkor con las imágenes de ChatGPT? Las condiciones de OpenAI prohíben usarlas para modelos que compitan con OpenAI y no aclaran si un LoRA privado de estilo cuenta. a) solo para el LoRA de prueba, privado, y el que se use en el juego con imágenes propias aprobadas; b) también para el del juego, asumiendo la duda; c) no, solo como referencia visual.
+- Recommendation: a
