@@ -7,7 +7,7 @@ def rampa(v,a,b): return np.clip((v-a)/(b-a),0,1)
 def bl3(a,s): # difuminado grande barato: a 1/8
     q=a[::8,::8]; q=np.stack([blur(q[...,i],s/8) for i in range(3)],-1); q=np.kron(q,np.ones((8,8,1),np.float32)); return q[:a.shape[0],:a.shape[1]]
 hayb=None
-for n,q,X,Y,baja in (('a',2231,60,768,0),('b',2232,760,420,1),('c',2233,1344,768,1)):
+for n,q,X,Y,baja in (('a',2231,60,768,0),('b',2232,760,420,1),('c',2242,1344,768,1)):
     p=V+f'gorhorn-v4-{n}/@panorama/attempts/q{q}.raw.png'
     if not os.path.exists(p): print('falta',n); continue
     r=rd(p,1344,768).astype(np.float32); sl=(slice(Y,Y+768),slice(X,X+1344)); b=o[sl]; xx=x[sl]; yy=y[sl]; g=al[sl]

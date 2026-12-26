@@ -194,7 +194,7 @@
   "prompt": "Cinematic film still, 35mm anamorphic, backlit by a low hazy sun. A huge broken ancient war axe with a chipped crescent blade of dark rusted iron, almost in silhouette against a pale golden hazy sky, held firmly in the big hairy green brown fist of an orc, fingers wrapped tightly around the thick worn wooden haft bound with leather. Fur, worn leather belt, muscular belly. Soft light wrapping around the edges, golden dust haze, muted earthy colors, natural film grain, realistic, photographic."
  },
  {
-  "encargo": 2233,
+  "encargo": 2242,
   "para": "unión pies y tótem",
   "model": "zimage-turbo-q6",
   "key": "video/gorhorn-v4-c",
@@ -206,5 +206,19 @@
   "initImage": "entrega/referencias/init-v4c.png",
   "strength": 0.3,
   "prompt": "Cinematic film still, 35mm anamorphic, backlit by a low hazy sun. The hairy bare feet and fur wrapped legs of an orc standing on dusty ochre red earth, beside a small old carved dark wooden totem post planted in the ground, with two iron bands, a carved round emblem and hanging feathers, casting a soft shadow. Dry silver shrub and the dark mouth of a cave behind. Golden dust in the air, soft shadows, muted earthy ochre and rust, natural film grain, realistic, photographic."
+ },
+ {
+  "encargo": 2239,
+  "para": "hierro del hacha de cerca",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v5-hacha",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7401,
+  "initImage": "entrega/referencias/init-v5h.png",
+  "strength": 0.45,
+  "prompt": "Cinematic film still, 35mm anamorphic, close shot, backlit by a low hazy sun. The head of a colossal ancient orcish war axe: one single huge crescent blade of thick hand forged black iron, its cutting edge chipped, cracked and broken away in irregular jagged bites, deep hammer marks, dents, long scratches and flaking rust all over the heavy metal surface, a worn bevel along the edge catching a thin line of warm light, a massive riveted iron socket with leather straps bound around the thick wooden haft. At the right the hairy fist of an orc grips the haft. Behind, pale golden hazy sky and the far dusty wall of a desert basin with dark cave mouths, out of focus. Muted earthy colors, natural film grain, realistic, photographic."
  }
 ]

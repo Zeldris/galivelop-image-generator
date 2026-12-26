@@ -16,7 +16,7 @@ comparar.
 |---|---|
 | Figura entera desde texto y zonas rehechas de cerca | Probado: 8/10 de la persona (`gorhorn-t9-final.png`) |
 | Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca, sin nota |
-| Cambiar el entorno sin recortar la figura | En prueba con la escena de P-dm34gg |
+| Cambiar el entorno sin recortar la figura | Hecho en la escena de P-dm34gg (`gorhorn-t43-final.png`), sin nota de la persona aún |
 | El mismo orco en otra postura | En prueba: encargo `gorhorn-p1-sentado` |
 | Otros orcos de las llanuras | Sin probar |
 
@@ -84,6 +84,10 @@ La escena t36 falló aquí: cielo, suelo, hacha y fondo se cambiaron por separad
 - Comparar con la imagen aprobada en primeros planos: pelo, manos, pies y bordes.
 - Medir la luz y el detalle de la figura, del fondo y del suelo (`mide.py`).
 - Mirar la escena en pequeño: si algo se ve pegado, se arregla antes de enseñarla.
+
+La escena t43 siguió este orden: `escena40.py` (base y cuenca), `ini41.py` (tótem y recortes), `funde42.py` (tres pasadas)
+y `une43.py` (hierro de cerca a 0,45, limpieza y comprobación del orco: solo cambia el 0,01 % de sus píxeles lejos de los
+contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que falle.
 
 ## El mismo orco en otra postura
 
