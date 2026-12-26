@@ -105,6 +105,12 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
   solo se toma la boca. La fuerza baja no acorta un colmillo por sí sola: el tamaño va ya cambiado en la imagen inicial.
   Resultado, `gorhorn-p1-colmillos.png` (`une45.py`): a 0,32 la cara aguanta; a 0,45 ya es otra.
 
+**Segunda prueba, otra escena (26-12, encendiendo una hoguera al anochecer, #2247-2249, mismo bloque de identidad):** en las
+tres se mantienen complexión, piel, pelo, pieles, collar, faldón y vendas; la cara sale mayor y los colmillos, hacia abajo o
+sueltos. La misma semilla (8001) da la cara más parecida. Arreglo en prueba: `cara46.py` pone la cabeza de referencia entera
+(pelo incluido), girada hacia donde mira y con el color de la luz nueva, y una pasada de cerca la integra. Solo la cara, sin
+el pelo, no encaja si la referencia está de perfil y la escena de frente.
+
 1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
    acción y el lugar. Mantener la misma luz.
 2. Elegir por la postura y el cuerpo.

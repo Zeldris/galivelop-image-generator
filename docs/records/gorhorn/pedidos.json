@@ -272,5 +272,41 @@
   "initImage": "entrega/referencias/init-p2-boca.png",
   "strength": 0.45,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the head of a young orc warrior of twenty, calm and thoughtful, seen in three-quarter profile, looking left, against a red clay rock wall in shade. Low sun behind him draws a thin bright golden rim on the brow, nose, beard and hair; soft warm light bounced from the ground fills the face. Lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth, rooted in the gum between lip and beard; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice with a little white frost, the rest is scratched ivory; the farther tusk is plain ivory. Reddish-brown skin with fine pores, sweat and dried clay, short black beard, long tangled black hair with thin beaded braids, long pointed ear, mantle of dark matted fur. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2247,
+  "para": "prueba de identidad: Gorhorn enciende una hoguera",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p3-hoguera-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8001,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 50mm lens, real location, practical creature make-up. Blue dusk after sunset in a dry riverbed on a wide steppe, cold dim blue-grey light from the sky, and the small warm orange light of a fire that is just catching: it glows from below on his face, chest, hands and knees, while his back and hair stay in cold blue shade. Thin smoke rising, a few sparks. Muted colours: slate blue, dark umber, ash grey, ember orange. Fine film grain. Full body, seen from slightly above the ground, in the centre of the frame: a huge orc warrior in his twenties kneels on one knee on pale river pebbles and lights a campfire, bent over a small heap of dry twigs and grass inside a ring of stones where the first low flames are starting, one big hand feeding a thin twig to the flames, the other hand sheltering them from the wind, head turned to the left and lowered, looking at the fire, calm and absorbed. Natural heavy build: long thick arms, wide sloping shoulders, thick neck, large head with a heavy brow, long straight high-bridged nose, sunken cheeks and a wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a cap of pale-blue ice; long narrow pointed ears lying back. Reddish-brown skin caked in dried grey-brown clay that cracks at the joints, sweat, dirt, old scars. Long tangled black hair with grey strands and a few thin braids with small bone beads, short black beard. A mantle of dark feathers and matted fur on his shoulders; cord necklace with bone and teeth, wide cracked leather belt, torn hide loincloth, shins wrapped in dirty cloth strips and fur, bare feet. Behind him, cracked mud banks, a dead thorn tree and tall dry grass, far flat plain under a dark blue sky with the last pale light on the horizon. Nobody else."
+ },
+ {
+  "encargo": 2248,
+  "para": "prueba de identidad: Gorhorn enciende una hoguera",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p3-hoguera-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8201,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 50mm lens, real location, practical creature make-up. Blue dusk after sunset in a dry riverbed on a wide steppe, cold dim blue-grey light from the sky, and the small warm orange light of a fire that is just catching: it glows from below on his face, chest, hands and knees, while his back and hair stay in cold blue shade. Thin smoke rising, a few sparks. Muted colours: slate blue, dark umber, ash grey, ember orange. Fine film grain. Full body, seen from slightly above the ground, in the centre of the frame: a huge orc warrior in his twenties kneels on one knee on pale river pebbles and lights a campfire, bent over a small heap of dry twigs and grass inside a ring of stones where the first low flames are starting, one big hand feeding a thin twig to the flames, the other hand sheltering them from the wind, head turned to the left and lowered, looking at the fire, calm and absorbed. Natural heavy build: long thick arms, wide sloping shoulders, thick neck, large head with a heavy brow, long straight high-bridged nose, sunken cheeks and a wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a cap of pale-blue ice; long narrow pointed ears lying back. Reddish-brown skin caked in dried grey-brown clay that cracks at the joints, sweat, dirt, old scars. Long tangled black hair with grey strands and a few thin braids with small bone beads, short black beard. A mantle of dark feathers and matted fur on his shoulders; cord necklace with bone and teeth, wide cracked leather belt, torn hide loincloth, shins wrapped in dirty cloth strips and fur, bare feet. Behind him, cracked mud banks, a dead thorn tree and tall dry grass, far flat plain under a dark blue sky with the last pale light on the horizon. Nobody else."
+ },
+ {
+  "encargo": 2249,
+  "para": "prueba de identidad: Gorhorn enciende una hoguera",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p3-hoguera-c",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8202,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 50mm lens, real location, practical creature make-up. Blue dusk after sunset in a dry riverbed on a wide steppe, cold dim blue-grey light from the sky, and the small warm orange light of a fire that is just catching: it glows from below on his face, chest, hands and knees, while his back and hair stay in cold blue shade. Thin smoke rising, a few sparks. Muted colours: slate blue, dark umber, ash grey, ember orange. Fine film grain. Full body, seen from slightly above the ground, in the centre of the frame: a huge orc warrior in his twenties kneels on one knee on pale river pebbles and lights a campfire, bent over a small heap of dry twigs and grass inside a ring of stones where the first low flames are starting, one big hand feeding a thin twig to the flames, the other hand sheltering them from the wind, head turned to the left and lowered, looking at the fire, calm and absorbed. Natural heavy build: long thick arms, wide sloping shoulders, thick neck, large head with a heavy brow, long straight high-bridged nose, sunken cheeks and a wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a cap of pale-blue ice; long narrow pointed ears lying back. Reddish-brown skin caked in dried grey-brown clay that cracks at the joints, sweat, dirt, old scars. Long tangled black hair with grey strands and a few thin braids with small bone beads, short black beard. A mantle of dark feathers and matted fur on his shoulders; cord necklace with bone and teeth, wide cracked leather belt, torn hide loincloth, shins wrapped in dirty cloth strips and fur, bare feet. Behind him, cracked mud banks, a dead thorn tree and tall dry grass, far flat plain under a dark blue sky with the last pale light on the horizon. Nobody else."
  }
 ]
