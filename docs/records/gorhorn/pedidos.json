@@ -118,7 +118,7 @@
   "params": {
    "steps": 8
   },
-  "seed": 6401,
+  "seed": 6402,
   "initImage": "entrega/referencias/init-u5-hacha.png",
   "strength": 0.55,
   "prompt": "Cinematic close photograph, everything in sharp focus, natural light. A colossal ancient orc war axe held by a powerful orc warrior: a huge heavy half moon blade of very thick hand forged black iron, pitted, hammered and covered in dark red rust, its curved cutting edge broken into irregular jagged metal teeth with torn bare steel chips, deep cracks, a thick iron socket. A thick old dark weathered oak shaft bound with many turns of worn dark brown leather straps, loose torn leather ends hanging. The warrior's scarred rough hand grips the shaft. Low warm sunset light grazing the metal from the left, dark shadows on the right side. Behind, a sunset sky and a distant red desert crater. Fine film grain."
@@ -220,5 +220,17 @@
   "initImage": "entrega/referencias/init-v5h.png",
   "strength": 0.45,
   "prompt": "Cinematic film still, 35mm anamorphic, close shot, backlit by a low hazy sun. The head of a colossal ancient orcish war axe: one single huge crescent blade of thick hand forged black iron, its cutting edge chipped, cracked and broken away in irregular jagged bites, deep hammer marks, dents, long scratches and flaking rust all over the heavy metal surface, a worn bevel along the edge catching a thin line of warm light, a massive riveted iron socket with leather straps bound around the thick wooden haft. At the right the hairy fist of an orc grips the haft. Behind, pale golden hazy sky and the far dusty wall of a desert basin with dark cave mouths, out of focus. Muted earthy colors, natural film grain, realistic, photographic."
+ },
+ {
+  "encargo": 2162,
+  "para": "fondo de la primera escena: suelo y cueva",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t6-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4401,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, 50mm lens, practical creature make-up. The low sun stands behind and to the left, a pale disc veiled by dust in a hazy grey-gold sky. Backlight: a thin bright rim along shoulders, hair and tusks; warm light bounced from the pale red ground fills face, chest and legs, so skin, clay and rock stay clearly readable. Right third of the frame, full body, seen from slightly below: a young orc of twenty stands on a red clay ledge, forward bare foot up on a low slab, body turned left, looking left. He is short and very broad: as tall as a tall man and twice as wide, thick neck, barrel chest, solid belly, huge forearms, short strong legs. Reddish-brown skin caked with dried pale clay that cracks at elbows and knees. Fierce face: heavy brow, long straight nose, wide jaw, two thick ivory tusks standing up from the lower jaw; the tusk nearer the camera ends in a small cap of pale-blue ice. Long pointed ears, tangled black hair with thin braids. A ragged mantle of dark feathers and matted fur on his shoulders, torn hide loincloth. Both hands hold a long wooden haft across his body; its black iron head has one blade snapped off to a jagged stump, the other notched and cracked. Beside his rear foot stands a small totem the size of a wine bottle, halfway up his shin: a stump of pale dry wood with a simple lopsided knife-cut face, plain and dull. Behind him on the right, a wall of hardened red clay with a natural cave mouth one and a half times his height, dry creepers, a knee-high grey bush. On the left, far below, a deep wide hollow in the plain: red floor, dust, a hazy far clay wall with small dark cave mouths at different heights. Muted rust, ochre, umber and grey-gold. Fine film grain."
  }
 ]
