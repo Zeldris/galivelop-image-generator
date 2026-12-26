@@ -91,6 +91,14 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 
 ## El mismo orco en otra postura
 
+**Primer ensayo (26-12, sentado, #2244, semilla 8001, solo texto con el mismo bloque de identidad):** `p1-sentado-q2244.png`.
+
+- **Se mantiene:** calidad de foto, luz, piel, complexión, pelo, pieles de los hombros, faldón, manos y pies.
+- **No se mantiene:** la cara. Colmillos mucho más grandes, nariz y mandíbula distintas, sin la cicatriz de la mejilla; el
+  collar y las vendas de las piernas cambian, y la hebilla sale con trazos que parecen letras.
+- **Conclusión:** el texto solo da la postura y el tipo de orco, no a Gorhorn. Falta probar la pasada de cara de cerca (0,6)
+  y la de boca (0,38), con `cara-q2156.png` como vara, y limpiar la hebilla. Hasta entonces, «otra postura» no está probado.
+
 1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
    acción y el lugar. Mantener la misma luz.
 2. Elegir por la postura y el cuerpo.
