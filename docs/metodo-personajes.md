@@ -24,7 +24,8 @@ comparar.
 
 ### 1. Entender el encargo antes de generar
 
-Mirar las imágenes del cliente del lugar (mapa, banner) y de cada objeto, solo lectura. Describir a la persona el lugar,
+Elegir una zona que exista en el mundo del cliente, con su ficha y su cielo, y confirmarla con la persona: la primera
+hoguera salió en un cauce inventado y se notó. Mirar las imágenes del cliente del lugar (mapa, banner) y de cada objeto, solo lectura. Describir a la persona el lugar,
 dónde está el personaje y qué se ve detrás, y esperar su confirmación. La Hondonada se rehízo varias veces por no
 hacerlo: es una cuenca enorme con cuevas en la pared, no un valle.
 
