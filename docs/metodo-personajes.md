@@ -96,8 +96,13 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 - **Se mantiene:** calidad de foto, luz, piel, complexión, pelo, pieles de los hombros, faldón, manos y pies.
 - **No se mantiene:** la cara. Colmillos mucho más grandes, nariz y mandíbula distintas, sin la cicatriz de la mejilla; el
   collar y las vendas de las piernas cambian, y la hebilla sale con trazos que parecen letras.
-- **Conclusión:** el texto solo da la postura y el tipo de orco, no a Gorhorn. Falta probar la pasada de cara de cerca (0,6)
-  y la de boca (0,38), con `cara-q2156.png` como vara, y limpiar la hebilla. Hasta entonces, «otra postura» no está probado.
+- **Lo que dijo la persona (26-12): «9/10 casi 10», y le gusta más que el entregado.** Es más joven y se acerca más a los
+  veinte años de Gorhorn; el otro parecía un orco adulto. Único defecto: colmillos demasiado largos. **Esta es desde ahora
+  la cara de referencia**, no `cara-q2156.png`.
+- **Lección:** un ensayo se juzga contra la ficha del personaje (edad, carácter) además de contra la imagen anterior.
+- **Colmillos y hebilla:** `colmillos44.py` escala los colmillos sobre su raíz en la propia imagen, tapa el hueco con la roca
+  y la barba de al lado, y alisa la hebilla; después, una pasada de cerca (`gorhorn-p2-boca-a` a 0,32 y `-b` a 0,45), de la que
+  solo se toma la boca. La fuerza baja no acorta un colmillo por sí sola: el tamaño va ya cambiado en la imagen inicial.
 
 1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
    acción y el lugar. Mantener la misma luz.
