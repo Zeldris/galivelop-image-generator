@@ -70,6 +70,12 @@ oscurecen hasta la luz de la figura: un objeto con su propia luz delata el monta
 - Las uniones se cierran con pasadas de cerca a 0,3-0,42 **con la figura dentro del recorte**, para que el modelo
   resuelva el contacto con una sola luz. Después se devuelven los píxeles aprobados de la figura, salvo en los contactos.
 
+- El recorte de una pasada **no corta objetos por la mitad**: con media hacha dentro, el modelo la convirtió en una mano
+  peluda. Si no cabe entera, se repone después desde la base.
+- De cada pasada se aprovecha solo lo suyo (la cuenca de una; el hacha, el mango y las manos de otra), con una máscara
+  propia. A 0,42 la pasada de la cuenca unió pared, suelo, losa y pierna; a 0,3 el hierro perdió el canto recortado y la
+  mano agarró el mango (`funde42.py`).
+
 La escena t36 falló aquí: cielo, suelo, hacha y fondo se cambiaron por separado, cada uno con su luz, y la persona vio
 «el corta y pega» aunque cada pieza era buena.
 
