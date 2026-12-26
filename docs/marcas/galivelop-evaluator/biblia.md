@@ -53,17 +53,18 @@ declara (`front/v2/estilos/tokens.css` l.54-57) y añade una de sistema para la 
 
 ## 4. Logo
 
-- **No hay ninguno.** No se dibuja a mano: todo nace de `gimg`.
-- **Símbolo:** monograma «GE» en papel `#fbfcfd` sobre el cuadrado plano del hondo `#6b7509`, con chaflán de
-  28/128 arriba a la derecha (`gimg brand wordmark` + `gimg brand square`). Dos letras, como los hermanos (GV, GD, GW,
-  IG); «GVE» es la sigla en texto. Elegido por el agente (delegado, 2026-11-16).
-- **Icono de proyecto:** el nivel de burbuja (cápsula horizontal, dos marcas y la burbuja hueca entre ellas); de
-  reserva, el dial de medida. Elegido por el agente (delegado, 2026-11-16). Línea simple, una tinta, generado sobre croma magenta y vectorizado con `gimg brand trace` en el mismo paso
+- **Archivos:** `logos/` (símbolo e icono; el lockup, sin generar). No se dibuja a mano: todo nace de `gimg`.
+- **Símbolo:** monograma «GVE» en papel `#fbfcfd` sobre el cuadrado plano del hondo `#6b7509`, con chaflán de
+  28/128 arriba a la derecha (`gimg brand wordmark` + `gimg brand square`).
+  Decidido por la persona (2026-12-01); sustituye a «GE».
+- **Icono de proyecto:** el dial de medida (media corona con marcas, aguja y eje hueco), aprobado (q1206). Decidido
+  por la persona (2026-12-01); el nivel de burbuja queda descartado. Línea simple, una tinta,
+  generado sobre croma magenta y vectorizado con `gimg brand trace` en el mismo paso
   que la aprobación.
 - **Lockup:** el común de la familia: símbolo + «GALIVELOP EVALUATOR» en Big Shoulders Display 800, de
   `gimg brand lockup` (horizontal: letras a 0,45 `S`, hueco y margen 0,25 `S`; vertical: nombre a 1,6 `S`). Nombre en
   tinta, nunca en el acento.
-- **Mínimos:** `S` ≥ 32 px en horizontal, ≥ 48 px en vertical; por debajo, el símbolo solo hasta 16 px.
+- **Mínimos:** `S` ≥ 32 px en horizontal, ≥ 48 px en vertical; por debajo, el símbolo solo hasta 24 px; a 16 px, el dial.
 - **Prohibido:** degradado, sombra, redondeo, estirar, rotar, monograma en tinta oscura sobre el hondo.
 
 ## 5. Forma e iconografía
@@ -91,8 +92,7 @@ traslados, eventos) se usa entera, sin mezclarla con lucide.
      banderín pequeño del acento (portada, `og`, cabecera). Aceptada: elegido por el agente (delegado, 2026-11-16).
   2. **Sondas** en grabado sobre papel: el perfil del fondo y varias líneas que bajan desde la superficie, cada una
      con su pesa; una pesa lleva el acento (tarjeta). Los puntos de sonda, en fondos y patrones.
-  3. **Nivel de burbuja** en línea simple (icono de proyecto) y **dial de medida** en grabado sobre papel (estado
-     vacío; en línea simple, reserva del icono).
+  3. **Dial de medida:** en línea simple, el icono de proyecto; en grabado sobre papel, el estado vacío.
 - **Sí:** agua en calma, isobatas, puntos de sonda, marcas regulares, zonas limpias dichas en positivo.
 - **No:** cifras, gráficas, podios, personas, resplandores, cielo ni horizonte, marcos.
 - **Palabras vetadas:** `graph`, `bar chart`, `growth`, `trophy`, `medal`, `podium`, `stars`, `score`, `percent`,
@@ -121,8 +121,9 @@ clave `marca/…`.
 
 | Pieza | Id | Perfil | Destino |
 |---|---|---|---|
-| Icono de proyecto (nivel; dial de reserva) | `23b-icono-gve-b` (`-a`) | `icono` | 512×512 |
-| Símbolo y lockup | sin generar (`gimg brand`) | — | SVG |
+| Icono de proyecto (dial) | `23b-icono-gve-a` | `icono` | 512×512 |
+| Símbolo | hecho (`gimg brand`), `logos/galivelop-evaluator.svg` | — | SVG |
+| Lockup | sin generar (`gimg brand`) | — | SVG |
 | Portada en el Portal | `33-portada-gve` | `portada` | 1600×900 |
 | `og` (y tarjeta social de GitHub, por `gimg export`) | `24-og-gve` | `social` | 1200×630 (1280×640) |
 | Tarjeta «Próximamente» | `15-proximamente-gve` | `tarjeta` | 1200×675 |

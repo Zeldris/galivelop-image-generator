@@ -190,7 +190,7 @@ Ninguna hecha. Todas **[P]**, sin encolar. Se encolan desde `examples/portal` (`
 |---|---|---|---|---|---|---|
 | R1 | `23b-icono-gve-a` | **Icono de proyecto elegido**, dial (recurso 23 del Portal; también favicon; decisión 6; aprobado q1206) | `icono` 1024² → 512² | Z-Image | 2361 / 3 | línea simple, croma `#ff00ff` |
 | R2 | `23b-icono-gve-b` | Nivel de burbuja: **descartado** por la persona (decisión 6, 2026-12-01) | `icono` 1024² → 512² | Z-Image | 2371 / 3 | línea simple, croma `#ff00ff` |
-| R3 | — | Símbolo: monograma «GVE» en el cuadrado con chaflán (decisión 5) | sin generar | `gimg brand` | — | órdenes abajo |
+| R3 | — | Símbolo: monograma «GVE» en el cuadrado con chaflán (decisión 5): `logos/galivelop-evaluator.svg` | hecho (2026-12-27) | `gimg brand` | — | órdenes abajo |
 | R4 | — | Lockup horizontal y vertical | sin generar | `gimg brand` | — | órdenes abajo |
 | R5 | `33-portada-gve` | Portada del producto en el Portal | `portada` 1344×768 → 1600×900 | Z-Image (boceto FLUX si salen cifras) | 3341 / 3 | grabado, mar |
 | R6 | `24-og-gve` | `og.jpg` del producto (recurso 24) | `social` 1344×704 → 1200×630 | Z-Image | 2441 / 3 | grabado, mar |
@@ -236,7 +236,7 @@ para el eje) y
 `gimg brand trace --mode color --matte --dp-tol 0.5 --palette '#6b7509'`, en el mismo paso que la aprobación; en la web
 va a `currentColor` (hondo en claro, vivo en oscuro).
 
-### R3 y R4 · símbolo y lockup (sin generar)
+### R3 y R4 · símbolo (hecho, `logos/galivelop-evaluator.svg`) y lockup (sin generar)
 
 ```
 gimg brand wordmark "GVE" --font <Big Shoulders Display variable .ttf> --weight 800 --spacing 0.01
@@ -248,7 +248,7 @@ gimg brand lockup simbolo.svg wordmark.svg --layout v --width 1.6 --gap 0.25 --m
 
 Cuadrado plano del hondo, chaflán de 28/128 arriba a la derecha (lo pone `square`), monograma «GVE» en papel (4,90:1). El
 nombre va en `currentColor` (tinta), nunca en el acento. Mínimos: `S` ≥ 32 px en horizontal, ≥ 48 px en vertical; por
-debajo, el símbolo solo hasta 16 px. Depende de tener el `.ttf` de Big Shoulders Display en el equipo.
+debajo, el símbolo solo hasta 24 px (mirado el 2026-12-27: a 16 px la V y la E se juntan; ahí, el dial). Depende de tener el `.ttf` de Big Shoulders Display en el equipo.
 
 ### R5 · `marca/33-portada-gve` (portada, 1600×900)
 
@@ -394,7 +394,7 @@ con los rangos de los hermanos sobre mar (Portal).
 
 | Campo | Nivel | Valor | Estado |
 |---|---|---|---|
-| Símbolo SVG | Obl. | **No hay.** Lo hace `gimg brand` (R3: monograma «GVE» sobre el cuadrado con chaflán en `#6b7509`); el icono de proyecto, R1 (dial, q1206, con SVG) | R3 pendiente de hacer con `gimg brand`; R1 aprobado; decisiones 5 y 6 |
+| Símbolo SVG | Obl. | `logos/galivelop-evaluator.svg` (R3: monograma «GVE» sobre el cuadrado con chaflán en `#6b7509`); el icono de proyecto, R1 (dial, q1206): `logos/23-icono-gve-dial-q1206.svg` | R3 hecho; R1 aprobado; decisiones 5 y 6 |
 | Lockup | Rec. | **No hay.** Común a la familia, de `gimg brand lockup` (R4) | pendiente |
 | Variante clara y oscura | Rec. | Una: el cuadrado del hondo vale sobre los dos papeles; el nombre, en `currentColor` | heredado |
 | Tamaño mínimo y margen | Rec. | `S` ≥ 32 px (horizontal), ≥ 48 px (vertical); margen 0,25 `S`; símbolo solo hasta 16 px | heredado (decisión 4 del Portal) |
@@ -562,7 +562,7 @@ del proyecto `portal` no lleva `#b4c424` ni `#6b7509` (para medir el toque hace 
 | halo | `#0072a8` | medium cerulean ocean blue | heredado de portal |
 | grid | `#e3edf3` | — | heredado de portal |
 
-- Tonos del acento (profundo / oscuro): `#6f7a05` / `#b4c424`
+- Tonos del acento (profundo / oscuro): `#6b7509` / `#b4c424`
 
 - Versión oscura: paper `#0d171e`, ink `#e6eef3` (heredado de portal)
 
