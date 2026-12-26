@@ -350,5 +350,33 @@
   "initImage": "entrega/referencias/init-p4-cara-b.png",
   "strength": 0.38,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot at blue dusk of the head and shoulders of a young orc warrior of twenty, calm and absorbed, head bent forward and turned to the left, looking down at a small campfire that is out of frame at the lower left. Warm orange firelight from below and left on his nose, cheek, lips, beard and tusks; cold blue-grey dusk light on his hair, ear and back; plain dark blue-grey sky behind. Heavy brow, long straight broad nose, sunken cheek, wide jaw, lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice, the rest is scratched ivory; the farther tusk is plain ivory. Smooth young reddish-brown skin with pores, sweat and dried clay, short black beard, long tangled black hair hanging down with thin beaded braids, long narrow pointed ear, mantle of dark feathers and matted fur, cord necklace with teeth. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2253,
+  "para": "hoguera: union de cabeza, pelo y hombros",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p5-union-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8401,
+  "initImage": "entrega/referencias/init-p5-union.png",
+  "strength": 0.25,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot at blue dusk of the head and shoulders of a young orc warrior of twenty, calm and absorbed, head bent forward and turned to the left, looking down at a small campfire that is out of frame at the lower left. Warm orange firelight from below and left on his nose, cheek, lips, beard and tusks; cold blue-grey dusk light on his hair, ear and back; dark blue-grey sky and a far plain of dry grass behind. Heavy brow, long straight broad nose, sunken cheek, wide jaw, lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice, the rest is scratched ivory; the farther tusk is plain ivory. Smooth young reddish-brown skin with pores, sweat and dried clay, short black beard, long tangled black hair hanging down with thin beaded braids, long narrow pointed ear, mantle of dark feathers and matted fur, cord necklace with teeth. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2254,
+  "para": "hoguera: union de cabeza, pelo y hombros (solo el colmillo lejano)",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p5-union-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8402,
+  "initImage": "entrega/referencias/init-p5-union.png",
+  "strength": 0.34,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot at blue dusk of the head and shoulders of a young orc warrior of twenty, calm and absorbed, head bent forward and turned to the left, looking down at a small campfire that is out of frame at the lower left. Warm orange firelight from below and left on his nose, cheek, lips, beard and tusks; cold blue-grey dusk light on his hair, ear and back; dark blue-grey sky and a far plain of dry grass behind. Heavy brow, long straight broad nose, sunken cheek, wide jaw, lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice, the rest is scratched ivory; the farther tusk is plain ivory. Smooth young reddish-brown skin with pores, sweat and dried clay, short black beard, long tangled black hair hanging down with thin beaded braids, long narrow pointed ear, mantle of dark feathers and matted fur, cord necklace with teeth. Muted colours, fine film grain."
  }
 ]

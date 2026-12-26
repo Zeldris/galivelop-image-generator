@@ -17,7 +17,7 @@ comparar.
 | Figura entera desde texto y zonas rehechas de cerca | Probado: 8/10 de la persona (`gorhorn-t9-final.png`) |
 | Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca entró en la escena entregada |
 | Cambiar el entorno sin recortar la figura | Hecho en la escena de P-dm34gg (`gorhorn-t43-final.png`): entregada con un 7-8/10 de la persona |
-| El mismo orco en otra postura | En prueba: encargo `gorhorn-p1-sentado` |
+| El mismo orco en otra postura y escena | Hecho: sentado (9/10 de la persona) y encendiendo la hoguera (sin nota aún); solo mirando a la izquierda |
 | Otros orcos de las llanuras | Sin probar |
 
 ## Los pasos
@@ -107,9 +107,19 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 
 **Segunda prueba, otra escena (26-12, encendiendo una hoguera al anochecer, #2247-2249, mismo bloque de identidad):** en las
 tres se mantienen complexión, piel, pelo, pieles, collar, faldón y vendas; la cara sale mayor y los colmillos, hacia abajo o
-sueltos. La misma semilla (8001) da la cara más parecida. Arreglo en prueba: `cara46.py` pone la cabeza de referencia entera
-(pelo incluido), girada hacia donde mira y con el color de la luz nueva, y una pasada de cerca la integra. Solo la cara, sin
-el pelo, no encaja si la referencia está de perfil y la escena de frente.
+sueltos. La misma semilla (8001) da la cara más parecida. 
+
+**Receta para llevar a Gorhorn a otra escena** (resultado, `gorhorn-hoguera-v49.png`, sin nota de la persona aún):
+
+1. Tres escenas solo con texto, con el bloque de identidad y «two short thick ivory tusks»; una con la semilla 8001.
+2. `cara46.py`: cabeza entera de `gorhorn-p1-colmillos.png` (pelo incluido), girada hacia donde mira y con el color de la
+   luz nueva. Solo la cara, sin el pelo, no encaja si la referencia está de perfil y la escena de frente.
+3. Pasada de cerca a 0,42 (a 0,52 ya es otra persona); de ella se usan pelo, hombros y luz.
+4. `funde47.py` y `limpia48.py`: encima, rasgos y colmillos de la referencia igualados a la luz de la pasada.
+5. Pasada de unión a 0,25 con cabeza y hombros (`une49.py`): quita el corta y pega sin cambiar la cara.
+
+Coste: ocho generaciones, cerca de una hora. **Límite:** solo hay referencia de tres cuartos mirando a la izquierda (girando
+la cabeza sirve también hacia abajo). De frente, de espaldas o hacia la derecha está sin probar.
 
 1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
    acción y el lugar. Mantener la misma luz.
