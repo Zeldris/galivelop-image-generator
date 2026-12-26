@@ -15,8 +15,8 @@ comparar.
 | Parte | Estado |
 |---|---|
 | Figura entera desde texto y zonas rehechas de cerca | Probado: 8/10 de la persona (`gorhorn-t9-final.png`) |
-| Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca, sin nota |
-| Cambiar el entorno sin recortar la figura | Hecho en la escena de P-dm34gg (`gorhorn-t43-final.png`), sin nota de la persona aún |
+| Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca entró en la escena entregada |
+| Cambiar el entorno sin recortar la figura | Hecho en la escena de P-dm34gg (`gorhorn-t43-final.png`): entregada con un 7-8/10 de la persona |
 | El mismo orco en otra postura | En prueba: encargo `gorhorn-p1-sentado` |
 | Otros orcos de las llanuras | Sin probar |
 
