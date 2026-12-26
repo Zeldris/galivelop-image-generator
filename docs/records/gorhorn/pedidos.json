@@ -1,0 +1,210 @@
+[
+ {
+  "encargo": 2154,
+  "para": "figura entera, solo texto",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-hoy-t3-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4101,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 50mm lens, real location, practical creature make-up. Late afternoon in a red desert. The low sun hangs in the sky behind and to the left of the subject: strong backlight, a thin bright rim along the shoulders and hair, the front of the body in deep brown shadow, long shadows on the rock, dust floating in the light. Muted colours: dark umber, ochre, dried-blood red, grey-gold cloudy sky. High contrast, fine film grain. On the right third of the frame, full body and seen from slightly below, a huge orc warrior in his twenties stands with one bare foot up on a rock ledge, weight forward, looking left over the land. Natural heavy build: long thick arms, wide sloping shoulders, thick neck, large head with a heavy brow, long straight high-bridged nose, sunken cheeks and a wide jaw; closed mouth, two short ivory tusks rising from the lower lip, the tip of the left one covered by a pale-blue ice crystal; long narrow pointed ears lying back. Skin caked in dried grey-brown clay that cracks at the joints, sweat, dirt, old scars. Long tangled black hair with grey strands and a few thin braids with small bone and ice beads, short black beard on the chin. A long ragged cloak of dark feathers and matted fur hangs from his shoulders to his calves; worn leather straps, torn hide loincloth, shins wrapped in dirty cloth strips. He holds across his body with both hands a long wooden axe haft wrapped in dark red leather; the black iron head is broken, half of the blade gone, with a jagged fractured edge. Beside his foot, a knee-high totem of dark weathered wood with a crude carved beast face, red leather bands, feathers and a loose rope. On the left, far below, a wide plain of red sand and eroded mesas fading into haze."
+ },
+ {
+  "encargo": 2156,
+  "para": "cara de cerca",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t4-cara",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4201,
+  "initImage": "entrega/referencias/init-t4-cara.png",
+  "strength": 0.6,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the head and shoulder of a huge orc warrior in his twenties, profile turned slightly to camera, looking left, against a hazy grey-gold evening sky. The sun is behind him and draws a thin bright rim on the brow, nose and hair; soft light bounced from the sand fills the face, so the skin texture is clearly visible. Heavy brow pulled down in a hard frown, small amber eye, long straight high-bridged nose, sunken cheek, broad jutting lower jaw with a strong underbite. Lips closed around two thick ivory tusks that stand straight up from the lower teeth at the corners of the mouth and overlap the upper lip, like a wild boar; the tip of the nearer tusk is sheathed in a small cap of pale-blue ice. Reddish-brown skin with dried grey clay cracked over forehead, cheek and neck, sweat, pores, an old scar across the cheekbone. Long narrow pointed ear lying back. Long tangled black hair with grey strands and thin braids with bone beads, short rough black beard on the chin. Ragged mantle of dark feathers and matted fur on a massive shoulder and thick neck. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2167,
+  "para": "escena fundida",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t7-escena",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4621,
+  "initImage": "entrega/referencias/init-t7-escena.png",
+  "strength": 0.25,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. The low sun stands behind and to the left, a pale disc veiled by dust in a hazy grey-gold sky. Full body, seen from slightly below: a huge broad young orc warrior stands on a rock ledge, body turned left, looking left, with a fierce face, ivory tusks, long pointed ears, long black hair with braids, a mantle of dark feathers and fur, a wide leather belt, torn hide loincloth, rags around his shins, reddish-brown skin smeared with dried clay. He holds a long wooden axe across his body; its black iron head is broken, the upper blade snapped off to a jagged stump. Beside his foot stands a small carved stump of pale wood with a simple crooked face. Behind him on the right, a wall of hardened red clay with a natural cave mouth, dry creepers and a grey bush. On the left, the red floor of a deep wide hollow, blowing dust, a far clay wall with small dark cave mouths. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2166,
+  "para": "tótem anterior",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t7-totem",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4611,
+  "initImage": "entrega/referencias/init-t7-totem.png",
+  "strength": 0.5,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the ground on a red clay ledge. A small old piece of split tree trunk stands upright on the ground: a short stump of pale grey dry wood, weathered, with cracks and splintered top. A child carved a simple crooked face into it with a knife: two uneven slits for eyes, a short notch for a nose, a slightly tilted straight mouth, shallow rough cuts, dirt rubbed into the grain, a worn cord tied around it. It casts a soft shadow to the right. On the left, the huge bare clay-covered foot of an orc with a leg wrapped in rags, standing on a rough flat brown rock that breaks up into red earth, gravel and small pebbles. Behind, blurred red clay ground. Low sun from behind on the left, soft warm fill light. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2168,
+  "para": "torso de cerca",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t8-torso",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4701,
+  "initImage": "entrega/referencias/init-t8-torso.png",
+  "strength": 0.5,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the bare torso of a huge broad orc warrior, body turned left, hazy grey-gold sky behind on the left, red clay wall behind on the right. Bright soft warm light bounced from the pale red ground fills the chest, belly and arms, so the whole surface is clearly visible, with a thin bright rim on the left edges. Massive heavy body, thick slabs of muscle, swollen veins. Reddish-brown skin coated with dried pale grey-ochre clay that cracks into a fine network of flakes over shoulders, chest, ribs and forearms, bare darker skin in the cracks, dirt in the folds, pores, sweat, old pale scars, coarse dark body hair. Ragged mantle of dark feathers and matted fur, long tangled black hair, thin braids, cord necklace with bone and teeth, wide cracked leather belt with an iron buckle, torn hide loincloth. Both big fists hold a plain smooth wooden pole low across the body. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2169,
+  "para": "colmillo con hielo",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t8-boca",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4711,
+  "initImage": "entrega/referencias/init-t8-boca.png",
+  "strength": 0.38,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Extreme close shot of the snarling mouth and nose of a huge orc warrior seen in profile, looking left, hazy grey-gold sky behind. Thick curved ivory tusks stand up from the lower jaw. The pointed top of the nearest tusk is a cap of clear pale-blue ice frozen onto the ivory, translucent, with a cold glint and white frost where it meets the ivory; the rest of the tusk is old scratched ivory. The other tusk is plain ivory. Reddish-brown skin with dried clay in the wrinkles, deep pores, sweat, cracked lips, worn teeth, rough plain black beard, dark braid. Soft light fills the face. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2170,
+  "para": "cueva y arbusto",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t8-cueva",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 4721,
+  "initImage": "entrega/referencias/init-t8-cueva.png",
+  "strength": 0.45,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, 50mm lens. Close view of a natural cave mouth in a wall of hardened red-brown clay. Low sun from behind and to the left, hazy grey-gold light; a thin bright edge on the left rim of the opening, soft warm light bounced from the red ground fills the wall, so its texture is clearly readable. The mouth is irregular and lopsided, taller than wide, with a rounded wind-worn rim. Inside, rough floor and ribbed ceiling are visible in brown half-shadow. The wall is wind-scoured: smooth horizontal flutes, shallow rounded pits, dry vertical cracks, flaking crust. Thin dry creepers with small dull-green leaves hang over the upper lip. One hairline vein of dark red mineral with three small orange glints. At the foot, cracked clay slabs, red gravel and a low bush of small grey felted leaves. Muted rust, ochre and umber. Fine film grain, sharp focus."
+ },
+ {
+  "encargo": 2208,
+  "para": "tótem actual",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-t17-pieza",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 5711,
+  "initImage": "entrega/referencias/init-t17-pieza.png",
+  "strength": 0.38,
+  "prompt": "Live-action film still, 35mm, real red desert ground at dusk, hazy soft light from behind on the left. A small old carved stump of black bog oak with a splintered top stands on the red earth, held by two worn dark red iron bands with rivets, a big claw carved in relief in an oval on its front, small grey feathers and ice beads hanging from cords at its sides. The wood is weathered, dusty and scratched, red dust gathered around its base, small pebbles, a soft long shadow on the ground to the right. On the left the bare dusty foot of a warrior; behind, a dark cave and a dry grey bush. Soft low contrast, natural matte materials, fine film grain."
+ },
+ {
+  "encargo": 2217,
+  "para": "hacha actual",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-u5-hacha",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 6401,
+  "initImage": "entrega/referencias/init-u5-hacha.png",
+  "strength": 0.55,
+  "prompt": "Cinematic close photograph, everything in sharp focus, natural light. A colossal ancient orc war axe held by a powerful orc warrior: a huge heavy half moon blade of very thick hand forged black iron, pitted, hammered and covered in dark red rust, its curved cutting edge broken into irregular jagged metal teeth with torn bare steel chips, deep cracks, a thick iron socket. A thick old dark weathered oak shaft bound with many turns of worn dark brown leather straps, loose torn leather ends hanging. The warrior's scarred rough hand grips the shaft. Low warm sunset light grazing the metal from the left, dark shadows on the right side. Behind, a sunset sky and a distant red desert crater. Fine film grain."
+ },
+ {
+  "encargo": 2224,
+  "para": "cuenca sobre la maqueta",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v1-cuenca-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7001,
+  "initImage": "entrega/referencias/init-v1-cuenca.png",
+  "strength": 0.66,
+  "prompt": "Epic large format landscape photograph, Hasselblad, f/11, razor sharp from foreground to horizon. View from a high ledge halfway up the cliff wall, inside an immense circular sunken basin three kilometres wide in a red rock desert, at sunset. The sheer cliff wall of eroded, layered, wind carved red sandstone sweeps from the right side of the frame far away into the distance and curves all the way around the basin like a colossal natural amphitheatre. The wall has two tiers, with a narrow natural ledge path running between the upper cliff and the lower cliff, and dozens of dark natural cave mouths open in both tiers, tiny in the distance. Fallen rubble and scree at the foot of the cliffs. Far below, the vast flat basin floor of cracked blood red earth, with ripples, scattered stones, small dry desert shrubs and a cluster of eroded rocks. Low raking golden sunlight from the left grazes the right hand cliffs, deep black shadows in every crack and cave, rich crimson and rust colours, thin dust haze in the distance. Dramatic layered clouds, burning orange on the left fading to deep violet on the right. Immense scale, extremely intricate natural geological detail, national geographic photography. Empty, dry, no people."
+ },
+ {
+  "encargo": 2226,
+  "para": "pared con cuevas",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v2-pared-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7101,
+  "initImage": "entrega/referencias/init-v2a.png",
+  "strength": 0.5,
+  "prompt": "Epic telephoto large format landscape photograph, Hasselblad, razor sharp. The far side of an immense sunken desert basin at sunset, seen from kilometres away: a colossal curved cliff wall of layered wind eroded red sandstone in two tiers, with a narrow ledge path between them, and many natural dark cave mouths of different sizes in both tiers, tiny because of the distance, rubble at their feet. In front, the vast flat basin floor of finely cracked dry blood red clay, dust ripples, countless tiny pebbles, sparse tiny dry shrubs, a cluster of jagged eroded red rocks. Low raking warm light from the left, deep black shadows, rich crimson and rust. Immense scale, extremely intricate geological detail, national geographic photography. Bone dry, empty, no people."
+ },
+ {
+  "encargo": 2230,
+  "para": "explanada con piedras",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v3-explanada-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7202,
+  "initImage": "entrega/referencias/init-v3a.png",
+  "strength": 0.38,
+  "prompt": "Epic telephoto large format landscape photograph, Hasselblad, razor sharp. The far side of an immense sunken desert basin at sunset, seen from kilometres away: a colossal curved cliff wall of layered wind eroded red sandstone in two tiers with a ledge path, many tiny natural dark cave mouths in both tiers. In front, a vast stony desert plain that fills the basin, thousands of scattered red rocks and pebbles getting smaller and smaller towards the distance, dry cracked blood red clay between them, low dunes and dust ripples, a cluster of jagged eroded rock spires in the middle, sparse tiny dry shrubs. Low raking warm light from the left, long shadows, rich crimson and rust. Immense scale, extremely intricate geological detail, national geographic photography. Bone dry, empty, no people."
+ },
+ {
+  "encargo": 2231,
+  "para": "unión cuenca y pierna",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v4-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7301,
+  "initImage": "entrega/referencias/init-v4a.png",
+  "strength": 0.42,
+  "prompt": "Cinematic film still, 35mm anamorphic, shallow depth of field, heavy golden dust haze, backlit by a low hazy sun. The inside of an immense sunken desert basin at dusk: a colossal curved cliff wall of ochre red clay in two tiers, a ledge path between them, many dark natural cave mouths in both tiers fading away in the dust with the distance, a vast dry stony floor far below with a cluster of eroded rocks. Pale hazy golden sky. At the right edge the hairy muscular leg of an orc standing on a dark red rock ledge. Soft atmospheric perspective, muted earthy ochre and rust, natural film grain, realistic, photographic. Dry, empty, no people."
+ },
+ {
+  "encargo": 2232,
+  "para": "unión hacha y manos",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v4-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7302,
+  "initImage": "entrega/referencias/init-v4b.png",
+  "strength": 0.3,
+  "prompt": "Cinematic film still, 35mm anamorphic, backlit by a low hazy sun. A huge broken ancient war axe with a chipped crescent blade of dark rusted iron, almost in silhouette against a pale golden hazy sky, held firmly in the big hairy green brown fist of an orc, fingers wrapped tightly around the thick worn wooden haft bound with leather. Fur, worn leather belt, muscular belly. Soft light wrapping around the edges, golden dust haze, muted earthy colors, natural film grain, realistic, photographic."
+ },
+ {
+  "encargo": 2233,
+  "para": "unión pies y tótem",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-v4-c",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 7303,
+  "initImage": "entrega/referencias/init-v4c.png",
+  "strength": 0.3,
+  "prompt": "Cinematic film still, 35mm anamorphic, backlit by a low hazy sun. The hairy bare feet and fur wrapped legs of an orc standing on dusty ochre red earth, beside a small old carved dark wooden totem post planted in the ground, with two iron bands, a carved round emblem and hanging feathers, casting a soft shadow. Dry silver shrub and the dark mouth of a cave behind. Golden dust in the air, soft shadows, muted earthy ochre and rust, natural film grain, realistic, photographic."
+ }
+]

@@ -1,0 +1,99 @@
+# Método: un personaje de fantasía en su escena
+
+Receta sacada de Gorhorn (P-dm34gg, 25 y 26-12-2026), para repetir el mismo orco en otras posturas y acciones, y para
+hacer otros orcos de las llanuras. Todo nace de GVIG: las imágenes de Tarkor o de ChatGPT solo sirven para mirar y
+comparar.
+
+- **Textos, semillas y fuerzas:** `docs/records/gorhorn/pedidos.json`.
+- **Scripts de montaje:** `docs/records/gorhorn/`. Son los de esta escena, con sus coordenadas y rutas a
+  `~/.cache/gvt/gorhorn/`: se leen como ejemplo, no se lanzan tal cual.
+- **Bases del orco:** `examples/tarkor/entrega/referencias/gorhorn/`, en este equipo y fuera de git. GVIG las puede usar
+  como `initImage`. Las originales, en `~/.local/share/gvig/projects/tarkor/orders/video/`.
+
+## Qué está probado y qué no
+
+| Parte | Estado |
+|---|---|
+| Figura entera desde texto y zonas rehechas de cerca | Probado: 8/10 de la persona (`gorhorn-t9-final.png`) |
+| Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca, sin nota |
+| Cambiar el entorno sin recortar la figura | En prueba con la escena de P-dm34gg |
+| El mismo orco en otra postura | En prueba: encargo `gorhorn-p1-sentado` |
+| Otros orcos de las llanuras | Sin probar |
+
+## Los pasos
+
+### 1. Entender el encargo antes de generar
+
+Mirar las imágenes del cliente del lugar (mapa, banner) y de cada objeto, solo lectura. Describir a la persona el lugar,
+dónde está el personaje y qué se ve detrás, y esperar su confirmación. La Hondonada se rehízo varias veces por no
+hacerlo: es una cuenca enorme con cuevas en la pared, no un valle.
+
+### 2. La figura, desde texto
+
+- Z-Image, perfil `panorama`, 8 pasos. El texto empieza como un fotograma de cine («Live-action film still… 35mm…
+  practical creature make-up»). Con «render 3D» o «pintura» salió peor.
+- Escribir la palabra «orc» y describir el cuerpo por partes. Evitar comparaciones con objetos: «wine bottle» dibujó una
+  botella.
+- La luz se decide aquí: a contraluz, con polvo dorado y luz rebotada del suelo. **Todo lo demás tendrá que obedecerla.**
+- De esta fase se elige el cuerpo y la postura, no la cara ni los objetos.
+
+### 3. Las zonas, de cerca
+
+Recortar una zona pequeña (336×192 para la cara, 700×400 para el torso), ampliarla a 1344×768 y rehacerla con img2img y
+un texto que hable **solo de esa zona**. Se devuelve a la escena ampliada a 2688×1536, con el borde muy difuminado y el
+tono igualado.
+
+| Zona | Fuerza |
+|---|---|
+| Cara | 0,6 |
+| Torso | 0,5 |
+| Boca y colmillo | 0,38 |
+| Escena entera, para fundir | 0,25 |
+
+### 4. El paisaje, desde una maqueta propia
+
+1. Blender: volúmenes sencillos con la cámara de la escena (`maqueta.py`).
+2. img2img sobre la maqueta a 0,66: da el material y respeta la forma.
+3. Pasadas de detalle sobre recortes: 0,5 para la pared y las cuevas; **0,38 si hay que conservar la escala** (a 0,5 se
+   pierden las piedras y las cuevas pequeñas).
+4. La escala la dan muchas piedras pequeñas que menguan con la distancia y las cuevas a varias alturas.
+
+### 5. Los objetos
+
+Hacha, tótem y similares se hacen aparte, mirando antes la imagen del objeto en Tarkor. Al entrar en la escena se
+oscurecen hasta la luz de la figura: un objeto con su propia luz delata el montaje.
+
+### 6. La unión: manda la figura aprobada
+
+- **No se recorta la figura.** Su imagen es la base y se cambia lo que hay alrededor. Ninguna unión recorre su contorno.
+- El fondo se adapta a ella: mismo cielo, mismo tono de tierra, bruma que crece con la distancia, grano y desenfoque.
+- Las uniones se cierran con pasadas de cerca a 0,3-0,42 **con la figura dentro del recorte**, para que el modelo
+  resuelva el contacto con una sola luz. Después se devuelven los píxeles aprobados de la figura, salvo en los contactos.
+
+La escena t36 falló aquí: cielo, suelo, hacha y fondo se cambiaron por separado, cada uno con su luz, y la persona vio
+«el corta y pega» aunque cada pieza era buena.
+
+### 7. Comprobar antes de enseñar
+
+- Comparar con la imagen aprobada en primeros planos: pelo, manos, pies y bordes.
+- Medir la luz y el detalle de la figura, del fondo y del suelo (`mide.py`).
+- Mirar la escena en pequeño: si algo se ve pegado, se arregla antes de enseñarla.
+
+## El mismo orco en otra postura
+
+1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
+   acción y el lugar. Mantener la misma luz.
+2. Elegir por la postura y el cuerpo.
+3. Rehacer la cara de cerca con el texto del encargo 2156 y comparar con `cara-q2156.png`: ceño, nariz, colmillos,
+   cicatriz y trenzas.
+4. Si la cara no es la misma: poner la cara aprobada en su sitio cuando el ángulo coincida y fundirla a 0,3-0,4. Si el
+   ángulo es otro, hace falta un LoRA del personaje entrenado con imágenes propias aprobadas (`galivelop-evaluator`,
+   P-tkp2qw).
+5. Seguir con los pasos 4 a 7.
+
+## Otros orcos de las llanuras
+
+- **Se mantiene:** el inicio de cine, la luz, el barro seco agrietado, la piel pardo rojiza, los colmillos, las orejas y
+  los materiales (cuero, plumas, piel de animal, hueso).
+- **Cambia:** edad, complexión, cara, pelo, cicatrices, oficio y objetos.
+- **Solo de Gorhorn:** la punta de hielo del colmillo, el hacha rota y el tótem.
