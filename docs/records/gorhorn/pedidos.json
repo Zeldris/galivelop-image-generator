@@ -244,5 +244,33 @@
   },
   "seed": 8001,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 50mm lens, real location, practical creature make-up. Late afternoon in a red desert, the low sun behind and to the left, veiled by golden dust: a thin bright rim along shoulders and hair, soft warm light bounced from the ground fills the face and chest, dust floating in the light. Muted colours: dark umber, ochre, dried-blood red, grey-gold hazy sky. Fine film grain. Full body, seen from slightly below, in the centre of the frame: a huge orc warrior in his twenties sits on a low rock at the mouth of a cave in a red clay wall, elbows on his knees, back bent, both big hands empty and loosely joined, head turned to the left, looking far away over the land. Natural heavy build: long thick arms, wide sloping shoulders, thick neck, large head with a heavy brow, long straight high-bridged nose, sunken cheeks and a wide jaw; two thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a cap of pale-blue ice; long narrow pointed ears lying back. Reddish-brown skin caked in dried grey-brown clay that cracks at the joints, sweat, dirt, old scars. Long tangled black hair with grey strands and a few thin braids with small bone beads, short black beard. A mantle of dark feathers and matted fur on his shoulders; cord necklace with bone and teeth, wide cracked leather belt, torn hide loincloth, shins wrapped in dirty cloth strips and fur, bare feet. Dry, empty desert behind him."
+ },
+ {
+  "encargo": 2245,
+  "para": "orco sentado: colmillos cortos de cerca (se usa solo el del hielo y la roca)",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p2-boca-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8101,
+  "initImage": "entrega/referencias/init-p2-boca.png",
+  "strength": 0.32,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the head of a young orc warrior of twenty, calm and thoughtful, seen in three-quarter profile, looking left, against a red clay rock wall in shade. Low sun behind him draws a thin bright golden rim on the brow, nose, beard and hair; soft warm light bounced from the ground fills the face. Lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth, rooted in the gum between lip and beard; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice with a little white frost, the rest is scratched ivory; the farther tusk is plain ivory. Reddish-brown skin with fine pores, sweat and dried clay, short black beard, long tangled black hair with thin beaded braids, long pointed ear, mantle of dark matted fur. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2246,
+  "para": "orco sentado: colmillos cortos, descartada: cambia la cara",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p2-boca-b",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8102,
+  "initImage": "entrega/referencias/init-p2-boca.png",
+  "strength": 0.45,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot of the head of a young orc warrior of twenty, calm and thoughtful, seen in three-quarter profile, looking left, against a red clay rock wall in shade. Low sun behind him draws a thin bright golden rim on the brow, nose, beard and hair; soft warm light bounced from the ground fills the face. Lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth, rooted in the gum between lip and beard; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice with a little white frost, the rest is scratched ivory; the farther tusk is plain ivory. Reddish-brown skin with fine pores, sweat and dried clay, short black beard, long tangled black hair with thin beaded braids, long pointed ear, mantle of dark matted fur. Muted colours, fine film grain."
  }
 ]

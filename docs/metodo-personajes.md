@@ -103,6 +103,7 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 - **Colmillos y hebilla:** `colmillos44.py` escala los colmillos sobre su raíz en la propia imagen, tapa el hueco con la roca
   y la barba de al lado, y alisa la hebilla; después, una pasada de cerca (`gorhorn-p2-boca-a` a 0,32 y `-b` a 0,45), de la que
   solo se toma la boca. La fuerza baja no acorta un colmillo por sí sola: el tamaño va ya cambiado en la imagen inicial.
+  Resultado, `gorhorn-p1-colmillos.png` (`une45.py`): a 0,32 la cara aguanta; a 0,45 ya es otra.
 
 1. Usar el bloque de identidad de `pedidos.json` (encargo 2154) sin cambiar una palabra; cambiar solo la postura, la
    acción y el lugar. Mantener la misma luz.
