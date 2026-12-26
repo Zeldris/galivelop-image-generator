@@ -17,7 +17,7 @@ comparar.
 | Figura entera desde texto y zonas rehechas de cerca | Probado: 8/10 de la persona (`gorhorn-t9-final.png`) |
 | Paisaje propio desde una maqueta 3D | Probado: «la calidad ya es buena» se dijo de la escena anterior; esta cuenca entró en la escena entregada |
 | Cambiar el entorno sin recortar la figura | Hecho en la escena de P-dm34gg (`gorhorn-t43-final.png`): entregada con un 7-8/10 de la persona |
-| El mismo orco en otra postura y escena | Hecho: sentado (9/10 de la persona) y encendiendo la hoguera (sin nota aún); solo mirando a la izquierda |
+| El mismo orco en otra postura y escena | Hecho: sentado (9/10 de la persona) y encendiendo la hoguera (no vale: menos corpulento y más simio); solo mirando a la izquierda |
 | Otros orcos de las llanuras | Sin probar |
 
 ## Los pasos
@@ -109,14 +109,21 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 tres se mantienen complexión, piel, pelo, pieles, collar, faldón y vendas; la cara sale mayor y los colmillos, hacia abajo o
 sueltos. La misma semilla (8001) da la cara más parecida. 
 
-**Receta para llevar a Gorhorn a otra escena** (resultado, `gorhorn-hoguera-v49.png`, sin nota de la persona aún):
+**Receta para llevar a Gorhorn a otra escena** (resultado, `gorhorn-hoguera-v49.png`):
+
+**No vale todavía: la persona ve que perdió corpulencia y recuperó el aspecto de simio (26-12), y la comparación a igual
+tamaño de cabeza lo confirma.** Medido a ojo: antebrazo un 35-40 % más fino, hombros un 20 % más estrechos, cintura
+mucho menor. Cara: el paso 5 cambió los rasgos (frente más baja por el pelo rizado, ceja corrida, más distancia de nariz
+a boca). Postura: encorvado, sin cuello y con la cabeza baja. Para la próxima: torso erguido, cuello visible y cámara
+baja; partir también del cuerpo de la referencia, no solo de la cabeza; girar poco la cabeza; y tras la pasada de unión,
+volver a poner los rasgos de la referencia. Comparar siempre cuerpo y cara a la misma escala y en gris antes de enseñar.
 
 1. Tres escenas solo con texto, con el bloque de identidad y «two short thick ivory tusks»; una con la semilla 8001.
 2. `cara46.py`: cabeza entera de `gorhorn-p1-colmillos.png` (pelo incluido), girada hacia donde mira y con el color de la
    luz nueva. Solo la cara, sin el pelo, no encaja si la referencia está de perfil y la escena de frente.
 3. Pasada de cerca a 0,42 (a 0,52 ya es otra persona); de ella se usan pelo, hombros y luz.
 4. `funde47.py` y `limpia48.py`: encima, rasgos y colmillos de la referencia igualados a la luz de la pasada.
-5. Pasada de unión a 0,25 con cabeza y hombros (`une49.py`): quita el corta y pega sin cambiar la cara.
+5. Pasada de unión a 0,25 con cabeza y hombros (`une49.py`): quita el corta y pega, pero cambia los rasgos.
 
 Coste: ocho generaciones, cerca de una hora. **Límite:** solo hay referencia de tres cuartos mirando a la izquierda (girando
 la cabeza sirve también hacia abajo). De frente, de espaldas o hacia la derecha está sin probar.
