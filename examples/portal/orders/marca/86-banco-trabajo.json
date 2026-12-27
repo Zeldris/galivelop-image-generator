@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/86-banco-trabajo",
+  "profile": "portada",
+  "seed": 8601,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin on very dark blue black paper #0d171e: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast, large areas of plain dark paper. An old wooden workbench seen from directly above, straight down, filling the whole picture, thick planks with a clear grain, worn and warm. In the centre, one wide empty space of bare wood, brightly lit by a warm pool of lamplight: nothing on it. Around that empty centre, near the edges, a few half-finished things from different crafts, each one large, clearly apart from the others: on the upper left, a small unpainted wooden toy horse on wheels with one wheel still loose beside it; on the upper right, an open sketchbook with loose pencil sketches of a bird and a pencil across it; on the right, a small bare circuit board with a few parts soldered and a coil of solder wire; on the lower left, an unfired clay bowl, slightly uneven, with a wooden modelling tool; at the bottom, a piece of cloth half stitched, with needle, thread and a wooden spool. A few wood shavings. Inviting, lived in, neither tidy nor dirty. Printed in three flat inks on dark paper #0d171e: off-white #e6eef3 lines, medium cerulean ocean blue #0072a8 lines for the cold night side, and one warm gold ink #b8862b only for the firelight. No photographic rendering, no 3D, no smoke, no text, no letters, no numbers, no signs, no logo, no screens, no watermark, full-bleed edge to edge, no border, no frame."
+}
