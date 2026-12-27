@@ -1054,3 +1054,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-25
 - Question: ¿Entrenamos el LoRA de Tarkor con las imágenes de ChatGPT? Las condiciones de OpenAI prohíben usarlas para modelos que compitan con OpenAI y no aclaran si un LoRA privado de estilo cuenta. a) solo para el LoRA de prueba, privado, y el que se use en el juego con imágenes propias aprobadas; b) también para el del juego, asumiendo la duda; c) no, solo como referencia visual.
 - Recommendation: a
+
+## Q-118
+- Refs: P-vshj44
+- Status: open
+- Asked: 2026-12-27
+- Question: ¿Se acepta P-vshj44 (vídeo de la voz: mar en horizontal y vertical, boya y campana, con el grabado de la portada)?
+- Recommendation: aceptarla, detrás de lo ya aceptado; no trae fecha; cuatro piezas, primero solo el mar
+
+## Q-119
+- Refs: P-fnrhza
+- Status: open
+- Asked: 2026-12-27
+- Question: ¿Se acepta P-fnrhza (vídeo del organillo: máquina, marco, cartón y dos manos)?
+- Recommendation: aceptarla, detrás de P-9nygag; organillo antes del 12-01 y lo demás antes del 20-01
