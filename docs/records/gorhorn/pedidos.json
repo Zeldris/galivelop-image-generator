@@ -432,5 +432,47 @@
   "strength": 0.38,
   "prompt": "Live-action film still from a dark fantasy epic, 35mm film, 85mm lens, close view of the lower body of a huge young orc warrior kneeling on one knee on black ice at night beside a campfire at the left. Practical creature make-up. Left: a bare enormous muscular forearm with sparse dark hair, strong veins, cracked dried grey clay and old pale scars, the big hand gripping a dark branch. Right: another thick forearm resting on the raised knee, big weathered hand hanging with fine cracks and raised veins. Kneeling bare thigh and knee with deep skin texture, pores, creases, scratches, flaking dry grey clay over reddish-brown skin. Wide dark leather belt with a big round plain buckle, torn hide and dark fur loincloth, fur at the knee, shin bound with crossed leather cords, bare dirty foot with thick nails. Varied natural skin colour: reddish brown, grey clay, darker shadows. Warm firelight only from the left, deep shadows, dim cold blue light on the right side. Black ice with thin white frost lines. Rich contrast, crisp skin texture, fine film grain.",
   "model": "zimage-turbo-q6"
+ },
+ {
+  "encargo": 2261,
+  "para": "reposo: hacha rota y totem sobre la maqueta 3D propia (se usa el hacha)",
+  "profile": "lateral",
+  "prompt": "Live-action film still from a dark fantasy epic, 35mm film, sharp focus, real location in the shade of a red clay rock wall at sunset. A colossal broken orc war axe rests leaning against the rock wall, nobody holding it. One heavy crescent axe blade of thick hand forged black iron on the left side of the haft: the lower horn is whole and curves down, the upper horn has snapped off and is missing, leaving a jagged fracture line of torn bright bare grey steel across the top. Chipped notches in the worn bevelled cutting edge, hammer marks, dents, long scratches, dark rust in the pits, a massive riveted iron socket clamped around a thick old weathered dark oak haft wrapped with worn dark red brown leather straps, frayed ends, dust. The end of the haft stands on the dusty red ground. At the lower left, on the ground, a small old carved totem: a short stump of dark weathered wood with a splintered top, two worn iron bands with rivets, a rough round carved emblem, a crude carved beast face below it, a grey feather hanging from a cord at its right side, red dust around its base. Rough layered red clay rock with cracks and fine grit behind, reddish earth with small pebbles. Soft low contrast light, faint warm rim light from the left, soft contact shadows, muted earthy colours, natural film grain, photographic.",
+  "params": {
+   "steps": 8
+  },
+  "key": "video/gorhorn-p7-objetos-a",
+  "seed": 9001,
+  "initImage": "entrega/referencias/init-p7-objetos.png",
+  "strength": 0.38,
+  "model": "zimage-turbo-q6"
+ },
+ {
+  "encargo": 2265,
+  "para": "reposo: union de hacha mellada y totem con la pared (se usan los dos objetos)",
+  "profile": "lateral",
+  "prompt": "Live-action film still from a dark fantasy epic, 35mm film, sharp focus, real location in the shade of a red clay rock wall at sunset. A colossal broken orc war axe rests leaning against the rock wall, nobody holding it. One heavy crescent axe blade of thick hand forged black iron on the left side of the haft: the lower horn is whole and curves down, the upper horn has snapped off and is missing, leaving a jagged fracture line of torn bright bare grey steel across the top. Deep chipped notches broken out of the worn bevelled cutting edge, hammer marks, dents, long scratches, dark rust in the pits, a massive riveted iron socket clamped around a thick old weathered dark oak haft wrapped with worn dark red brown leather straps, frayed ends, dust. The end of the haft stands on the dusty red ground. At the lower left, on the ground, a small old totem: a short stump of black bog oak with a splintered top, two worn dark iron bands with rivets, a round openwork iron emblem of tangled roots, below it a big claw carved in relief inside an oval, a small grey feather hanging from a cord at its right side, red dust gathered around its base. Rough layered red clay rock with cracks and fine grit behind, reddish earth with small pebbles. Soft low contrast light, faint warm rim light from the left, soft contact shadows, muted earthy colours, natural film grain, photographic.",
+  "params": {
+   "steps": 8
+  },
+  "key": "video/gorhorn-p7-union-a",
+  "seed": 9101,
+  "initImage": "entrega/referencias/init-p7-union.png",
+  "strength": 0.27,
+  "model": "zimage-turbo-q6"
+ },
+ {
+  "encargo": 2268,
+  "para": "reposo: tierra junto a las bases (solo eso)",
+  "profile": "panorama",
+  "prompt": "Live-action film still from a dark fantasy epic, 35mm film, sharp focus, close view of the ground at the foot of a red clay rock wall in the shade at sunset. At the left, the knee, fur, crossed leather cords and bare dirty foot of a seated orc. In the middle, a small old totem, a short stump of dark wood with two rusty riveted iron bands, an openwork iron emblem, a carved claw in an oval and a hanging grey feather, stands firmly on the ground, its base sunk a little into loose red sand. Beside it the thick worn wooden end of an axe haft bound with leather straps rests on the sand and has scraped a shallow groove in it. Loose red earth heaped against both bases, small pebbles, grit, fine cracks in dry clay, dark contact shadows under the objects. Smooth layered red clay wall behind. Soft low contrast light, muted earthy colours, natural film grain, photographic.",
+  "params": {
+   "steps": 8
+  },
+  "key": "video/gorhorn-p7-suelo-a",
+  "seed": 9201,
+  "initImage": "entrega/referencias/init-p7-suelo.png",
+  "strength": 0.3,
+  "model": "zimage-turbo-q6"
  }
 ]

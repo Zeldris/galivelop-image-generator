@@ -64,6 +64,19 @@ tono igualado.
 Hacha, tótem y similares se hacen aparte, mirando antes la imagen del objeto en Tarkor. Al entrar en la escena se
 oscurecen hasta la luz de la figura: un objeto con su propia luz delata el montaje.
 
+**Añadir un objeto a una imagen ya aprobada** (hacha y tótem de `gorhorn-reposo-1.png`, 27-12; a la espera de la persona):
+
+1. **Maqueta 3D propia** del objeto (`hacha66.py`, medio minuto en Blender): fija silueta, inclinación y tamaño, que es lo que el
+   texto no acierta. Se coloca en la imagen con su sombra (`pon66.py`).
+2. **img2img a 0,38 del trozo a tamaño real** (perfil `lateral`, 704x1344): pone hierro, madera y cuero. Repara lo roto y cambia
+   las tallas: la rotura y las mellas se cortan después a mano (`une67.py`) y el tótem se repone.
+3. **Segunda pasada a 0,27**, que une los cortes con la materia; a 0,36 borra las mellas.
+4. **Volver a la imagen aprobada solo con los objetos** (`monta69.py`): pared y figura originales, sombra calculada sobre el lienzo
+   entero, mismo grano.
+5. **Asiento:** pasada del suelo a 0,30 y de ella solo la tierra junto a las bases (`monta70.py`). Sin esto, flotan.
+
+Para que un arma se lea como **rota**: silueta reconocible entera y un trozo que falta, con borde dentado y mellas.
+
 ### 6. La unión: manda la figura aprobada
 
 - **No se recorta la figura.** Su imagen es la base y se cambia lo que hay alrededor. Ninguna unión recorre su contorno.
