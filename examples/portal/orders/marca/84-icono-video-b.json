@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/84-icono-video-b",
+  "profile": "cuadrado",
+  "seed": 8402,
+  "count": 1,
+  "prompt": "Already drawn in the source image, kept exactly in its place, size and shape: A single simple line icon of a video camera seen exactly from the side, centred: one wide rectangular camera body drawn as a hollow outline, and on its right side the lens hood, an open trapezoid outline that gets wider to the right. Inside the body, in its middle, one five-point star drawn only as an outline, empty inside, not touching the body. Exactly one rectangle, one trapezoid and one star and nothing else. Simple line icon style: one uniform stroke width everywhere, thick and bold, the very same line thickness in every part of the icon, crisp sharp clean edges, slightly rounded caps and joins, no shading, no hatching, no fill, no texture, every shape empty with the background showing through, bold and clear enough to read at 24 pixels, generous empty margin around the icon. The whole icon is drawn in one single ink colour, olive green #798131, on a perfectly flat, plain, uniform chroma key magenta #ff00ff background, the very same colour from edge to edge of the square. Flat vector pictogram, minimal, geometric. No photographic rendering, no gradients, no glow, no halo, no drop shadow, no 3D, no second colour, no solid shapes, no filled parts, no background panel, no blur, no extra lines, no ornaments, no reels, no tripod, no filled star, no text, no letters, no numbers, no watermark.",
+  "initImage": "referencias/84-icono-video-b-colocado.png",
+  "strength": 0.45
+}

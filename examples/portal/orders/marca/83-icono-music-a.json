@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/83-icono-music-a",
+  "profile": "cuadrado",
+  "seed": 8301,
+  "count": 1,
+  "prompt": "Already drawn in the source image, kept exactly in its place, size and shape: A single simple line icon of music, centred and seen straight on: two eighth notes joined by one beam, with one sound wave on each side. Each note is a small hollow oval note head, an outlined ring with the background showing inside, with one straight vertical stem rising from its right side. One single straight beam, slightly slanted, joins the tops of the two stems, as thick as the stems. To the left of the notes one short curved sound arc bulging to the left, and to the right one short curved sound arc bulging to the right, mirror images of each other, not touching the notes. Exactly two notes, one beam and two arcs and nothing else. Simple line icon style: one uniform stroke width everywhere, thick and bold, the very same line thickness in every part of the icon, crisp sharp clean edges, slightly rounded caps and joins, no shading, no hatching, no fill, no texture, every shape empty with the background showing through, bold and clear enough to read at 24 pixels, generous empty margin around the icon. The whole icon is drawn in one single ink colour, plum purple #9b3b75, on a perfectly flat, plain, uniform chroma key green #00ff00 background, the very same colour from edge to edge of the square. Flat vector pictogram, minimal, geometric. No photographic rendering, no gradients, no glow, no halo, no drop shadow, no 3D, no second colour, no solid shapes, no filled parts, no background panel, no blur, no extra lines, no ornaments, no second beam, no staff lines, no filled note heads, no text, no letters, no numbers, no watermark.",
+  "initImage": "referencias/83-icono-music-a-colocado.png",
+  "strength": 0.45
+}
