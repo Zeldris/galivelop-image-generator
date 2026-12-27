@@ -1,0 +1,12 @@
+{
+ "profile": "panorama",
+ "prompt": "Live-action film still, real location, razor sharp. Close view of the inner wall of an immense sunken hollow in a red desert: sheer cliffs of hardened red clay in three tall storeys with narrow broken ledges, carved by wind erosion into thin eroded layers. A pale dusty ledge path runs along the cliff face past the cave mouths. Many dark cave mouths of irregular eroded shape and very different size at different heights, some wide and low, some tall and narrow, some just small holes, deep black inside with rough crumbling edges. The floor of the hollow is empty smooth bare red earth. Low veiled golden sun from the left, dusty warm haze, long soft shadows. Muted dark umber, ochre, dried-blood red. Natural geological detail, fine grit, fine film grain. No people, no animals, no buildings, no text.",
+ "params": {
+  "steps": 12
+ },
+ "key": "video/hondonada-h3-der",
+ "seed": 8142,
+ "count": 1,
+ "initImage": "entrega/referencias/init-84-der.png",
+ "strength": 0.34
+}
