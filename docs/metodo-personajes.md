@@ -92,7 +92,7 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 
 ## El mismo orco en otra postura
 
-### Llevarlo a otra escena (hoguera en la Tundra Negra Refleja, 27-12; en curso)
+### Llevarlo a otra escena (hoguera en la Tundra Negra Refleja, 27-12)
 
 **`gorhorn-hoguera-tundra.png`, rechazada por la persona (27-12): ni la calidad ni los colores de la del 9/10.** Medido a tamaño
 real (`mide57.py`): la pasada de unión repintó pelo, pieles, collar y torso, con un tercio menos de detalle fino en pecho y
@@ -107,9 +107,24 @@ gris y en reducido, donde no se ven ni el color ni el detalle.
 3. **Luz por relieve, no por tinte** (`luz59.py`): normales sacadas de la silueta y del propio relieve; el fuego se suma
    solo donde mira hacia él y cae con la distancia; el resto, penumbra fría. Se conservan los colores originales. El borde
    claro que ya traía la referencia pasa a ser la luz del fuego: elegir la escena para que coincida ese lado.
-4. **Lo que viene de la escena** (brazo, piernas) se iguala a la gama de la referencia y se rehace de cerca a tamaño real.
-5. **Comparar a tamaño real, en color**, además de en gris: detalle fino, saturación y tono por zonas. Ninguna pasada
-   después de poner los píxeles de la referencia.
+4. **Lo que viene de la escena** (brazo, piernas) se rehace de cerca a tamaño real: recorte de 1344x768 de la imagen de 2688 ya
+   montada, img2img a 0,38 (#2259), y vuelve **debajo** del cuerpo original (`monta61.py`). De esa generación solo se toman
+   brazo y piernas: el torso, el pelo y el collar los cambia. Lo que invente (hebillas, adornos) se tapa con la escena.
+5. **Una sola gama de piel**: torso, brazos y piernas con saturación parecida (0,3-0,4); luces altas con hombro suave, nunca
+   cortadas; el borde encendido, más bajo que la llama.
+6. **Comparar a tamaño real, en color** (`mide61.py`), además de en gris: detalle fino, saturación y tono por zonas. Ninguna
+   pasada después de poner los píxeles de la referencia.
+
+**Resultado:** `gorhorn-hoguera-tundra-2.png` (comparación: `compara-hoguera-2.png`), a la espera de la nota de la persona.
+
+| Zona | Detalle fino: 9/10 → hoguera | Saturación: 9/10 → hoguera |
+|---|---|---|
+| Cara | 0,138 → 0,138 | 0,38 → 0,36 |
+| Pecho | 0,156 → 0,161 | 0,38 → 0,31 |
+| Piernas y pieles | 0,232 → 0,228 | 0,35 → 0,36 |
+
+**Límite:** la cara y el torso conservan el giro y la expresión de la referencia. Para otra postura de la cabeza hace falta otra
+referencia de la misma calidad; esta vía no la da.
 
 ### Ensayos anteriores (la hoguera v49, rechazada: perdía corpulencia y cara)
 

@@ -418,5 +418,18 @@
   "initImage": "entrega/referencias/init-p6-union.png",
   "strength": 0.25,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 35mm lens, low camera close to the ground, real location, practical creature make-up. Night. Full body, a huge young orc warrior in his twenties, broad and massive, kneels on one knee beside a small campfire inside a low ring of black stones at the lower left. Back upright, long thick neck, head held high in three-quarter profile, looking calmly and proudly to the left over the fire. One bare enormous forearm reaches down and pushes a dark branch into the flames; the other very thick bare forearm rests on his raised knee with the big hand hanging. High forehead, two separate strong brow ridges, long straight high-bridged nose, short upper lip, sunken cheeks, wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a small cap of pale-blue ice; long narrow pointed ear. Reddish-brown skin with pores, dried clay and old scars. Very long black hair with a few grey strands falling flat over the chest, thin braids with small beads, full black beard. Mantle of dark brown fur and black feathers, cord necklace with large teeth, wide leather belt with a big round plain bronze buckle, torn hide and fur loincloth, fur at the knee, shin bound with crossed leather cords, bare feet. Clear deep night, no moon: blue-black sky full of small sharp stars, crossed diagonally from the lower left to the upper right by one broad soft belt of very fine pearly blue-white crystal dust, thin dull green haze just above the horizon. Immense flat plain of polished black volcanic rock under a film of clear black ice that dimly mirrors the stars and the pearly belt, thin white frost, low black boulders, small clusters of pale-blue ice crystals, a far line of black peaks. Warm orange firelight from the lower left models his skin, dim cold pearly light from the sky on hair, shoulders and back, contact shadow and orange reflection on the ice. Rich contrast, crisp texture, fine film grain."
+ },
+ {
+  "encargo": 2259,
+  "para": "hoguera: brazo de la rama y piernas de cerca, a tamano real (se montan con monta61.py)",
+  "key": "video/gorhorn-p6-abajo-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8801,
+  "initImage": "entrega/referencias/init-p6-abajo.png",
+  "strength": 0.38,
+  "prompt": "Live-action film still from a dark fantasy epic, 35mm film, 85mm lens, close view of the lower body of a huge young orc warrior kneeling on one knee on black ice at night beside a campfire at the left. Practical creature make-up. Left: a bare enormous muscular forearm with sparse dark hair, strong veins, cracked dried grey clay and old pale scars, the big hand gripping a dark branch. Right: another thick forearm resting on the raised knee, big weathered hand hanging with fine cracks and raised veins. Kneeling bare thigh and knee with deep skin texture, pores, creases, scratches, flaking dry grey clay over reddish-brown skin. Wide dark leather belt with a big round plain buckle, torn hide and dark fur loincloth, fur at the knee, shin bound with crossed leather cords, bare dirty foot with thick nails. Varied natural skin colour: reddish brown, grey clay, darker shadows. Warm firelight only from the left, deep shadows, dim cold blue light on the right side. Black ice with thin white frost lines. Rich contrast, crisp skin texture, fine film grain."
  }
 ]
