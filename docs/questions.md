@@ -1072,3 +1072,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: aceptarla, detrás de P-9nygag; organillo antes del 12-01 y lo demás antes del 20-01
 - Answer: sí, aceptarla
 - Answered: 2026-12-27
+
+## Q-120
+- Refs: P-0v0ge9
+- Status: open
+- Asked: 2026-12-27
+- Question: ¿Se acepta P-0v0ge9 (quinta figura del taller, quien lleva la fragua, para el 20-01)?
+- Recommendation: aceptarla, detrás de las cinco de Gorhorn; el método y las bases del taller ya están
