@@ -404,5 +404,19 @@
   "initImage": "entrega/referencias/init-p6-brazo.png",
   "strength": 0.6,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, night, real location, practical creature make-up. Close shot of the arm and waist of a huge muscular orc beside a small campfire at the lower left. His bare arm hangs down and forward to the left: a round heavy upper arm under a mantle of dark fur and feathers, a strong elbow, and an enormous bare forearm, naked skin with no bracer, thick with muscle at the elbow and narrowing to a strong wrist, with raised veins, tendons, sparse dark hair, old pale scars and cracked dried clay. The big hand grips a rough dark branch and pushes it into the flames. Bare muscular belly and side, wide worn brown leather belt with a big round plain bronze buckle, torn hide and fur loincloth, long black hair and a cord necklace with large teeth at the top. Warm orange firelight from the lower left models the skin, deep brown shadows on the far side, a dim cold blue rim from the night sky. Behind, out of focus, a flat plain of black ice with thin white frost and a dark blue night. Reddish-brown skin with pores and dirt, crisp skin texture, natural contrast, fine film grain."
+ },
+ {
+  "encargo": 2258,
+  "para": "hoguera: pasada que funde la escena entera (la cara se repone despues con cara55.py)",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p6-union-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8701,
+  "initImage": "entrega/referencias/init-p6-union.png",
+  "strength": 0.25,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 35mm lens, low camera close to the ground, real location, practical creature make-up. Night. Full body, a huge young orc warrior in his twenties, broad and massive, kneels on one knee beside a small campfire inside a low ring of black stones at the lower left. Back upright, long thick neck, head held high in three-quarter profile, looking calmly and proudly to the left over the fire. One bare enormous forearm reaches down and pushes a dark branch into the flames; the other very thick bare forearm rests on his raised knee with the big hand hanging. High forehead, two separate strong brow ridges, long straight high-bridged nose, short upper lip, sunken cheeks, wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a small cap of pale-blue ice; long narrow pointed ear. Reddish-brown skin with pores, dried clay and old scars. Very long black hair with a few grey strands falling flat over the chest, thin braids with small beads, full black beard. Mantle of dark brown fur and black feathers, cord necklace with large teeth, wide leather belt with a big round plain bronze buckle, torn hide and fur loincloth, fur at the knee, shin bound with crossed leather cords, bare feet. Clear deep night, no moon: blue-black sky full of small sharp stars, crossed diagonally from the lower left to the upper right by one broad soft belt of very fine pearly blue-white crystal dust, thin dull green haze just above the horizon. Immense flat plain of polished black volcanic rock under a film of clear black ice that dimly mirrors the stars and the pearly belt, thin white frost, low black boulders, small clusters of pale-blue ice crystals, a far line of black peaks. Warm orange firelight from the lower left models his skin, dim cold pearly light from the sky on hair, shoulders and back, contact shadow and orange reflection on the ice. Rich contrast, crisp texture, fine film grain."
  }
 ]

@@ -92,6 +92,24 @@ contactos). Con otra sesión usando la memoria, `insiste.sh` reencarga lo que fa
 
 ## El mismo orco en otra postura
 
+### La vía que mejor ha salido (hoguera en la Tundra Negra Refleja, 27-12)
+
+Solo tres generaciones (#2256-#2258), unos 7 min cada una. Falta la nota de la persona. Vale cuando la escena mira hacia el mismo lado
+que la referencia.
+
+1. **Escena desde texto** (#2256) con la postura, la luz y una zona real de Tarkor. Se elige una cuyo cuerpo coincida en
+   tamaño y giro con la referencia.
+2. **Mitad de arriba de la referencia encima** (`monta51.py`: cabeza, torso, cinturón, brazo cercano), con la luz de la
+   escena: relieve de la referencia por la luz desenfocada del cuerpo de la escena. Un tinte inventado queda peor.
+3. **De cerca, lo que no coincide** (`brazo52.py`, `monta53.py`; #2257, antebrazo a 0,6). Cielo y reflejo, `cielo54.py`.
+4. **Pasada de la escena entera a 0,25** (#2258): quita el corta y pega. Cambia la cara y puede inventar cosas (un
+   cristal junto a los colmillos).
+5. **Al final, y solo al final, cara, barba y colmillos de la referencia** a doble tamaño con la luz de la pasada
+   (`cara55.py`). Después no se genera nada más.
+6. **Comparar** con la cabeza al mismo tamaño, en color y en gris (`compara56.py`).
+
+### Ensayos anteriores (la hoguera v49, rechazada: perdía corpulencia y cara)
+
 **Primer ensayo (26-12, sentado, #2244, semilla 8001, solo texto con el mismo bloque de identidad):** `p1-sentado-q2244.png`.
 
 - **Se mantiene:** calidad de foto, luz, piel, complexión, pelo, pieles de los hombros, faldón, manos y pies.
