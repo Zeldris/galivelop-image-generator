@@ -378,5 +378,31 @@
   "initImage": "entrega/referencias/init-p5-union.png",
   "strength": 0.34,
   "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical creature make-up. Close shot at blue dusk of the head and shoulders of a young orc warrior of twenty, calm and absorbed, head bent forward and turned to the left, looking down at a small campfire that is out of frame at the lower left. Warm orange firelight from below and left on his nose, cheek, lips, beard and tusks; cold blue-grey dusk light on his hair, ear and back; dark blue-grey sky and a far plain of dry grass behind. Heavy brow, long straight broad nose, sunken cheek, wide jaw, lips closed. Two short, thick, slightly curved old ivory tusks rise from the lower jaw at the corners of the mouth; the pointed top of the nearer tusk is covered by a small cap of pale-blue ice, the rest is scratched ivory; the farther tusk is plain ivory. Smooth young reddish-brown skin with pores, sweat and dried clay, short black beard, long tangled black hair hanging down with thin beaded braids, long narrow pointed ear, mantle of dark feathers and matted fur, cord necklace with teeth. Muted colours, fine film grain."
+ },
+ {
+  "encargo": 2256,
+  "para": "escena entera en la Tundra Negra Refleja: postura, fuego y hielo",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p6-escena-a",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8001,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 35mm lens, low camera close to the ground, real location. Full body, large in the frame, on the right of the centre: a huge orc warrior in his twenties, broad and massive, kneels on one knee beside a small campfire of a few dark twisted branches inside a low ring of black stones, with low orange flames, thin smoke and a few sparks, which burns at the lower left. His back is upright, chest open, long thick neck visible, head held high above the shoulders. His far arm reaches down and forward to the left and pushes a branch into the flames; his near forearm, very thick, rests on his raised near knee with the big hand hanging. He looks to the left over the fire, calm and proud, his breath a small white cloud. Natural heavy build: very wide shoulders, deep chest, thick waist, enormous forearms and hands, thick legs. High forehead, two separate strong brow ridges, long straight high-bridged nose, short upper lip, sunken cheeks, wide jaw; two short thick ivory tusks rising from the lower jaw, the tip of the nearer one covered by a cap of pale-blue ice; long narrow pointed ears lying back. Reddish-brown skin with dried clay, dirt and old scars. Very long straight black hair with grey strands falling flat over the chest and thin braids with small beads, full black beard. A mantle of dark brown fur and black feathers on his shoulders; cord necklace with large teeth, wide leather belt with a big round bronze buckle, torn hide loincloth, fur at the knees, shins bound with crossed leather cords, bare feet. Clear deep night, no moon anywhere: a black-blue sky full of small sharp stars, crossed from the lower left to the upper right by one single broad faint diagonal belt of very fine crystal dust, pearly blue-white, soft and grainy, and a thin dull green haze just above the horizon. An immense flat frozen tundra of black volcanic rock polished smooth as glass by wind, covered by a film of almost invisible clear ice that mirrors the stars and the pearly belt, with thin white frost and a little powder snow caught in the cracks and a few low black boulders. Far away a line of sharp black peaks, and at their foot two or three small clusters of clear pale-blue ice crystals. Two lights: the small warm orange light of the fire, with a long orange reflection on the black ice, and the cold dim pearly light of the sky. Deep natural shadows, rich contrast, crisp rock and ice texture, fine film grain. Colours: black, deep blue, pearl grey, ember orange. Nobody else, no trees."
+ },
+ {
+  "encargo": 2257,
+  "para": "antebrazo desnudo, de cerca, sobre la base de brazo52.py",
+  "model": "zimage-turbo-q6",
+  "key": "video/gorhorn-p6-brazo",
+  "profile": "panorama",
+  "params": {
+   "steps": 8
+  },
+  "seed": 8601,
+  "initImage": "entrega/referencias/init-p6-brazo.png",
+  "strength": 0.6,
+  "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film, night, real location, practical creature make-up. Close shot of the arm and waist of a huge muscular orc beside a small campfire at the lower left. His bare arm hangs down and forward to the left: a round heavy upper arm under a mantle of dark fur and feathers, a strong elbow, and an enormous bare forearm, naked skin with no bracer, thick with muscle at the elbow and narrowing to a strong wrist, with raised veins, tendons, sparse dark hair, old pale scars and cracked dried clay. The big hand grips a rough dark branch and pushes it into the flames. Bare muscular belly and side, wide worn brown leather belt with a big round plain bronze buckle, torn hide and fur loincloth, long black hair and a cord necklace with large teeth at the top. Warm orange firelight from the lower left models the skin, deep brown shadows on the far side, a dim cold blue rim from the night sky. Behind, out of focus, a flat plain of black ice with thin white frost and a dark blue night. Reddish-brown skin with pores and dirt, crisp skin texture, natural contrast, fine film grain."
  }
 ]
