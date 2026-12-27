@@ -7,7 +7,7 @@ while [ $SECONDS -lt $fin ]; do
     [ $n -ge 4 ] && { echo "$1: 4 intentos caidos"; exit 1; }
     libre=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
     if [ $libre -gt 8000 ]; then bien=$((bien+1)); else bien=0; fi
-    if [ $bien -ge 4 ] && ! pgrep -f 'engine/bin-vulkan/' >/dev/null; then
+    if [ $bien -ge 4 ] && ! pgrep -f 'gvig/engine/.*/sd-cli' >/dev/null; then
       bien=0; n=$((n+1)); id=$(python3 -m gvig order submit --no-draft --model zimage-turbo-q6 tarkor ~/.cache/gvt/gorhorn2/$2 2>&1 | grep -oE 'entradas: [0-9]+' | grep -oE '[0-9]+$'); python3 -m gvig queue move $id top; echo "$1 intento $n: #$id"
     fi
   fi

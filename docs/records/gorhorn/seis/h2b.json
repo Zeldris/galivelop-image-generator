@@ -1,0 +1,12 @@
+{
+ "profile": "panorama",
+ "prompt": "Live-action film still from a dark fantasy epic, shot on 35mm film with a 24mm lens, real location, razor sharp from foreground to horizon. Late afternoon in a red desert, the low sun on the left softly veiled by golden dust, its edge blurred in the haze; hazy grey-gold sky turning to a dim dusty violet at the top. View from a high ledge over an immense, deep sunken hollow in the desert plain: a sheer ring of hardened red clay cliffs carved by the wind, stepped in three tall storeys one above the other, separated by narrow broken natural ledges. A single pale, dusty footpath worn into the cliff starts at the far rim on the right, descends along the wall, winds around the whole hollow and comes down to the floor; it passes the mouths of the caves. Many dark cave mouths hollowed by erosion at different heights, irregular in shape and very different in size, some wide and low, some tall and narrow, some just small holes, tiny in the distance. A little scree at the foot of the cliffs. The wide floor of the hollow is completely empty and open: bare pale red cracked earth and wind ripples, nothing in the middle. Beyond the rim, an endless desert plain and distant mesas dissolving in golden haze. In the foreground, the rough edge of the ledge, dusty red clay and rock with loose stones and grit, and on the right a tall wall of smooth weathered red clay stone, half in shade, with a thin warm rim of light. Muted colours: dark umber, ochre, dried-blood red. Soft atmospheric perspective, long shadows that stay readable, colossal scale, natural geological detail, fine film grain. Silent, empty, dry. No people, no animals, no buildings, no fire, no water, no text.",
+ "params": {
+  "steps": 8
+ },
+ "key": "video/hondonada-h2-b",
+ "seed": 8121,
+ "count": 1,
+ "initImage": "entrega/referencias/init-82-todo.png",
+ "strength": 0.68
+}
