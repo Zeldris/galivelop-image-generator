@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/85-taller-encendido",
+  "profile": "portada",
+  "seed": 8510,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. The inside of an old stone craftsmen's workshop at night, empty, with nobody in it, wide frontal view, eye level, filling the picture to every edge: a plain back wall of large stones, thick wooden roof beams, a flat floor of wide stone slabs. On the right, one large brick forge with a wide hood and a bright fire in its open hearth, an anvil on a wooden block in front of it. In the back wall, one small arched window with the dark sea outside, and a long low workbench under it. The whole left half is a wide clear floor before a plain stone wall, quiet and dark. The fire is the only light, warm gold #b8862b on the bricks, the anvil, the beams and the slabs near it, fading to the left into very dark blue black #0d171e, where only thin cerulean #0072a8 and off-white #e6eef3 lines draw the stones. No photographic rendering, no 3D, no smoke, no text, no letters, no numbers, no signs, no logo, no screens, no watermark.",
+  "initImage": "referencias/85-taller-encendido-base.png",
+  "strength": 0.5
+}

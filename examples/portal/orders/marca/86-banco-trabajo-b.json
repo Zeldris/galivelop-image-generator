@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/86-banco-trabajo-b",
+  "profile": "portada",
+  "seed": 8611,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. An old wooden workbench seen from directly above, straight down: dark worn planks with a clear grain fill the whole picture to every edge. In the centre, one wide empty space of bare wood in a warm gold #b8862b pool of lamplight, with nothing on it, fading softly into very dark blue black #0d171e wood towards the edges. Around it, near the edges, a few half-finished things from different crafts, each large and apart from the others, all engraved in off-white #e6eef3 hatching with cerulean #0072a8 shadows: on the upper left, a small unpainted wooden toy horse lying on its side, one wheel still loose beside it; on the upper right, an open sketchbook with one loose pencil drawing of a bird and otherwise blank pages, a pencil across it; on the right, a small bare circuit board with a few plain parts and a loose wire; on the lower left, an unfired clay bowl, slightly uneven, with a wooden modelling tool; at the bottom, a piece of cloth half stitched with one needle and thread; on the lower right, a wooden spool of thread. A few curled wood shavings. Inviting, lived in, neither tidy nor dirty. No photographic rendering, no 3D, no smoke, no text, no letters, no numbers, no signs, no logo, no screens, no watermark.",
+  "initImage": "referencias/86-banco-trabajo-base.png",
+  "strength": 0.6
+}

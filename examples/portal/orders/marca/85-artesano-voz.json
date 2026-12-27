@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/85-artesano-voz",
+  "profile": "vertical",
+  "seed": 8511,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. One single middle-aged woman, a herald, full body from cap to boots, seen from the side, walking pose at rest, turned to the right, standing alone, the whole figure inside the picture with clear space around. A big brass speaking horn with a wide bell hangs from a strap at the hip. The near hand holds the ring of a small lit oil lantern low in front, five fingers closed around the ring. Plain old working clothes: a flat cap, a leather apron, rolled sleeves, knee breeches, boots. One warm light from the right: gold #b8862b on the face, the chest and every edge that faces right; the back and all the left side in deep shadow, very dark blue black #0d171e with thin cerulean #0072a8 and off-white #e6eef3 hatching lines. Calm face with natural features, skin shaded with hatching, not white. Behind the figure, one flat plain pure green background #00ff00, the same green everywhere, with no floor, no shadow on the ground, nothing else. No photographic rendering, no 3D, no smoke, no text, no letters, no numbers, no signs, no logo, no screens, no watermark.",
+  "initImage": "referencias/85-artesano-voz-base.png",
+  "strength": 0.55
+}
