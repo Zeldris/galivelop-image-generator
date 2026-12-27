@@ -244,6 +244,20 @@
         "scale": 0.5,
         "steps": 4
       }
+    },
+    "lamina43": {
+      "width": 1152,
+      "height": 864,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "euler",
+      "model": "zimage-turbo-q6",
+      "targetWidth": 1920,
+      "targetHeight": 1440,
+      "draft": {
+        "scale": 0.5,
+        "steps": 4
+      }
     }
   }
 }
