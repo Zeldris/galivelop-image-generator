@@ -114,8 +114,17 @@ gris y en reducido, donde no se ven ni el color ni el detalle.
    cortadas; el borde encendido, más bajo que la llama.
 6. **Comparar a tamaño real, en color** (`mide61.py`), además de en gris: detalle fino, saturación y tono por zonas. Ninguna
    pasada después de poner los píxeles de la referencia.
+7. **Contorno exacto de la cabeza** (`cabeza63.py`): sigue pelo, frente, nariz y barba, y el color del borde se toma de dentro. Con
+   una máscara a grandes rasgos quedan trozos del paisaje viejo en el pelo, la oreja y el colmillo. Detrás se borra la
+   cabeza que traía la pasada.
+8. **El fondo, también a tamaño real** (2688): cielo rehecho sin ampliar (`cielo64.py`), suelo y horizonte por recortes de
+   1344x768. Un fondo ampliado al doble se ve de peor calidad que la figura.
+9. **Una sola luz y una sola curva para figura y fondo** (`monta65.py`): penumbra fría donde no llega el fuego, los mismos negros,
+   el mismo grano y la luz del fuego también en el hielo.
 
-**Resultado:** `gorhorn-hoguera-tundra-2.png` (comparación: `compara-hoguera-2.png`), a la espera de la nota de la persona.
+**Resultado:** `gorhorn-hoguera-tundra-2.png` (comparación: `compara-hoguera-2.png`) y, con los pasos 7 a 9,
+`gorhorn-hoguera-avance-3.png`: **7/10 de la persona (27-12), prueba lograda y cerrada.** El paso 8 quedó a medias: el cielo está
+rehecho; el suelo y el horizonte siguen ampliados.
 
 | Zona | Detalle fino: 9/10 → hoguera | Saturación: 9/10 → hoguera |
 |---|---|---|
