@@ -1075,7 +1075,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-120
 - Refs: P-0v0ge9
-- Status: open
+- Status: answered
 - Asked: 2026-12-27
 - Question: ¿Se acepta P-0v0ge9 (quinta figura del taller, quien lleva la fragua, para el 20-01)?
 - Recommendation: aceptarla, detrás de las cinco de Gorhorn; el método y las bases del taller ya están
+- Answer: sí, aceptarla, detrás de las cinco de Gorhorn
+- Answered: 2026-12-27
