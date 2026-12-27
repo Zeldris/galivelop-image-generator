@@ -1057,14 +1057,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-118
 - Refs: P-vshj44
-- Status: open
+- Status: answered
 - Asked: 2026-12-27
 - Question: ¿Se acepta P-vshj44 (vídeo de la voz: mar en horizontal y vertical, boya y campana, con el grabado de la portada)?
 - Recommendation: aceptarla, detrás de lo ya aceptado; no trae fecha; cuatro piezas, primero solo el mar
+- Answer: sí, aceptarla
+- Answered: 2026-12-27
 
 ## Q-119
 - Refs: P-fnrhza
-- Status: open
+- Status: answered
 - Asked: 2026-12-27
 - Question: ¿Se acepta P-fnrhza (vídeo del organillo: máquina, marco, cartón y dos manos)?
 - Recommendation: aceptarla, detrás de P-9nygag; organillo antes del 12-01 y lo demás antes del 20-01
+- Answer: sí, aceptarla
+- Answered: 2026-12-27
