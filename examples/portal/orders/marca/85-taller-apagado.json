@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/85-taller-apagado",
+  "profile": "portada",
+  "seed": 8530,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. The inside of an old stone craftsmen's workshop late at night, empty, with nobody in it, wide frontal view, filling the picture to every edge. On the right, one large brick forge with a wide hood, its hearth cold and dark: no fire, no flame, no embers, only a few black burnt logs on grey ash. An anvil and stools near it. No lamp is lit. The whole room is in quiet, even, dim night light, very dark blue black #0d171e, drawn only with thin cerulean #0072a8 and off-white #e6eef3 lines. A small arched window with the dark sea outside. No photographic rendering, no 3D, no smoke, no text, no letters, no numbers, no signs, no logo, no screens, no watermark.",
+  "initImage": "referencias/85-taller-apagado-base3.png",
+  "strength": 0.35
+}

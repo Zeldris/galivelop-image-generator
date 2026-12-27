@@ -62,6 +62,27 @@ P["86-banco-trabajo-b"] = (8611, "portada", " ".join((TRAZO,
    "across it; on the right, a small bare circuit board with a few plain parts and a loose wire; on the lower left, an unfired clay bowl, slightly "
    "uneven, with a wooden modelling tool; at the bottom, a piece of cloth half stitched with one needle and thread; on the lower right, a wooden "
    "spool of thread. A few curled wood shavings. Inviting, lived in, neither tidy nor dirty.", NO)), "86-banco-trabajo-base", .6)
+# Tercera tanda, sobre bases3.py
+for k, (sem, q, o, r) in F.items():
+    if k == "imagen": o = o.replace("a round brass lens tube", "a short straight brass lens barrel with a round glass lens")
+    P[f"85-artesano-{k}-3"] = (sem + 10, "vertical", " ".join((TRAZO, FIGURA.format(q=q, o=o, r=r), NO)), f"85-artesano-{k}-base3", .38)
+P["85-taller-apagado"] = (8530, "portada", " ".join((TRAZO,
+   "The inside of an old stone craftsmen's workshop late at night, empty, with nobody in it, wide frontal view, filling the picture to every edge. "
+   "On the right, one large brick forge with a wide hood, its hearth cold and dark: no fire, no flame, no embers, only a few black burnt logs on "
+   "grey ash. An anvil and stools near it. No lamp is lit. The whole room is in quiet, even, dim night light, very dark blue black #0d171e, drawn "
+   "only with thin cerulean #0072a8 and off-white #e6eef3 lines. A small arched window with the dark sea outside.", NO)), "85-taller-apagado-base3", .35)
+BANCO = " ".join((TRAZO, "Everything is drawn with visible parallel burin lines, like a banknote engraving.",
+   "Flat lay: a dark wooden workbench seen exactly from above, the camera looking straight down, planks running from side to side and filling the whole "
+   "picture to every edge, every object lying flat. In the centre, one wide empty space of bare wood in a warm gold #b8862b pool of lamplight, "
+   "with nothing on it, fading smoothly into very dark blue black #0d171e wood. Near the edges, a few half-finished things from different crafts, "
+   "off-white #e6eef3 with hatching: on the upper left, a rough unpainted wooden toy horse, just sawn out of a flat board, lying on its side, no "
+   "eyes, no saddle, with one plain wheel on and another wheel loose beside it; on the upper right, an open sketchbook with one unfinished pencil "
+   "drawing of a bird, the other page blank, and a pencil; on the right, a small bare blue #0072a8 circuit board with a few plain blank parts and "
+   "one loose wire; on the left, a round unfired clay bowl seen from above as circles, with a wooden modelling stick beside it; at the bottom, a "
+   "piece of plain cloth with one half sewn seam in blue thread and one thin steel needle; on the lower right, a wooden spool of blue thread. "
+   "Three curled wood shavings. Inviting, lived in, neither tidy nor dirty.", NO))
+P["86-banco-trabajo-c"] = (8621, "portada", BANCO, "86-banco-trabajo-base3", .62)
+P["86-banco-trabajo-d"] = (8622, "portada", BANCO, "86-banco-trabajo-base3", .72)
 for n, (sem, perfil, txt, base, fuerza) in P.items():
     d = {"$schema": "../../../../gvig/schemas/order.schema.json", "key": "marca/" + n, "profile": perfil, "seed": sem, "count": 1, "prompt": txt}
     if base: d |= {"initImage": f"referencias/{base}.png", "strength": fuerza}
