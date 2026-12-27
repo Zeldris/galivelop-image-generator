@@ -64,7 +64,7 @@ tono igualado.
 Hacha, tótem y similares se hacen aparte, mirando antes la imagen del objeto en Tarkor. Al entrar en la escena se
 oscurecen hasta la luz de la figura: un objeto con su propia luz delata el montaje.
 
-**Añadir un objeto a una imagen ya aprobada** (hacha y tótem de `gorhorn-reposo-1.png`, 27-12; a la espera de la persona):
+**Añadir un objeto a una imagen ya aprobada** (hacha y tótem de `gorhorn-reposo-1.png`, aprobada por la persona el 27-12):
 
 1. **Maqueta 3D propia** del objeto (`hacha66.py`, medio minuto en Blender): fija silueta, inclinación y tamaño, que es lo que el
    texto no acierta. Se coloca en la imagen con su sombra (`pon66.py`).
