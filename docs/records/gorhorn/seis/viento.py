@@ -15,29 +15,31 @@ SUELTO=[('pelo',[(1215,430),(1330,400),(1340,640),(1300,790),(1225,770),(1200,60
         ('pelo',[(1420,330),(1535,300),(1550,520),(1525,790),(1450,780),(1425,560)],320,790,.27),
         ('plumas',[(1010,480),(1100,360),(1215,380),(1210,500),(1130,620),(1000,570)],370,600,.13),
         ('plumas',[(1590,300),(1720,260),(1900,370),(1950,540),(1820,540),(1690,470),(1590,430)],270,520,.41)]
-FALDON=[(1340,975),(1510,970),(1508,1020),(1502,1110),(1495,1200),(1500,1280),(1480,1345),(1482,1388),(1465,1390),(1450,1360),(1420,1355),(1405,1370),(1398,1420),(1380,1420),(1360,1448),(1352,1400),(1350,1360),(1335,1320),(1308,1310),(1315,1270),(1312,1220),(1322,1130),(1328,1045)]
+FALDON=[(1340,975),(1510,970),(1508,1020),(1502,1110),(1495,1200),(1500,1280),(1480,1345),(1482,1388),(1500,1455),(1462,1462),(1448,1390),(1450,1360),(1420,1355),(1405,1370),(1398,1420),(1400,1462),(1360,1466),(1352,1400),(1350,1360),(1335,1320),(1308,1310),(1315,1270),(1312,1220),(1322,1130),(1328,1045)]
 y0,y1=975,1448; AMP=COGE['tela']*(y1-y0)
 alfa=mascara(FALDON,3,1.2)
 # lo que hay detras del faldon: se rellena fila a fila entre lo de la izquierda y lo de la derecha, con su grano
-placa=a.copy(); hueco=mascara(FALDON,9,0)>.5; rng=np.random.default_rng(3)
+placa=a.copy(); hueco=(mascara(FALDON,9,0)>.5)&~((X<1312)&(Y<1345)); rng=np.random.default_rng(3)
 for y in np.where(hueco.any(1))[0]:
     xs=np.where(hueco[y])[0]; i,j=xs[0],xs[-1]+1; n=j-i
-    iz=a[y,i-n:i][::-1]; de=a[y,j:j+n][::-1]; t=np.linspace(0,1,n)[:,None]; t=t*t*(3-2*t); placa[y,i:j]=iz*(1-t)+de*t
+    iz=a[y,i-n:i][::-1]; de=a[y,j:j+n][::-1]; t=np.linspace(0,1,n)[:,None]; t=t*t*(3-2*t); placa[y,i:j]=a[y,j:j+n] if y>1270 else iz*(1-t)+de*t
 def muestra(img,x,y):
     x=np.clip(x,0,W-1); y=np.clip(y,0,H-1); xa=x.astype(int); ya=y.astype(int); xb=np.minimum(xa+1,W-1); yb=np.minimum(ya+1,H-1)
     fx=x-xa; fy=y-ya
     if img.ndim==3: fx=fx[...,None]; fy=fy[...,None]
     return img[ya,xa]*(1-fx)*(1-fy)+img[ya,xb]*fx*(1-fy)+img[yb,xa]*(1-fx)*fy+img[yb,xb]*fx*fy
+# pelo izq. (de cara: sube), trenzas (resguardadas: vaiven), plumas izq. (de cara), plumas der. (aire libre: se van)
+RUMBO=[(.35,-1.,1.,.35),(.6,-.2,.5,.9),(.4,-.9,1.,.35),(1.,-.15,1.,.35)]
 piezas=[]
 for mat,P,p0,p1,f in SUELTO:
     m=mascara(P,21,16); m[m<.01]=0; t=np.clip((Y-p0)/(p1-p0),0,1)**1.2
-    piezas.append((m*t*COGE[mat]*(p1-p0),f))
+    piezas.append((m*t*COGE[mat]*(p1-p0),f,RUMBO[len(piezas)]))
 # caja que contiene todo lo que se mueve
 B=(slice(250,1500),slice(980,1980)); bx,by=X[B],Y[B]
 def fase(t):
     dx=np.zeros_like(bx); dy=np.zeros_like(bx); U=np.zeros(bx.shape,bool)
-    for m,f in piezas:
-        o=.65+.35*np.sin(2*np.pi*(t-f)+(by-400)/90); dx+=m[B]*o; dy-=m[B]*o*.2; U|=m[B]>0
+    for m,f,(vx,vy,g,v) in piezas:
+        o=g*(1-v+v*np.sin(2*np.pi*(t-f)-(bx-1000)/250+(by-400)/90)); dx+=m[B]*o*vx; dy+=m[B]*o*vy; U|=m[B]>0
     r=np.where(U[...,None],muestra(a,bx-dx,by-dy),a[B])
     # faldon: cintura quieta, onda que baja hasta la punta
     s=np.clip((by-y0)/(y1-y0),0,1); w=2*np.pi*(t-1.1*s-.25*(bx-1410)/200)
