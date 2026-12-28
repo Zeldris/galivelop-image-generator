@@ -1,14 +1,28 @@
-# Método: viento sobre una imagen fija
+# Método: fluidos sobre una imagen fija (viento, agua, gases)
 
-Para mover con viento un dibujo aprobado sin redibujarlo. Sacado de Gorhorn (P-p54apg, 28-12-2026). Ejemplo completo:
-`docs/records/gorhorn/seis/viento.py`.
+Para mover un dibujo aprobado sin redibujarlo. Sacado de Gorhorn (P-p54apg, 28-12-2026); ejemplo de viento:
+`docs/records/gorhorn/seis/viento.py`. **Probado a medias: solo viento. Agua y gases son el punto de partida, sin ensayar.**
+
+## Primero, la ficha del fluido
+
+Antes de mover nada se fijan cuatro cosas: **de dónde viene**, **con cuánta fuerza** (brisa, viento, ráfaga), **su
+densidad** y **qué obstáculos** rodea.
+
+El empuje crece con la densidad, con el cuadrado de la velocidad y con la superficie que la pieza le ofrece; lo frenan su
+peso y su rigidez.
+
+| Fluido | Densidad | Cómo se nota | Ritmo de partida |
+|---|---|---|---|
+| Aire | Baja | Ondas rápidas, ráfagas; lo que no empuja cuelga por su peso | Ciclo de 1-2 s |
+| Agua | Alta (unas 800 veces el aire) | Todo pesa menos y flota; ondas lentas, amplias, con inercia; pelo y tela se abren | Ciclo de 3-5 s |
+| Gas visible (humo, vapor, niebla) | Casi la del aire | Se mueve el propio fluido: sube si está caliente, se posa si pesa; se enrosca y se deshace | Deriva continua, sin vaivén |
 
 ## La regla: no todo se mueve igual
 
 Antes de mover nada, hacer la lista de piezas y decir de cada una dónde está sujeta, cuánto cuelga libre y cuánto viento
 coge. Cuanto más grande y plana es una tela, más hace de vela: se mueve mucho más que un mechón.
 
-**Empuje en la punta = largo libre (px) × coge.**
+**Empuje en la punta = largo libre (px) × coge × fuerza** (con viento normal en aire, fuerza = 1).
 
 | Material | Coge | Cómo se mueve |
 |---|---|---|
@@ -22,7 +36,7 @@ Los valores de tela, plumas y pelo están probados en una sola imagen; el de cor
 
 ## El camino del viento: cada pieza, su rumbo
 
-El viento entra por un lado (en Gorhorn, por la izquierda) y rodea lo sólido. Nunca se mueve todo en la misma dirección:
+El fluido entra por un lado (en Gorhorn, por la izquierda) y rodea lo sólido. Nunca se mueve todo en la misma dirección:
 
 | Dónde está la pieza | Rumbo | Fuerza |
 |---|---|---|

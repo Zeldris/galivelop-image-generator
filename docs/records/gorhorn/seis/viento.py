@@ -1,4 +1,4 @@
-# viento por pieza (docs/metodo-viento.md): empuje en la punta = largo libre x coge; la tela grande va en capa propia y ondea.
+# viento por pieza (docs/metodo-fluidos.md): empuje en la punta = largo libre x coge; la tela grande va en capa propia y ondea.
 # Sale pelo-a/b/c (tres fases) y viento.mp4; fuera de las zonas, los pixeles de la 3.
 import os, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
