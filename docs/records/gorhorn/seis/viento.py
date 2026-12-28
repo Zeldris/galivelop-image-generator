@@ -19,10 +19,19 @@ FALDON=[(1340,975),(1510,970),(1508,1020),(1502,1110),(1495,1200),(1500,1280),(1
 y0,y1=975,1448; AMP=COGE['tela']*(y1-y0)
 alfa=mascara(FALDON,3,1.2)
 # lo que hay detras del faldon: se rellena fila a fila entre lo de la izquierda y lo de la derecha, con su grano
-placa=a.copy(); hueco=(mascara(FALDON,9,0)>.5)&~((X<1312)&(Y<1345)); rng=np.random.default_rng(3)
-for y in np.where(hueco.any(1))[0]:
-    xs=np.where(hueco[y])[0]; i,j=xs[0],xs[-1]+1; n=j-i
-    iz=a[y,i-n:i][::-1]; de=a[y,j:j+n][::-1]; t=np.linspace(0,1,n)[:,None]; t=t*t*(3-2*t); placa[y,i:j]=a[y,j:j+n] if y>1270 else iz*(1-t)+de*t
+placa=a.copy(); hueco=(mascara(FALDON,9,0)>.5)&~((X<1312)&(Y<1345))
+# color de alrededor por difusion (de gruesa a fina) y el grano de la roca de la derecha
+Z=(slice(940,1500),slice(1260,1580)); h=hueco[Z][...,None]; z=a[Z].copy(); z[h[...,0]]=z[~h[...,0]].mean(0)
+def borroso(x,r): return np.asarray(Image.fromarray(np.clip(x,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+for r in (32,16,8,4,2):
+    for _ in range(25): z=np.where(h,borroso(z,r),z)
+otro=a[Z[0],slice(Z[1].start+230,Z[1].stop+230)]
+placa[Z]=np.where(h,np.clip(z+np.clip(otro-borroso(otro,3),-9,9),0,255),a[Z])
+# bajo la tela, solo se mueve lo que se distingue de la roca (los flecos, no rectangulos de suelo)
+dif=np.clip((np.abs(a-placa).sum(2)-18)/30,0,1)
+# el contorno original de la tela queda entero
+propio=mascara([(1340,975),(1510,970),(1508,1020),(1502,1110),(1495,1200),(1500,1280),(1480,1345),(1482,1388),(1465,1390),(1450,1360),(1420,1355),(1405,1370),(1398,1420),(1380,1420),(1360,1448),(1352,1400),(1350,1360),(1335,1320),(1308,1310),(1315,1270),(1312,1220),(1322,1130),(1328,1045)],3,1.2)
+alfa=np.where(Y>1385,np.maximum(propio,alfa*dif),alfa)
 def muestra(img,x,y):
     x=np.clip(x,0,W-1); y=np.clip(y,0,H-1); xa=x.astype(int); ya=y.astype(int); xb=np.minimum(xa+1,W-1); yb=np.minimum(ya+1,H-1)
     fx=x-xa; fy=y-ya
