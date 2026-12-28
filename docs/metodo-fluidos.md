@@ -3,6 +3,9 @@
 Para mover un dibujo aprobado sin redibujarlo. Sacado de Gorhorn (P-p54apg, 28-12-2026); ejemplo de viento:
 `docs/records/gorhorn/seis/viento.py`. **Probado a medias: solo viento. Agua y gases son el punto de partida, sin ensayar.**
 
+**La fuerza se elige por escena:** poco movimiento puede ser justo lo bueno (Gorhorn en reposo, aprobado así por la
+persona, 28-12). No se sube para que se note.
+
 ## Primero, la ficha del fluido
 
 Antes de mover nada se fijan cuatro cosas: **de dónde viene**, **con cuánta fuerza** (brisa, viento, ráfaga), **su
