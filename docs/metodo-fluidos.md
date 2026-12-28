@@ -55,9 +55,15 @@ La ráfaga llega antes a lo de la izquierda: el desfase de cada pieza crece con 
 4. La punta, además, sube un poco (casi la mitad del empuje).
 5. Los pliegues cambian de luz con la onda (±30 %): sin esto parece una pegatina que resbala.
 
-## Piezas pequeñas
+## Piezas pequeñas: cada una en su capa
 
-Deformación suave dentro de su zona, quietas en el anclaje y con una fase distinta cada una, para que no vayan a la vez.
+Nunca una deformación amplia sobre la imagen: arrastra la piel de alrededor y una onda que la recorre parece agua
+(probado y rechazado por la persona, 28-12).
+
+1. Contorno ceñido a los mechones o plumas, sin piel.
+2. Rellenar lo de detrás y quedarse solo con lo que se distingue del relleno.
+3. Doblar la capa desde la sujeción hacia la punta (`s^1,6`), sin onda, cada una con su desfase.
+4. Comprobar pintando en verde los píxeles que cambian: solo pueden ser las piezas.
 
 ## Qué se entrega y qué se comprueba
 
