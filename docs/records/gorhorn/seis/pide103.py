@@ -19,7 +19,8 @@ def peso(n,a,b):
     return w
 for j,(nom,(k,t)) in enumerate(PIEZAS.items()):
     base=grande(k)
-    if sys.argv[1:]==['monta']:
+    if sys.argv[1:2]==['monta']:
+        if len(sys.argv)>2 and nom!=sys.argv[2]: continue
         s=np.zeros((1536,2688,3),np.float32); p=np.zeros((1536,2688,1),np.float32)
         for i,(x,y) in enumerate(POS):
             a=np.asarray(Image.open(ultimo(f'{nom}103-{i}')).convert('RGB'),np.float32)
