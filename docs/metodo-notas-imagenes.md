@@ -69,6 +69,7 @@ Estas cuatro se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prue
 | Lo que falla | Causa vista | Qué se cambia |
 |---|---|---|
 | grano, trazo de pintura | boceto FLUX como base | solo texto, o base propia limpia; de FLUX, solo mirar la composición |
+| algo de grano sin boceto (0,82 en `pob8`, noche, solo texto) | sin comprobar; no todo el grano es de FLUX | usar la pieza reducida al montarla y medir otra vez |
 | elementos en fila, repetidos | demasiadas cosas en un texto | un texto por elemento y montaje |
 | lo lejano, sin forma o de juguete | pocos píxeles | pieza propia con teleobjetivo, reducida al montarla |
 | parece pegado | cada pieza con su luz | manda la imagen aprobada; pasadas de unión con el contacto dentro (`metodo-personajes.md`, paso 6) |
