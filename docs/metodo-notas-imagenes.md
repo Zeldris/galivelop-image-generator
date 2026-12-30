@@ -69,7 +69,7 @@ Estas cuatro se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prue
 | Lo que falla | Causa vista | Qué se cambia |
 |---|---|---|
 | grano, trazo de pintura | boceto FLUX como base | solo texto, o base propia limpia; de FLUX, solo mirar la composición |
-| algo de grano sin boceto (0,82 en `pob8`, noche, solo texto) | sin comprobar; no todo el grano es de FLUX | usar la pieza reducida al montarla y medir otra vez |
+| algo de grano sin boceto (0,82-1,08 en piezas de noche, solo texto) | causa sin saber: quitar «fine film grain» del texto no lo baja (`pas8b`, 1,08) | alisar solo las zonas sin detalle al montar (`limpia` de `docs/records/apertura/fondo9.py`) y medir otra vez |
 | un objeto que nadie pidió (bola naranja en `pas8`) | el texto común pedía un acento de color sin nada que lo lleve | el acento se nombra solo en la pieza que tiene el fuego |
 | elementos en fila, repetidos | demasiadas cosas en un texto | un texto por elemento y montaje |
 | lo lejano, sin forma o de juguete | pocos píxeles | pieza propia con teleobjetivo, reducida al montarla |

@@ -21,7 +21,9 @@ def pon(L,k,esc,x0,hz,yb,izq,der,arriba,abajo,neb,flip=False):   # arriba<0: la 
     g0=a[int(yb*esc)-20:int(yb*esc),:].mean((0,1)); gd=C[HZ+90:HZ+130,900:1700].mean((0,1)); gr=a*(gd/g0)
     t=s((ys-hz_-20*esc)/(90*esc))[:,None,None]; a=sk*(1-t)+gr*t
     a=a*(1-neb*s(1-(ys-hz_)/(70*esc+1))[:,None,None]*(ys>hz_-40*esc)[:,None,None])+dest.mean(0)*0+C[HZ-40,2300]*(neb*s(1-(ys-hz_)/(70*esc+1))[:,None,None]*(ys>hz_-40*esc)[:,None,None])
-    M=s(X/izq)[None]*s((w-1-X)/der)[None]*(s((ys-(0 if arriba>0 else hz_-14*esc))/abs(arriba))*s((yb*esc-ys)/abajo))[:,None]
+    v=s((ys-hz_+30)/60)[:,None]; an=620 if arriba>0 else izq   # en el cielo, fundido mas ancho
+    MX=(s(X/izq)*s((w-1-X)/der))[None]*v+(s(X/an)*s((w-1-X)/an))[None]*(1-v)
+    M=MX*(s((ys-(0 if arriba>0 else hz_-14*esc))/abs(arriba))*s((yb*esc-ys)/abajo))[:,None]
     xa,xb=max(0,x0),min(W,x0+w); ya,yb_=max(0,y0),min(H,y0+h)
     Q=M[ya-y0:yb_-y0,xa-x0:xb-x0,None]; L[ya:yb_,xa:xb]=L[ya:yb_,xa:xb]*(1-Q)+a[ya-y0:yb_-y0,xa-x0:xb-x0]*Q
 C[:HZ-60]=bl(C,40)[:HZ-60]*(1-s((np.arange(HZ-60)-HZ+160)/100)[:,None,None])+C[:HZ-60]*s((np.arange(HZ-60)-HZ+160)/100)[:,None,None]
@@ -30,8 +32,23 @@ def tapa(x0,x1,y0,y1,dx):   # arena de al lado, igualada en tono
     m=(s(np.minimum(np.arange(w),w-1-np.arange(w))/70)[None]*s(np.minimum(np.arange(h),h-1-np.arange(h))/50)[:,None])[...,None]; C[y0:y1,x0:x1]=C[y0:y1,x0:x1]*(1-m)+a*m
 tapa(1400,1900,1010,1240,-560); tapa(1740,2180,1290,1536,-620)
 L=C.copy()
-E1=1.25; FX=1180
-pon(L,'pob8',.80,-330,345,560,40,330,-16,50,.45)
-pon(L,'pob8',.80,1400,345,560,330,220,-16,50,.45,True)   # la choza que arde queda tras el niño: sin espejo a la vista
-pon(L,'pob8b',E1,int(FX-655*E1),418,640,260,260,150,90,.10)
-im(L).save(G+'m9.png'); im(L).resize((1344,768),1).save('/var/tmp/claude-1000/s/179152921972/scratchpad/m9.jpg',quality=92)
+# pasto (pas8b, #2405): base alineada con el horizonte y, delante del poblado, el borde del claro (en espejo)
+def pasto(hz_en,flip,ya,yb,tono):
+    i=A('pas8b'); i=i.transpose(Image.FLIP_LEFT_RIGHT) if flip else i
+    a=f32(im(limpia(f32(i))).resize((W,H),Image.LANCZOS)); a=np.concatenate([a[max(0,604-hz_en):],np.repeat(a[-1:],H,0)])[:H] if hz_en<=604 else np.concatenate([np.repeat(a[:1],hz_en-604,0),a])[:H]
+    q=s((np.arange(H)-ya)/(yb-ya))[:,None,None]; L[:]=L*(1-q)+a*tono*q
+TONO=np.array([1.12,1.08,1.10],np.float32)
+pasto(HZ,False,HZ-6,HZ+14,TONO*.95)
+E1=.95; FX=1180
+pon(L,'pob8',.60,-190,345,560,40,240,-14,40,.45)
+pon(L,'pob8',.60,1590,345,560,240,170,-14,40,.45,True)   # la choza que arde queda tras el niño: sin espejo a la vista
+pon(L,'pob8b',E1,int(FX-655*E1),418,640,200,200,110,70,.16)
+pasto(HZ+128,True,948,990,TONO)
+# humo: el de la plancha aprobada, corrido hasta el fuego del poblado; de la pieza solo queda el arranque
+DX=-160; N=760; R=np.ones_like(P[:N]); rr=np.clip(P[:N]/np.maximum(cielo[:N],1),.35,1.02); R[:,:W+DX]=rr[:,-DX:]
+ex=s((1330-np.arange(W))/110)[None,:,None]; k=(1-s((np.arange(N)-600)/110))[:,None,None]; R=1+(bl(np.clip(R*200,0,255),2)/200-1)*ex; L[:N]=L[:N]*(1-k)+C[:N]*R*k
+rg=np.random.default_rng(9); L+=rg.normal(0,.7,(H,W,1)).astype(np.float32)   # tramado contra las bandas del cielo
+im(L).save(G+'m9.png')
+
+b=im(L).convert('RGBA'); b.alpha_composite(Image.open(O+'de-pie.png').convert('RGBA')); a=im(L)
+h=Image.new('RGB',(1344,1176)); h.paste(b.convert('RGB').resize((1344,768),1),(0,0)); h.paste(a.crop((800,700,1470,1104)),(0,772)); h.paste(a.crop((1700,760,2370,1164)),(674,772)); h.save('/var/tmp/claude-1000/s/179152921972/scratchpad/m9v.png')
