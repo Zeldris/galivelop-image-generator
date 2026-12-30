@@ -1,5 +1,5 @@
 # P-hrfeqw: fondo, tercera vuelta. El poblado Maktor arde LEJOS y solo tiene que reconocerse; el detalle, cerca de Gorhorn.
-# Aun hay pasto y vida (el yermo llega 10 anos despues). Modelo de lejania: campamento Serhu de la enciclopedia.
+# Aun hay pasto y vida: la dan los orcos; se pierde cuando la tribu desaparece. Modelo de lejania: campamento Serhu de la enciclopedia.
 import os, json
 G=os.path.expanduser('~/.cache/gvt/gorhorn2/')
 P=("Live-action film still from a dark fantasy epic, shot on 35mm film, real location, razor sharp, richly detailed textures. 35mm lens, wide shot from a low hill, warm low sunset light raking from the side, golden dusk sky. "
