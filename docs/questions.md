@@ -1086,7 +1086,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-121
 - Refs: P-3t08pr
-- Status: open
+- Status: answered
 - Asked: 2026-12-30
 - Question: ¿Acepto P-3t08pr, de galivelop-anime-generator: cuatro fijas de la Zense Ceniza en vuelo (alas arriba, medias, abajo y planeo), con fondo transparente?
 - Recommendation: Sí, detrás de las poses del niño de P-hrfeqw, con el 3 de enero como objetivo sin garantía
+- Answer: sí, en cola después de acabar lo demás
+- Answered: 2026-12-30
