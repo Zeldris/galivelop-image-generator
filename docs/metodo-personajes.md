@@ -95,6 +95,8 @@ La escena t36 falló aquí: cielo, suelo, hacha y fondo se cambiaron por separad
 
 ### 7. Comprobar antes de enseñar
 
+La nota y la comparación con la referencia: `docs/metodo-notas-imagenes.md`.
+
 - Comparar con la imagen aprobada en primeros planos: pelo, manos, pies y bordes.
 - Medir la luz y el detalle de la figura, del fondo y del suelo (`mide.py`).
 - Mirar la escena en pequeño: si algo se ve pegado, se arregla antes de enseñarla.

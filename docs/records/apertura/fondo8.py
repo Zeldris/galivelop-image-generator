@@ -1,0 +1,13 @@
+# P-hrfeqw: fondo por la receta de tarkor-3 (docs/metodo-notas-imagenes.md): la base es la plancha aprobada y cada
+# elemento sale solo de texto, sin boceto FLUX (fx6-b tenía ruido 2,15 y fz7 heredó 1,87; las aprobadas, 0,31-0,41).
+# Piezas: el poblado de lejos (pob8) y el pasto cercano (pas8). Después se montan en la plancha y se funden por zonas.
+import os, json
+G=os.path.expanduser('~/.cache/gvt/gorhorn2/')
+CINE="Live-action film still from a dark fantasy epic, shot on 35mm film, real location, practical film set. "
+LUZ=" Night falling, cold blue-grey sky, dim soft light, haze that swallows the distance. Muted colours: dark umber, dried-blood red, cold blue-grey, one warm accent of orange. Soft low contrast shadows that stay readable, dust in the air, fine film grain. No people, no text."
+P={
+ 'pob8':(8301,CINE+"200mm long lens, seen from a kilometre away across an empty plain, slightly from above. A very large orc clan settlement spreads over the whole width of the frame: dozens of low round huts of different sizes, scattered in loose clusters one behind another, thick walls of mud and rough stone, wide low sagging roofs of dark hides. Part of it burns: a few separate fires among the huts, some roofs fallen in, slow dark smoke rising from them and joining in one leaning column. The nearest huts are dark shapes, the farthest almost lost in smoke and haze. Bare red earth in front, empty sky above."+LUZ),
+ 'pas8':(8302,CINE+"50mm lens, wide shot from standing height. The edge of a dry pasture: a wide clearing of bare red earth, soft dust and a few small stones in the middle, and around it low tufts of long dry yellow-grey grass that grow denser toward the distance until they become a single dull ochre plain. A flat empty horizon, nothing on it."+LUZ),
+}
+for k,(s,p) in P.items():
+    json.dump({"profile":"panorama","prompt":p,"params":{"steps":8},"key":"video/"+k,"seed":s,"count":1},open(G+k+'.json','w'),indent=1); print(k)

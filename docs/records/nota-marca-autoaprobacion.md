@@ -6,6 +6,9 @@ siempre. Lo aprobado con 8 antes del corte a 9 (og GVIG q1573, icono artifacts q
 (`gimg measure` solo da números): la pone el agente con esta rúbrica, de §12 «Aceptación» y §14 de cada
 `docs/marcas/<marca>/hoja.md` y de «Prohibido en toda la familia» (`docs/marcas/portal/hoja.md`).
 
+**Escenas de Tarkor** (la persona, 2026-12-30): se puntúan contra una referencia aprobada, con los criterios de
+`docs/metodo-notas-imagenes.md`; las franjas de nota no cambian.
+
 **Peticiones de otro repo** (la persona, 2026-12-24): el visto bueno lo da el Origen, no la persona. Antes de entregar, un
 script comprueba cada punto pedido; si todo cumple se entrega, y lo que no se pueda cumplir se dice en el hilo.
 
@@ -408,4 +411,4 @@ control q743, 35 punto de agua q747, 36 cantera q749, 39 rosa de los vientos q75
 | 2026-12-28 | `tarkor-1-hondonada` de P-dm34gg (Z-Image Turbo, base y dos vistas de cerca, cuatro capas) | #2311, #2319 y #2320; semillas 8131, 8141 y 8142 | sin número | APROBADA por la persona el 2026-12-28 sobre el borrador («veo las dos bien») y ENTREGADA. Las capas aguantan solo un movimiento pequeño |
 | 2026-12-28 | `tarkor-2-gorhorn-nino` de P-dm34gg (Z-Image Turbo, escena ampliada y pasada de cerca) | #2312, #2321 y #2322; semillas 8001, 8151 y 8188 | sin número | APROBADA por la persona el 2026-12-28 sobre el borrador; ENTREGADA a tamaño completo y sin la huella suelta |
 | 2026-12-28 | `pelo-a/b/c` de P-p54apg (capas de la 3 movidas por script, sin generación) | sin cola ni semilla | sin número | APROBADA por la persona el 2026-12-28 sobre `viento.mp4` («lo tenemos») |
-| 2026-12-30 | `fondo-7` de P-hrfeqw (Z-Image Turbo a 0,55 sobre un boceto FLUX retocado) | #2399, #2400 y #2401; semillas 9981, 9982 y 9991 | 7 (composición 2,2; tintas 2; prohibidos 1,7; estilo 0,9; técnica 0,2); primero puse 8, corregido al compararla al 100 % con `plancha.png` | PRESENTADA con las 6 pruebas agotadas (Q-122). La persona ve peor textura que en la plancha: grano y trazo de pintura heredados del boceto FLUX; además, pocas chozas, casa grande con ventanas, llama suelta, media resolución |
+| 2026-12-30 | `fondo-7` de P-hrfeqw (Z-Image Turbo a 0,55 sobre un boceto FLUX retocado) | #2399, #2400 y #2401; semillas 9981, 9982 y 9991 | 5,3 con `docs/metodo-notas-imagenes.md`; antes puse 8 y luego 7 con la rúbrica de marca | RECHAZADA (Q-122: rehacer por otro camino). PRESENTADA con las 6 pruebas agotadas (Q-122). La persona ve peor textura que en la plancha: grano y trazo de pintura heredados del boceto FLUX; además, pocas chozas, casa grande con ventanas, llama suelta, media resolución |
