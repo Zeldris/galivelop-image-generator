@@ -1092,3 +1092,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Sí, detrás de las poses del niño de P-hrfeqw, con el 3 de enero como objetivo sin garantía
 - Answer: sí, en cola después de acabar lo demás
 - Answered: 2026-12-30
+
+## Q-122
+- Refs: P-hrfeqw
+- Status: open
+- Asked: 2026-12-30
+- Question: Fondo de la apertura (fondo-7, 8/10, agotadas las 6 pruebas): a) rehacer solo la franja del poblado (más chozas, fuera la casa grande con ventanas y la llama suelta) y subir a 2688; b) darlo por bueno como está y solo subirlo a 2688; c) replantear el fondo
+- Recommendation: a) Rehacer de cerca la franja del poblado sobre fondo-7 y subir a 2688
