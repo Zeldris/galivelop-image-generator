@@ -1083,3 +1083,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: aceptarla, detrás de las cinco de Gorhorn; el método y las bases del taller ya están
 - Answer: sí, aceptarla, detrás de las cinco de Gorhorn
 - Answered: 2026-12-27
+
+## Q-121
+- Refs: P-3t08pr
+- Status: open
+- Asked: 2026-12-30
+- Question: ¿Acepto P-3t08pr, de galivelop-anime-generator: cuatro fijas de la Zense Ceniza en vuelo (alas arriba, medias, abajo y planeo), con fondo transparente?
+- Recommendation: Sí, detrás de las poses del niño de P-hrfeqw, con el 3 de enero como objetivo sin garantía
