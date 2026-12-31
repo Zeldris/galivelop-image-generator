@@ -136,4 +136,5 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 - **Aprobadas por la persona (31-12) con un 8,5: «menudo salto de calidad»** (`nino-en-grande-2.png`; el niño por recortes tenía un 6).
   Pide valorar lo mismo para el fondo: cielo y tierra solos, y edificios y detalles pintados aparte en grande y montados.
 - **Vale también para los fondos (prueba del 31-12):** una choza pintada sola en 1344×768 y reducida al mismo tamaño que la del fondo (unos 200 px) gana detalle claro.
+  **El diseño de esa choza no vale**: era inventado, no el del juego (la persona, 31-12). Sirve solo como prueba del método.
   Su tamaño sale de la perspectiva: con el horizonte en y=808 y la base en y=B, una choza de 2,8 m mide (B-808)×3,09 px; el tejado siempre pasa del horizonte.

@@ -24,6 +24,10 @@ comparar.
 
 ### 1. Entender el encargo antes de generar
 
+**Paso 0, siempre, también en una prueba rápida: buscar en el juego la imagen de lo que se va a pintar** (edificio, objeto, criatura,
+ropa, lugar). Si la hay, se usa. Si no la hay, se pregunta a la persona cómo lo quiere. Nunca se inventa: la choza `cho1` (31-12)
+salió bien pintada y no era del juego. `turno.sh` no pinta sin `<clave>.ref`, con la ruta de esa imagen o «persona: …».
+
 Elegir una zona que exista en el mundo del cliente, con su ficha y su cielo, y confirmarla con la persona: la primera
 hoguera salió en un cauce inventado y se notó. Mirar las imágenes del cliente del lugar (mapa, banner) y de cada objeto, solo lectura. Describir a la persona el lugar,
 dónde está el personaje y qué se ve detrás, y esperar su confirmación. La Hondonada se rehízo varias veces por no
