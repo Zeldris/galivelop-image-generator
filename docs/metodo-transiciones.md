@@ -119,3 +119,11 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 - **Grito de espaldas, `gri1` (q2436): la cabeza atrás ya se lee, pero la imagen se descarta.** Un jirón oscuro de la guía bajo
   la túnica acabó en una tira colgando entre las piernas. Regla fija con el niño: la túnica le tapa del todo las piernas al
   arrodillarse, sin huecos ni jirones debajo, en la guía y en el texto; se mira esa zona ampliada antes de enseñar nada.
+- **Nunca una pasada sobre otra (31-12, `dep1` y `dep2`).** Cada img2img sobre el resultado de otro endurece los detalles: los
+  hilos finos del bajo de `mad1` son ya ramas gruesas en `dep2`, aunque iba a 0,28. La base es la primera imagen limpia; de
+  las otras entra solo la zona que hace falta (`acaba.py`), y ahí se acaba. Una pasada buena por figura, con la guía ya bien.
+- **El codo también se mide, no solo el brazo entero.** En `gri2` el brazo entero medía lo de de pie (+3 %), pero el antebrazo
+  +31 % y el brazo -19 %. Se arregla moviendo el codo sobre la imagen (`codo` de `acaba.py`): quedan +4 % y 0 %, sin repintar.
+  Las articulaciones se marcan a ojo sobre la imagen ampliada; el hombro queda bajo el cuello de pelo y es aproximado.
+- **Antes de pintar, la guía se mide y se limpia:** en la de rodillas (`rodillas.py`) el antebrazo sobraba un 11 % y había
+  restos oscuros bajo la túnica. Corregirlo ahí no cuesta calidad; después, sí.
