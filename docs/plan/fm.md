@@ -343,7 +343,7 @@ descarga de `install.sh` y `app install` (0.12.0, 17); `GET /api/app` sin caché
 `~/.config/gimg` (0.15.0 paso 5, 3).
 
 **Ventana propia (P-q86f7j, aceptada el 2026-12-21, Q-89): interfaz nativa en Freya, en su propia versión después de la
-0.16.0 (persona, 2026-12-23, Q-94 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
+0.16.0 (persona, 2026-12-23, Q-94 a) y de las categorías de la 0.17.0 (Q-124 a).** La 0.16.0 trae solo el instalador y la app sigue abriéndose en el navegador.
 Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
 - **Freya, siempre la última estable (persona, 2026-12-23):** hoy 0.5.4 (la 0.6 está en alfa); la persona la irá
   subiendo en los repos. Vale para el instalador y para la app.
@@ -363,6 +363,20 @@ Sustituye a la idea de mostrar `gvig/ui` dentro de la ventana:
 
 **Después de la 0.16.0 (P-d4wrx4, aceptada por la persona el 2026-12-23):** integrar `gmod` (`galivelop-models`) para los
 modelos. Rutas, nombres de archivo y efecto del renombrado, contestados en el hilo de la petición.
+
+**Categorías por tipo de contenido (pedido de la persona, 2026-12-31): versión 0.17.0, antes de la interfaz nativa en Freya (Q-124 a); por diseñar:** que lo de
+un juego de rol de fantasía no se mezcle con las normas de las marcas, ni se usen pruebas de un tipo en otro. Hoy lo
+único que separa es el proyecto: los métodos y las reglas de nota están todos juntos en `docs/`.
+- **Categoría = tipo de contenido.** Lista de partida, por confirmar: marca (logos, iconos, banners), fantasía
+  (personajes y escenas de Tarkor), ilustración de redes y fotorrealismo.
+- **Cada categoría tiene lo suyo:** normas, palabras de prompt, modelo y ajustes, método, imagen de referencia de las
+  notas, umbral para aprobar sola y pruebas. Lo común (motor, cola, seguridad) sigue siendo de todas.
+- **Un proyecto puede tener varias** (Tarkor: su emblema es marca, sus orcos son fantasía), así que la categoría va en el
+  pedido, con una por defecto en el proyecto.
+- **Sin cruces por descuido:** un pedido no usa normas, referencias ni notas de otra categoría; si hace falta, se pide
+  a propósito y queda apuntado en el intento. Un proyecto o pedido sin categoría se avisa, no se adivina.
+- **Lo que ya existe** se clasifica una vez, sin borrar ni mover originales. La galería y la cola filtran por categoría.
+- Es la base de GVIG-Fantasy (fila de `docs/handoff.md`). Diseño antes de programar.
 
 **Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
 `~/Desktop/galivelop-apps/` (se crea si no existe), como el de GVTerm (`galivelop-terminal-linux.AppImage`); la

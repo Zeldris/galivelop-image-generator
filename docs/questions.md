@@ -1110,3 +1110,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a
 - Answer: a: aprobado tal como está, con un 6/10; faltan las huellas detrás de Gorhorn; no dedicarle más tiempo ahora, se mejorará al hacer las imágenes para el juego
 - Answered: 2026-12-31
+
+## Q-124
+- Refs:
+- Status: answered
+- Asked: 2026-12-31
+- Question: Categorías por tipo de contenido en gvig: ¿a) en la 0.17.0, antes de la interfaz nativa en Freya, o b) después de ella?
+- Recommendation: a: antes; es la base de GVIG-Fantasy y así la interfaz nueva nace ya con las categorías
+- Answer: a
+- Answered: 2026-12-31
