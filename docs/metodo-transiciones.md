@@ -66,6 +66,8 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 
 - Sirve si la cámara no cambia y el cuerpo sigue de espaldas. Un giro o un perfil necesitan otra madre, aprobada aparte.
 - **La cabeza atrás, de espaldas**, se lee por las orejas: sus puntas caen y el pelo baja más. Con la cabeza caída, al revés.
-- **Un brazo alzado por piezas** se ve recortado de cerca: el hombro y el cuello de piel tendrían que subir con él.
+- **Un brazo alzado no sale girando el brazo caído**: se ve recortado. Se genera la figura entera con los brazos en alto
+  y se toman solo los brazos, que son piel desnuda, con el tono del suyo; el hombro sube con ellos. El mismo brazo, con
+  el codo doblado, sirve para la pose anterior (`alzado` en `muneco.py`).
 - La tela se pliega, no cuelga de nuevo. Viento o arrugas nuevas serían una pasada suave (0,22) sobre el montaje, que
   **no está probada en esta serie** y tendría que pasar otra vez el control.

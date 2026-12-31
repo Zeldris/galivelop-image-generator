@@ -98,13 +98,30 @@ def brazo(P_,hom,codo,cx,cc,gr=1.0):   # hombro y codo: giros en grados; el ante
     if abs(hom)>30:   # brazo alzado: el hombro acaba redondo, sin punta bajo la axila
         gy,gx=np.mgrid[:h,:w]; P_=P_*np.where(gy>802-Y0,1,np.clip((20*gr-np.hypot(gx-(cx-X0),gy-(802-Y0)))/3,0,1))[...,None]
     H2=np.zeros((h+400,w+400,4),np.float32); H2[200:200+h,200:200+w]=P_; return gira(H2,hom,cx-X0+200,802-Y0+200)
-def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pelo=110,mano=True,bajo=0,ci_=0,cd=0,oi=0,od=0,hunde=0,torso=1.0,gr=1.0):
+def alzado(der,hom,codo,esca=1.06):   # brazo en alto con el puño cerrado, de #2425 (solo piel desnuda), con el tono de su propio brazo; pivote en el hombro
+    I=Image.open(P+'grit4/@panorama/attempts/q2425.raw.png').convert('RGB'); c=f32(I); H0,W0=c.shape[:2]
+    pol=[(870,45),(925,45),(925,110),(850,235),(792,318),(770,300),(768,262),(800,235),(850,120)] if der else [(455,50),(520,50),(520,110),(575,215),(612,262),(612,300),(598,312),(545,245),(480,130)]
+    z=Image.new('L',I.size,0); ImageDraw.Draw(z).polygon(pol,fill=255); z=f32(z.filter(B(1.5)))/255
+    q=f32(I.filter(B(.6))); lum=q.sum(-1)/3+6; a=np.clip(((q[...,0]-q[...,2])/lum+.10)/.22,0,1)*z
+    t=a>.97; cie=c[60:300,300:440].mean((0,1)); col=np.where(a[...,None]>.05,(c-cie*(1-a[...,None]))/np.maximum(a[...,None],.05),c); m=c[t].mean(0)
+    v=lambda u:(lambda k:u[k][:,:3].mean(0))(u[...,3]>.95); obj=v(BI)*((.25+.75*_k) if der else 1); col=np.clip((col-m)*(obj.mean()/m.mean())+obj,0,255)
+    L=np.zeros((H0+800,W0+800,4),np.float32); L[400:400+H0,400:400+W0]=pm(col,a); hx,hy=((782,285) if der else (598,285)); ex,ey=((836,208) if der else (549,222))
+    if codo:
+        dx,dy=ex-hx,ey-hy; n=np.hypot(dx,dy); gy,gx=np.mgrid[:H0+800,:W0+800]; d=((gx-400-ex)*dx+(gy-400-ey)*dy)/n; an=gira(L*np.clip((d+8)/14,0,1)[...,None],codo,ex+400,ey+400); L=an+L*(1-np.clip((d-7)/10,0,1))[...,None]*(1-an[...,3:])
+    L=gira(L,hom,hx+400,hy+400); L=L[hy+400-330:hy+400+330,hx+400-330:hx+400+330]; return esc(L,esca,esca),330*esca
+def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pelo=110,mano=True,bajo=0,ci_=0,cd=0,oi=0,od=0,hunde=0,torso=1.0,gr=1.0,alza=0,junta=0,alto=None):
     # d: cuanto baja el cuerpo; falda: pliegue de cintura a dobladillo; cab: alto de la cabeza (atras < 1); bi/bd: giro de cada brazo
     top=591; cu=760; ci=915; do=1100; e=(ci-cu)*(1-torso); T=filas(tun,[(top-20,top-20+d+e,1.0),(cu,cu+d+e,1.0),(ci,ci+d,1.0),(do,ci+d+(do-ci)*falda,vuelo)])
     b1=brazo(BI,bi,ci_,1692,1682,gr); b2=brazo(BD if mano else BD0,bd,cd,1862,1866,gr*(1.12 if gr>1 else 1)); dh=d+e+hunde; piv=730
     M=[(top-20,piv+dh-(piv-top+20)*cab,1.0+max(0,1-cab)*.12),(piv,piv+dh,1.0+max(0,1-cab)*.12),(822,822+d+e+(1-cab)*pelo,1.0)]; C=filas(CAB,M); fy=lambda y:np.interp(y,[m[0] for m in M],[m[1] for m in M])-y; k=1+(1-cab)*.12
     o1,o2=gira(OI,oi,1732-X0,664-Y0),gira(OD,od,1823-X0,662-Y0)
-    cue=lienzo((b1,-200,d+e-200),(b2,-200,d+e-200),(T,0,0),(o1,-(k-1)*38,fy(664)),(o2,(k-1)*53,fy(662)),(C,0,0))
+    z1,z2=(b1,-200+junta,d+e-200-alza),(b2,-200-junta,d+e-200-alza)
+    if alto:   # con el brazo arriba, el cuello de piel queda suelto: su borde de abajo acaba en mechones, no en un corte recto
+        xx=np.arange(w); f=np.interp(xx,np.arange(0,w+7,7),np.random.default_rng(5).uniform(0,26,len(np.arange(0,w+7,7)))); low=T[...,3]>.5; gy=np.arange(T.shape[0])[:,None]
+        fu=(xx<1706-X0)|(xx>1846-X0); yc=int(822-Y0+d+e); zona=np.zeros_like(low); zona[:yc]=True; bajo_=np.where((low&zona).any(0),T.shape[0]-1-(low&zona)[::-1].argmax(0),0)
+        T=T*np.where(fu[None]&(gy<yc+6),np.clip((bajo_-f-gy)/3,0,1),1)[...,None]
+    if alto: (b1,o),(b2,_)=alzado(False,*alto[:2]),alzado(True,*alto[2:]); z1,z2=(b1,1692-X0+junta-o,802-Y0+d+e-alza-o),(b2,1862-X0-junta-o,802-Y0+d+e-alza-o)
+    cue=lienzo(z1,z2,(T,0,0),(o1,-(k-1)*38,fy(664)),(o2,(k-1)*53,fy(662)),(C,0,0))
     if bajo:   # de rodillas: el interior oscuro de la falda cierra el hueco entre las piernas
         y0=round(ci+d+(do-ci)*falda-Y0)-22; m=Image.new('L',(w,h+160),0); ImageDraw.Draw(m).polygon([(1712-X0,y0),(1836-X0,y0),(1822-X0,y0+bajo),(1728-X0,y0+bajo)],fill=255); m=f32(m.filter(B(3)))/255; L=pm(np.ones((h+160,w,3),np.float32)*np.array([15,11,11],np.float32),m); piernas=[(L,0,0)]+list(piernas)
     if g: cue=gira(cue,g,1770-X0,1050-Y0+d)
@@ -118,6 +135,6 @@ POSES={'de-pie':depie,
  'cayendo-2':lambda:pose('cayendo-2',.905,[(corta(IZ,.85,-6,1737-X0),-10,0),(corta(DE,.85,6,1825-X0),10,0)],d=118,falda=.78,vuelo=1.07,cab=.97,bi=-11,bd=10,g=1,cx=1763),
  # la persona (31-12): cae mirando al suelo; dos segundos; alza los brazos de rabia y grita al cielo
  'de-rodillas':lambda:pose('de-rodillas',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=192,falda=.62,vuelo=1.14,torso=.93,cab=.80,hunde=26,pelo=-60,oi=-14,od=14,bi=2,bd=-2,cx=1762),
- 'alzando':lambda:pose('alzando',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=186,falda=.63,vuelo=1.14,torso=.98,cab=.92,hunde=4,pelo=60,oi=12,od=-12,bi=-62,bd=58,ci_=-62,cd=66,gr=1.22,cx=1762),
- 'grito':lambda:pose('grito',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=178,falda=.65,vuelo=1.14,torso=1.03,cab=.70,hunde=6,pelo=110,oi=58,od=-62,bi=-142,bd=139,ci_=-20,cd=24,gr=1.25,cx=1762)}
+ 'alzando':lambda:pose('alzando',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=186,falda=.63,vuelo=1.14,torso=.98,cab=.92,hunde=4,pelo=60,oi=12,od=-12,bi=-84,bd=79,ci_=-58,cd=62,gr=1.22,alza=22,junta=4,alto=(52,-48,-49,45),cx=1762),
+ 'grito':lambda:pose('grito',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=178,falda=.65,vuelo=1.14,torso=1.03,cab=.70,hunde=6,pelo=110,oi=58,od=-62,bi=-146,bd=143,ci_=-22,cd=26,gr=1.25,alza=52,junta=4,alto=(0,0,0,0),cx=1762)}
 for n in [x for x in sys.argv[1:] if x in POSES] or POSES: POSES[n]()
