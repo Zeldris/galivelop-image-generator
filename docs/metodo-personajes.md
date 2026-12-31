@@ -213,3 +213,6 @@ la cabeza sirve también hacia abajo). De frente, de espaldas o hacia la derecha
 - **Huellas:** el relieve (solo la luz) de las de una imagen propia aprobada, en su mismo sitio. Dibujadas quedan como
   manchas, y pedidas al modelo de cerca, como costras levantadas.
 - **Recorte:** contra un cielo liso basta la distancia de color; contra tierra del color de la piel, silueta a mano.
+- **Pedir la postura física, no la acción:** «sus piernas ceden» dio otro paso (`cayt2` #2418).
+- **Montar una serie** (`docs/records/apertura/montap.py`): media y contraste de cada pose igualados a la aprobada, y
+  escala y altura de los pies desde el horizonte (`y = 808 + 502·s`), para que alejarse no parezca flotar.
