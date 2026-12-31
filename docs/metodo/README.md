@@ -26,6 +26,10 @@ la persona es subjetiva: cuánto se acerca a lo que busca, que puede ser una mej
 restan ni se ajusta una a la otra. Que discrepen no es un error de puntuación: sus comentarios se convierten en requisitos
 nuevos, y contra ellos se mide el intento siguiente.
 
+**De dónde salen los requisitos.** Del pedido, y cuanto más claro, antes se llega: lo que no quede claro se pregunta antes de
+pintar, no se adivina. Las reglas objetivas crecen con los casos reales, cuando uno las pide. Un fallo se separa siempre en
+dos: el pedido no lo decía (se añade el requisito) o ya estaba dicho o escrito en una receta y no se cumplió (es del agente).
+
 ## Dónde vive cada cosa
 
 - `reglas.json`: las reglas, con su porqué, las fechas en que se pidieron y quién las vigila (`script`, `agente` o `persona`).
