@@ -58,8 +58,9 @@ escribe el motivo de cada punto que se quita.
 | `fondo-4` | 2 | 1,5 | 1,4 | 0,4 | 0,4 | **5,7** | rechazada |
 | `fondo-7` | 1,2 | 1,8 | 1,5 | 0,6 | 0,2 | **5,3** | «peor que la plancha», sin número |
 | `fondo-9` (primer montaje) | 2,3 | 2,6 | 1,8 | 0,9 | 0,7 | **7** (suma 8,3; tope de materia) | sin enseñar |
+| `fondo-10` (suelo rehecho a 0,5) | 2,6 | 2,7 | 1,8 | 0,9 | 0,7 | **8,7** | pendiente (Q-123) |
 
-Estas cuatro se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba es la próxima imagen.
+Las cuatro primeras se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba es `fondo-10`.
 
 ## 4. Si no llega: cambiar de camino, no de semilla
 
@@ -72,7 +73,7 @@ Estas cuatro se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prue
 | grano, trazo de pintura | boceto FLUX como base | solo texto, o base propia limpia; de FLUX, solo mirar la composición |
 | algo de grano sin boceto (0,82-1,08 en piezas de noche, solo texto) | causa sin saber: quitar «fine film grain» del texto no lo baja (`pas8b`, 1,08) | alisar solo las zonas sin detalle al montar (`limpia` de `docs/records/apertura/fondo9.py`) y medir otra vez |
 | un objeto que nadie pidió (bola naranja en `pas8`) | el texto común pedía un acento de color sin nada que lo lleve | el acento se nombra solo en la pieza que tiene el fuego |
-| suelo blando al 100 % | base alisada y ampliada al doble, y pasada a solo 0,35 | alisar solo el cielo; el primer plano, de cerca a 0,5 (sin comprobar aún) |
+| suelo blando al 100 % | base alisada y ampliada al doble, y pasada a solo 0,35 | alisar solo el cielo; el primer plano, de cerca a 0,5 (comprobado en `fondo-10`; a esa fuerza inventa objetos, aquí grietas y palos: se tapan al montar) |
 | elementos en fila, repetidos | demasiadas cosas en un texto | un texto por elemento y montaje |
 | lo lejano, sin forma o de juguete | pocos píxeles | pieza propia con teleobjetivo, reducida al montarla |
 | parece pegado | cada pieza con su luz | manda la imagen aprobada; pasadas de unión con el contacto dentro (`metodo-personajes.md`, paso 6) |

@@ -1101,3 +1101,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) Rehacer de cerca la franja del poblado sobre fondo-7 y subir a 2688
 - Answer: c: rehacerlo entendiendo cómo se llega a la calidad de la referencia (Gorhorn sentado), no repitiendo en la misma línea; y sacar reglas de nota en un método reutilizable
 - Answered: 2026-12-30
+
+## Q-123
+- Refs: P-hrfeqw
+- Status: open
+- Asked: 2026-12-31
+- Question: ¿Vale fondo-10 como fondo de la apertura de Tarkor? a) sí, se avisa a anime y sigo con las poses; b) sí, pero deshaciendo antes la fila de chozas de delante; c) no, di qué falla y qué nota le das
+- Recommendation: a
