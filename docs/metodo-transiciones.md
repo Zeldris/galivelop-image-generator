@@ -111,4 +111,8 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
   piel, túnica, mancha, cuello de pelo y pies, y con textura nueva en vez de recorte borroso. A 0,5 y a 0,65 casi igual.
 - **Falla el grito:** al ver una nariz en la guía, el modelo lo pinta de frente (cara, pecho y nudo delante) con los pies de
   espaldas, y con cara de viejo. La guía de una figura de espaldas no lleva ningún rasgo de la cara: solo pelo que cae.
-- No mide la calidad final: cada figura ocupa un tercio de la imagen. Falta el visto bueno de la persona.
+- No mide la calidad final: cada figura ocupa un tercio de la imagen.
+- **Aspecto del niño aprobado por la persona (31-12):** el de las dos primeras poses de `hoj1`/`hoj2`. Las guías siguientes
+  salen de q2430, no de los recortes viejos.
+- **Una postura no se amplía entera para hacer otra:** de rodillas el torso se ve más corto; llevada a la figura de pie por
+  la altura, los brazos salían un 13 % largos. El cuerpo es el medido; del aprobado pasan pelo, cuello, cinturón y mancha.

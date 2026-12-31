@@ -16,7 +16,7 @@ de búsqueda**, sin abrir cada artículo. Nada de esto está probado aquí salvo
 |---|---|---|
 | Cambiar una zona pequeña | Recortarla, ampliarla al tamaño del modelo, repintarla y devolver solo esa zona con borde difuminado | Es como se hizo Gorhorn |
 | Que la unión no se vea | Fuerza distinta por píxel: alta en el centro y suave hacia el borde (Differential Diffusion, arXiv 2306.00950) | sd-cli tiene `--mask`; gvig no lo usa |
-| **Misma persona, otra postura** | Modelo de edición por referencias: una imagen da personaje y ropa, otra la postura. Pinta de cero, sin emborronar | FLUX.2 klein 4B, instalado y Apache 2.0; prueba `kle1` |
+| **Misma persona, otra postura** | Modelo de edición por referencias: una imagen da personaje y ropa, otra la postura. Pinta de cero, sin emborronar | FLUX.2 klein 4B, instalado y Apache 2.0. `kle1` no corrió: el perfil de esta máquina admite una sola referencia |
 | Fijar solo la postura | ControlNet de postura o profundidad para Z-Image | Existe; en stable-diffusion.cpp un usuario lo cargó con un parche a mano (issue 1074) |
 | Dar textura sin mover nada | Ampliar por trozos con fuerza baja, mejor con ControlNet Tile | Sin ControlNet: pasada de 0,2-0,35 |
 | Muchas imágenes del mismo personaje | LoRA del personaje, entrenada con 20-60 imágenes suyas ya buenas | Se pide a galivelop-evaluator; después de tener la madre |
