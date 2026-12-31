@@ -133,3 +133,5 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 - **Las tres poses en grande (31-12, `tres.py`; pendientes del visto bueno).** `rod2` (q2441, fuerza 0,32) sale de cuero y cerrada; la espalda
   salía demasiado nueva y lleva el desgaste del cuero de `de pie` (solo su luz fina, no su color). El cinturón es el mismo en
   las tres: una vuelta con nudo; en el grito el nudo queda bajo el pelo. De rodillas: brazo -5 %, antebrazo +6 %, marcado a ojo.
+- **Aprobadas por la persona (31-12) con un 8,5: «menudo salto de calidad»** (`nino-en-grande-2.png`; el niño por recortes tenía un 6).
+  Pide valorar lo mismo para el fondo: cielo y tierra solos, y edificios y detalles pintados aparte en grande y montados.
