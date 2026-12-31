@@ -4,6 +4,7 @@ import bpy,math,sys
 import numpy as np
 from mathutils import Vector as Ve
 ar=sys.argv[sys.argv.index('--')+1:]; SAL=ar[0]; MU=int(ar[1]) if len(ar)>1 else 48; r=np.random.default_rng(11)
+FA='f' in ar[2:]   # tercer argumento «f»: version de fantasia (huesos mas gruesos, torcidos y oscuros, mas cantidad, luz de fuego contra cielo frio)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
 def mat(n,c1,c2,rug,esc,bump,c3=None,vor=0):
     m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; N,L=t.nodes,t.links; b=N['Principled BSDF']; b.inputs['Roughness'].default_value=rug; co=N.new('ShaderNodeTexCoord')
@@ -14,6 +15,7 @@ def mat(n,c1,c2,rug,esc,bump,c3=None,vor=0):
         vo=N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=vor; L.new(co.outputs['Object'],vo.inputs['Vector']); hs=N.new('ShaderNodeSeparateColor'); L.new(vo.outputs['Color'],hs.inputs['Color']); mr=N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.45; mr.inputs['To Max'].default_value=1.45; L.new(hs.outputs[0],mr.inputs['Value'])
         mx=N.new('ShaderNodeVectorMath'); mx.operation='SCALE'; L.new(sal,mx.inputs[0]); L.new(mr.outputs[0],mx.inputs['Scale']); sal=mx.outputs[0]
     L.new(sal,b.inputs['Base Color']); n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=esc*3; n2.inputs['Detail'].default_value=10; L.new(co.outputs['Object'],n2.inputs['Vector']); bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=bump; bu.inputs['Distance'].default_value=.05; L.new(n2.outputs['Fac'],bu.inputs['Height']); L.new(bu.outputs['Normal'],b.inputs['Normal']); return m
+if FA: _m=mat; mat=lambda n,a,b,*k:_m(n,*[tuple(x*q for x,q in zip(z,{'hueso':(.80,.62,.42),'piel':(1.25,.80,.62)}.get(n,(1,1,1)))) for z in (a,b)],*k)
 HU=mat('hueso',(.11,.062,.030),(.50,.365,.215),.7,3.2,.7,(.31,.21,.115)); CU=mat('cuerda',(.018,.010,.007),(.055,.030,.018),.9,14,.8); PI=mat('piel',(.040,.012,.007),(.21,.058,.030),.72,2.2,.8,(.115,.034,.019),1.1); TI=mat('tierra',(.085,.034,.022),(.17,.074,.048),1,1.6,.7)
 def malla(n,v,f,m):
     me=bpy.data.meshes.new(n); me.from_pydata([tuple(map(float,p)) for p in v],[],f); me.materials.append(m); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.update(); o=bpy.data.objects.new(n,me); sc.collection.objects.link(o); return o
@@ -37,9 +39,10 @@ R0,H0=3.85,3.95
 def cupula(an,t,k=1.): return np.array([math.sin(an)*R0*k*math.cos(t)**1.12,-math.cos(an)*R0*k*math.cos(t)**1.12,H0*k*math.sin(t)**.98])
 # costillas: an=0 mira a camara (-y)
 ANG=[-2.75,-2.2,-1.75,-1.36,-.98,-.52,.50,.92,1.30,1.72,2.15,2.7]
+if FA: ANG=[-2.75,-2.3,-1.9,-1.6,-1.33,-1.08,-.80,-.47,.44,.74,1.02,1.28,1.56,1.88,2.3,2.7]
 for an in ANG:
-    j=r.normal(size=3)*.05; T=np.linspace(.0,1.50,60); P=np.array([cupula(an+j[0]*math.sin(t*2),t,1.03) for t in T]); d=P[-1]-P[-4]; d/=np.linalg.norm(d); d=d*1.0+np.array([0,0,.95]); d/=np.linalg.norm(d); ex=r.uniform(.75,1.35); P=np.vstack([P,[P[-1]+d*ex*k/8 for k in range(1,9)]]); P[:,2]-=.10; P[:,2]=np.maximum(P[:,2],-.12)
-    n=len(P); c1=int(n*r.uniform(.36,.46)); ra=r.uniform(.112,.142); hueso(P[:c1+4],ra); Q=P[c1-4:].copy(); of=np.array([math.sin(an),-math.cos(an),.35])*.10; Q+=of; hueso(Q,ra*.74,1.45)
+    j=r.normal(size=3)*(.13 if FA else .05); T=np.linspace(.0,1.50,60); P=np.array([cupula(an+j[0]*math.sin(t*2),t,1.03) for t in T]); d=P[-1]-P[-4]; d/=np.linalg.norm(d); d=d*1.0+np.array([0,0,.95]); d/=np.linalg.norm(d); ex=r.uniform(.35,.95) if FA else r.uniform(.75,1.35); P=np.vstack([P,[P[-1]+d*ex*k/8 for k in range(1,9)]]); P[:,2]-=.10; P[:,2]=np.maximum(P[:,2],-.12)
+    n=len(P); c1=int(n*r.uniform(.36,.46)); ra=r.uniform(.105,.185) if FA else r.uniform(.112,.142); hueso(P[:c1+4],ra); Q=P[c1-4:].copy(); of=np.array([math.sin(an),-math.cos(an),.35])*.10; Q+=of; hueso(Q,ra*.74,1.45)
     for i,(ve,k) in enumerate(((9,c1),(6,c1-5),(5,int(n*.70)))): tt=P[min(k+1,n-1)]-P[k-1]; cuerda(P[k]+of*(.5 if i<2 else 1),tt,ra*(1.22 if i<2 else .80),ve,.026)
 for k in range(5): cuerda((r.normal()*.12,r.normal()*.12,H0*1.03+.02+.05*k),(r.normal()*.5,r.normal()*.5,1),.24,5)
 # correas de hueso entre costillas, a dos alturas
@@ -65,6 +68,11 @@ def piel(k,umbral,sem,t0=0,t1=9):
     o=malla('piel',v.reshape(-1,3),f,PI); m=o.modifiers.new('s','SOLIDIFY'); m.thickness=.022; return o
 piel(.955,1.02,1); piel(.985,.12,2,.25,1.35)
 malla('fondo',[(-3.2,1.2,-.1),(3.2,1.2,-.1),(3.0,1.2,1.7),(-3.0,1.2,1.7)],[(0,1,2,3)],CU)
+if FA:   # huesos sueltos apoyados y atravesados: armazon denso, irregular
+    for k in range(15):
+        s=r.choice([-1,1]); a=s*r.uniform(.50,1.75); b=a+r.normal()*.30; t1=r.uniform(.45,1.0); A_=cupula(a,.02,1.13); B_=cupula(b,t1,1.08); q=np.linspace(0,1,40)[:,None]; P=A_+(B_-A_)*q*1.08; fu=np.array([math.sin(a),-math.cos(a),.5]); P=P+fu*(np.sin(q*np.pi)*r.uniform(.15,.35)); ra=r.uniform(.055,.105); hueso(P,ra,1.6); cuerda(P[int(r.uniform(22,34))],P[-1]-P[0],ra*1.7,int(r.integers(4,8)))
+    for k in range(6):
+        a=r.choice([-1,1])*r.uniform(.6,1.5); t1=r.uniform(.35,.95); A_=cupula(a-.22,t1,1.09); B_=cupula(a+.22,t1+r.normal()*.15,1.09); hueso(A_+(B_-A_)*np.linspace(-.1,1.1,30)[:,None],r.uniform(.05,.075),1.6)
 # jirones que cuelgan en la entrada y bajo las correas
 for k in range(34):
     en=k<13; x=r.uniform(-.85,.85) if en else 0
@@ -90,6 +98,8 @@ bpy.ops.mesh.primitive_plane_add(size=900,location=(0,300,-.03)); bpy.context.ob
 ca=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',ca); sc.collection.objects.link(co); sc.camera=co; co.location=(0,-14.6,.95); co.rotation_euler=(math.radians(90),0,0); ca.sensor_width=36; ca.lens=36*11.9/11.2; ca.shift_y=.11
 def luz(p,e,c,t):
     l=bpy.data.lights.new('l','AREA'); l.energy=e; l.color=c; l.size=t; o=bpy.data.objects.new('l',l); o.location=p; o.rotation_euler=(Ve((0,0,1.4))-Ve(p)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o)
-luz((-7,-9,8),900,(.80,.88,1.),6); luz((6,7,8),1500,(.72,.86,1.),6)
+if FA: luz((-9.5,-6.5,2.0),2100,(1.,.47,.17),1.6); luz((7,6,7.5),2600,(.45,.68,1.),3); luz((5,-12,6),130,(.5,.68,1.),6)
+else: luz((-7,-9,8),900,(.80,.88,1.),6); luz((6,7,8),1500,(.72,.86,1.),6)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.20,.30,.36,1); bg.inputs[1].default_value=.9
+if FA: bg.inputs[0].default_value=(.055,.115,.165,1); bg.inputs[1].default_value=.55
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=MU; sc.cycles.use_denoising=True; sc.render.resolution_x=1344; sc.render.resolution_y=768; sc.render.threads_mode='FIXED'; sc.render.threads=6; sc.view_settings.view_transform='AgX'; sc.render.image_settings.file_format='PNG'; sc.render.filepath=SAL; bpy.ops.render.render(write_still=True)

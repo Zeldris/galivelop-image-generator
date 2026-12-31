@@ -86,3 +86,6 @@ huellas que faltaban; el resto de la diferencia está sin explicar. Correcciones
 | parece pegado | cada pieza con su luz | manda la imagen aprobada; pasadas de unión con el contacto dentro (`metodo-personajes.md`, paso 6) |
 
 En las escenas de Tarkor, el paso 2 de la escalera (bocetos FLUX y Z-Image encima) queda sustituido por esto.
+
+**Más realista no es más nota en Tarkor** (la persona, 31-12, sobre la choza `cho3a`): Gorhorn es realista pero tira a lo fantástico, sin ser
+hiperrealista. Si parece una foto del mundo real, se pasa, aunque esté muy bien hecha. Se mira la luz, las sombras y la saturación.
