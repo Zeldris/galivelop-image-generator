@@ -104,3 +104,11 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
   el codo doblado, sirve para la pose anterior (`alzado` en `muneco.py`).
 - La tela se pliega, no cuelga de nuevo. Viento o arrugas nuevas serían una pasada suave (0,22) sobre el montaje, que
   **no está probada en esta serie** y tendría que pasar otra vez el control.
+
+## Prueba: las poses juntas en una sola imagen (31-12-2026, `hoja.py`, Z-Image, semilla 8001)
+
+- **Funciona para la identidad:** de rodillas y brazos en alto, pintados a la vez sobre el montaje medido, salen con la misma
+  piel, túnica, mancha, cuello de pelo y pies, y con textura nueva en vez de recorte borroso. A 0,5 y a 0,65 casi igual.
+- **Falla el grito:** al ver una nariz en la guía, el modelo lo pinta de frente (cara, pecho y nudo delante) con los pies de
+  espaldas, y con cara de viejo. La guía de una figura de espaldas no lleva ningún rasgo de la cara: solo pelo que cae.
+- No mide la calidad final: cada figura ocupa un tercio de la imagen. Falta el visto bueno de la persona.
