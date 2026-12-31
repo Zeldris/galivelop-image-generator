@@ -78,7 +78,20 @@
     ]
   },
   "design_ok": "persona 2026-12-31",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "cho6",
+      "path": "Maqueta 3D propia con este diseño (docs/records/apertura/choza_llanuras.py) y una sola pasada de pintura encima (choza_llanuras_pedido.py)",
+      "is": "prueba",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/apertura/prueba-choza-6.png",
+      "own": 7,
+      "compared": "cho3a y gorhorn-reposo-1, con cuatro recortes al 100 %",
+      "wins": "estructura que se entiende, volumen, huesos y luz de fantasía",
+      "loses": "las pieles: manchas borrosas donde cho3a tenía cuero con bordes y roturas; una marca amarilla sin sentido sobre la puerta; una cuerda floja en la cima y el anillo de la puerta perdido; pies de hueso posados, no clavados",
+      "cause": "por comprobar: el material de las pieles de la maqueta ya llevaba manchas de color, y la pasada las convirtió en manchas de pintura; a cho3a la guiaban muchos trozos con borde",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }
