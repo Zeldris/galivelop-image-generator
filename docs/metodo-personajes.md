@@ -208,6 +208,9 @@ la cabeza sirve también hacia abajo). De frente, de espaldas o hacia la derecha
 
 ## Poses de espaldas (31-12, P-hrfeqw)
 
+**Para imágenes seguidas manda `docs/metodo-transiciones.md`:** generar cada pose de texto, como se cuenta aquí, cambia la
+ropa de una a otra. Lo de esta sección vale para una pose suelta o como guía de postura.
+
 - **Contar solo lo que se ve por detrás:** coronilla, espalda, talones, plantas. Nombrar el grito, la cara o las rodillas
   gira la figura hacia la cámara, aunque el texto diga «strictly from behind» (`grit` #2414, `cayt` #2415).
 - **Huellas:** el relieve (solo la luz) de las de una imagen propia aprobada, en su mismo sitio. Dibujadas quedan como
