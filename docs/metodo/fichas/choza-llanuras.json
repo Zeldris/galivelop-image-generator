@@ -12,7 +12,7 @@
   ],
   "base": "cho3a",
   "improve": "Que se vea cómo está construida: cada hueso, cuerda y piel con su función, sin perder el detalle realista de cho3a.",
-  "path": "Maqueta 3D propia con este diseño y una sola pasada de pintura encima (docs/metodo-elementos-realistas.md)",
+  "path": "Maqueta 3D propia con este diseño (docs/records/apertura/choza_llanuras.py) y una sola pasada de pintura encima (choza_llanuras_pedido.py)",
   "doubts": [],
   "design": {
     "parts": [
@@ -77,7 +77,7 @@
       "acabado de dibujo"
     ]
   },
-  "design_ok": "",
+  "design_ok": "persona 2026-12-31",
   "attempts": [],
   "result": {},
   "closed": false
