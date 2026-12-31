@@ -117,6 +117,18 @@
       "loses": "las pieles: manchas borrosas donde cho3a tenía cuero con bordes y roturas; una marca amarilla sin sentido sobre la puerta; una cuerda floja en la cima y el anillo de la puerta perdido; pies de hueso posados, no clavados",
       "cause": "por comprobar: el material de las pieles de la maqueta ya llevaba manchas de color, y la pasada las convirtió en manchas de pintura; a cho3a la guiaban muchos trozos con borde",
       "person": null
+    },
+    {
+      "id": "cho7",
+      "path": "Maqueta 3D propia con este diseño (docs/records/apertura/choza_llanuras.py) y una sola pasada de pintura encima (choza_llanuras_pedido.py)",
+      "is": "prueba",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/apertura/prueba-choza-7.png",
+      "own": 7.5,
+      "compared": "gorhorn-reposo-1, cho3a y cho6, con recortes al 100 %",
+      "wins": "en bruto y sin simetría; cuero con bordes rotos, pelo y costuras; colmillos en la puerta; huesos distintos y puntas partidas",
+      "loses": "las cuerdas de los anillos salieron como sartas de cuentas flojas y ya no atan; cada costillar delantero parece de dos huesos sin nada que los una; la marca del hueso salió como runas inventadas; la tierra roja de los pies parece carne; faltan las ristras de vértebras, plumas pequeñas; una ranura y un aro sin función",
+      "cause": "por comprobar: las ataduras gruesas a la altura de la puerta se leyeron como cabezas de hueso; «beads» y «vertebrae» en el texto contagiaron las cuerdas; la pintura no copia signos, la marca hay que ponerla desde la maqueta",
+      "person": null
     }
   ],
   "result": {
