@@ -2,16 +2,19 @@
   "category": "fantasia",
   "type": "edificio",
   "orders": [
-    "cho6"
+    "cho6",
+    "cho7"
   ],
   "request": "Una choza de prueba: la Choza Básica Orco de las Llanuras del juego, mejor que la del juego, más alta y voluminosa. De ella saldrán después edificios de otros tipos y alturas.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
   "references": [
-    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/choza-basica-orco-llanuras-banner.png"
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/choza-basica-orco-llanuras-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/amuleto-hueso-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/totem-maktor-banner.png"
   ],
   "base": "cho3a",
-  "improve": "Que se vea cómo está construida: cada hueso, cuerda y piel con su función, sin perder el detalle realista de cho3a.",
+  "improve": "Sobre cho6: pieles de cuero de verdad, cada una de un tono y con su borde; huesos en bruto y sin simetría; adornos que le den vida; un 10 % más de realismo. Estructura, volumen y luz, igual.",
   "path": "Maqueta 3D propia con este diseño (docs/records/apertura/choza_llanuras.py) y una sola pasada de pintura encima (choza_llanuras_pedido.py)",
   "doubts": [],
   "design": {
@@ -20,9 +23,9 @@
         "name": "costillares",
         "count": 6,
         "purpose": "sostienen todo: cada uno va clavado en tierra y sube curvado hasta la cima",
-        "material": "hueso largo de gargantúa, el pie grueso y la punta fina",
+        "material": "hueso largo de gargantúa en bruto, cada uno de distinto grosor, curva y largo; unas puntas partidas y otras con su cabeza",
         "wear": "amarillento, grietas a lo largo, pie manchado de tierra; más pulido donde rozan manos y cuerdas",
-        "joint": "uno cada 60 grados, enterrados casi un metro, con piedras y tierra apisonada en el pie"
+        "joint": "a distancias desiguales, enterrados casi un metro, con tierra apisonada y piedras de varios tamaños en el pie; la cima, descentrada"
       },
       {
         "name": "cuerda de la cima",
@@ -63,15 +66,39 @@
         "material": "cuero más fino y claro, con algo de pelo en el borde",
         "wear": "quemadas por el sol y tiznadas cerca de la salida del humo",
         "joint": "montan sobre las de abajo como tejas, para que el agua resbale; una asoma sobre la puerta y hace de visera"
+      },
+      {
+        "name": "guirnalda de la puerta",
+        "count": 1,
+        "purpose": "trofeos de caza a la vista de quien entra: en el juego los colmillos son trofeo y vínculo con la manada",
+        "material": "ocho colmillos curvos y tres ristras de vértebras en tira de cuero",
+        "wear": "amarillentos, cada uno de un tamaño",
+        "joint": "atada a los dos huesos de la puerta"
+      },
+      {
+        "name": "plumas con cuentas",
+        "count": 6,
+        "purpose": "adorno del clan, como en el tótem de Gorhorn",
+        "material": "pluma gris acerado y cuentas azul claro",
+        "wear": "barbas abiertas y rotas",
+        "joint": "colgadas de los nudos del anillo de arriba, cuatro en un hueso y dos en otro"
+      },
+      {
+        "name": "marca de la choza",
+        "count": 1,
+        "purpose": "el juego dice que el clan marca a veces el poste de la entrada; es el glifo de su imagen",
+        "material": "tizne",
+        "wear": "trazo basto y desigual",
+        "joint": "pintada en el hueso de la derecha de la puerta"
       }
     ],
-    "build": "1) Se clavan los seis costillares en círculo. 2) Se cruzan y atan las puntas. 3) Se tensan los dos anillos. 4) Se cosen las cinco pieles de abajo. 5) Se montan las cinco de arriba por encima. 6) Se tensa la cuerda del suelo. Sale una cúpula apuntada con la salida del humo en la cima, porque los huesos son curvos y se juntan en un punto. Altura 5,75 m y 8 m de ancho; un orco de pie, unos 2,3 m.",
+    "build": "1) Se clavan los seis costillares en círculo. 2) Se cruzan y atan las puntas. 3) Se tensan los dos anillos. 4) Se cosen las cinco pieles de abajo. 5) Se montan las cinco de arriba por encima. 6) Se tensa la cuerda del suelo. Sale una cúpula apuntada con la salida del humo en la cima, porque los huesos son curvos y se juntan en un punto. Altura 5,75 m y 8 m de ancho; un orco de pie, unos 2,3 m. 7) Se cuelgan los trofeos y las plumas y se pinta la marca.",
     "light": "Fuego cálido por la izquierda, cielo frío por la derecha y sombra profunda dentro; saturación de fantasía.",
     "detail": "La puerta, las ataduras de los huesos y la cima.",
     "calm": "El centro de las pieles, el suelo y el cielo.",
     "avoid": [
       "huesos sueltos, cruzados o clavados sin función",
-      "cráneos, pinchos o adornos que el juego no tenga",
+      "cráneos, pinchos o adornos que el juego no tenga; huesos iguales, tallados o a la misma distancia",
       "madera, clavos o metal",
       "aspecto de foto del mundo real",
       "acabado de dibujo"
@@ -92,6 +119,31 @@
       "person": null
     }
   ],
-  "result": {},
+  "result": {
+    "comments": [
+      {
+        "text": "demasiado simétrica; los huesos, en bruto y no uniformes",
+        "scope": "tipo",
+        "rule": "hecho-por-quien-lo-vive"
+      },
+      {
+        "text": "faltan colgantes, abalorios o decoración que le den vida",
+        "scope": "tipo",
+        "rule": "vida-con-sentido"
+      },
+      {
+        "text": "el tipo de cuero está bien, pero sin las manchas borrosas",
+        "scope": "pieza"
+      },
+      {
+        "text": "alrededor de un 10 % más de realismo",
+        "scope": "pieza"
+      },
+      {
+        "text": "el resto está bien: volumen, estructura y luz",
+        "scope": "pieza"
+      }
+    ]
+  },
   "closed": false
 }

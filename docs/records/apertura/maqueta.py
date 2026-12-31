@@ -79,8 +79,9 @@ def frame(P):
     return T, U, np.cross(T, U)
 
 
-def bone(P, r0, r1, m, head=1.5, foot=1.35):
-    """Hueso largo por el camino P: r0 en el pie, r1 en la punta, con cabeza de dos lóbulos en cada extremo."""
+def bone(P, r0, r1, m, head=1.5, foot=1.35, raw=0., broken=False):
+    """Hueso largo por el camino P: r0 en el pie, r1 en la punta, con cabeza de dos lóbulos en cada extremo.
+    `raw` lo deja en bruto: bultos, zonas planas, ovalado. `broken` parte la punta en astillas."""
     n, w = 120, 40
     s, q = np.linspace(0, 1, len(P)), np.linspace(0, 1, n)
     P = np.stack([np.interp(q, s, P[:, i]) for i in range(3)], 1)
@@ -90,18 +91,26 @@ def bone(P, r0, r1, m, head=1.5, foot=1.35):
     r = r * (1 + .10 * np.cos(q * 8 + rng.uniform(0, 6)) + .05 * np.cos(q * 23 + rng.uniform(0, 6)))
     gain = np.zeros(n)
     for d, size, top in ((q * L, r0 * 2.2, foot), ((1 - q) * L, r1 * 2.6, head)):
+        if broken and size == r1 * 2.6:
+            continue
         c = np.exp(-((d - size * .42) / (size * .62)) ** 2)
         gain = np.maximum(gain, c * (top - 1))
         r = r * np.sqrt(np.clip(1 - np.clip((size * .40 - d) / (size * .42), 0, 1) ** 2, .02, 1))
     a, turn = np.arange(w) / w * 2 * np.pi, rng.uniform(0, 3)
     rough = rng.normal(size=(n // 5 + 2, w // 4 + 1))
     rough[:, -1] = rough[:, 0]
+    big = field(5, 11, w + 1, n)
+    big = big[:, :w] * (1 - a / (2 * np.pi)) + big[:, 0:1] * a / (2 * np.pi)  # cierra la vuelta
+    oval, spin, chip = raw * rng.uniform(.10, .28), np.cumsum(rng.normal(size=n)) * .02, rng.uniform(0, 6)
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    jag = (np.abs(np.interp(np.arange(w), np.arange(0, w + 1, 4), np.resize(rng.normal(size=10), 11))) * 1.3 + rng.uniform(0, .35, w)) * r1 * broken
     v = []
     for i in range(n):
         k, fr = divmod(i / 5, 1)
         row = np.interp(a / (2 * np.pi) * (w // 4), np.arange(w // 4 + 1), rough[int(k)] * (1 - fr) + rough[int(k) + 1] * fr)
-        R = r[i] * (1 + gain[i]) * (1 + .75 * gain[i] * np.cos(2 * (a + turn))) * (1 + .085 * row)
-        v += list(P[i] + U[i] * (np.cos(a) * R)[:, None] + V[i] * (np.sin(a) * R)[:, None])
+        R = r[i] * (1 + gain[i]) * (1 + .75 * gain[i] * np.cos(2 * (a + turn))) * (1 + .085 * row) * (1 + raw * .20 * big[i]) * (1 + oval * np.cos(2 * (a - chip) + spin[i]))
+        v += list(P[i] - T[i] * (jag * np.clip((i - n + 9) / 8, 0, 1))[:, None] + U[i] * (np.cos(a) * R)[:, None] + V[i] * (np.sin(a) * R)[:, None])
     f = [(i * w + j, i * w + (j + 1) % w, (i + 1) * w + (j + 1) % w, (i + 1) * w + j) for i in range(n - 1) for j in range(w)]
     return mesh("hueso", v, f + [tuple(range(w))[::-1], tuple(range((n - 1) * w, n * w))], m)
 

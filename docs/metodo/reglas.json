@@ -399,5 +399,29 @@
       "2026-12-31"
     ],
     "check": "script"
+  },
+  {
+    "id": "hecho-por-quien-lo-vive",
+    "category": "fantasia",
+    "type": "edificio",
+    "when": "disenar",
+    "text": "Lo construido se ve hecho a mano por quien vive allí: piezas en bruto, desiguales y sin simetría, aunque la estructura sea sólida.",
+    "why": "La choza de seis huesos iguales a la misma distancia parecía tallada; son orcos.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "vida-con-sentido",
+    "category": "fantasia",
+    "type": "edificio",
+    "when": "disenar",
+    "text": "Añadir pocos adornos que cuenten quién vive ahí, sacados del mundo del juego y con su significado escrito.",
+    "why": "Con solo la estructura, la choza estaba bien construida pero sin vida.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
   }
 ]
