@@ -116,3 +116,6 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
   salen de q2430, no de los recortes viejos.
 - **Una postura no se amplía entera para hacer otra:** de rodillas el torso se ve más corto; llevada a la figura de pie por
   la altura, los brazos salían un 13 % largos. El cuerpo es el medido; del aprobado pasan pelo, cuello, cinturón y mancha.
+- **Grito de espaldas, `gri1` (q2436): la cabeza atrás ya se lee, pero la imagen se descarta.** Un jirón oscuro de la guía bajo
+  la túnica acabó en una tira colgando entre las piernas. Regla fija con el niño: la túnica le tapa del todo las piernas al
+  arrodillarse, sin huecos ni jirones debajo, en la guía y en el texto; se mira esa zona ampliada antes de enseñar nada.
