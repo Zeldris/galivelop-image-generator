@@ -29,14 +29,14 @@ def tones(name, base, ks, low=None):
             for i, (k, b) in enumerate(zip(ks, base))]
 
 
-BONE = [q.material(f"hueso{i}", (.085 * k, .046 * k, .022 * k), (.44 * k, .31 * k, .17 * k), .75, 3.4, 1., (.27 * k, .178 * k, .092 * k), (1, 1, .3), ((.085, .036, .021), 1.1))
+BONE = [q.material(f"hueso{i}", (.050 * k, .032 * k, .020 * k), (.36 * k, .27 * k, .175 * k), .8, 3.4, 1., (.185 * k, .130 * k, .080 * k), (1, 1, .3), ((.060, .034, .022), 1.3))
         for i, k in enumerate((1., .80, .92, .85, 1.08, .88))]
 CORD = q.material("tendon", (.012, .007, .005), (.050, .028, .016), .85, 14, .8)
-UMBER, BLOOD, TAN, RUST, ASH = (.072, .034, .021), (.115, .032, .018), (.215, .125, .070), (.165, .062, .030), (.120, .088, .066)
-MUD = ((.075, .033, .021), .8)
+UMBER, BLOOD, TAN, RUST, ASH = (.058, .034, .024), (.088, .034, .022), (.150, .098, .064), (.120, .056, .033), (.092, .072, .057)
+MUD = ((.055, .034, .024), .8)
 LOW = tones("abajo", (BLOOD, UMBER, BLOOD, UMBER, RUST, ASH), (1, 1.1, .75, .8, .8, .75), MUD)
 HIGH = tones("arriba", (RUST, TAN, BLOOD, TAN, ASH, RUST), (1, .85, 1.1, .65, 1.05, .7))
-EARTH = q.material("tierra", (.085, .034, .022), (.17, .074, .048), 1, 1.6, .7)
+EARTH = q.material("tierra", (.060, .034, .023), (.125, .072, .048), 1, 1.6, .7)
 ROCK = q.material("piedra", (.075, .042, .032), (.21, .13, .10), .9, 2.5, .9)
 
 out = lambda a: np.array([math.sin(a), -math.cos(a), 0])
@@ -105,7 +105,7 @@ for z, thick in ((RING[0], .050), (RING[1], .044), (.42, .036)):
     dz = r.normal(size=6) * (.09 if z > 1 else .03)
     for i in range(6):
         c, t, rad = at(i, z + dz[i])
-        q.lash(c, t, rad, int(r.integers(4, 9)), CORD, .028)
+        q.lash(c, t, rad * 1.02, int(r.integers(6, 11)), CORD, .036)
         if z < 1 and i == 5:
             continue
         u = np.linspace(0, 1, 40)
@@ -260,7 +260,9 @@ for (x0, z0), (x1, z1) in [((0, .98), (.01, 2.12))] + [((0, z + .20), (e * w, z)
     q.curve([[p for p in P if p is not None]], .026, SOOT)
 
 q.ground(EARTH)
-q.light((-9.5, -7.5, 2.4), 2100, (1., .52, .24), 1.8)
-q.light((7, 6, 7.5), 2300, (.50, .70, 1.), 3)
-q.light((3, -15, 6), 760, (.62, .76, 1.), 6)
-q.render(args[0], int(args[1]) if len(args) > 1 else 48, (0, -17.6, 1.25), 36 * 11.9 / 11.2 * 1.18, .165, (.075, .125, .165), .6, int(args[2]) if len(args) > 2 else 100)
+# luz de Gorhorn sentado: contraluz bajo y cálido que recorta, frente en sombra y poco relleno
+q.light((-10.5, 5.5, 3.6), 5200, (1., .56, .28), 1.4)
+q.light((-9.5, -8.5, 1.8), 1050, (1., .50, .24), 1.6)
+q.light((8.5, 5, 6.5), 1500, (.55, .70, .95), 2.5)
+q.light((3, -15, 6), 330, (.70, .76, .95), 6)
+q.render(args[0], int(args[1]) if len(args) > 1 else 48, (0, -17.6, 1.25), 36 * 11.9 / 11.2 * 1.18, .165, (.085, .115, .14), .5, int(args[2]) if len(args) > 2 else 100)
