@@ -131,6 +131,17 @@
       "loses": "las cuerdas de los anillos salieron como sartas de cuentas flojas y ya no atan; cada costillar delantero parece de dos huesos sin nada que los una; la marca del hueso salió como runas inventadas; la tierra roja de los pies parece carne; faltan las ristras de vértebras, plumas pequeñas; una ranura y un aro sin función",
       "cause": "el texto pedía «CGI, colores muy saturados», cuando la receta de Gorhorn ya decía que como render sale peor; pieles y huesos con el doble de croma que Gorhorn (0,22 y 0,11), medios más claros (0,28 y 0,16) y luz de frente sin contraluz; «beads» y «vertebrae» contagiaron las cuerdas",
       "person": 6
+    },
+    {
+      "id": "cho8",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "prueba",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/apertura/prueba-choza-8.png",
+      "own": 8,
+      "compared": "gorhorn-reposo-1 y cho7, con recortes al 100 % y presencia.py",
+      "wins": "sin aspecto pasteloso; croma 0,09 (Gorhorn 0,11; cho7 0,14); cuerdas gruesas que atan; cuero, hueso y pluma se leen como materiales de verdad; asimétrica; tierra parda; plumas y colmillos visibles",
+      "loses": "tres costillares siguen partidos en dos huesos (los dos delanteros y el izquierdo); huesos más finos y menos macizos que en cho7; hueco abierto en el techo sobre la puerta; una ramita suelta colgando en la entrada; algunos parches parecen hojas secas; faltan las ristras de vértebras; brillos por debajo de Gorhorn (0,54 y 0,85) y medios más claros (0,23 y 0,16)",
+      "cause": "a 0,60 el texto reinterpreta los nudos de la maqueta como juntas de hueso y reparte los cueros a su manera; el contraluz de la maqueta era débil (brillos 0,41) y la pasada solo lo sube un poco"
     }
   ],
   "result": {
