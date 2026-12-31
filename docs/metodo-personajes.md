@@ -205,3 +205,11 @@ la cabeza sirve también hacia abajo). De frente, de espaldas o hacia la derecha
   los materiales (cuero, plumas, piel de animal, hueso).
 - **Cambia:** edad, complexión, cara, pelo, cicatrices, oficio y objetos.
 - **Solo de Gorhorn:** la punta de hielo del colmillo, el hacha rota y el tótem.
+
+## Poses de espaldas (31-12, P-hrfeqw)
+
+- **Contar solo lo que se ve por detrás:** coronilla, espalda, talones, plantas. Nombrar el grito, la cara o las rodillas
+  gira la figura hacia la cámara, aunque el texto diga «strictly from behind» (`grit` #2414, `cayt` #2415).
+- **Huellas:** el relieve (solo la luz) de las de una imagen propia aprobada, en su mismo sitio. Dibujadas quedan como
+  manchas, y pedidas al modelo de cerca, como costras levantadas.
+- **Recorte:** contra un cielo liso basta la distancia de color; contra tierra del color de la piel, silueta a mano.

@@ -9,3 +9,11 @@ Z={'rodt':"He has fallen to his knees on the ground, sitting back on his heels, 
  'cayt':"His legs are giving way: knees bent and sinking towards the ground, body dropping, back bent, arms loose and slightly away from the body, about to fall to his knees.",
  'past':"He is taking one slow heavy step forward, away from us: the left foot flat ahead, the right heel lifted behind, arms hanging, shoulders dropped."}
 for k,p in Z.items(): json.dump({"profile":"panorama","prompt":P.replace('{p}',p),"params":{"steps":8},"key":"video/"+k,"seed":8001,"count":1},open(G+k+'.json','w'),indent=1); print(k)
+# segunda tanda: grit y cayt salieron de frente (el texto nombraba el grito y las rodillas); aqui solo se cuenta lo que se ve por detras
+B="The camera is directly behind him: we see only the back of his head, his back, his calves and his heels. Bare forearms and wrists. "
+Z2={'grit2':"He kneels upright with his back to us, the dusty soles of his bare feet towards us, facing the far horizon. His head is tipped far back, so the crown of his head points at us and his long hair falls straight down past his belt. His back is arched, shoulder blades squeezed together, both arms stretched down and out to the sides, fists clenched.",
+ 'cayt2':"He walks away from us and his legs fail him: his heels lift off the ground, his legs fold under him, his hips drop low, his back curves forward away from us, his arms swing loose out to the sides.",
+ 'rodt2':"He sits collapsed on his heels with his back to us, the dusty soles of his bare feet towards us, back bent, head sunk between the shoulders, both arms hanging limp, hands resting on the earth.",
+ 'past2':"He is taking one slow heavy step forward, away from us: the right foot flat ahead, the left heel lifted behind showing its dusty sole, arms hanging, shoulders dropped.",
+ 'cayt3':"He has just dropped onto one knee with his back to us: the right shin lies on the ground with its dusty sole towards us, the left leg is still folded with the foot flat, his back is bent, one hand reaches down to the earth beside him."}
+for k,p in Z2.items(): json.dump({"profile":"panorama","prompt":P.replace('{p}',B+p),"params":{"steps":8},"key":"video/"+k,"seed":8001,"count":1},open(G+k+'.json','w'),indent=1); print(k)
