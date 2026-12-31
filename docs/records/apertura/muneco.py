@@ -114,12 +114,13 @@ def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pel
     top=591; cu=760; ci=915; do=1100; e=(ci-cu)*(1-torso); T=filas(tun,[(top-20,top-20+d+e,1.0),(cu,cu+d+e,1.0),(ci,ci+d,1.0),(do,ci+d+(do-ci)*falda,vuelo)])
     b1=brazo(BI,bi,ci_,1692,1682,gr); b2=brazo(BD if mano else BD0,bd,cd,1862,1866,gr*(1.12 if gr>1 else 1)); dh=d+e+hunde; piv=730
     M=[(top-20,piv+dh-(piv-top+20)*cab,1.0+max(0,1-cab)*.12),(piv,piv+dh,1.0+max(0,1-cab)*.12),(822,822+d+e+(1-cab)*pelo,1.0)]; C=filas(CAB,M); fy=lambda y:np.interp(y,[m[0] for m in M],[m[1] for m in M])-y; k=1+(1-cab)*.12
-    o1,o2=gira(OI,oi,1732-X0,664-Y0),gira(OD,od,1823-X0,662-Y0)
+    fino=lambda q:q*(np.minimum(1,f32(Image.fromarray(q[...,3].clip(0,1).astype(np.float32)*255).convert('L').filter(ImageFilter.MinFilter(3)).filter(B(.6)))/255/np.maximum(q[...,3],.01))[...,None] if alto else 1)   # orejas sin el filo claro del fondo
+    o1,o2=gira(fino(OI),oi,1732-X0,664-Y0),gira(fino(OD),od,1823-X0,662-Y0)
     z1,z2=(b1,-200+junta,d+e-200-alza),(b2,-200-junta,d+e-200-alza)
     if alto:   # con el brazo arriba, el cuello de piel queda suelto: su borde de abajo acaba en mechones, no en un corte recto
-        xx=np.arange(w); f=np.interp(xx,np.arange(0,w+7,7),np.random.default_rng(5).uniform(0,26,len(np.arange(0,w+7,7)))); low=T[...,3]>.5; gy=np.arange(T.shape[0])[:,None]
+        xx=np.arange(w); rr=np.random.default_rng(5); f=sum(np.interp(xx,np.arange(0,w+p,p),rr.uniform(0,m,len(np.arange(0,w+p,p)))) for p,m in ((11,13),(3,9),(1.7,5))); low=T[...,3]>.5; gy=np.arange(T.shape[0])[:,None]
         fu=(xx<1706-X0)|(xx>1846-X0); yc=int(822-Y0+d+e); zona=np.zeros_like(low); zona[:yc]=True; bajo_=np.where((low&zona).any(0),T.shape[0]-1-(low&zona)[::-1].argmax(0),0)
-        T=T*np.where(fu[None]&(gy<yc+6),np.clip((bajo_-f-gy)/3,0,1),1)[...,None]
+        T=T*np.where(fu[None]&(gy<yc+6),np.clip((bajo_-f-gy)/5,0,1),1)[...,None]
     if alto: (b1,o),(b2,_)=alzado(False,*alto[:2]),alzado(True,*alto[2:]); z1,z2=(b1,1692-X0+junta-o,802-Y0+d+e-alza-o),(b2,1862-X0-junta-o,802-Y0+d+e-alza-o)
     cue=lienzo(z1,z2,(T,0,0),(o1,-(k-1)*38,fy(664)),(o2,(k-1)*53,fy(662)),(C,0,0))
     if bajo:   # de rodillas: el interior oscuro de la falda cierra el hueco entre las piernas

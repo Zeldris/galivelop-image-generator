@@ -66,7 +66,9 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 
 - Sirve si la cámara no cambia y el cuerpo sigue de espaldas. Un giro o un perfil necesitan otra madre, aprobada aparte.
 - **La cabeza atrás, de espaldas**, no se lee solo con bajar el cráneo y las puntas de las orejas: sigue viéndose la nuca
-  y parece que mira al frente (la persona, 31-12). Tiene que verse la coronilla, con el pelo cayendo desde ella.
+  y parece que mira al frente (la persona, 31-12). Tiene que verse la coronilla, con el pelo cayendo desde ella, y la frente asomando arriba. Salió a la primera con
+  una base tosca a mano sobre la propia pose (frente, cráneo y mechones en su sitio) y una pasada a 0,62 de esa zona;
+  se toma solo la parte alta y el resto del pelo sigue siendo el suyo (`cabeza.py`).
 - **Pasada de cerca sobre una pose ya montada:** a 0,35 une bien, pero repinta pelo, trenzas y cuello. Como mucho 0,2, y
   solo se toma la unión.
 - **Un brazo alzado no sale girando el brazo caído**: se ve recortado. Se genera la figura entera con los brazos en alto
