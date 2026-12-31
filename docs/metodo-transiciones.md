@@ -65,7 +65,10 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 `docs/records/apertura/muneco.py` corta la madre y monta las ocho poses. Límites conocidos:
 
 - Sirve si la cámara no cambia y el cuerpo sigue de espaldas. Un giro o un perfil necesitan otra madre, aprobada aparte.
-- **La cabeza atrás, de espaldas**, se lee por las orejas: sus puntas caen y el pelo baja más. Con la cabeza caída, al revés.
+- **La cabeza atrás, de espaldas**, no se lee solo con bajar el cráneo y las puntas de las orejas: sigue viéndose la nuca
+  y parece que mira al frente (la persona, 31-12). Tiene que verse la coronilla, con el pelo cayendo desde ella.
+- **Pasada de cerca sobre una pose ya montada:** a 0,35 une bien, pero repinta pelo, trenzas y cuello. Como mucho 0,2, y
+  solo se toma la unión.
 - **Un brazo alzado no sale girando el brazo caído**: se ve recortado. Se genera la figura entera con los brazos en alto
   y se toman solo los brazos, que son piel desnuda, con el tono del suyo; el hombro sube con ellos. El mismo brazo, con
   el codo doblado, sirve para la pose anterior (`alzado` en `muneco.py`).
