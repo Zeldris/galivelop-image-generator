@@ -1119,3 +1119,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: antes; es la base de GVIG-Fantasy y así la interfaz nueva nace ya con las categorías
 - Answer: a
 - Answered: 2026-12-31
+
+## Q-125
+- Refs: P-71kwem
+- Status: answered
+- Asked: 2026-12-31
+- Question: P-71kwem: dos bocetos rápidos (mano-intro y corte-mar) para elegir la miniatura del vídeo de GVTerm, antes del 5-01. ¿Aceptar?
+- Recommendation: sí, intercalados cuando no haya nada de la apertura pintándose
+- Answer: sí
+- Answered: 2026-12-31
+
+## Q-126
+- Refs: P-ehs9ay
+- Status: answered
+- Asked: 2026-12-31
+- Question: P-ehs9ay: 14 fijas para el vídeo «Grito mi nombre» (14-01), del Aullador Rojo y de Gorhorn. ¿Aceptar?
+- Recommendation: sí, por partes y detrás de P-hrfeqw: muestra de aullador-salto-2 y tormenta-roja con objetivo 4-01 sin garantía; del resto, fecha después de verla
+- Answer: sí
+- Answered: 2026-12-31
