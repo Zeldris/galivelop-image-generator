@@ -435,5 +435,17 @@
       "2026-12-31"
     ],
     "check": "agente"
+  },
+  {
+    "id": "fotograma-no-cgi",
+    "category": "fantasia",
+    "type": "todos",
+    "when": "generar",
+    "text": "Pedir la imagen como fotograma de una película rodada de verdad, con contraluz, sombra en el frente y color apagado; nunca como CGI, render o colores saturados. La luz y el color se miden contra la pieza de referencia.",
+    "why": "La choza pedida como CGI salió pastelosa y sin presencia; Gorhorn se pidió como película.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
   }
 ]

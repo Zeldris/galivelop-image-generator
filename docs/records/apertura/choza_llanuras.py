@@ -261,8 +261,8 @@ for (x0, z0), (x1, z1) in [((0, .98), (.01, 2.12))] + [((0, z + .20), (e * w, z)
 
 q.ground(EARTH)
 # luz de Gorhorn sentado: contraluz bajo y cálido que recorta, frente en sombra y poco relleno
-q.light((-10.5, 5.5, 3.6), 5200, (1., .56, .28), 1.4)
-q.light((-9.5, -8.5, 1.8), 1050, (1., .50, .24), 1.6)
-q.light((8.5, 5, 6.5), 1500, (.55, .70, .95), 2.5)
+q.light((-10.5, 6.5, 4.6), 21000, (1., .62, .34), 1.2)
+q.light((-10.5, -7, 1.8), 1800, (1., .50, .24), 1.6)
+q.light((8.5, 6, 6.5), 3200, (.55, .70, .95), 2.5)
 q.light((3, -15, 6), 330, (.70, .76, .95), 6)
 q.render(args[0], int(args[1]) if len(args) > 1 else 48, (0, -17.6, 1.25), 36 * 11.9 / 11.2 * 1.18, .165, (.085, .115, .14), .5, int(args[2]) if len(args) > 2 else 100)

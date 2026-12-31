@@ -3,7 +3,8 @@
   "type": "edificio",
   "orders": [
     "cho6",
-    "cho7"
+    "cho7",
+    "cho8"
   ],
   "request": "Una choza de prueba: la Choza Básica Orco de las Llanuras del juego, mejor que la del juego, más alta y voluminosa. De ella saldrán después edificios de otros tipos y alturas.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
@@ -11,11 +12,12 @@
   "references": [
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/choza-basica-orco-llanuras-banner.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/amuleto-hueso-banner.png",
-    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/totem-maktor-banner.png"
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/totem-maktor-banner.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png"
   ],
   "base": "cho3a",
-  "improve": "Sobre cho6: pieles de cuero de verdad, cada una de un tono y con su borde; huesos en bruto y sin simetría; adornos que le den vida; un 10 % más de realismo. Estructura, volumen y luz, igual.",
-  "path": "Maqueta 3D propia con este diseño (docs/records/apertura/choza_llanuras.py) y una sola pasada de pintura encima (choza_llanuras_pedido.py)",
+  "improve": "Sobre cho7, misma choza: sin aspecto pasteloso, menos saturación y la presencia de Gorhorn sentado. Además: cuerdas tensas que aten, cada costillar de un solo hueso y tierra parda.",
+  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
   "doubts": [],
   "design": {
     "parts": [
@@ -86,14 +88,14 @@
       {
         "name": "marca de la choza",
         "count": 1,
-        "purpose": "el juego dice que el clan marca a veces el poste de la entrada; es el glifo de su imagen",
+        "purpose": "signo tribal sin significado, a juego con la choza; cualquiera vale si armoniza",
         "material": "tizne",
         "wear": "trazo basto y desigual",
         "joint": "pintada en el hueso de la derecha de la puerta"
       }
     ],
     "build": "1) Se clavan los seis costillares en círculo. 2) Se cruzan y atan las puntas. 3) Se tensan los dos anillos. 4) Se cosen las cinco pieles de abajo. 5) Se montan las cinco de arriba por encima. 6) Se tensa la cuerda del suelo. Sale una cúpula apuntada con la salida del humo en la cima, porque los huesos son curvos y se juntan en un punto. Altura 5,75 m y 8 m de ancho; un orco de pie, unos 2,3 m. 7) Se cuelgan los trofeos y las plumas y se pinta la marca.",
-    "light": "Fuego cálido por la izquierda, cielo frío por la derecha y sombra profunda dentro; saturación de fantasía.",
+    "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda que enciende los bordes, frente en sombra parda con algo de fuego rasante, cielo gris frío; color apagado.",
     "detail": "La puerta, las ataduras de los huesos y la cima.",
     "calm": "El centro de las pieles, el suelo y el cielo.",
     "avoid": [
@@ -127,8 +129,8 @@
       "compared": "gorhorn-reposo-1, cho3a y cho6, con recortes al 100 %",
       "wins": "en bruto y sin simetría; cuero con bordes rotos, pelo y costuras; colmillos en la puerta; huesos distintos y puntas partidas",
       "loses": "las cuerdas de los anillos salieron como sartas de cuentas flojas y ya no atan; cada costillar delantero parece de dos huesos sin nada que los una; la marca del hueso salió como runas inventadas; la tierra roja de los pies parece carne; faltan las ristras de vértebras, plumas pequeñas; una ranura y un aro sin función",
-      "cause": "por comprobar: las ataduras gruesas a la altura de la puerta se leyeron como cabezas de hueso; «beads» y «vertebrae» en el texto contagiaron las cuerdas; la pintura no copia signos, la marca hay que ponerla desde la maqueta",
-      "person": null
+      "cause": "el texto pedía «CGI, colores muy saturados», cuando la receta de Gorhorn ya decía que como render sale peor; pieles y huesos con el doble de croma que Gorhorn (0,22 y 0,11), medios más claros (0,28 y 0,16) y luz de frente sin contraluz; «beads» y «vertebrae» contagiaron las cuerdas",
+      "person": 6
     }
   ],
   "result": {
@@ -153,6 +155,23 @@
       },
       {
         "text": "el resto está bien: volumen, estructura y luz",
+        "scope": "pieza"
+      },
+      {
+        "text": "pastelosa, con mucha menos presencia que Gorhorn; seguir usándolo de referencia",
+        "scope": "categoria",
+        "rule": "fotograma-no-cgi"
+      },
+      {
+        "text": "bajar un poco la saturación",
+        "scope": "pieza"
+      },
+      {
+        "text": "el signo puede ser cualquier trazo tribal que armonice",
+        "scope": "pieza"
+      },
+      {
+        "text": "vale como base y el camino es este",
         "scope": "pieza"
       }
     ]
