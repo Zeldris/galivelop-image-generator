@@ -58,9 +58,16 @@ escribe el motivo de cada punto que se quita.
 | `fondo-4` | 2 | 1,5 | 1,4 | 0,4 | 0,4 | **5,7** | rechazada |
 | `fondo-7` | 1,2 | 1,8 | 1,5 | 0,6 | 0,2 | **5,3** | «peor que la plancha», sin número |
 | `fondo-9` (primer montaje) | 2,3 | 2,6 | 1,8 | 0,9 | 0,7 | **7** (suma 8,3; tope de materia) | sin enseñar |
-| `fondo-10` (suelo rehecho a 0,5) | 2,6 | 2,7 | 1,8 | 0,9 | 0,7 | **8,7** | pendiente (Q-123) |
+| `fondo-10` (suelo rehecho a 0,5) | 2,6 | 2,7 | 1,8 | 0,9 | 0,7 | **8,7** | **6**; aprobada para no gastar más tiempo; faltan las huellas |
 
-Las cuatro primeras se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba es `fondo-10`.
+Las cuatro primeras se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba fue `fondo-10`, y **la regla falló: 8,7 mía, 6 de la persona (31-12)**. Dio un motivo, las
+huellas que faltaban; el resto de la diferencia está sin explicar. Correcciones desde entonces:
+
+- **Lo pedido que no se ve en la imagen que se enseña es una falta**, aunque vaya a llegar en otra capa: como mucho 7. Se
+  enseña ya montado.
+- **En escenas de Tarkor no hay autoaprobación** hasta que dos notas seguidas difieran en 1 punto o menos de las de la
+  persona. Mientras, mi nota se da como «sin calibrar», con la última diferencia al lado.
+- Al retomar esta escena para el juego, lo primero es preguntar a la persona qué más le quitó puntos.
 
 ## 4. Si no llega: cambiar de camino, no de semilla
 

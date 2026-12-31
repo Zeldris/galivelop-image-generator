@@ -1104,7 +1104,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-123
 - Refs: P-hrfeqw
-- Status: open
+- Status: answered
 - Asked: 2026-12-31
 - Question: ¿Vale fondo-10 como fondo de la apertura de Tarkor? a) sí, se avisa a anime y sigo con las poses; b) sí, pero deshaciendo antes la fila de chozas de delante; c) no, di qué falla y qué nota le das
 - Recommendation: a
+- Answer: a: aprobado tal como está, con un 6/10; faltan las huellas detrás de Gorhorn; no dedicarle más tiempo ahora, se mejorará al hacer las imágenes para el juego
+- Answered: 2026-12-31
