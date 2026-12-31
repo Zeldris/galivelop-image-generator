@@ -346,8 +346,8 @@
     "category": "fantasia",
     "type": "todos",
     "when": "ensenar",
-    "text": "Aquí aprueba la persona, hasta que mi nota y la suya difieran en 1 punto o menos dos veces seguidas.",
-    "why": "Un fondo con 8,7 mío recibió un 6 suyo.",
+    "text": "Aquí aprueba siempre la persona: una nota mía alta solo dice que se cumple lo pedido, no que sea lo que busca.",
+    "why": "Un fondo cumplía casi todo lo pedido y aun así no era lo que la persona buscaba.",
     "dates": [
       "2026-12-31"
     ],
@@ -419,6 +419,18 @@
     "when": "disenar",
     "text": "Añadir pocos adornos que cuenten quién vive ahí, sacados del mundo del juego y con su significado escrito.",
     "why": "Con solo la estructura, la choza estaba bien construida pero sin vida.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "dos-notas-distintas",
+    "category": "todas",
+    "type": "todos",
+    "when": "cerrar",
+    "text": "Mi nota mide cuánto se cumple el pedido; la de la persona, cuánto se acerca a lo que busca. No se comparan ni se ajusta una a la otra: la suya se lee por sus comentarios, y lo nuevo que pide entra en el pedido siguiente.",
+    "why": "Se restaban las dos notas como si fueran la misma escala y se corregía la mía para que coincidiera.",
     "dates": [
       "2026-12-31"
     ],

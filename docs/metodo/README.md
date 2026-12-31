@@ -21,6 +21,11 @@ lo mejor, buscar la causa y cambiar de camino. El ciclo hace que eso pase siempr
 `python3 docs/metodo/metodo.py` sin más explica las órdenes. `turno.sh` no pinta si `ready` no sale en verde, y `ready`
 no deja empezar otra pieza del mismo tipo mientras quede una con nota y sin cerrar.
 
+**Dos notas que miden cosas distintas.** La del agente es objetiva: cuánto cumple la imagen los requisitos del pedido. La de
+la persona es subjetiva: cuánto se acerca a lo que busca, que puede ser una mejora o un cambio sobre lo que pidió. No se
+restan ni se ajusta una a la otra. Que discrepen no es un error de puntuación: sus comentarios se convierten en requisitos
+nuevos, y contra ellos se mide el intento siguiente.
+
 ## Dónde vive cada cosa
 
 - `reglas.json`: las reglas, con su porqué, las fechas en que se pidieron y quién las vigila (`script`, `agente` o `persona`).

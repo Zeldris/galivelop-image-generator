@@ -49,7 +49,8 @@ escribe el motivo de cada punto que se quita.
 - **Topes:** peor materia que la referencia, como mucho 7; un fallo que se ve sin buscarlo (llama suelta, ventana en una
   choza), como mucho 8. Los topes mandan sobre la suma.
 - La nota se escribe **antes** de enseñar la imagen y después se apunta la de la persona al lado.
-- Si difieren en más de 1 punto, la que está mal es la regla: se corrige aquí.
+- **Las dos no se comparan** (la persona, 31-12): esta mide cuánto se cumple el pedido; la suya, cuánto se acerca a lo que
+  busca, que puede ir más allá de lo pedido. Esta tabla solo se corrige si se dio por cumplido algo pedido que no lo estaba.
 
 | Imagen | Realismo | Pedido | Luz | Foco | Acabado | Nota | La persona |
 |---|---|---|---|---|---|---|---|
@@ -60,13 +61,12 @@ escribe el motivo de cada punto que se quita.
 | `fondo-9` (primer montaje) | 2,3 | 2,6 | 1,8 | 0,9 | 0,7 | **7** (suma 8,3; tope de materia) | sin enseñar |
 | `fondo-10` (suelo rehecho a 0,5) | 2,6 | 2,7 | 1,8 | 0,9 | 0,7 | **8,7** | **6**; aprobada para no gastar más tiempo; faltan las huellas |
 
-Las cuatro primeras se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba fue `fondo-10`, y **la regla falló: 8,7 mía, 6 de la persona (31-12)**. Dio un motivo, las
-huellas que faltaban; el resto de la diferencia está sin explicar. Correcciones desde entonces:
+Las cuatro primeras se puntuaron sabiendo ya la respuesta: ajustan la regla, no la prueban. La prueba fue `fondo-10`, y **falló en un punto: dio por cumplido un pedido al que
+le faltaban las huellas**. Correcciones desde entonces:
 
 - **Lo pedido que no se ve en la imagen que se enseña es una falta**, aunque vaya a llegar en otra capa: como mucho 7. Se
   enseña ya montado.
-- **En escenas de Tarkor no hay autoaprobación** hasta que dos notas seguidas difieran en 1 punto o menos de las de la
-  persona. Mientras, mi nota se da como «sin calibrar», con la última diferencia al lado.
+- **En escenas de Tarkor no hay autoaprobación**: aprueba la persona, porque lo que busca no cabe entero en los requisitos.
 - Al retomar esta escena para el juego, lo primero es preguntar a la persona qué más le quitó puntos.
 
 ## 4. Si no llega: cambiar de camino, no de semilla

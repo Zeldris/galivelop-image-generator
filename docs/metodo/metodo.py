@@ -200,11 +200,11 @@ def retro(root):
     for r in sorted(load(root, "reglas.json"), key=lambda r: -len(r["dates"])):
         if len(r["dates"]) > 1 and r["check"] != "script":
             print(f"  {len(r['dates'])} veces · {r['id']}: {r['text']}")
-    print("Mi nota frente a la de la persona")
+    print("Notas (cumplimiento de lo pedido · lo que busca la persona; no se comparan entre sí)")
     for key, sheet in sheets(root).items():
         for t in sheet.get("attempts", []):
             if t.get("own") is not None and t.get("person") is not None:
-                print(f"  {key} {t['id']}: {t['own']} / {t['person']}")
+                print(f"  {key} {t['id']}: {t['own']} · {t['person']}")
     print("Fichas abiertas: " + (", ".join(k for k, s in sheets(root).items() if not s.get("closed")) or "ninguna"))
 
 
