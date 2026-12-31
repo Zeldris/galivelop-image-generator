@@ -4,7 +4,7 @@ import os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 from montap import f32, im, masc, B, O, P, S
-W,H=2688,1536; dp=f32(Image.open(O+'de-pie.png').convert('RGBA')); X0,Y0,X1,Y1=1560,540,1980,1400; a=dp[Y0:Y1,X0:X1].copy(); h,w=a.shape[:2]
+W,H=2688,1536; dp=f32(Image.open(O+'de-pie.png').convert('RGBA')); X0,Y0,X1,Y1=1440,540,2100,1400; a=dp[Y0:Y1,X0:X1].copy(); h,w=a.shape[:2]
 pm=lambda c,al:np.dstack([c*al[...,None],al])                          # color premultiplicado, alfa 0-1
 def esc(q,sx,sy): return np.dstack([f32(Image.fromarray(q[...,i].astype(np.float32),'F').resize((max(1,round(q.shape[1]*sx)),max(1,round(q.shape[0]*sy))),Image.LANCZOS)) for i in range(4)])
 def gira(q,g,cx,cy): return np.dstack([f32(Image.fromarray(q[...,i].astype(np.float32),'F').rotate(g,Image.BICUBIC,center=(cx,cy))) for i in range(4)])
@@ -16,25 +16,35 @@ rgb,A=a[...,:3],a[...,3]/255
 RESTOS=[[(1717,884),(1718,896),(1701,925),(1703,939),(1702,977),(1700,1023),(1698,1024),(1696,1003),(1694,986),(1690,975),(1693,960),(1698,938),(1700,922),(1708,900),(1710,886)],
  [(1838,868),(1844,868),(1846,900),(1846,918),(1843,922),(1839,900)],[(1880,905),(1875,907),(1870,943),(1862,974),(1861,993),(1858,1017),(1854,1028),(1900,1028),(1900,905)],
  [(1660,1257),(1680,1256),(1712,1243),(1711,1261),(1690,1261),(1680,1271),(1668,1280)],[(1660,1277),(1680,1280),(1693,1290),(1713,1296),(1733,1299),(1733,1315),(1660,1315)],
- [(1751,1244),(1765,1244),(1765,1315),(1755,1315),(1750,1287)],[(1788,1248),(1803,1248),(1805,1270),(1813,1283),(1822,1305),(1822,1315),(1788,1315)]]
+ [(1751,1244),(1765,1244),(1765,1315),(1740,1315),(1746,1305),(1751,1293)],[(1788,1248),(1803,1248),(1805,1270),(1813,1283),(1822,1305),(1822,1315),(1788,1315)]]
 for z in RESTOS: A=A*(1-poly(z,.7))
 azul=np.clip((rgb[...,2]/np.maximum(rgb[...,0],1)-1.12)/.1,0,1)*np.clip((rgb.mean(-1)-26)/8,0,1)
-for z in ([(1630,800),(1688,800),(1688,830),(1630,830)],[(1866,795),(1910,795),(1910,830),(1866,830)],[(1712,680),(1738,680),(1738,718),(1712,718)]): A=A*(1-poly(z,1)*azul)
+for z in ([(1630,800),(1688,800),(1688,830),(1630,830)],[(1864,822),(1870,809),(1876,816),(1882,804),(1888,811),(1893,800),(1899,808),(1904,797),(1912,800),(1912,835),(1864,835)],[(1712,680),(1738,680),(1738,718),(1712,718)]): A=A*(1-poly(z,1)*azul)
 # tunica: todo lo de arriba hasta el dobladillo roto; por debajo, solo lo que no es piel (los jirones)
 yy=np.arange(h)[:,None]+Y0; piel=(rgb[...,0]-rgb[...,1])/np.maximum(rgb.mean(-1),1); jiron=np.clip((.42-piel)/.12,0,1); jiron=f32(im(jiron*255).filter(ImageFilter.MedianFilter(5)))/255
 xx=np.arange(w)[None]+X0; fuera=(xx<1708)|(xx>1862); m_t=np.where(yy<1052,1,np.where(yy<1096,np.where(fuera,1,jiron),0)); m_bi=poly([(1668,806),(1711,800),(1713,850),(1710,900),(1703,940),(1698,975),(1696,1005),(1697,1036),(1650,1042),(1645,960),(1655,870)]); m_bd=poly([(1847,806),(1895,806),(1895,1042),(1857,1042),(1853,985),(1848,900)])
 A=A*np.clip((f32(im(A*255).filter(B(6)))/255-.10)/.08,0,1)                # motas sueltas
 LIMPIA=np.dstack([rgb,A*255]).copy()                                      # de-pie: la figura aprobada tal cual, solo sin restos
 # cabeza y pelo aparte; debajo se rellena la tunica entre los dos bordes del pelo
-CB=poly([(1685,615),(1740,585),(1800,585),(1850,625),(1848,690),(1852,742),(1836,752),(1832,800),(1822,812),(1812,800),(1806,790),(1800,816),(1786,816),(1783,790),(1772,760),(1758,752),(1752,728),(1744,706),(1728,700)],1.2); CAB=pm(rgb,A*CB)
+CB=poly([(1685,615),(1740,585),(1800,585),(1850,625),(1848,690),(1852,742),(1836,752),(1832,800),(1822,812),(1812,800),(1806,790),(1800,816),(1786,816),(1783,790),(1772,760),(1758,752),(1752,728),(1744,706),(1728,700)],1.2); OIm=poly([(1684,620),(1700,622),(1728,641),(1733,652),(1735,684),(1726,682),(1706,656)],.8); ODm=poly([(1850,625),(1838,630),(1822,645),(1820,680),(1828,676),(1846,640)],.8)
+OI,OD=pm(rgb,A*OIm),pm(rgb,A*ODm); CAB=pm(rgb,A*CB*(1-OIm)*(1-ODm))      # orejas aparte: con la cabeza atras, las puntas caen
 rn=np.random.default_rng(3); ru=f32(im(rn.normal(128,60,(h,w))).filter(B(1.2)))/128; rgb=rgb.copy(); A=A.copy()
 for y in range(696-Y0,822-Y0):
     xs=np.where(CB[y]>.05)[0]
     if len(xs): l,k=xs[0]-3,xs[-1]+3; t=np.linspace(0,1,k-l)[:,None]; c=rgb[y-1:y+2,l-6:l].mean((0,1))*(1-t)+rgb[y-1:y+2,k:k+6].mean((0,1))*t; b=CB[y,l:k,None]; rgb[y,l:k]=rgb[y,l:k]*(1-b)+c*ru[y,l:k,None]*b
-A[:704-Y0]*=(1-CB[:704-Y0]); A[:676-Y0]=0
-mano=pm(rgb,A*m_bi)[:,::-1]                                               # solo la mano (nada puesto) sale de la izquierda; en de-pie la tapa la tunica
-BI,BD=pm(rgb,A*m_bi),pm(rgb,A*m_bd)
-BD0=BD.copy(); BD[1000-Y0:]=0; _m=np.zeros_like(BD); _d=(1859-X0)-(w-1-(1685-X0)); pon(_m,mano,_d,0); _r=np.clip((np.arange(h)+Y0-988)/14,0,1)[:,None,None]; BD=BD*(1-_r)+_m*_r; tun=pm(rgb,A*m_t*(1-m_bi)*(1-m_bd))
+A[:704-Y0]*=(1-CB[:704-Y0]); A*=np.clip((np.arange(h)+Y0-704)/6,0,1)[:,None]
+ps=f32(im(np.clip(((rgb[...,0]-rgb[...,1])/np.maximum(rgb.mean(-1),1)-.38)/.1,0,1)*255).filter(ImageFilter.MedianFilter(5)))/255; yy=np.arange(h)[:,None]+Y0; xx=np.arange(w)[None]+X0; al=(yy>800)&(yy<1042)
+m_bd=np.maximum(m_bd,ps*al*(xx>1834)*(xx<1870)); m_bi=np.maximum(m_bi,ps*al*(xx<np.where(yy>925,1699,1709))*(xx>1660)); m_bd,m_bi=[f32(im(m*255).filter(ImageFilter.MaxFilter(3)).filter(B(.7)))/255 for m in (m_bd,m_bi)]
+def bz(m):   # solo el brazo: sin flecos (apertura) y con la parte de arriba prolongada con su piel, que va bajo el cuello de piel
+    ab=f32(im(A*m*255).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13)).filter(B(1)))/255; q=pm(rgb,A*m*ab); y1=836-Y0
+    for i in range(1,75): q[y1-i]=q[y1+(i%30 if (i//30)%2==0 else 30-i%30)]
+    q[:y1-74]=0; return q
+mano=bz(m_bi)[:,::-1]                                               # solo la mano (nada puesto) sale de la izquierda; en de-pie la tapa la tunica
+BI,BD=bz(m_bi),bz(m_bd)
+BD0=BD.copy()   # en los pasos, su brazo derecho tal cual; cuando se separa del cuerpo, el izquierdo reflejado (piel desnuda) con el tono de su lado
+_v=lambda q:(lambda t:(q[...,:3]*t).sum((0,1))/t.sum())((q[...,3:]>.95)*((np.arange(h)[:,None,None]+Y0>850)&(np.arange(h)[:,None,None]+Y0<950)))
+_e=BI[:,::-1]; BD=np.zeros_like(BI); pon(BD,_e,3546-2*X0-(w-1),0); _k=_v(BD0)/_v(BI); print('tono brazo derecho',_k.round(2),end=' '); BD[...,:3]*=(.25+.75*_k)
+tun=pm(rgb,A*m_t*(1-m_bi)*(1-m_bd))
 def pierna(x0,x1):   # pierna entera desde la rodilla; hacia arriba se prolonga la piel para que quede bajo la tunica
     q=np.zeros((h,w,4),np.float32); al=A*((xx>=x0)&(xx<x1)); y1=1118-Y0; q[y1:]=pm(rgb,al)[y1:]
     for i in range(1,113): q[y1-i]=q[y1+(i%30 if (i//30)%2==0 else 30-i%30)]
@@ -81,10 +91,20 @@ def arma(nom,s,piezas,cx=1772):
     Image.fromarray(np.dstack([np.clip(c,0,255),al*255]).astype(np.uint8),'RGBA').save(O+nom+'.png'); print(nom,'escala',s)
 def corta(P_,sv,g=0,cx=0):   # pierna que se dobla: la espinilla se acorta, el pie no se mueve
     yt=YT-Y0; q=np.zeros((h,w,4),np.float32); v=esc(P_[:yt],1,sv); pon(q,P_[yt:],0,yt); pon(q,v,0,yt-v.shape[0]); return gira(q,g,cx,yt) if g else q
-def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pelo=110,mano=True,bajo=0):
+def brazo(P_,hom,codo,cx,cc,gr=1.0):   # hombro y codo: giros en grados; el antebrazo es la misma pieza cortada en el codo (y=912)
+    if gr!=1: q=esc(P_,gr,1); Z=np.zeros_like(P_); pon(Z,q,(cx-X0)*(1-gr),0); P_=Z
+    if codo:
+        yc=912-Y0; t=np.clip((np.arange(h)-yc+7)/14,0,1)[:,None,None]; ar=P_*(1-np.clip((np.arange(h)-yc-6)/10,0,1)[:,None,None]); an=gira(P_*t,codo,cc-X0,yc); P_=an+ar*(1-an[...,3:])
+    if abs(hom)>30:   # brazo alzado: el hombro acaba redondo, sin punta bajo la axila
+        gy,gx=np.mgrid[:h,:w]; P_=P_*np.where(gy>802-Y0,1,np.clip((20*gr-np.hypot(gx-(cx-X0),gy-(802-Y0)))/3,0,1))[...,None]
+    H2=np.zeros((h+400,w+400,4),np.float32); H2[200:200+h,200:200+w]=P_; return gira(H2,hom,cx-X0+200,802-Y0+200)
+def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pelo=110,mano=True,bajo=0,ci_=0,cd=0,oi=0,od=0,hunde=0,torso=1.0,gr=1.0):
     # d: cuanto baja el cuerpo; falda: pliegue de cintura a dobladillo; cab: alto de la cabeza (atras < 1); bi/bd: giro de cada brazo
-    top=591; cu=760; ci=915; do=1100; T=filas(tun,[(top-20,top-20+d,1.0),(cu,cu+d,1.0),(ci,ci+d,1.0),(do,ci+d+(do-ci)*falda,vuelo)])
-    b1=gira(BI,bi,1692-X0,806-Y0); b2=gira(BD if mano else BD0,bd,1862-X0,806-Y0); C=filas(CAB,[(top-20,730+d-(730-top+20)*cab,1.0+(1-cab)*.12),(730,730+d,1.0+(1-cab)*.12),(822,822+d+(1-cab)*pelo,1.0)]); cue=lienzo((b1,0,d),(b2,0,d),(T,0,0),(C,0,0))
+    top=591; cu=760; ci=915; do=1100; e=(ci-cu)*(1-torso); T=filas(tun,[(top-20,top-20+d+e,1.0),(cu,cu+d+e,1.0),(ci,ci+d,1.0),(do,ci+d+(do-ci)*falda,vuelo)])
+    b1=brazo(BI,bi,ci_,1692,1682,gr); b2=brazo(BD if mano else BD0,bd,cd,1862,1866,gr*(1.12 if gr>1 else 1)); dh=d+e+hunde; piv=730
+    M=[(top-20,piv+dh-(piv-top+20)*cab,1.0+max(0,1-cab)*.12),(piv,piv+dh,1.0+max(0,1-cab)*.12),(822,822+d+e+(1-cab)*pelo,1.0)]; C=filas(CAB,M); fy=lambda y:np.interp(y,[m[0] for m in M],[m[1] for m in M])-y; k=1+(1-cab)*.12
+    o1,o2=gira(OI,oi,1732-X0,664-Y0),gira(OD,od,1823-X0,662-Y0)
+    cue=lienzo((b1,-200,d+e-200),(b2,-200,d+e-200),(T,0,0),(o1,-(k-1)*38,fy(664)),(o2,(k-1)*53,fy(662)),(C,0,0))
     if bajo:   # de rodillas: el interior oscuro de la falda cierra el hueco entre las piernas
         y0=round(ci+d+(do-ci)*falda-Y0)-22; m=Image.new('L',(w,h+160),0); ImageDraw.Draw(m).polygon([(1712-X0,y0),(1836-X0,y0),(1822-X0,y0+bajo),(1728-X0,y0+bajo)],fill=255); m=f32(m.filter(B(3)))/255; L=pm(np.ones((h+160,w,3),np.float32)*np.array([15,11,11],np.float32),m); piernas=[(L,0,0)]+list(piernas)
     if g: cue=gira(cue,g,1770-X0,1050-Y0+d)
@@ -94,9 +114,10 @@ def depie():
 POSES={'de-pie':depie,
  'paso-1':lambda:pose('paso-1',.97,[(IZ,0,-4),(trasera(DE,True),0,0)],g=-.7,bi=-2,mano=False),
  'paso-2':lambda:pose('paso-2',.94,[(DE,0,-4),(trasera(IZ,False),0,0)],g=.7,bi=1,mano=False,cx=1768),
- 'cayendo-1':lambda:pose('cayendo-1',.92,[(corta(IZ,.93,-3,177),-4,0),(corta(DE,.93,3,265),4,0)],d=58,falda=.93,vuelo=1.03,cab=.99,bi=-6,bd=6,g=-1,cx=1765),
- 'cayendo-2':lambda:pose('cayendo-2',.905,[(corta(IZ,.85,-6,177),-10,0),(corta(DE,.85,6,265),10,0)],d=118,falda=.78,vuelo=1.07,cab=.97,bi=-11,bd=10,g=1,cx=1763),
- 'de-rodillas':lambda:pose('de-rodillas',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=190,falda=.62,vuelo=1.14,cab=.95,bi=-3,bd=3,cx=1762),
- 'mirando-arriba':lambda:pose('mirando-arriba',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=184,falda=.64,vuelo=1.14,cab=.80,bi=-6,bd=6,cx=1762),
- 'grito':lambda:pose('grito',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=180,falda=.65,vuelo=1.14,cab=.66,bi=-20,bd=18,cx=1762)}
+ 'cayendo-1':lambda:pose('cayendo-1',.92,[(corta(IZ,.93,-3,1737-X0),-4,0),(corta(DE,.93,3,1825-X0),4,0)],d=58,falda=.93,vuelo=1.03,cab=.99,bi=-6,bd=6,g=-1,cx=1765),
+ 'cayendo-2':lambda:pose('cayendo-2',.905,[(corta(IZ,.85,-6,1737-X0),-10,0),(corta(DE,.85,6,1825-X0),10,0)],d=118,falda=.78,vuelo=1.07,cab=.97,bi=-11,bd=10,g=1,cx=1763),
+ # la persona (31-12): cae mirando al suelo; dos segundos; alza los brazos de rabia y grita al cielo
+ 'de-rodillas':lambda:pose('de-rodillas',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=192,falda=.62,vuelo=1.14,torso=.93,cab=.80,hunde=26,pelo=-60,oi=-14,od=14,bi=2,bd=-2,cx=1762),
+ 'alzando':lambda:pose('alzando',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=186,falda=.63,vuelo=1.14,torso=.98,cab=.92,hunde=4,pelo=60,oi=12,od=-12,bi=-62,bd=58,ci_=-62,cd=66,gr=1.22,cx=1762),
+ 'grito':lambda:pose('grito',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=178,falda=.65,vuelo=1.14,torso=1.03,cab=.70,hunde=6,pelo=110,oi=58,od=-62,bi=-142,bd=139,ci_=-20,cd=24,gr=1.25,cx=1762)}
 for n in [x for x in sys.argv[1:] if x in POSES] or POSES: POSES[n]()

@@ -8,7 +8,7 @@ Su=Image.open(O+'suelo.png').convert('RGBA'); L=f(Su).copy()
 for cx,cy,k,e in ((1722,1304,.44,True),(1828,1308,.44,False)):   # donde pisaba en de-pie
     r=f(Image.fromarray((q[:,::-1] if e else q).astype(np.float32),'F').resize((int(q.shape[1]*k),int(q.shape[0]*k*.8)),Image.BICUBIC)); a,b=cx-r.shape[1]//2,cy-r.shape[0]//2; L[b:b+r.shape[0],a:a+r.shape[1],:3]*=r[...,None]
 Sp=im(L); Sp.save(O+'suelo-pasos.png'); F=Image.open(O+'fondo-10.png').convert('RGBA')
-P=[('de-pie-limpio',Su,0),('paso-1',Sp,0),('paso-2',Sp,0),('cayendo-1',Sp,0),('cayendo-2',Sp,0),('de-rodillas',Sp,1),('mirando-arriba',Sp,1),('grito',Sp,1)]
+P=[('de-pie-limpio',Su,0),('paso-1',Sp,0),('paso-2',Sp,0),('cayendo-1',Sp,0),('cayendo-2',Sp,0),('de-rodillas',Sp,1),('alzando',Sp,1),('grito',Sp,1)]
 H=Image.new('RGB',(1344,2*465+4)); d=ImageDraw.Draw(H)
 for i,(n,su,rod) in enumerate(P):
     p=Image.open(O+n+'.png').convert('RGBA'); x0,_,x1,y1=p.getchannel('A').point(lambda v:255*(v>120)).getbbox(); c=F.copy(); c.alpha_composite(su); s=Image.new('L',F.size,0); D=ImageDraw.Draw(s); cx=(x0+x1)//2

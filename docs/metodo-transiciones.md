@@ -17,14 +17,18 @@ Una imagen suelta se hace con `docs/metodo-personajes.md`; su nota, con `docs/me
    túnica, cada brazo, cada pierna). Se mueven las piezas; no se vuelve a generar al personaje.
 2. **Ficha de continuidad antes de empezar**: qué lleva, de qué color y **en qué lado del personaje** (su izquierda y su
    derecha, no las de la imagen). La de Gorhorn niño, abajo.
-3. **No se refleja nada que lleve algo puesto.** Solo se puede reflejar piel desnuda (una mano, una planta), y se
-   apunta. La pieza sigue siendo de su lado: tras el reflejo, el dedo gordo queda hacia dentro.
+3. **No se refleja nada que lleve algo puesto.** Solo se puede reflejar piel desnuda (un brazo, una planta), con el
+   tono de luz de su lado, y se apunta. La pieza sigue siendo de su lado: tras el reflejo, el dedo gordo queda hacia dentro.
 4. **Lo que la madre no enseña** (una planta, una mano tapada) se trae de otra imagen, igualado de color, y es la misma
    pieza en toda la serie. No aparece de golpe: si en la madre está tapado, sigue tapado hasta que el gesto lo descubra.
 5. **Las poses generadas de texto son solo guía de postura.** Nunca van a la serie.
 6. **La base se limpia una vez**, antes de cortar: un resto de fondo se ve en cuanto la pieza se mueve.
 7. **El mundo también recuerda**: huellas donde pisó, sombra que lo sigue, el mismo fondo y los mismos fuegos. El pie que
    avanza alterna y el que se apoya no resbala.
+
+8. **Primero la acción, después las poses.** Antes de montar nada se escribe qué hace el personaje, en qué orden y
+   cuánto aguanta cada momento, y se confirma con la persona. Aquí se dio por hecho un grito con los brazos caídos.
+   La de Gorhorn (31-12): cae, se queda mirando al suelo; a los dos segundos alza los brazos de rabia y grita al cielo.
 
 ## Control antes de enseñarla
 
@@ -61,6 +65,7 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 `docs/records/apertura/muneco.py` corta la madre y monta las ocho poses. Límites conocidos:
 
 - Sirve si la cámara no cambia y el cuerpo sigue de espaldas. Un giro o un perfil necesitan otra madre, aprobada aparte.
-- **La cabeza muy echada atrás solo se insinúa** (cráneo más bajo y pelo más largo): `grito` se lee por los brazos.
+- **La cabeza atrás, de espaldas**, se lee por las orejas: sus puntas caen y el pelo baja más. Con la cabeza caída, al revés.
+- **Un brazo alzado por piezas** se ve recortado de cerca: el hombro y el cuello de piel tendrían que subir con él.
 - La tela se pliega, no cuelga de nuevo. Viento o arrugas nuevas serían una pasada suave (0,22) sobre el montaje, que
   **no está probada en esta serie** y tendría que pasar otra vez el control.

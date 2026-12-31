@@ -1,7 +1,7 @@
 # control de continuidad: toda la serie a la misma escala (se deshace la distancia), aclarada, por zonas. uso: continuidad.py salida.png pose...
 import os,sys
 from PIL import Image, ImageDraw
-O=os.path.expanduser('~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/apertura/'); E={'paso-1':.97,'paso-2':.94,'cayendo-1':.92,'cayendo-2':.905,'de-rodillas':.9,'mirando-arriba':.9,'grito':.9}
+O=os.path.expanduser('~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/apertura/'); E={'paso-1':.97,'paso-2':.94,'cayendo-1':.92,'cayendo-2':.905,'de-rodillas':.9,'alzando':.9,'grito':.9}
 ns=sys.argv[2:]; an=168; H=Image.new('RGB',(an*len(ns),20+350+320),(95,95,105)); d=ImageDraw.Draw(H)
 for i,n in enumerate(ns):
     p=Image.open(O+n+'.png').convert('RGBA'); x0,y0,x1,y1=p.getchannel('A').point(lambda v:255*(v>120)).getbbox(); f=1/E.get(n,1); cx=(x0+x1)//2; c=lambda r:r.point(lambda v:min(255,int((v/255)**.6*300)))
