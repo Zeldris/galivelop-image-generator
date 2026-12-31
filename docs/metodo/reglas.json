@@ -1,0 +1,403 @@
+[
+  {
+    "id": "claro-o-pregunto",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "Si el encargo está claro, se hace; si hay una duda, se pregunta antes de empezar.",
+    "why": "Se gastaron tandas enteras en cosas mal entendidas (la Hondonada como valle, el grito con los brazos caídos).",
+    "dates": [
+      "2026-12-26",
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "referencia-primero",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "Antes de nada, buscar su imagen en el proyecto que la pide y usarla de guía; si no existe, preguntar.",
+    "why": "Se inventaron una choza, un campamento, una zona y un animal que no existen en ese mundo.",
+    "dates": [
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "mejor-no-igual",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "La referencia es el suelo de calidad y la idea, no algo que copiar: el resultado la supera.",
+    "why": "Una copia no sirve para variantes, y lo que se busca es superar lo que ya hay.",
+    "dates": [
+      "2026-12-25",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "manda-el-pedido",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "Se cumple lo pedido sin cambiarlo para que salga más fácil ni para que suba la nota.",
+    "why": "Quien pide es un cliente.",
+    "dates": [
+      "2026-12-09",
+      "2026-12-15"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "aprueba-quien-pide",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "En una petición de otro repo aprueba ese repo: se comprueba cada punto con un script y se entrega.",
+    "why": "La persona no tiene que hacer de intermediaria.",
+    "dates": [
+      "2026-12-24"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "categorias-sin-mezclar",
+    "category": "todas",
+    "type": "todos",
+    "when": "entender",
+    "text": "Normas, referencias y pruebas de una categoría no se usan en otra.",
+    "why": "Las normas de una marca estropean una escena de fantasía, y al revés.",
+    "dates": [
+      "2026-12-15",
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "investigar-antes",
+    "category": "todas",
+    "type": "todos",
+    "when": "disenar",
+    "text": "Si el tipo no tiene camino probado, investigar cómo se resuelve fuera antes de generar.",
+    "why": "Los saltos del orco, de la cuenca y del niño llegaron después de investigar, no de insistir.",
+    "dates": [
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "todo-con-funcion",
+    "category": "todas",
+    "type": "todos",
+    "when": "disenar",
+    "text": "Cada parte dice cuántas hay, de qué material son y para qué sirven; lo que no tiene función no entra.",
+    "why": "Se pusieron huesos sueltos solo para que la choza pareciera más rica.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "foco-y-calma",
+    "category": "todas",
+    "type": "todos",
+    "when": "disenar",
+    "text": "El detalle va donde se mira; lo lejano se entiende sin competir y se deja una zona tranquila.",
+    "why": "Los fondos rechazados tenían detalle en todas partes.",
+    "dates": [
+      "2026-12-30"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "accion-antes-que-pose",
+    "category": "fantasia",
+    "type": "serie",
+    "when": "disenar",
+    "text": "Escribir qué hace el personaje, en qué orden y cuánto dura cada momento, antes de la primera pose.",
+    "why": "Se montó un gesto que no era el pedido.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "estructura-real",
+    "category": "fantasia",
+    "type": "edificio",
+    "when": "disenar",
+    "text": "Diseñar cómo se construye de verdad: qué aguanta, qué une, qué cubre y en qué orden se levanta.",
+    "why": "Sin estructura, los materiales quedan puestos al azar.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "un-elemento-en-grande",
+    "category": "todas",
+    "type": "todos",
+    "when": "generar",
+    "text": "Pintar cada elemento solo, en grande y en una pasada; se reduce al montarlo.",
+    "why": "El niño pasó de 6 a 8,5 solo con este cambio.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "causa-no-semilla",
+    "category": "todas",
+    "type": "todos",
+    "when": "generar",
+    "text": "Si falla, nombrar la causa y cambiar de camino; no se repite con otra semilla sin motivo.",
+    "why": "Repetir dejó las notas igual o peor en marca y en fantasía.",
+    "dates": [
+      "2026-12-09",
+      "2026-12-15",
+      "2026-12-26",
+      "2026-12-30"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "nace-del-generador",
+    "category": "todas",
+    "type": "todos",
+    "when": "generar",
+    "text": "El resultado nace del generador o de una base propia; no se montan recortes de imágenes ajenas.",
+    "why": "Con recortes no se pueden hacer variantes después.",
+    "dates": [
+      "2026-12-25"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "maqueta-si-tiene-estructura",
+    "category": "fantasia",
+    "type": "edificio",
+    "when": "generar",
+    "text": "Primero una maqueta 3D propia con el diseño aprobado, y luego una sola pasada de pintura encima.",
+    "why": "Solo con texto, el edificio no sale fiel.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "maqueta-objeto",
+    "category": "fantasia",
+    "type": "objeto",
+    "when": "generar",
+    "text": "La silueta de un arma o un tótem se fija con una maqueta 3D propia antes de pintar.",
+    "why": "El texto no acierta con formas concretas ni con una rotura.",
+    "dates": [
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "figura-aprobada-intacta",
+    "category": "fantasia",
+    "type": "escena",
+    "when": "generar",
+    "text": "La figura aprobada es la base; se cambia lo de alrededor con su misma luz.",
+    "why": "Al recortarla se nota el corta y pega.",
+    "dates": [
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "pocos-retoques",
+    "category": "todas",
+    "type": "todos",
+    "when": "generar",
+    "text": "El montaje es una guía: se fija la forma y se pinta una vez. No se encadenan pasadas sobre un resultado.",
+    "why": "Cada retoque quita calidad.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "corregir-sin-romper",
+    "category": "todas",
+    "type": "todos",
+    "when": "generar",
+    "text": "Al corregir una cosa, lo que ya gustaba se conserva; se cambia una cosa por intento.",
+    "why": "Al dar fantasía a la choza se perdieron los detalles que gustaban.",
+    "dates": [
+      "2026-12-28",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "realista-fantastico",
+    "category": "fantasia",
+    "type": "todos",
+    "when": "generar",
+    "text": "Detalle realista casado con luz, sombra y saturación de fantasía, como el tráiler de un juego; ni foto real ni dibujo.",
+    "why": "Tanto una foto del mundo real como un acabado de dibujo se salen de ese mundo.",
+    "dates": [
+      "2026-12-25",
+      "2026-12-29",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "comparar-con-la-mejor",
+    "category": "todas",
+    "type": "todos",
+    "when": "comprobar",
+    "text": "Poner el resultado junto a la mejor pieza aprobada, a tamaño real, antes de darle nota.",
+    "why": "Mirada sola, una imagen floja parece buena.",
+    "dates": [
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-30"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "misma-calidad-en-todo",
+    "category": "fantasia",
+    "type": "todos",
+    "when": "comprobar",
+    "text": "Personaje, objetos, fondo y suelo tienen que tener la misma calidad y la misma luz.",
+    "why": "Es el defecto que la persona más veces ha señalado.",
+    "dates": [
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "serie-coherente",
+    "category": "fantasia",
+    "type": "serie",
+    "when": "comprobar",
+    "text": "Comparar cada imagen con la anterior: ropa y lado, largo de brazos y piernas, huellas.",
+    "why": "Cambiaron la bota, la pierna y el largo de los brazos sin que nadie lo viera.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "mundo-coherente",
+    "category": "fantasia",
+    "type": "todos",
+    "when": "comprobar",
+    "text": "Nada que contradiga el mundo del juego: fauna, cielo, construcciones y época.",
+    "why": "Apareció un animal que no existe allí.",
+    "dates": [
+      "2026-12-26",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "nota-antes-de-ensenar",
+    "category": "todas",
+    "type": "todos",
+    "when": "ensenar",
+    "text": "Nada se enseña sin comprobar, con su nota y dónde pierde los puntos.",
+    "why": "Se presentaron imágenes sin medir.",
+    "dates": [
+      "2026-12-09",
+      "2026-12-17",
+      "2026-12-23",
+      "2026-12-30"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "franjas-de-nota",
+    "category": "marca",
+    "type": "todos",
+    "when": "ensenar",
+    "text": "9 o más se aprueba sola; de 8,5 a 9 la mira la persona; menos de 8,5 se rehace sin enseñarla.",
+    "why": "La persona solo quiere ver las dudosas.",
+    "dates": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-15"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "sin-autoaprobar",
+    "category": "fantasia",
+    "type": "todos",
+    "when": "ensenar",
+    "text": "Aquí aprueba la persona, hasta que mi nota y la suya difieran en 1 punto o menos dos veces seguidas.",
+    "why": "Un fondo con 8,7 mío recibió un 6 suyo.",
+    "dates": [
+      "2026-12-31"
+    ],
+    "check": "agente"
+  },
+  {
+    "id": "decir-que-se-ensena",
+    "category": "todas",
+    "type": "todos",
+    "when": "ensenar",
+    "text": "Decir la ruta exacta y qué es: prueba, maqueta sin pintar o resultado.",
+    "why": "Una maqueta sin pintar se tomó por un resultado sin detalle.",
+    "dates": [
+      "2026-12-06",
+      "2026-12-08",
+      "2026-12-17",
+      "2026-12-27",
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "apuntar-el-porque",
+    "category": "todas",
+    "type": "todos",
+    "when": "cerrar",
+    "text": "Al cerrar, apuntar qué funcionó o falló y por qué; cada comentario de la persona se vuelve regla o se queda en la pieza.",
+    "why": "Es lo que más veces ha pedido la persona: sin ello se vuelve a aprender lo mismo.",
+    "dates": [
+      "2026-12-09",
+      "2026-12-15",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "check": "script"
+  },
+  {
+    "id": "la-mejor-es-la-base",
+    "category": "todas",
+    "type": "todos",
+    "when": "cerrar",
+    "text": "Si la pieza supera a la mejor de su tipo, pasa a ser el punto de partida.",
+    "why": "Así cada encargo empieza más arriba que el anterior.",
+    "dates": [
+      "2026-12-27",
+      "2026-12-31"
+    ],
+    "check": "script"
+  }
+]

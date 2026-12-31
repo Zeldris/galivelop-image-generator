@@ -36,3 +36,8 @@ dijo «casi parece una foto del mundo real» y «el trabajo es brutal», y pidi�
 ## Para llevarlo a lo fantástico (hipótesis, sin probar)
 
 Mismos pasos, con luz baja y de lado, sombras hondas, color más rico y formas algo exageradas ya en la maqueta. Medida: Gorhorn sentado.
+
+La persona (31-12), al ver la maqueta de fantasía: más alta y voluminosa, y **sin perder los detalles realistas**, «bien casados con los
+toques fantásticos», como un vídeo de WoW o la intro de un juego. Por eso en el pedido de fantasía (`choza_fantasia.py`) el desgaste de cada
+material se escribe entero, igual que en el realista, y no se pone «painterly»: solo cambian luz, color, proporciones y densidad.
+Las maquetas se enseñan diciendo que están sin pintar: parecen un resultado sin detalle.

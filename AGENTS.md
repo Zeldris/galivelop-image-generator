@@ -152,6 +152,8 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
      Breve; una regla comprobable se convierte en un script. -->
 
 - Instalar: nada (Python 3.10+ solo stdlib, D6).
+- **Toda imagen pasa por el ciclo de `docs/metodo/README.md`:** su ficha en claro antes de pintar, o se pregunta; se cierra
+  con lo aprendido, enseñando a la persona la lista de sus comentarios. `python3 docs/metodo/metodo.py -h`.
 - Una imagen se entrega a otro repo con su nota ya escrita en `docs/records/nota-marca-autoaprobacion.md`, y el mensaje
   de entrega la dice.
 - Si la sesión corre en la Deck, lo que haya que probar en ella lo ensaya el agente con una copia de los datos y pide

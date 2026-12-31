@@ -24,6 +24,7 @@ def marco(P):
     for t in T: u=u-t*(u@t); u/=np.linalg.norm(u); U.append(u.copy())
     U=np.array(U); return T,U,np.cross(T,U)
 def hueso(P,ra,cab=1.55,m=HU):   # tubo con dos cabezas de dos lobulos, estrecho en medio y torcido
+    if FA: ra*=1.38
     n=70; s=np.linspace(0,1,len(P)); q=np.linspace(0,1,n); P=np.stack([np.interp(q,s,P[:,i]) for i in range(3)],1); T,U,V=marco(P); L=np.linalg.norm(np.diff(P,axis=0),axis=1).sum(); d=np.minimum(q,1-q)*L; g=ra*2.1
     c=np.exp(-((d-g*.42)/(g*.62))**2); rr=ra*(.86+.16*np.cos(q*9+r.uniform(0,6))+(cab-.9)*c); rr*=np.sqrt(np.clip(1-np.clip((g*.40-d)/(g*.42),0,1)**2,.02,1)); w=36; a=np.arange(w)/w*2*np.pi; v=[]
     rug=r.normal(size=(n//5+2,w//4+1)); rug[:,-1]=rug[:,0]; f0=r.uniform(0,3)
@@ -31,17 +32,18 @@ def hueso(P,ra,cab=1.55,m=HU):   # tubo con dos cabezas de dos lobulos, estrecho
         lob=1+.34*c[i]*np.cos(2*(a+f0))-.10*c[i]; ii=i/5; k=int(ii); fr=ii-k; fila=np.interp(a/(2*np.pi)*(w//4),np.arange(w//4+1),rug[k]*(1-fr)+rug[k+1]*fr); R=rr[i]*lob*(1+.055*fila); v+=list(P[i]+U[i]*(np.cos(a)*R)[:,None]+V[i]*(np.sin(a)*R)[:,None])
     f=[(i*w+j,i*w+(j+1)%w,(i+1)*w+(j+1)%w,(i+1)*w+j) for i in range(n-1) for j in range(w)]+[tuple(range(w))[::-1],tuple(range((n-1)*w,n*w))]; return malla('hueso',v,f,m)
 def cuerda(c,t,ra,vueltas,gr=.024,cruz=True):   # atado: helice irregular alrededor de una direccion
+    if FA: ra*=1.32; gr*=1.25
     t=np.array(t,float); t/=np.linalg.norm(t); u=np.cross(t,[.2,.31,.93]); u/=np.linalg.norm(u); w=np.cross(t,u); n=int(vueltas*18); a=np.linspace(0,vueltas*2*np.pi,n); al=np.linspace(-1,1,n)*vueltas*gr*.95+r.normal(size=n)*gr*.25; R=ra+gr*.6+np.abs(np.interp(np.arange(n),np.arange(0,n+9,9),r.normal(size=len(np.arange(0,n+9,9)))))*gr*.9
     P=np.array(c)+t*al[:,None]+u*(np.cos(a)*R)[:,None]+w*(np.sin(a)*R)[:,None]; cola=[P[-1]+np.array([r.normal()*.03,r.normal()*.03,-.05*k]) for k in range(1,int(r.integers(3,8)))]; P=np.vstack([P,cola]); cv=bpy.data.curves.new('c','CURVE'); cv.dimensions='3D'; cv.bevel_depth=gr*.62; cv.bevel_resolution=2; sp=cv.splines.new('POLY'); sp.points.add(len(P)-1)
     for i,p in enumerate(P): sp.points[i].co=(*map(float,p),1)
     cv.materials.append(CU); sc.collection.objects.link(bpy.data.objects.new('cuerda',cv))
-R0,H0=3.85,3.95
-def cupula(an,t,k=1.): return np.array([math.sin(an)*R0*k*math.cos(t)**1.12,-math.cos(an)*R0*k*math.cos(t)**1.12,H0*k*math.sin(t)**.98])
+R0,H0=(4.05,5.75) if FA else (3.85,3.95); PX=.86 if FA else 1.12   # PX: panza de la cupula
+def cupula(an,t,k=1.): return np.array([math.sin(an)*R0*k*math.cos(t)**PX,-math.cos(an)*R0*k*math.cos(t)**PX,H0*k*math.sin(t)**.98])
 # costillas: an=0 mira a camara (-y)
 ANG=[-2.75,-2.2,-1.75,-1.36,-.98,-.52,.50,.92,1.30,1.72,2.15,2.7]
 if FA: ANG=[-2.75,-2.3,-1.9,-1.6,-1.33,-1.08,-.80,-.47,.44,.74,1.02,1.28,1.56,1.88,2.3,2.7]
 for an in ANG:
-    j=r.normal(size=3)*(.13 if FA else .05); T=np.linspace(.0,1.50,60); P=np.array([cupula(an+j[0]*math.sin(t*2),t,1.03) for t in T]); d=P[-1]-P[-4]; d/=np.linalg.norm(d); d=d*1.0+np.array([0,0,.95]); d/=np.linalg.norm(d); ex=r.uniform(.35,.95) if FA else r.uniform(.75,1.35); P=np.vstack([P,[P[-1]+d*ex*k/8 for k in range(1,9)]]); P[:,2]-=.10; P[:,2]=np.maximum(P[:,2],-.12)
+    j=r.normal(size=3)*(.13 if FA else .05); T=np.linspace(.0,1.50,60); P=np.array([cupula(an+j[0]*math.sin(t*2),t,1.03) for t in T]); d=P[-1]-P[-4]; d/=np.linalg.norm(d); d=d*1.0+np.array([0,0,.95]); d/=np.linalg.norm(d); ex=r.uniform(.8,1.7) if FA else r.uniform(.75,1.35); P=np.vstack([P,[P[-1]+d*ex*k/8 for k in range(1,9)]]); P[:,2]-=.10; P[:,2]=np.maximum(P[:,2],-.12)
     n=len(P); c1=int(n*r.uniform(.36,.46)); ra=r.uniform(.105,.185) if FA else r.uniform(.112,.142); hueso(P[:c1+4],ra); Q=P[c1-4:].copy(); of=np.array([math.sin(an),-math.cos(an),.35])*.10; Q+=of; hueso(Q,ra*.74,1.45)
     for i,(ve,k) in enumerate(((9,c1),(6,c1-5),(5,int(n*.70)))): tt=P[min(k+1,n-1)]-P[k-1]; cuerda(P[k]+of*(.5 if i<2 else 1),tt,ra*(1.22 if i<2 else .80),ve,.026)
 for k in range(5): cuerda((r.normal()*.12,r.normal()*.12,H0*1.03+.02+.05*k),(r.normal()*.5,r.normal()*.5,1),.24,5)
@@ -73,6 +75,13 @@ if FA:   # huesos sueltos apoyados y atravesados: armazon denso, irregular
         s=r.choice([-1,1]); a=s*r.uniform(.50,1.75); b=a+r.normal()*.30; t1=r.uniform(.45,1.0); A_=cupula(a,.02,1.13); B_=cupula(b,t1,1.08); q=np.linspace(0,1,40)[:,None]; P=A_+(B_-A_)*q*1.08; fu=np.array([math.sin(a),-math.cos(a),.5]); P=P+fu*(np.sin(q*np.pi)*r.uniform(.15,.35)); ra=r.uniform(.055,.105); hueso(P,ra,1.6); cuerda(P[int(r.uniform(22,34))],P[-1]-P[0],ra*1.7,int(r.integers(4,8)))
     for k in range(6):
         a=r.choice([-1,1])*r.uniform(.6,1.5); t1=r.uniform(.35,.95); A_=cupula(a-.22,t1,1.09); B_=cupula(a+.22,t1+r.normal()*.15,1.09); hueso(A_+(B_-A_)*np.linspace(-.1,1.1,30)[:,None],r.uniform(.05,.075),1.6)
+if FA:   # costuras gruesas en las pieles: guia para que la pintura las respete
+    cv=bpy.data.curves.new('pt','CURVE'); cv.dimensions='3D'; cv.bevel_depth=.017; cv.materials.append(CU); sc.collection.objects.link(bpy.data.objects.new('puntadas',cv))
+    for a0,b0,a1,b1 in ((-.30,.62,-.12,1.40),(.28,.60,.20,1.42),(-.45,.86,.45,.80),(-.95,.10,-.80,1.2),(-.78,.55,-.40,.50),(.62,.08,.60,1.25),(.60,.52,1.0,.60),(1.15,.1,1.1,1.2),(-1.25,.1,-1.15,1.2),(-1.2,.8,-.85,.72)):
+        n=int(17*math.hypot((a1-a0)*3,(b1-b0)*4)/2)
+        for i in range(n):
+            q=i/n; a=a0+(a1-a0)*q+.03*math.sin(q*11); b=b0+(b1-b0)*q+.02*math.sin(q*9); h=r.uniform(.022,.040); dv=abs(b1-b0)>abs(a1-a0); sp=cv.splines.new('POLY'); sp.points.add(2)
+            for m,(da,db,k) in enumerate(((-h,r.normal()*.006,.985),(0,0,1.012),(h,r.normal()*.006,.985))): sp.points[m].co=(*map(float,cupula(a+(da if dv else db),b+(db if dv else da*.8),k)),1)
 # jirones que cuelgan en la entrada y bajo las correas
 for k in range(34):
     en=k<13; x=r.uniform(-.85,.85) if en else 0
@@ -95,10 +104,10 @@ for k in range(16):
 n=160; X=np.linspace(-16,16,n); Y=np.linspace(-13,60,n); hg=ruido(40,40,n,n)*.030+ruido(110,110,n,n)*.014; malla('suelo',[(X[i],Y[j],hg[j,i]-.02) for j in range(n) for i in range(n)],[(j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i) for j in range(n-1) for i in range(n-1)],TI)
 bpy.ops.mesh.primitive_plane_add(size=900,location=(0,300,-.03)); bpy.context.object.data.materials.append(TI)
 # camara y luz: tarde fria y blanda, contraluz suave
-ca=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',ca); sc.collection.objects.link(co); sc.camera=co; co.location=(0,-14.6,.95); co.rotation_euler=(math.radians(90),0,0); ca.sensor_width=36; ca.lens=36*11.9/11.2; ca.shift_y=.11
+ca=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',ca); sc.collection.objects.link(co); sc.camera=co; co.location=(0,-17.6 if FA else -14.6,.95); co.rotation_euler=(math.radians(90),0,0); ca.sensor_width=36; ca.lens=36*11.9/11.2; ca.shift_y=.17 if FA else .11
 def luz(p,e,c,t):
     l=bpy.data.lights.new('l','AREA'); l.energy=e; l.color=c; l.size=t; o=bpy.data.objects.new('l',l); o.location=p; o.rotation_euler=(Ve((0,0,1.4))-Ve(p)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o)
-if FA: luz((-9.5,-6.5,2.0),2100,(1.,.47,.17),1.6); luz((7,6,7.5),2600,(.45,.68,1.),3); luz((5,-12,6),130,(.5,.68,1.),6)
+if FA: luz((-9.5,-6.5,2.0),2100,(1.,.47,.17),1.6); luz((7,6,7.5),2600,(.45,.68,1.),3); luz((3,-15,6),620,(.5,.68,1.),6)
 else: luz((-7,-9,8),900,(.80,.88,1.),6); luz((6,7,8),1500,(.72,.86,1.),6)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.20,.30,.36,1); bg.inputs[1].default_value=.9
 if FA: bg.inputs[0].default_value=(.055,.115,.165,1); bg.inputs[1].default_value=.55

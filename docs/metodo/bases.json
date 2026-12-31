@@ -1,0 +1,117 @@
+[
+  {
+    "category": "fantasia",
+    "type": "personaje",
+    "piece": "gorhorn-reposo-1",
+    "score": 9,
+    "scoredBy": "persona",
+    "recipe": "docs/metodo-personajes.md",
+    "why": "Figura grande desde solo texto, descrita como fotograma de cine, a contraluz; luego cara, torso y manos de cerca.",
+    "next": "el mismo orco en otra postura sin perder corpulencia (la prueba de la hoguera se quedó en 7)",
+    "history": [
+      {
+        "piece": "q2136",
+        "score": 5
+      },
+      {
+        "piece": "q2140",
+        "score": 6
+      },
+      {
+        "piece": "q2154",
+        "score": 6
+      },
+      {
+        "piece": "gorhorn-t9-final",
+        "score": 8
+      }
+    ]
+  },
+  {
+    "category": "fantasia",
+    "type": "serie",
+    "piece": "nino-en-grande-2",
+    "score": 8.5,
+    "scoredBy": "persona",
+    "recipe": "docs/metodo-transiciones.md",
+    "why": "La figura madre se pintó sola y en grande, en una pasada, y de ella salen pocas poses clave.",
+    "next": "que las poses compartan ropa y medidas sin revisarlo a mano",
+    "history": [
+      {
+        "piece": "nino-pequeno-en-escena",
+        "score": 6
+      }
+    ]
+  },
+  {
+    "category": "fantasia",
+    "type": "edificio",
+    "piece": "cho3a",
+    "score": null,
+    "scoredBy": "persona",
+    "recipe": "docs/metodo-elementos-realistas.md",
+    "why": "Maqueta 3D propia y una pasada encima: los detalles gustaron mucho, sin nota numérica.",
+    "next": "estructura que se pueda construir, más alta, y luz de fantasía sin perder el detalle",
+    "history": [
+      {
+        "piece": "cho1",
+        "score": null
+      },
+      {
+        "piece": "cho2",
+        "score": null
+      }
+    ]
+  },
+  {
+    "category": "fantasia",
+    "type": "fondo",
+    "piece": "fondo-10",
+    "score": 6,
+    "scoredBy": "persona",
+    "recipe": "docs/metodo-notas-imagenes.md",
+    "why": "Aprobado para no gastar más tiempo; mejor montado por piezas que pedido entero.",
+    "next": "cada elemento en grande y por separado, como el niño",
+    "history": [
+      {
+        "piece": "fondo-1",
+        "score": null
+      },
+      {
+        "piece": "fondo-4",
+        "score": null
+      },
+      {
+        "piece": "fondo-7",
+        "score": null
+      }
+    ]
+  },
+  {
+    "category": "fantasia",
+    "type": "escena",
+    "piece": "gorhorn-t43-final",
+    "score": 7.5,
+    "scoredBy": "persona",
+    "recipe": "docs/metodo-personajes.md",
+    "why": "La figura aprobada no se toca; el entorno se adapta a su luz.",
+    "next": "que fondo y objetos lleguen al nivel de la figura",
+    "history": [
+      {
+        "piece": "escena del 25-12 (conjunto)",
+        "score": 6
+      }
+    ]
+  },
+  {
+    "category": "marca",
+    "type": "pieza",
+    "piece": "taller-85-86",
+    "score": 9,
+    "scoredBy": "rubrica",
+    "recipe": "docs/records/taller-85-86/",
+    "why": "Por capas, con la composición resuelta antes de generar.",
+    "next": "llegar a la nota en menos intentos",
+    "history": []
+  }
+]

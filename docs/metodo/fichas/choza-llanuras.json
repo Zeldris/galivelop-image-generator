@@ -1,0 +1,84 @@
+{
+  "category": "fantasia",
+  "type": "edificio",
+  "orders": [
+    "cho6"
+  ],
+  "request": "Una choza de prueba: la Choza Básica Orco de las Llanuras del juego, mejor que la del juego, más alta y voluminosa. De ella saldrán después edificios de otros tipos y alturas.",
+  "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/choza-basica-orco-llanuras-banner.png"
+  ],
+  "base": "cho3a",
+  "improve": "Que se vea cómo está construida: cada hueso, cuerda y piel con su función, sin perder el detalle realista de cho3a.",
+  "path": "Maqueta 3D propia con este diseño y una sola pasada de pintura encima (docs/metodo-elementos-realistas.md)",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "costillares",
+        "count": 6,
+        "purpose": "sostienen todo: cada uno va clavado en tierra y sube curvado hasta la cima",
+        "material": "hueso largo de gargantúa, el pie grueso y la punta fina",
+        "wear": "amarillento, grietas a lo largo, pie manchado de tierra; más pulido donde rozan manos y cuerdas",
+        "joint": "uno cada 60 grados, enterrados casi un metro, con piedras y tierra apisonada en el pie"
+      },
+      {
+        "name": "cuerda de la cima",
+        "count": 1,
+        "purpose": "ata las seis puntas cruzadas y deja encima la salida del humo",
+        "material": "tendón trenzado",
+        "wear": "ennegrecida por el humo",
+        "joint": "muchas vueltas apretadas alrededor del cruce"
+      },
+      {
+        "name": "anillos de cuerda",
+        "count": 2,
+        "purpose": "unen los costillares para que no se abran y de ellos cuelgan las pieles",
+        "material": "tendón trenzado",
+        "wear": "tensa, con hilos sueltos solo en los nudos",
+        "joint": "una vuelta y un nudo en cada costillar; uno a la altura de la puerta y otro a media cúpula"
+      },
+      {
+        "name": "cuerda del suelo",
+        "count": 1,
+        "purpose": "tensa el borde bajo de las pieles para que no entre el viento",
+        "material": "tendón trenzado",
+        "wear": "sucia de barro",
+        "joint": "pasa por los ojales del borde y se ata al pie de cada costillar"
+      },
+      {
+        "name": "pieles de abajo",
+        "count": 5,
+        "purpose": "cierran cinco de los seis huecos; el sexto es la puerta",
+        "material": "cuero grueso, cada una hecha con varias pieles cosidas",
+        "wear": "más oscuras y embarradas abajo, con remiendos cosidos donde rozan el hueso",
+        "joint": "por dentro de los costillares, cosidas a ellos cada dos palmos"
+      },
+      {
+        "name": "pieles de arriba",
+        "count": 5,
+        "purpose": "cierran la cúpula; hacen falta menos por hueco porque arriba el contorno es menor",
+        "material": "cuero más fino y claro, con algo de pelo en el borde",
+        "wear": "quemadas por el sol y tiznadas cerca de la salida del humo",
+        "joint": "montan sobre las de abajo como tejas, para que el agua resbale; una asoma sobre la puerta y hace de visera"
+      }
+    ],
+    "build": "1) Se clavan los seis costillares en círculo. 2) Se cruzan y atan las puntas. 3) Se tensan los dos anillos. 4) Se cosen las cinco pieles de abajo. 5) Se montan las cinco de arriba por encima. 6) Se tensa la cuerda del suelo. Sale una cúpula apuntada con la salida del humo en la cima, porque los huesos son curvos y se juntan en un punto. Altura 5,75 m y 8 m de ancho; un orco de pie, unos 2,3 m.",
+    "light": "Fuego cálido por la izquierda, cielo frío por la derecha y sombra profunda dentro; saturación de fantasía.",
+    "detail": "La puerta, las ataduras de los huesos y la cima.",
+    "calm": "El centro de las pieles, el suelo y el cielo.",
+    "avoid": [
+      "huesos sueltos, cruzados o clavados sin función",
+      "cráneos, pinchos o adornos que el juego no tenga",
+      "madera, clavos o metal",
+      "aspecto de foto del mundo real",
+      "acabado de dibujo"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

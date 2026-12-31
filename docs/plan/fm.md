@@ -376,6 +376,8 @@ un juego de rol de fantasía no se mezcle con las normas de las marcas, ni se us
 - **Sin cruces por descuido:** un pedido no usa normas, referencias ni notas de otra categoría; si hace falta, se pide
   a propósito y queda apuntado en el intento. Un proyecto o pedido sin categoría se avisa, no se adivina.
 - **Lo que ya existe** se clasifica una vez, sin borrar ni mover originales. La galería y la cola filtran por categoría.
+- **Punto de partida ya hecho:** `docs/metodo/` guarda por categoría y tipo las reglas, la mejor pieza y las fichas, en JSON.
+  gvig hará solo lo que ponga `script` y llevará lo de `agente` y `persona` a la bandeja.
 - Es la base de GVIG-Fantasy (fila de `docs/handoff.md`). Diseño antes de programar.
 
 **Dónde vive y con qué icono (P-agx27b, aceptada el 2026-12-21, Q-90):** el AppImage se queda en
