@@ -21,4 +21,4 @@ P=('Live-action film still from a dark fantasy epic, shot on 35mm film, practica
 if __name__=='__main__':
     c,f=sys.argv[1],float(sys.argv[2]); n=int(sys.argv[3]) if len(sys.argv)>3 else 8001
     guia().save(R+'init-ap-%s.png'%c)
-    json.dump({'profile':'lateral','prompt':P,'params':{'steps':12},'key':'video/'+c,'seed':n,'count':1,'initImage':R+'init-ap-%s.png'%c,'strength':f},open(G+c+'.json','w'))
+    json.dump({'profile':'lateral','prompt':P,'params':{'steps':12},'key':'video/'+c,'seed':n,'count':1,'initImage':R[len('examples/tarkor/'):]+'init-ap-%s.png'%c,'strength':f},open(G+c+'.json','w'))
