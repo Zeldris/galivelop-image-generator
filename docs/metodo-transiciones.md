@@ -127,3 +127,6 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
   Las articulaciones se marcan a ojo sobre la imagen ampliada; el hombro queda bajo el cuello de pelo y es aproximado.
 - **Antes de pintar, la guía se mide y se limpia:** en la de rodillas (`rodillas.py`) el antebrazo sobraba un 11 % y había
   restos oscuros bajo la túnica. Corregirlo ahí no cuesta calidad; después, sí.
+- **De rodillas en grande, `rod1` (q2440): descartada.** A 0,42 y con «hide» y «real fur» en el texto, la túnica salió de pelo y se
+  abrió por abajo aunque la guía la llevaba cerrada. El material se dice sin duda («tanned leather, hairless; fur only on the
+  collar»), la fuerza baja a 0,32 y el bajo se pone después desde `grito` (`acabada`), que ya está comprobado.
