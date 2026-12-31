@@ -47,7 +47,7 @@ pasto(HZ+128,True,948,990,TONO)
 # humo: el de la plancha aprobada, corrido hasta el fuego del poblado; de la pieza solo queda el arranque
 DX=-160; N=760; R=np.ones_like(P[:N]); rr=np.clip(P[:N]/np.maximum(cielo[:N],1),.35,1.02); R[:,:W+DX]=rr[:,-DX:]
 ex=s((1330-np.arange(W))/110)[None,:,None]; k=(1-s((np.arange(N)-600)/110))[:,None,None]; R=1+(bl(np.clip(R*200,0,255),2)/200-1)*ex; L[:N]=L[:N]*(1-k)+C[:N]*R*k
-rg=np.random.default_rng(9); L+=rg.normal(0,.7,(H,W,1)).astype(np.float32)   # tramado contra las bandas del cielo
+rg=np.random.default_rng(9); L+=rg.normal(0,.35,(H,W,1)).astype(np.float32)   # tramado contra las bandas del cielo
 im(L).save(G+'m9.png')
 
 b=im(L).convert('RGBA'); b.alpha_composite(Image.open(O+'de-pie.png').convert('RGBA')); a=im(L)
