@@ -11,6 +11,21 @@ Una imagen suelta se hace con `docs/metodo-personajes.md`; su nota, con `docs/me
 - Cada pose se comparó con la figura aprobada y **ninguna con la anterior**. Sueltas parecían buenas.
 - El segundo paso se sacó reflejando las piernas del primero: lo que llevaba la derecha pasó a la izquierda.
 
+## Por qué Gorhorn sentado es un 9 y el niño un 6
+
+Pregunta de la persona (31-12). Comparadas las dos imágenes, a 2688×1536:
+
+| | Gorhorn sentado | El niño |
+|---|---|---|
+| Tamaño en la imagen | unos 1150×1470 píxeles | 272×720: unas nueve veces menos superficie |
+| Cómo se pintó | figura entera desde texto y luego cara, torso y manos de cerca | pequeño, dentro de un paisaje; las poses, con recortes de esa figura |
+| Luz | contraluz de sol bajo que dibuja pelo, piel y volumen | penumbra plana, que borra la textura |
+| Qué se mueve | nada del cuerpo: pelo, tela y capas | el cuerpo entero, así que cada pose descubre partes que la madre no enseña |
+
+El error fue de orden: se montaron ocho poses sobre una madre de 6. **Una serie nunca es mejor que su madre.** Orden aceptado por la persona,
+aún sin probar entero: 1) la madre en grande y de cerca, con nota de la persona, antes de ninguna pose; 2) pocas poses clave, cada una pintada
+en grande con la guía medida; 3) entre poses, movimiento por capas y no cuerpos nuevos; 4) reducir al lienzo una sola vez, al final.
+
 ## Reglas
 
 1. **Una sola imagen madre.** Toda la serie sale de los píxeles de la figura aprobada, cortada en piezas (cabeza y pelo,
@@ -30,6 +45,18 @@ Una imagen suelta se hace con `docs/metodo-personajes.md`; su nota, con `docs/me
    cuánto aguanta cada momento, y se confirma con la persona. Aquí se dio por hecho un grito con los brazos caídos.
    La de Gorhorn (31-12): cae, se queda mirando al suelo; a los dos segundos alza los brazos de rabia y grita al cielo.
 
+9. **El cuerpo se mide, no se mira.** Un hueso no cambia de largo de una imagen a la siguiente. Antes de enseñar la
+   serie se miden brazo, antebrazo y espinilla en todas las poses, quitando la escala de la cámara, contra la primera:
+   como mucho un 5 % de diferencia en el largo y un 12 % en el ancho. Lo hace `medidas.py`, que sale con error si algo se
+   pasa. El 31-12 los antebrazos de `alzando` y `grito` medían un 50 % más y nadie lo vio en las hojas: lo vio la persona.
+10. **Una pierna que se dobla no se acorta**: se dobla la rodilla y se ve en escorzo. Encoger la espinilla (un 7 % y un
+   15 % en `cayendo-1` y `cayendo-2`) se nota como una pierna que mengua.
+11. **El montaje es guía, no acabado.** Cada recorte girado, estirado y vuelto a pegar pierde textura y deja uniones; a más
+   retoques, peor. En cuanto la postura y las medidas están bien, se deja de retocar y un modelo pinta la figura entera
+   (idea de la persona, 31-12). **En prueba:** las poses juntas en una sola imagen, para que compartan ropa y pelo (`hoja.py`).
+12. **Un parche que no se lee no se enseña.** Media cabeza nueva sobre el pelo viejo dio una frente como una tapa
+   («terriblemente mala»). Una cabeza que cambia de postura se toma entera, con su pelo.
+
 ## Control antes de enseñarla
 
 La hoja de `docs/records/apertura/continuidad.py` pone toda la serie a la misma escala, aclarada y en fila, con los pies
@@ -40,6 +67,7 @@ debajo. La de `escena.py`, la secuencia en su sitio. **Se mira cada imagen con l
 | Pies y piernas | Qué pierna avanza; vendas: mismo alto, color y cruces, en su lado; dedo gordo hacia dentro |
 | Dobladillo y túnica | Mismos jirones; la mancha, en el mismo sitio; ningún trozo suelto sobre la pierna |
 | Cinturón | Mismo cordón y nudo, en el mismo lado |
+| Largo de brazos y piernas | `medidas.py` sin ningún «MAL» |
 | Brazos y manos | Dos manos enteras; nada que aparezca o desaparezca sin que el gesto lo explique |
 | Cuello, pelo, orejas | Misma piel; mismas trenzas y cuentas; misma oreja iluminada |
 | Tamaño y sitio | Solo encoge por la distancia (horizonte 808, pies en 808 + 502·s) |
@@ -68,7 +96,7 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 - **La cabeza atrás, de espaldas**, no se lee solo con bajar el cráneo y las puntas de las orejas: sigue viéndose la nuca
   y parece que mira al frente (la persona, 31-12). Tiene que verse la coronilla, con el pelo cayendo desde ella, y la frente asomando arriba. Salió a la primera con
   una base tosca a mano sobre la propia pose (frente, cráneo y mechones en su sitio) y una pasada a 0,62 de esa zona;
-  se toma solo la parte alta y el resto del pelo sigue siendo el suyo (`cabeza.py`).
+  tomar solo la parte alta y dejar el pelo viejo (`cabeza.py`) **no vale**: rechazado por la persona el 31-12 (regla 12).
 - **Pasada de cerca sobre una pose ya montada:** a 0,35 une bien, pero repinta pelo, trenzas y cuello. Como mucho 0,2, y
   solo se toma la unión.
 - **Un brazo alzado no sale girando el brazo caído**: se ve recortado. Se genera la figura entera con los brazos en alto

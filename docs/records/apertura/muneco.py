@@ -84,6 +84,7 @@ def trasera(P_,der,sv=.72,ab=6):   # pierna de atras: talon levantado; sus propi
 def plegada(P_,der,g=0):   # de rodillas: la planta mira a camara; encima asoman sus mismas vendas
     cx=(1826 if der else 1722)-X0; pl=esc(planta(not der),FP,FP); v=venda(P_,der,1.05,.42); ox=(1823 if der else 1737)-X0; y=1312-Y0-pl.shape[0]
     L=lienzo((v,cx-ox*1.05,y-v.shape[0]+22),(pl,cx-pl.shape[1]/2,y)); return gira(L,g,cx,1312-Y0) if g else L
+MARCAS={}
 def arma(nom,s,piezas,cx=1772):
     L=np.zeros((h+160,w,4),np.float32)
     for q,x,y in piezas: pon(L,q,x,y)
@@ -91,6 +92,18 @@ def arma(nom,s,piezas,cx=1772):
     Image.fromarray(np.dstack([np.clip(c,0,255),al*255]).astype(np.uint8),'RGBA').save(O+nom+'.png'); print(nom,'escala',s)
 def corta(P_,sv,g=0,cx=0):   # pierna que se dobla: la espinilla se acorta, el pie no se mueve
     yt=YT-Y0; q=np.zeros((h,w,4),np.float32); v=esc(P_[:yt],1,sv); pon(q,P_[yt:],0,yt); pon(q,v,0,yt-v.shape[0]); return gira(q,g,cx,yt) if g else q
+def punto(p,g,c):   # donde acaba un punto tras gira(); mismo sentido que PIL
+    a=np.deg2rad(g); dx,dy=p[0]-c[0],p[1]-c[1]; return (c[0]+np.cos(a)*dx+np.sin(a)*dy,c[1]-np.sin(a)*dx+np.cos(a)*dy)
+def grueso(al,a,b,t):   # ancho de la pieza, perpendicular al tramo a-b, a la altura t
+    dx,dy=b[0]-a[0],b[1]-a[1]; n=np.hypot(dx,dy); u=np.arange(-40,40.01,.25); x=a[0]+dx*t-dy/n*u; y=a[1]+dy*t+dx/n*u; v=al[y.round().astype(int).clip(0,al.shape[0]-1),x.round().astype(int).clip(0,al.shape[1]-1)]>.5
+    i=len(u)//2; k=np.where(v)[0]
+    if not len(k): return 0.
+    i=k[np.abs(k-i).argmin()]; j=i
+    while i>0 and v[i-1]: i-=1
+    while j<len(u)-1 and v[j+1]: j+=1
+    return (j-i+1)*.25
+def largo_mano(P_):   # punta de los dedos de la pieza del brazo caido
+    al=P_[...,3]>.5; y=np.where(al.any(1))[0].max(); x=np.where(al[y])[0].mean(); return (x+X0,y+Y0)
 def brazo(P_,hom,codo,cx,cc,gr=1.0):   # hombro y codo: giros en grados; el antebrazo es la misma pieza cortada en el codo (y=912)
     if gr!=1: q=esc(P_,gr,1); Z=np.zeros_like(P_); pon(Z,q,(cx-X0)*(1-gr),0); P_=Z
     if codo:
@@ -98,8 +111,9 @@ def brazo(P_,hom,codo,cx,cc,gr=1.0):   # hombro y codo: giros en grados; el ante
     if abs(hom)>30:   # brazo alzado: el hombro acaba redondo, sin punta bajo la axila
         gy,gx=np.mgrid[:h,:w]; P_=P_*np.where(gy>802-Y0,1,np.clip((20*gr-np.hypot(gx-(cx-X0),gy-(802-Y0)))/3,0,1))[...,None]
     H2=np.zeros((h+400,w+400,4),np.float32); H2[200:200+h,200:200+w]=P_; return gira(H2,hom,cx-X0+200,802-Y0+200)
-def alzado(der,hom,codo,esca=1.06):   # brazo en alto con el puño cerrado, de #2425 (solo piel desnuda), con el tono de su propio brazo; pivote en el hombro
-    I=Image.open(P+'grit4/@panorama/attempts/q2425.raw.png').convert('RGB'); c=f32(I); H0,W0=c.shape[:2]
+ALZ=.90   # con 1.06 el brazo en alto media un 18 % mas que el suyo (medidas.py)
+def alzado(der,hom,codo,esca=None):   # brazo en alto con el puño cerrado, de #2425 (solo piel desnuda), con el tono de su propio brazo; pivote en el hombro
+    esca=esca or ALZ; I=Image.open(P+'grit4/@panorama/attempts/q2425.raw.png').convert('RGB'); c=f32(I); H0,W0=c.shape[:2]
     pol=[(870,45),(925,45),(925,110),(850,235),(792,318),(770,300),(768,262),(800,235),(850,120)] if der else [(455,50),(520,50),(520,110),(575,215),(612,262),(612,300),(598,312),(545,245),(480,130)]
     z=Image.new('L',I.size,0); ImageDraw.Draw(z).polygon(pol,fill=255); z=f32(z.filter(B(1.5)))/255
     q=f32(I.filter(B(.6))); lum=q.sum(-1)/3+6; a=np.clip(((q[...,0]-q[...,2])/lum+.10)/.22,0,1)*z
@@ -123,6 +137,18 @@ def pose(nom,s,piernas,d=0,falda=1.0,vuelo=1.0,cab=1.0,bi=0,bd=0,g=0,cx=1772,pel
         T=T*np.where(fu[None]&(gy<yc+6),np.clip((bajo_-f-gy)/5,0,1),1)[...,None]
     if alto: (b1,o),(b2,_)=alzado(False,*alto[:2]),alzado(True,*alto[2:]); z1,z2=(b1,1692-X0+junta-o,802-Y0+d+e-alza-o),(b2,1862-X0-junta-o,802-Y0+d+e-alza-o)
     cue=lienzo(z1,z2,(T,0,0),(o1,-(k-1)*38,fy(664)),(o2,(k-1)*53,fy(662)),(C,0,0))
+    # marcas de los brazos en el lienzo de trabajo, para medidas.py
+    LE=lienzo(z1,z2)[...,3]; mk={}
+    for lado,(P_,cxh,cc,hom,cod,sg) in {'izq':(BI,1692,1682,bi,ci_,1),'der':(BD if mano else BD0,1862,1866,bd,cd,-1)}.items():
+        if alto:
+            hx,hy,ex,ey,fx,fy_=(782,285,836,208,893,55) if lado=='der' else (598,285,549,222,482,60); hm,co=alto[2:] if lado=='der' else alto[:2]
+            H_,E_,F_=(hx,hy),(ex,ey),punto((fx,fy_),co,(ex,ey)); E_,F_=(punto(q,hm,H_) for q in (E_,F_)); H_,E_,F_=(((q[0]-hx)*ALZ+cxh+sg*junta,(q[1]-hy)*ALZ+802+d+e-alza) for q in (H_,E_,F_))
+        else:
+            H_,E_,F_=(cxh,802),(cc,912),punto(largo_mano(P_),cod,(cc,912)); E_,F_=(punto(q,hom,H_) for q in (E_,F_)); H_,E_,F_=((q[0]+sg*junta,q[1]+d+e-alza) for q in (H_,E_,F_))
+        lo=lambda q:(q[0]-X0,q[1]-Y0); G_=[grueso(LE,lo(H_),lo(E_),.75),grueso(LE,lo(E_),lo(F_),.35)]
+        if g: H_,E_,F_=(punto(q,g,(1770,1050+d)) for q in (H_,E_,F_))
+        mk[lado]=dict(puntos=[[cx+(q[0]-1770)*s,808+502*s+(q[1]-1310)*s] for q in (H_,E_,F_)],grueso=G_)
+    MARCAS[nom]=dict(escala=s,brazos=mk)
     if bajo:   # de rodillas: el interior oscuro de la falda cierra el hueco entre las piernas
         y0=round(ci+d+(do-ci)*falda-Y0)-22; m=Image.new('L',(w,h+160),0); ImageDraw.Draw(m).polygon([(1712-X0,y0),(1836-X0,y0),(1822-X0,y0+bajo),(1728-X0,y0+bajo)],fill=255); m=f32(m.filter(B(3)))/255; L=pm(np.ones((h+160,w,3),np.float32)*np.array([15,11,11],np.float32),m); piernas=[(L,0,0)]+list(piernas)
     if g: cue=gira(cue,g,1770-X0,1050-Y0+d)
@@ -139,3 +165,5 @@ POSES={'de-pie':depie,
  'alzando':lambda:pose('alzando',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=186,falda=.63,vuelo=1.14,torso=.98,cab=.92,hunde=4,pelo=60,oi=12,od=-12,bi=-84,bd=79,ci_=-58,cd=62,gr=1.22,alza=22,junta=4,alto=(52,-48,-49,45),cx=1762),
  'grito':lambda:pose('grito',.90,[(plegada(IZ,False,-4),0,0),(plegada(DE,True,4),0,0)],bajo=62,d=178,falda=.65,vuelo=1.14,torso=1.03,cab=.70,hunde=6,pelo=110,oi=58,od=-62,bi=-146,bd=143,ci_=-22,cd=26,gr=1.25,alza=52,junta=4,alto=(0,0,0,0),cx=1762)}
 for n in [x for x in sys.argv[1:] if x in POSES] or POSES: POSES[n]()
+import json   # cada pose guarda sus marcas junto a su imagen
+for n,m in MARCAS.items(): json.dump(m,open(O+n+'.marcas.json','w'))
