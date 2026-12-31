@@ -130,3 +130,6 @@ Un salto en cualquier fila: la serie no se enseña, tenga la nota que tenga cada
 - **De rodillas en grande, `rod1` (q2440): descartada.** A 0,42 y con «hide» y «real fur» en el texto, la túnica salió de pelo y se
   abrió por abajo aunque la guía la llevaba cerrada. El material se dice sin duda («tanned leather, hairless; fur only on the
   collar»), la fuerza baja a 0,32 y el bajo se pone después desde `grito` (`acabada`), que ya está comprobado.
+- **Las tres poses en grande (31-12, `tres.py`; pendientes del visto bueno).** `rod2` (q2441, fuerza 0,32) sale de cuero y cerrada; la espalda
+  salía demasiado nueva y lleva el desgaste del cuero de `de pie` (solo su luz fina, no su color). El cinturón es el mismo en
+  las tres: una vuelta con nudo; en el grito el nudo queda bajo el pelo. De rodillas: brazo -5 %, antebrazo +6 %, marcado a ojo.
