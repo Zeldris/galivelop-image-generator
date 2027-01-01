@@ -3,7 +3,7 @@ Uso: monta_poblado.py LLANO SALIDA [carpeta de máscaras m-*.png]   Si un edific
 Saca SALIDA.png y SALIDA-edificios.png (solo los edificios, con transparencia)."""
 import glob, os, sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.abspath(__file__)) + "/../../../"; V = os.path.expanduser("~/.local/share/gvig/projects/tarkor/orders/video/")
 S = sys.argv[3] if len(sys.argv) > 3 else "/var/tmp/claude-1000/s/179152921972/scratchpad"
 W, H, HZ, K = 2688, 1536, 808, 1.10       # horizonte y píxeles por metro = K × (y de la base − horizonte), como el niño
@@ -11,9 +11,9 @@ W, H, HZ, K = 2688, 1536, 808, 1.10       # horizonte y píxeles por metro = K �
 ED = {"choza": ("examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png", 95.74, 725.4), "tienda": ("tie1",), "atalaya": ("ata2",), "salon": ("sal1",), "totem": ("tot2",)}
 ESC = {l.split()[0]: l.split() for l in open(f"{S}/escalas.txt")} if os.path.exists(f"{S}/escalas.txt") else {}
 # (edificio, x del centro, y de la base, ¿en espejo?, tono)
-SITIO = [("choza", 905, 825, 0, .9), ("atalaya", 760, 828, 0, .9), ("choza", 1640, 826, 1, .9), ("choza", 2010, 824, 0, .9), ("choza", 480, 826, 1, .9),
-         ("salon", 1130, 838, 0, 1), ("choza", 1830, 833, 0, .95), ("totem", 1395, 842, 0, 1.05), ("choza", 590, 836, 0, .95), ("tienda", 2130, 836, 0, .95),
-         ("choza", 850, 845, 1, 1), ("atalaya", 1960, 843, 1, 1), ("choza", 1620, 847, 0, 1), ("tienda", 360, 842, 1, 1), ("tienda", 1265, 851, 0, 1)]
+SITIO = [("choza", 930, 825, 0, .9), ("atalaya", 690, 828, 0, .9), ("choza", 1590, 826, 1, .9), ("choza", 2060, 824, 0, .9), ("choza", 330, 825, 1, .9),
+         ("salon", 1150, 838, 0, 1), ("choza", 1870, 832, 0, .95), ("totem", 1440, 843, 0, 1.05), ("choza", 500, 835, 0, .95), ("tienda", 2190, 836, 0, .95),
+         ("choza", 800, 844, 1, 1), ("atalaya", 2010, 843, 1, 1), ("choza", 1705, 847, 0, 1), ("tienda", 620, 847, 1, 1), ("tienda", 230, 838, 0, 1)]
 LUZ = np.array([.60, .62, .70], np.float32)      # el anochecer frío de la escena: los edificios se pintaron con más luz
 f32 = lambda i: np.asarray(i, np.float32); im = lambda a: Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 def sprite(n):
@@ -23,7 +23,18 @@ def sprite(n):
     i = Image.open(p[0]).convert("RGB") if p else m.convert("RGB"); w = m.width
     px, su = d[1:] if len(d) > 1 else (float(ESC[n][4]), float(ESC[n][9]))
     al = m.getchannel("A").filter(ImageFilter.MinFilter(3)).resize(i.size, Image.LANCZOS); q = i.width / w
-    return np.dstack([f32(i), f32(al)]), px * q, su * q
+    a = f32(i); al = f32(al); hz = int(float(ESC[n][7]) * q) - 6 if p else 0
+    if hz > 0: al[:hz] = recorte(a[:hz], al[:hz], int(q * w / 22))
+    return np.dstack([a, al]), px * q, su * q
+def recorte(a, al, margen):
+    """Sobre el horizonte manda lo pintado, no la maqueta: es cielo lo que se parece al cielo de su fila y llega al borde, o cae en un hueco de la maqueta."""
+    h, w, _ = a.shape; b = w // 14; X = np.linspace(0, 1, w)[None, :, None]
+    lado = lambda z: f32(im(np.repeat(np.median(z, 1)[:, None], 9, 1)).filter(ImageFilter.GaussianBlur(4)))[:, 4:5]
+    d = np.abs(f32(im(a).filter(ImageFilter.GaussianBlur(1))) - (lado(a[:, :b]) * (1 - X) + lado(a[:, -b:]) * X)).max(-1)
+    cerca = f32(Image.fromarray(al.astype(np.uint8)).resize((w // 4, h // 4)).filter(ImageFilter.MaxFilter(margen // 4 * 2 + 1)).resize((w, h))) > 127
+    cielo = Image.fromarray(((d < np.where(al > 100, 13, np.interp(np.arange(h) / h, [.4, .6], [13, 34])[:, None])) | ~cerca).astype(np.uint8) * 255).convert("L"); m = Image.new("L", (w + 2, h + 1), 255); m.paste(cielo, (1, 1)); ImageDraw.floodfill(m, (0, 0), 128)
+    m = np.asarray(m)[1:, 1:-1]; fuera = (m == 128) | ((m == 255) & (al < 100))
+    o = Image.fromarray((~fuera).astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1)); return f32(o)
 def pasto(L, E, L0):
     y0, y1 = HZ + 24, HZ + 110; z = L0[y0:y1]; g = z.mean(-1); loc = f32(im(g).filter(ImageFilter.GaussianBlur(9)))
     hebra = np.clip((g - loc + 3) / 9, 0, 1); yy = np.arange(y1 - y0)[:, None]; rng = np.random.default_rng(5)
@@ -39,6 +50,7 @@ def main():
         prem = f32(t); prem[..., :3] *= prem[..., 3:] / 255; t = [Image.fromarray(prem[..., c]).resize((max(1, round(t.width * e)), max(1, round(t.height * e))), Image.LANCZOS) for c in range(4)]
         t = np.dstack([f32(c) for c in t]).clip(0, 255); h, w, _ = t.shape; al = t[..., 3:] / 255
         neb = .42 * np.exp(-(b - HZ - 22) / 26); rgb = t[..., :3] * LUZ * tono * (1 - neb) + bruma * neb * al      # más lejos, más bruma
+        pie = np.clip((np.arange(h) - su * e + K * (b - HZ) * .9) / (K * (b - HZ) * .9), 0, 1)[:, None, None]; rgb = rgb * (1 - .5 * pie)   # a ras de suelo, en sombra
         x0, y0 = round(x - w / 2), round(b - su * e); ya, yb, xa, xb = max(0, y0), min(H, y0 + h), max(0, x0), min(W, x0 + w)
         s_ = np.s_[ya - y0:yb - y0, xa - x0:xb - x0]; d = np.s_[ya:yb, xa:xb]; A = al[s_]
         # sombra de contacto: una mancha baja y ancha en el suelo

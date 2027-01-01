@@ -138,7 +138,20 @@
     ]
   },
   "design_ok": "persona 2027-01-01",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "sal1",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/sal1/@panorama/attempts/q2453.png",
+      "own": 8,
+      "compared": "su maqueta aprobada y choza-llanuras-1",
+      "wins": "colmillos gigantes con grietas y manchas de hueso viejo, cuero cosido, zócalo de piedra; puerta, dientes colgados y estandartes rojos en su sitio; misma luz que la choza",
+      "loses": "la corona de la punta son dos colmillos en lugar de cuatro; los dos colmillos sueltos de la entrada se han unido a los arcos; el emblema es una media luna con rayas, no el colmillo con tres zarpazos",
+      "cause": "a 0,60 lo pequeño se reinterpreta, como en ata2",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }
