@@ -22,10 +22,10 @@ P = {
    "gritty trampled soil, pebbles, loose stones, dust, small dry scrub tufts, patches of paler trodden earth. Sharpened rough wooden logs, black and charred, standing crooked or fallen. "
    "Old dark dried red stains soaked deep into the earth with uneven faded edges. Only earth, stone, dry scrub and burnt wood. "
    "No roads, no wheel tracks, no machines, no metal, no cloth, no bright objects, no rubbish, no poles, no houses, no standing people, no animals, no fire, no text."),
- "loc1": (9421, .45, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
+ "loc1": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
    "footprints pressed into the crust, a few tufts of dry scrub. On the left a broken curved tower shield of dull grey metal half buried in the earth, scratched and dented. Right of it a heavy dark war mace lying on the ground: round head of "
    "pitted cracked brown stone with dried blood in the cracks, thick uneven black iron spikes, a riveted iron collar, a dark wooden shaft wrapped in worn leather. Far behind, out of focus, an eroded red plain. No people, no buildings, no fire, no text."),
- "loc2": (9421, .45, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
+ "loc2": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
    "footprints pressed into the crust, tufts of dry scrub on the right. On the right a broken long pike of dull grey metal and a wooden spear with a dirty bone point lie on the ground, scratched and dusty. "
    "Far behind, out of focus, eroded red earth terraces. No people, no buildings, no fire, no text."),
 }

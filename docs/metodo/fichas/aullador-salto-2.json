@@ -141,6 +141,18 @@
       "cause": "la nota (era 8) se puso contra la maqueta, y la maqueta nunca se midió contra el original; la persona (01-01): «hay inconsistencias y lo hiciste que no se parece nada al original»",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "auq3ab",
+      "path": "Maqueta quieta auq3 en dos ventanas de 1440x823, una pasada a 0,40",
+      "is": "resultado",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-quieto-pintado-prueba.png",
+      "own": 6,
+      "compared": "aullador-rojo-macho-banner.png del juego",
+      "wins": "silueta, lomo de placas, púas a contraluz, patas, garras y cola del juego; pelo real; las dos mitades casan sin costura",
+      "loses": "cabeza: hocico y nariz gruesos, ojo grande y redondo, manchas claras que parecen pintura, falta la mejilla clara; calvas como heridas en el costado; unas púas sueltas como agujas detrás",
+      "cause": "la cabeza mide unos 330 px dentro de la ventana y a 0,40 se rehace; «matted», «clumps» y «worn» dan calvas; la maqueta tenía la mejilla oscura",
+      "person": null
     }
   ],
   "result": {},

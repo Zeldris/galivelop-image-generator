@@ -90,3 +90,5 @@ C3 calculada sin pintar (01-01), pendiente de la persona: `perspectiva-c3-SIN-PI
 **Llano, primer intento fallido (`llc1`, 3):** tres ventanas grandes a 0,50 rehacen la escena (sin caídos ni troncos, la sangre como rodadas). Camino nuevo: cinco ventanas de 672x384 sin cielo, al doble y a 0,36 (`lln1`-`lln5`); primero `lln3`, la de los caídos. Si aun así se pierden caídos o sangre, se montan desde la maqueta con sus máscaras sobre la tierra pintada.
 
 **`lln3` (7,5) funciona:** tierra, troncos y sangre al nivel de las chozas. Los caídos salen como maderos: los otros cuatro trozos se pintan sin ellos (`rellena`) y se montan con su máscara (`terreno_pinta.py CARPETA SALIDA.png`). Por corregir en `lln3`: trastos de colores al fondo y un madero bajo el cuerpo de la derecha.
+
+**Maza nueva aprobada por la persona (01-01, «si apruebo la maza»).** En cola la loma, `loc1` y `loc2`, a 0,40 (a 0,50 el llano perdía las piezas). El cielo `cie2` se le preguntó a la vez y no lo ha contestado: sigue pendiente.
