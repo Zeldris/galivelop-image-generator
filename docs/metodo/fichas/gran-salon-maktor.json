@@ -1,0 +1,142 @@
+{
+  "category": "fantasia",
+  "type": "edificio",
+  "orders": [],
+  "request": "El gran salón de Maktor, de 11 × 15 m, donde se reúne el clan. A escala con la choza aprobada.",
+  "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/faction/clan-serhu-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/zona/restos-de-maktor-mapa.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/choza-basica-orco-llanuras-banner.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png"
+  ],
+  "base": "choza-llanuras",
+  "improve": "Sobre cho8: piezas gruesas y continuas, techo cerrado y contraluz más fuerte; maqueta de docs/records/apertura/poblado.py.",
+  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "costillares",
+        "count": 8,
+        "purpose": "sostienen todo, como en la choza pero de gargantúa adulto",
+        "material": "hueso en bruto, de una pieza y casi un metro de grueso",
+        "wear": "amarillento, grietas largas, pie manchado",
+        "joint": "enterrados casi un metro con tierra y piedras; se juntan en la cima"
+      },
+      {
+        "name": "zócalo",
+        "count": 1,
+        "purpose": "levanta las pieles del barro",
+        "material": "piedra roja en seco, tres hiladas desiguales",
+        "wear": "manchada de tierra",
+        "joint": "entre hueso y hueso, menos en la puerta"
+      },
+      {
+        "name": "anillos de tendón",
+        "count": 2,
+        "purpose": "unen los costillares para que no se abran",
+        "material": "tendón trenzado",
+        "wear": "tensos",
+        "joint": "cinco vueltas en cada hueso; uno sobre la puerta y otro a media cúpula"
+      },
+      {
+        "name": "atadura de la cima",
+        "count": 1,
+        "purpose": "ata las ocho puntas",
+        "material": "tendón trenzado",
+        "wear": "negra de humo",
+        "joint": "seis tandas de vueltas apretadas"
+      },
+      {
+        "name": "pieles de abajo",
+        "count": 46,
+        "purpose": "cierran siete huecos, seis por hueco en dos filas, y los dos lados de la puerta",
+        "material": "cuero grueso",
+        "wear": "embarradas, cosidas entre sí",
+        "joint": "por dentro de los huesos, sobre el zócalo"
+      },
+      {
+        "name": "pieles de en medio",
+        "count": 14,
+        "purpose": "cierran la cúpula; dos por hueco",
+        "material": "cuero más claro",
+        "wear": "quemadas por el sol",
+        "joint": "montan sobre las de abajo"
+      },
+      {
+        "name": "pieles de arriba",
+        "count": 16,
+        "purpose": "cierran el techo entero, sin huecos",
+        "material": "cuero mezclado",
+        "wear": "tiznadas",
+        "joint": "montan sobre las de en medio"
+      },
+      {
+        "name": "visera",
+        "count": 2,
+        "purpose": "protege la puerta de la lluvia",
+        "material": "cuero",
+        "wear": "borde roto",
+        "joint": "cosida a los dos costillares de la puerta"
+      },
+      {
+        "name": "jambas",
+        "count": 2,
+        "purpose": "marcan la entrada: dos colmillos enteros, uno más largo que el otro",
+        "material": "colmillo de gargantúa",
+        "wear": "gastado a la altura de las manos",
+        "joint": "enterrados delante de la puerta e inclinados uno hacia otro"
+      },
+      {
+        "name": "guirnalda",
+        "count": 1,
+        "purpose": "trofeos de caza sobre la entrada",
+        "material": "ocho colmillos en una tira",
+        "wear": "de tamaños distintos",
+        "joint": "atada a las dos jambas"
+      },
+      {
+        "name": "paños del clan",
+        "count": 2,
+        "purpose": "rojo Maktor, cada uno con su marca de tizne sin significado",
+        "material": "cuero teñido",
+        "wear": "deshilachados, de distinto tamaño",
+        "joint": "colgados de un palo a cada lado de la puerta"
+      },
+      {
+        "name": "corona",
+        "count": 4,
+        "purpose": "colmillos en la cima: se ve desde fuera del poblado",
+        "material": "colmillo de gargantúa",
+        "wear": "amarillentos",
+        "joint": "metidos en la atadura de la cima"
+      },
+      {
+        "name": "plumas con cuentas",
+        "count": 5,
+        "purpose": "adorno del clan",
+        "material": "pluma gris y cuenta azul claro",
+        "wear": "rotas",
+        "joint": "colgadas del anillo de abajo, junto a la puerta"
+      }
+    ],
+    "build": "1) Ocho costillares en círculo. 2) Se atan en la cima. 3) Zócalo. 4) Anillos. 5) Pieles de abajo arriba. 6) Jambas y visera. 7) Corona, paños y trofeos. Cúpula apuntada por la curva de los huesos.",
+    "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
+    "detail": "La puerta entre los dos colmillos, las ataduras y la corona.",
+    "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",
+    "avoid": [
+      "piezas sueltas sin función",
+      "huesos o palos iguales, rectos o a la misma distancia",
+      "clavos, metal o tabla serrada",
+      "símbolos que parezcan letras",
+      "aspecto de foto del mundo real o de render"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

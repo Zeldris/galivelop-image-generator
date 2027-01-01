@@ -1,0 +1,109 @@
+{
+  "category": "fantasia",
+  "type": "edificio",
+  "orders": [],
+  "request": "El gran tótem de Maktor, de 8 m, que preside la plaza: insignia del clan. A escala con la choza aprobada.",
+  "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/totem-maktor-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/zona/restos-de-maktor-mapa.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png"
+  ],
+  "base": "choza-llanuras",
+  "improve": "Sobre cho8: piezas gruesas y continuas, techo cerrado y contraluz más fuerte; maqueta de docs/records/apertura/poblado.py.",
+  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "tronco",
+        "count": 1,
+        "purpose": "es el tótem: una sola pieza",
+        "material": "madera oscura de ciénaga, de metro y medio de grueso",
+        "wear": "grietas a lo largo, golpes de azuela, cima astillada",
+        "joint": "enterrado y calzado con piedras"
+      },
+      {
+        "name": "cara de orco",
+        "count": 1,
+        "purpose": "el clan: ceño, cuencas, nariz ancha y boca",
+        "material": "tallada en el tronco, ceño con barro rojo y hondo tiznado",
+        "wear": "cantos gastados",
+        "joint": "tallada en la parte alta"
+      },
+      {
+        "name": "cara de fiera",
+        "count": 1,
+        "purpose": "la caza de las llanuras: ojos rasgados, hocico y fauces",
+        "material": "tallada en el tronco",
+        "wear": "cantos gastados",
+        "joint": "tallada en el medio"
+      },
+      {
+        "name": "colmillos de las bocas",
+        "count": 4,
+        "purpose": "dos por cara; hacen que se reconozcan de lejos",
+        "material": "colmillo de verdad",
+        "wear": "amarillentos",
+        "joint": "metidos en agujeros del tronco"
+      },
+      {
+        "name": "marcas",
+        "count": 2,
+        "purpose": "dos filas de ángulos, sin significado",
+        "material": "cortes tiznados",
+        "wear": "desiguales",
+        "joint": "talladas abajo, alrededor"
+      },
+      {
+        "name": "aros rojos",
+        "count": 3,
+        "purpose": "color del clan, como en el tótem del juego",
+        "material": "cuero teñido con tachones de hueso",
+        "wear": "borde roto",
+        "joint": "cosidos y claveteados: al pie, sobre las marcas y entre las caras"
+      },
+      {
+        "name": "corona de colmillos",
+        "count": 2,
+        "purpose": "se ve desde todo el poblado; dos colmillos de gargantúa",
+        "material": "colmillo entero",
+        "wear": "uno con la punta gastada",
+        "joint": "atados con tendón a la cima, en tres tandas de vueltas"
+      },
+      {
+        "name": "plumas y ristras",
+        "count": 7,
+        "purpose": "cinco plumas con cuentas y dos ristras de vértebras",
+        "material": "pluma gris, cuenta azul claro y hueso",
+        "wear": "rotas",
+        "joint": "colgadas de una cuerda bajo el aro de en medio, a los lados para no tapar las caras"
+      },
+      {
+        "name": "círculo de piedras",
+        "count": 18,
+        "purpose": "marca la plaza; es el círculo que queda en las ruinas del juego",
+        "material": "piedra roja",
+        "wear": "cada una de un tamaño",
+        "joint": "apoyadas en tierra, alrededor"
+      }
+    ],
+    "build": "1) Se talla el tronco en el suelo. 2) Se levanta y se entierra. 3) Se calza con piedras y tierra. 4) Se atan los colmillos de la cima. 5) Se ponen los aros y los colgantes. Se sostiene por lo enterrado y por su peso.",
+    "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
+    "detail": "Las dos caras y la corona.",
+    "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",
+    "avoid": [
+      "piezas sueltas sin función",
+      "huesos o palos iguales, rectos o a la misma distancia",
+      "clavos, metal o tabla serrada",
+      "símbolos que parezcan letras",
+      "aspecto de foto del mundo real o de render"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

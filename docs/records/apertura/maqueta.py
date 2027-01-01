@@ -4,7 +4,7 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector  # noqa: F401
 
 rng = np.random.default_rng(11)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -185,9 +185,9 @@ def stone(c, r, m):
     o.rotation_euler = (0, 0, rng.uniform(0, 6))
 
 
-def ground(m):
+def ground(m, k=1.):
     n = 160
-    X, Y, h = np.linspace(-16, 16, n), np.linspace(-13, 60, n), field(40, 40, n, n) * .03 + field(110, 110, n, n) * .014
+    X, Y, h = np.linspace(-16 * k, 16 * k, n), np.linspace(-13 * k, 60, n), field(40, 40, n, n) * .03 + field(110, 110, n, n) * .014
     grid(np.stack([*np.meshgrid(X, Y), h - .02], 2), m, 0)
     bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 300, -.03))
     bpy.context.object.data.materials.append(m)
@@ -201,7 +201,7 @@ def light(p, energy, color, size, at=(0, 0, 2.2)):
     scene.collection.objects.link(o)
 
 
-def render(path, samples, camera, lens, shift, sky, strength, percent=100):
+def render(path, samples, camera, lens, shift, sky, strength, percent=100, size=(1344, 768)):
     ca = bpy.data.cameras.new("c")
     o = bpy.data.objects.new("c", ca)
     scene.collection.objects.link(o)
@@ -214,6 +214,6 @@ def render(path, samples, camera, lens, shift, sky, strength, percent=100):
     r = scene.render
     r.engine, scene.cycles.device, scene.cycles.samples, scene.cycles.use_denoising = "CYCLES", "CPU", samples, True
     r.resolution_percentage = percent
-    r.resolution_x, r.resolution_y, r.threads_mode, r.threads = 1344, 768, "FIXED", 6
+    r.resolution_x, r.resolution_y, r.threads_mode, r.threads = *size, "FIXED", 6
     scene.view_settings.view_transform, r.image_settings.file_format, r.filepath = "AgX", "PNG", path
     bpy.ops.render.render(write_still=True)

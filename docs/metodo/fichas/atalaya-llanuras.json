@@ -1,0 +1,117 @@
+{
+  "category": "fantasia",
+  "type": "edificio",
+  "orders": [],
+  "request": "Torre de vigía de 10 m de alto y 4 m de lado. A escala con la choza aprobada.",
+  "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/faction/clan-serhu-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/zona/campamento-serhu-mapa.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png"
+  ],
+  "base": "choza-llanuras",
+  "improve": "Sobre cho8: piezas gruesas y continuas, techo cerrado y contraluz más fuerte; maqueta de docs/records/apertura/poblado.py.",
+  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "troncos",
+        "count": 4,
+        "purpose": "patas: suben enteros del suelo al techo y se inclinan hacia dentro para no volcar",
+        "material": "tronco grueso descortezado a hacha",
+        "wear": "torcidos, vetas abiertas, pie embarrado",
+        "joint": "enterrados casi un metro, con piedras de calzo"
+      },
+      {
+        "name": "aspas",
+        "count": 16,
+        "purpose": "una equis por cara y por piso: impiden que la torre se tuerza",
+        "material": "palo",
+        "wear": "cada uno de su grosor",
+        "joint": "atadas en los troncos y en su cruce"
+      },
+      {
+        "name": "travesaños",
+        "count": 16,
+        "purpose": "cierran cada piso por las cuatro caras: a media altura, bajo el suelo, en el pretil y bajo el alero",
+        "material": "palo grueso",
+        "wear": "puntas que sobresalen sin cortar",
+        "joint": "atados por fuera de los troncos"
+      },
+      {
+        "name": "suelo",
+        "count": 15,
+        "purpose": "donde se pone el vigía, a 6,6 m",
+        "material": "palos redondos juntos",
+        "wear": "cada uno de su largo",
+        "joint": "apoyados en los travesaños de delante y detrás"
+      },
+      {
+        "name": "pretil de pieles",
+        "count": 8,
+        "purpose": "para el viento y las flechas: dos pieles por cara",
+        "material": "cuero grueso",
+        "wear": "bordes rotos",
+        "joint": "cosidas entre sí y atadas al palo del pretil"
+      },
+      {
+        "name": "cabios",
+        "count": 4,
+        "purpose": "armazón del techo",
+        "material": "palo",
+        "wear": "puntas cruzadas a la vista en la cima",
+        "joint": "apoyados en las cabezas de los troncos y atados juntos arriba"
+      },
+      {
+        "name": "pieles del techo",
+        "count": 24,
+        "purpose": "dan sombra y echan el agua: seis por agua, en dos filas",
+        "material": "cuero claro y alguno rojo",
+        "wear": "quemado por el sol, borde deshilachado",
+        "joint": "las de arriba sobre las de abajo"
+      },
+      {
+        "name": "escalera",
+        "count": 1,
+        "purpose": "única subida",
+        "material": "dos largueros y quince peldaños de palo",
+        "wear": "peldaños torcidos y gastados",
+        "joint": "cada peldaño atado a los largueros; apoyada en el borde del suelo"
+      },
+      {
+        "name": "paño rojo",
+        "count": 1,
+        "purpose": "dice de qué clan es: rojo Maktor con una marca de tizne sin significado",
+        "material": "cuero teñido",
+        "wear": "deshilachado",
+        "joint": "cosido al palo del pretil"
+      },
+      {
+        "name": "plumas con cuentas",
+        "count": 3,
+        "purpose": "adorno del clan",
+        "material": "pluma gris y cuenta azul claro",
+        "wear": "rotas",
+        "joint": "colgadas de una esquina del pretil"
+      }
+    ],
+    "build": "1) Cuatro troncos enterrados e inclinados. 2) Travesaños y aspas del primer piso. 3) Los del segundo. 4) Suelo. 5) Pretil. 6) Cabios y techo. 7) Escalera. Se sostiene porque las aspas cierran triángulos en las cuatro caras.",
+    "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
+    "detail": "La garita: pretil, techo y paño.",
+    "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",
+    "avoid": [
+      "piezas sueltas sin función",
+      "huesos o palos iguales, rectos o a la misma distancia",
+      "clavos, metal o tabla serrada",
+      "símbolos que parezcan letras",
+      "aspecto de foto del mundo real o de render"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

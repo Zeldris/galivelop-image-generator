@@ -1,7 +1,8 @@
 # Poblado Maktor: edificios de varios tipos y alturas (P-hrfeqw)
 
-Propuesta del 2027-01-01, **sin aprobar**. Cada edificio tendrá su ficha del ciclo (`docs/metodo/README.md`) con la lista
-de partes antes de modelarlo. Alturas a escala: `esquema_poblado.py SALIDA.png`. Orco de pie, 2,3 m; choza aprobada
+**Tamaños aprobados por la persona el 2027-01-01** («lo veo bien los tamaños!»). Cada edificio tiene su ficha
+(`docs/metodo/fichas/`: `tienda-llanuras`, `atalaya-llanuras`, `gran-totem-maktor`, `gran-salon-maktor`) y su maqueta
+(`poblado.py`), **sin pintar hasta que apruebe las formas** (`design_ok`). Alturas a escala: `esquema_poblado.py SALIDA.png`. Orco de pie, 2,3 m; choza aprobada
 (`cho8`, 7/10), 5,75 m de alto y 8 m de ancho.
 
 | Edificio | Alto × ancho | Para qué | De qué | De dónde sale en el juego |
@@ -15,6 +16,6 @@ de partes antes de modelarlo. Alturas a escala: `esquema_poblado.py SALIDA.png`.
 **El juego no describe el poblado Maktor en pie.** Estos edificios son de las llanuras (Serhu) o de sus ruinas; las alturas
 son propuesta de este repo. Serhu tiene empalizada de 4-5 m; en las ruinas de Maktor no se ve rastro de ninguna.
 
-**Dudas para la persona:** 1) ¿estos cuatro y estas alturas?; 2) ¿Maktor con empalizada o sin ella? Recomendado: sin ella.
+**Empalizada:** la persona no la ha mencionado; se sigue sin ella, que era lo recomendado, hasta que diga otra cosa.
 
 **Mejoras que heredan de la choza:** huesos más gruesos y de una pieza, techo cerrado, contraluz más fuerte.

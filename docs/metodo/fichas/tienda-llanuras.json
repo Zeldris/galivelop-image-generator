@@ -1,0 +1,124 @@
+{
+  "category": "fantasia",
+  "type": "edificio",
+  "orders": [],
+  "request": "Tienda de caza de 3 × 4 m, el edificio más bajo del poblado Maktor. A escala con la choza aprobada.",
+  "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/campamento-base-orco-llanuras-banner.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png"
+  ],
+  "base": "choza-llanuras",
+  "improve": "Sobre cho8: piezas gruesas y continuas, techo cerrado y contraluz más fuerte; maqueta de docs/records/apertura/poblado.py.",
+  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "palos cruzados",
+        "count": 4,
+        "purpose": "dos pares en equis, uno delante y otro detrás: llevan todo el peso",
+        "material": "tronco fino sin descortezar",
+        "wear": "gastados donde se agarran, puntas partidas",
+        "joint": "clavados en tierra y atados con tendón donde se cruzan"
+      },
+      {
+        "name": "cumbrera",
+        "count": 1,
+        "purpose": "va de un cruce al otro y sostiene las pieles",
+        "material": "tronco fino",
+        "wear": "curvada por el peso",
+        "joint": "apoyada en las dos horquillas y atada con las mismas vueltas"
+      },
+      {
+        "name": "palos de apoyo",
+        "count": 2,
+        "purpose": "evitan que la piel se hunda a media agua",
+        "material": "palo fino",
+        "wear": "torcidos",
+        "joint": "de un par de palos al otro, por dentro"
+      },
+      {
+        "name": "pieles de los lados",
+        "count": 12,
+        "purpose": "cierran las dos aguas: seis por lado, en dos filas",
+        "material": "cuero grueso abajo y más claro arriba",
+        "wear": "bordes rotos; un remiendo por lado",
+        "joint": "las de arriba montan sobre las de abajo; cosidas con tendón"
+      },
+      {
+        "name": "piel del caballete",
+        "count": 1,
+        "purpose": "tapa la junta de arriba para que no entre agua",
+        "material": "cuero claro",
+        "wear": "tiznada",
+        "joint": "a horcajadas sobre la cumbrera, cosida por los dos bordes"
+      },
+      {
+        "name": "faldones de la boca",
+        "count": 2,
+        "purpose": "puerta: se cierran de noche",
+        "material": "cuero",
+        "wear": "uno más recogido que otro",
+        "joint": "cosidos al palo de su lado"
+      },
+      {
+        "name": "piel del fondo",
+        "count": 1,
+        "purpose": "cierra la parte de atrás",
+        "material": "cuero oscuro",
+        "wear": "sucia de humo",
+        "joint": "cosida al par de palos de atrás"
+      },
+      {
+        "name": "vientos",
+        "count": 4,
+        "purpose": "tiran de los cruces para que el viento no la tumbe",
+        "material": "cuerda de tendón",
+        "wear": "tensa",
+        "joint": "de cada cruce a una estaca de hueso clavada inclinada"
+      },
+      {
+        "name": "piedras del borde",
+        "count": 24,
+        "purpose": "pisan el borde de las pieles",
+        "material": "piedra roja de las llanuras",
+        "wear": "cada una de un tamaño",
+        "joint": "en fila a los dos lados"
+      },
+      {
+        "name": "hoguera",
+        "count": 1,
+        "purpose": "cerco de piedras rojas con tres leños, como en el campamento del juego",
+        "material": "piedra roja y leña",
+        "wear": "tizne",
+        "joint": "en el suelo, delante y a un lado, sin estorbar la entrada"
+      },
+      {
+        "name": "colgantes",
+        "count": 2,
+        "purpose": "trofeos de caza: cuatro colmillos en una tira y tres plumas con cuentas",
+        "material": "colmillo, pluma gris y cuenta azul claro",
+        "wear": "gastados",
+        "joint": "atados al cruce de delante"
+      }
+    ],
+    "build": "1) Dos pares de palos clavados y atados en equis. 2) La cumbrera se apoya en las horquillas. 3) Palos de apoyo. 4) Pieles de abajo arriba. 5) Caballete. 6) Vientos y estacas. 7) Piedras en el borde. Se monta y desmonta en una tarde.",
+    "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
+    "detail": "El cruce de delante con los colgantes y la boca.",
+    "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",
+    "avoid": [
+      "piezas sueltas sin función",
+      "huesos o palos iguales, rectos o a la misma distancia",
+      "clavos, metal o tabla serrada",
+      "símbolos que parezcan letras",
+      "aspecto de foto del mundo real o de render"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}
