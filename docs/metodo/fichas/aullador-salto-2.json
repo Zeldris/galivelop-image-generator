@@ -3,7 +3,8 @@
   "type": "personaje",
   "orders": [
     "aus1",
-    "aus2"
+    "aus2",
+    "aus3"
   ],
   "request": "Aullador Rojo entero, en el aire hacia cámara, patas delanteras por delante, boca abierta: la imagen que se queda congelada. Rojo oscuro y a contraluz, fondo transparente, 2688x1536.",
   "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",
@@ -14,7 +15,7 @@
   ],
   "base": "gorhorn-reposo-1",
   "improve": "Sobre el banner: el mismo animal en escorzo y en movimiento, más oscuro y a contraluz.",
-  "path": "Maqueta 3D propia del animal en su pose (grito/aullador.py), medida contra el banner, y una sola pasada encima; fondo liso para recortarlo.",
+  "path": "Maqueta 3D propia y una sola pasada a 0,40: la forma la pone la maqueta; el texto, sin nombrar ningún animal real, solo describe pelo, cuerno, dientes y luz.",
   "doubts": [],
   "design": {
     "parts": [
@@ -90,6 +91,19 @@
       "wins": "cara, ojos ámbar, pelo y luz de contorno; los cuatro pies en el aire",
       "loses": "colmillos de zorro normal, cuerpo corto, púas sueltas en vez de cresta de placas hasta la cola, punta de la cola blanca, pose sin impulso",
       "cause": "el texto «zorro» se impone a la anatomía inventada: hace falta una maqueta propia como base",
+      "person": null,
+      "failed": true
+    },
+    {
+      "id": "aus2",
+      "path": "Maqueta 3D propia y una pasada a 0,55, con «fox» en el texto",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/aus2/@panorama/attempts/q2468.raw.png",
+      "own": 3,
+      "compared": "aullador-rojo-macho-banner.png del juego y la maqueta init-aus2b",
+      "wins": "pelo, luz de contorno y fondo liso",
+      "loses": "no respeta la maqueta: animal girado al otro lado, zorro corriente de patas largas, sin sables, con cuernos y placas de metal sueltas",
+      "cause": "a 0,55 manda el texto y no la maqueta, y «fox» trae su anatomía; en figuras la fuerza va de 0,32 a 0,42",
       "person": null,
       "failed": true
     }
