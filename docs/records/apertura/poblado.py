@@ -36,14 +36,14 @@ def tie(a, b, at, rad, turns=6, thick=.030):
     q.lash(at, V3(*b) - V3(*a), rad, turns, CORD, thick)
 
 
-def tusk(P, r0, m):
-    """Colmillo por el camino P: grueso en el pie, punta fina, una sola pieza."""
+def tusk(P, r0, m, shape=lambda u: 1 - u ** 2.2):
+    """Colmillo por el camino P: grueso en el pie, punta fina, una sola pieza. `shape`, otro perfil de grosor."""
     P = np.asarray(P, float)
     n, w, s = 60, 20, np.linspace(0, 1, len(P))
     u = np.linspace(0, 1, n)
     P = np.stack([np.interp(u, s, P[:, i]) for i in range(3)], 1)
     _, U, V = q.frame(P)
-    a, R = np.arange(w) / w * 2 * np.pi, r0 * (1 - u ** 2.2) * (1 + .05 * np.sin(u * 30 + r.uniform(0, 6))) + .006
+    a, R = np.arange(w) / w * 2 * np.pi, r0 * shape(u) * (1 + .05 * np.sin(u * 30 + r.uniform(0, 6))) + .006
     v = (P[:, None] + R[:, None, None] * (U[:, None] * np.cos(a)[None, :, None] + V[:, None] * np.sin(a)[None, :, None])).reshape(-1, 3)
     f = [(i * w + j, i * w + (j + 1) % w, (i + 1) * w + (j + 1) % w, (i + 1) * w + j) for i in range(n - 1) for j in range(w)]
     return q.mesh("colmillo", v, f + [tuple(range(w))[::-1], tuple(range((n - 1) * w, n * w))], m)
@@ -255,14 +255,14 @@ def atalaya():
 
 
 def totem():
-    """8 m: un tronco de ciénaga tallado a golpes, con tres aros de cuero rojo; es la insignia del clan, más bandera que ídolo."""
-    high, na, nz = 6.9, 420, 1100
+    """8 m: un tronco de ciénaga con tres animales del bestiario, uno por piso y por peso: gargantúa de ceniza, corredor de cauce
+    y cruzavientos. Es la insignia del clan, más bandera que ídolo."""
+    high, na, nz = 6.75, 380, 900
     a, z = np.meshgrid(np.linspace(-np.pi, np.pi, na, endpoint=False), np.linspace(-.5, high, nz))
-    R = .74 - .020 * z + .035 * np.cos(2 * a + 1) + .03 * np.sin(z * 1.3)
-    x = a * .68                                             # metros sobre la corteza; 0 mira a la cámara
-    D = np.zeros_like(a)
+    x = a * .68                                             # metros sobre la corteza; 0 mira al frente
+    D, paint = np.zeros_like(a), np.zeros(a.shape, np.int32)   # relieve y pigmento: 0 madera, 1 tizne, 2 barro rojo, 3 ceniza
 
-    def cut(pts, w, d):                                     # golpe de azuela a lo largo de una línea; con d negativo, cordón saliente
+    def cut(pts, w, d, c=None):                             # golpe de azuela por una línea; con d negativo, cordón saliente
         nonlocal D
         g = np.zeros_like(a)
         for (x0, z0), (x1, z1) in zip(pts[:-1], pts[1:]):
@@ -270,75 +270,158 @@ def totem():
             t = np.clip(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / L, 0, 1)
             e = np.hypot(x - x0 - t * (x1 - x0), z - z0 - t * (z1 - z0))
             g = np.maximum(g, np.clip(1.25 - e / w, 0, 1) ** .6)
-        D = D - d * g                                       # se suma: un golpe no borra los anteriores
+        D = D - d * g
+        if c is not None:
+            paint[g > .45] = c
 
-    def dot(cx, cz, rx, rz, d):
+    def dot(cx, cz, rx, rz, d, c=None):
         nonlocal D
-        D = D + d * np.clip(1.15 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2, 0, 1) ** .5
-    # cara del orco, arriba: ceño, cuencas, nariz ancha y boca; rasgos grandes, que se lean desde la plaza
+        g = np.clip(1.15 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2, 0, 1) ** .5
+        D = D + d * g
+        if c is not None:
+            paint[g > .5] = c
+
+    def plate(cx, cz, rx, rz, d, c=3):                      # placa en punta que monta sobre la siguiente; rz negativo, punta abajo
+        nonlocal D
+        u, v = np.abs(x - cx) / rx, (z - cz) / rz
+        on = (v > -1) & (v < 1) & (u < np.where(v > 0, 1 - v ** 1.5, 1 - .25 * v ** 2))
+        g = d * (.35 + .65 * (v + 1) / 2) * (1 - .45 * u)
+        D = np.where(on, np.maximum(D, 0) * .35 + g, D)
+        paint[on] = c
+        paint[on & (u > np.where(v > 0, 1 - v ** 1.5, 1 - .25 * v ** 2) - .10)] = 1
+
+    # 1. Gargantúa de ceniza: coraza de placas blanquecinas, ceño, morro ancho; el cuerno y los colmillos son de verdad
+    for row, cz in enumerate((.95, 1.35, 1.75)):            # flancos
+        for cx in np.arange(1.02, 2.1, .36):
+            for e in (-1, 1):
+                plate(e * (cx + .12 * (row % 2)), cz + r.normal() * .02, .21, .27, .12 + r.random() * .04)
+    for cz, n, w in ((2.56, 7, .24), (2.38, 6, .25), (2.20, 5, .26)):
+        for i in range(n):
+            plate((i - (n - 1) / 2) * w * 1.72 + r.normal() * .02, cz + r.normal() * .02, w, .26 + r.random() * .05, .17)
     for e in (-1, 1):
-        dot(e * .31, 5.24, .23, .17, -.13)
-        dot(e * .29, 5.22, .085, .075, .09)
-        cut([(e * .05, 5.42), (e * .36, 5.60), (e * .66, 5.66)], .10, -.12)
-        cut([(e * .62, 5.02), (e * .58, 4.60), (e * .36, 4.24)], .05, .06)
-        cut([(e * .16, 5.88), (e * .30, 6.02)], .04, .06)
-        dot(e * .09, 4.90, .055, .06, -.10)
-    dot(0, 5.04, .19, .27, .13)
-    dot(0, 4.50, .44, .13, -.13)
-    dot(0, 4.28, .42, .08, .07)
-    cut([(0, 5.72), (0, 6.02)], .045, .06)
-    # fiera de las llanuras, en medio: ojos rasgados, hocico y fauces
+        cut([(e * .08, 2.00), (e * .42, 2.06), (e * .74, 1.90)], .10, -.17)
+        dot(e * .42, 1.85, .15, .085, -.15, 1)
+        dot(e * .40, 1.84, .055, .045, .08, 3)
+        cut([(e * .84, 1.75), (e * .78, 1.40), (e * .60, 1.02)], .05, .07)
+    dot(0, 1.36, .56, .46, .30)
     for e in (-1, 1):
-        cut([(e * .16, 3.14), (e * .48, 3.34)], .075, .12)
-        cut([(e * .08, 3.34), (e * .58, 3.58)], .075, -.10)
-        dot(e * .14, 2.84, .07, .07, -.13)
-        cut([(e * .66, 3.2), (e * .62, 2.7), (e * .48, 2.36)], .05, .06)
-    dot(0, 2.84, .30, .24, .13)
-    dot(0, 2.44, .44, .12, -.13)
-    # marcas del clan, abajo y alrededor
-    for c in np.arange(-2.0, 2.1, .50):
-        cut([(c - .19, 1.15), (c, 1.55), (c + .19, 1.15)], .045, .08)
-        cut([(c - .19, .80), (c, 1.20), (c + .19, .80)], .045, .08)
+        dot(e * .20, 1.56, .075, .060, -.12, 1)
+        cut([(e * .12, 1.76), (e * .30, 1.72)], .030, .05)
+    cut([(-.52, 1.16), (-.2, 1.10), (.2, 1.10), (.52, 1.16)], .050, .15, 1)
+    # 2. Corredor de cauce: rojo, ojos redondos, orejas pegadas, placas del lomo y sus seis patas abrazadas al tronco
+    paint[(z > 2.95) & (z < 4.68)] = 2
+    dot(0, 3.90, .62, .62, .12, 2)
     for e in (-1, 1):
-        for z0 in np.arange(2.3, 6.2, .42):
-            if not 3.9 < z0 < 4.2:
-                cut([(e * 1.15, z0), (e * 1.55, z0 + .22), (e * 1.95, z0)], .04, .07)
+        for k in range(3):
+            c = .44 + .52 * k
+            cut([(e * (c + .10), 3.72 + .2 * min(k, 1)), (e * (c + .24), 3.46), (e * c, 3.22)], .075, -.17, 2)
+            cut([(e * (c + .36), 3.90), (e * (c + .38), 3.20)], .035, .07, 1)
+            for t in (-.07, 0, .07):
+                cut([(e * c + t, 3.20), (e * c + t * 1.6, 3.08)], .026, -.19, 3)
+        cut([(e * .22, 4.22), (e * .46, 4.34), (e * .72, 4.20)], .06, -.10, 2)    # párpado
+        for k in range(4):
+            cut([(e * (.95 + .22 * k), 4.52), (e * (1.02 + .22 * k), 4.18)], .035, .05, 1)
+    for k, cz in enumerate((4.50, 4.34, 4.18)):
+        plate(0, cz, .21 - .03 * k, .19, .17 - .02 * k)
+    # 3. Cruzavientos: cuello y pecho de escamas claras en punta hacia abajo, ceño de rapaz
+    for j, cz in enumerate(np.arange(5.02, 5.72, .17)):
+        n = 9 + j % 2
+        for i in range(n):
+            plate((i - (n - 1) / 2) * .27 + r.normal() * .012, cz, .165, -.17, .11)
+    dot(0, 6.10, .66, .55, .12, 3)
+    for e in (-1, 1):
+        dot(e * .36, 6.08, .16, .10, -.15, 1)
+        dot(e * .35, 6.07, .055, .05, .09, 2)
+        cut([(e * .05, 6.12), (e * .34, 6.25), (e * .66, 6.42)], .085, -.17, 3)
+        cut([(e * .62, 5.98), (e * .50, 5.80)], .04, .06)
+    R = .74 - .020 * z + .035 * np.cos(2 * a + 1) + .03 * np.sin(z * 1.3)
     grain = -np.abs(q.field(46, 5, na, nz)) * .012 - np.clip(np.abs(q.field(17, 3, na, nz)) * -1 + .10, 0, .1) * .8
     chips = q.field(60, 110, na, nz) * .007 + q.field(22, 34, na, nz) * .010
-    edge = -np.clip((z - high + .10) / .10, 0, 1) * (.05 + .05 * np.abs(q.field(14, 1, na, 2)[0]))[None]
-    R = R + D + grain * .6 + chips * .8 + edge
+    R = R + D + grain * .6 + chips * .8
+    paint[(paint > 1) & (q.field(40, 30, na, nz) > .62)] = 0    # pigmento saltado: se ve la madera
     V = np.stack([np.sin(a) * R, -np.cos(a) * R, z], 2)
     f = [(j * na + i, j * na + (i + 1) % na, (j + 1) * na + (i + 1) % na, (j + 1) * na + i) for j in range(nz - 1) for i in range(na)]
-    trunk = q.mesh("tronco", V.reshape(-1, 3), f + [tuple(range((nz - 1) * na, nz * na))], q.material("cienaga", (.016, .011, .008), (.120, .078, .052), .82, 4, 1., (.055, .036, .025), (1, 1, .12), ((.050, .029, .020), 1.1)))
-    trunk.data.materials.append(SOOT)                       # el fondo de los cortes, tiznado, y lo saliente con barro rojo
-    trunk.data.materials.append(REDS[1])
-    part = np.where(D < -.055, 1, np.where((D > .085) & (z > 5.3), 2, 0))[:-1].ravel()
-    trunk.data.polygons.foreach_set("material_index", np.r_[part, 0].astype(np.int32))
+    wood = lambda n, lo, hi: q.material(n, lo, hi, .84, 4, 1., tuple(c * .45 for c in hi), (1, 1, .12), ((.050, .029, .020), 1.1))
+    trunk = q.mesh("tronco", V.reshape(-1, 3), f + [tuple(range((nz - 1) * na, nz * na))], wood("cienaga", (.016, .011, .008), (.120, .078, .052)))
+    clay, ash = wood("barro", (.060, .017, .011), (.185, .048, .030)), wood("ceniza", (.085, .070, .055), (.34, .295, .24))
+    dark = wood("ala", (.006, .0055, .0055), (.026, .022, .021))
+    for m in (SOOT, clay, ash):
+        trunk.data.materials.append(m)
+    trunk.data.polygons.foreach_set("material_index", np.r_[paint[:-1].ravel(), 0].astype(np.int32))
+
     wrap = lambda rad: lambda u, v: np.stack([np.sin(u) * rad, -np.cos(u) * rad, v], -1)
-    for zc, w, rad in ((.45, .36, .80), (2.02, .30, .775), (3.98, .34, .745)):   # aros de cuero rojo claveteados con hueso
+    for zc, w, rad in ((.42, .34, .82), (2.90, .26, .80), (4.74, .28, .76)):    # aros rojos con tachones de hueso: separan los pisos
         hide(wrap(rad), (-3.3, 3.2, zc - w / 2, zc + w / 2), REDS[0], .0, .025, .012, ("top", "bottom"), (0, 0, zc))
         for b in np.arange(-2.9, 3.1, .42):
             q.stone((math.sin(b) * (rad + .035), -math.cos(b) * (rad + .035), zc + r.normal() * .02), .050, FANG)
-    for e in (-1, 1):                                       # colmillos de la boca: hacen de la cara un orco
-        t = np.linspace(0, 1, 12)[:, None]
-        p = V3(e * .33, -.72, 4.36)
-        tusk(p + np.hstack([e * .10 * np.sin(t * 2.6), -.10 * np.sin(t * 2.2), .62 * t]), .085, FANG)
-        p = V3(e * .30, -.74, 2.40)
-        tusk(p + np.hstack([e * .30 * np.sin(t * 2.2), -.22 * np.sin(t * 2.6), .55 * t]), .075, FANG)
-        c = V3(e * .50, .06, 6.25)                             # corona: dos colmillos de gargantúa atados a la cima
-        tusk(c + np.hstack([e * (.95 * np.sin(t * 2.45)), 0 * t, 1.85 * t - .25]), .17, BONE[0 if e < 0 else 4])
-    for k in range(3):
-        q.lash((0, 0, 6.12 + .11 * k), (r.normal() * .05, 0, 1), .76, 3, CORD, .036, k == 1)
-    q.rope(np.stack([.80 * np.sin(np.linspace(-1.5, 1.5, 50)), -.80 * np.cos(np.linspace(-1.5, 1.5, 50)) - .03, 3.72 - .10 * np.cos(np.linspace(-1.5, 1.5, 50))], 1), .028, THONG)
-    for e, sizes in ((-1, (.95, 1.25, .80)), (1, (1.10, .85))):
-        plumes((e * .84, -.20, 3.80), sizes, .14)
-        strand((e * .80, -.34, 3.66), 4, .24)
+    t = np.linspace(0, 1, 18)[:, None]
+    path = lambda x, y, z: np.hstack([x + 0 * t, y + 0 * t, z + 0 * t])
+    # gargantúa: cuerno en el morro y dos colmillos que bajan y vuelven a subir
+    tusk(path(.02 * t, -.98 - .50 * np.sin(t * 1.7), 1.62 + .92 * t ** 1.5), .17, BONE[0])
+    for e, k in ((-1, 1.), (1, .86)):
+        tusk(path(e * (.50 + .42 * np.sin(t * 2.5)), -.78 - .62 * np.sin(t * 2.0), 1.22 - .42 * np.sin(t * 2.8) + .62 * k * t ** 2), .135, BONE[2 if e < 0 else 4])
+        tusk(path(e * (.24 + .02 * t), -1.06 - .05 * t, 1.08 + .22 * t), .045, FANG)
+    # corredor: hocico largo de otra pieza, encajado; bigotes de tendón
+    tip = V3(0, -1.66, 3.56)
+    eye = q.material("ojo", (.004, .003, .003), (.014, .010, .008), .33, 2, .2)
+    for e in (-1, 1):
+        c = V3(math.sin(e * .60) * .80, -math.cos(e * .60) * .80, 4.07)
+        o_ = unit(c * [1, 1, 0])
+        for at, rad, m in ((c, .145, eye), (c + [0, 0, .105] - o_ * .005, .155, clay)):   # ojo redondo y oscuro bajo un párpado pesado
+            q.bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=rad, location=tuple(map(float, at)))
+            q.bpy.context.object.data.materials.append(m)
+            q.bpy.ops.object.shade_smooth()
+        ear = V3(e * .60, -.52, 4.36)
+        tusk(ear + np.hstack([e * .30 * t, .30 * t, .20 * np.sin(t * 1.6)]), .15, clay, lambda u: (.55 + .9 * u) * np.clip(1 - u ** 3, 0, 1) ** .5)
+    tusk(path(0 * t, -.45 + (tip[1] + .45) * t, 3.92 + (tip[2] - 3.92) * t + .05 * np.sin(t * 3.1)), .40, clay, lambda u: (1 - .60 * u ** .8) * np.clip(1 - u ** 9, 0, 1) ** .5)
+    q.stone(tip + [0, .02, .05], .105, SOOT)
+    for e in (-1, 1):
+        q.curve([path(e * (.265 - .14 * t), -.80 + (tip[1] + .72) * t, 3.66 - .17 * t)], .016, SOOT)
+        for k in range(4):
+            c = V3(e * .14, -1.46 + .05 * k, 3.58 - .035 * (k % 3))
+            q.curve([c + np.hstack([e * (.62 + .08 * k) * t, (-.10 + .09 * k) * t, (.12 - .07 * k) * t - .22 * t ** 2])], .010, FANG)
+    # cruzavientos: pico ganchudo, cresta de púas, garras sobre el aro y alas de tabla ennegrecida con la punta roja
+    tusk(path(0 * t, -.50 - .98 * np.sin(t * 1.75), 6.06 + .10 * np.sin(t * 3) - .80 * t ** 2.6), .30, BONE[3], lambda u: 1 - u ** 1.7)
+    tusk(path(0 * t, -.50 - .62 * t, 5.84 - .10 * t), .17, BONE[5])
+    for j, (n, back, size) in enumerate(((5, -.34, .62), (6, -.02, .92), (5, .32, 1.10))):
+        for i in range(n):
+            e = (i - (n - 1) / 2) / ((n - 1) / 2)
+            k = size * (1 - .32 * abs(e)) * r.uniform(.88, 1.1)
+            tusk(path(e * .56 + e * .40 * k * t, back + (.16 + .28 * j) * k * t ** 1.4, 6.52 - .12 * abs(e) + k * t), .105, BONE[int(r.integers(6))])
+    for e in (-1, 1):
+        for k in range(3):
+            tusk(path(e * .34 + (k - 1) * (.11 + .05 * t), -.78 - .20 * np.sin(t * 2.6), 5.00 - .36 * t), .055, SOOT)
+
+    def blade(root, d, size, w):                            # pluma tallada en tabla: nervio, canto mellado y punta teñida
+        d, n, nw = unit(d), 46, 9
+        u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(-1, 1, nw), indexing="ij")
+        side = unit(np.cross(d, V3(0, 1, 0)))
+        half = w * np.minimum(1, .45 + u * 2.2) * np.clip(1 - u ** 5, 0, 1) ** .7 * (1 + .09 * q.field(9, 1, n, 2)[0][:, None] * np.abs(v))
+        P = V3(*root) + d * (u * size)[..., None] + side * (half * v)[..., None] + V3(0, 1, 0) * (.05 * np.abs(v) + .10 * u ** 2)[..., None]
+        o = q.grid(P, dark, .035)
+        o.data.materials.append(clay)
+        o.data.polygons.foreach_set("material_index", (.5 * (u[:-1, :-1] + u[1:, 1:]) > r.uniform(.74, .82)).ravel().astype(np.int32))
+    for e, k in ((-1, 1.), (1, .95)):
+        A, W, T = V3(e * .30, .30, 5.40), V3(e * 1.55, .34, 7.55 * (.5 + .5 * k)), V3(e * 2.12, .36, 6.95 * (.5 + .5 * k))
+        bend = A * (1 - t) ** 2 + 2 * (V3(e * 1.25, .34, 6.1)) * t * (1 - t) + W * t ** 2
+        q.bone(bend, .17, .12, dark, 1., 1., .5, False)        # brazo del ala: un palo curvo metido en el tronco
+        q.bone(line(W, T, .02), .12, .07, dark, 1., 1., .5, False)
+        tie((0, 0, 0), W - A, (W * .96 + A * .04) * [1, 1, 1], .16, 6)
+        tie((0, 0, 0), bend[5] - bend[3], bend[5], .19, 7)
+        tusk(W + np.hstack([e * (.34 * np.sin(t * 2.6)), -.05 * t, .48 * np.sin(t * 1.9)]), .085, BONE[1])
+        for i in range(11):
+            g = i / 10
+            root = bend[int(5 + g * 1.55 * 12)] if g < .645 else W + (T - W) * (g - .645) / .355
+            d = V3(e * (.10 + .42 * g ** 1.5), 0, -1)
+            blade(root + [0, -.02 - .035 * (i % 2), .03], d, (.95 + 1.55 * math.sin(.35 + g * 1.75)) * k * r.uniform(.93, 1.05), .155)
+    for e, sizes in ((-1, (.85, 1.05)), (1, (.95, .70, .8))):
+        plumes((e * .84, -.16, 2.80), sizes, .14)
     mound((0, 0), 1.7, .42)
     wedge((0, 0), .85, 22, (.16, .42), REDROCK)
     for b in np.linspace(0, 2 * np.pi, 19)[:-1]:               # círculo de la plaza, como el que queda en las ruinas
         q.stone((2.15 * math.cos(b), 2.15 * math.sin(b), .08), r.uniform(.16, .30), REDROCK)
-    turn(-12)
-    return 8.2, 4.6
+    turn(-25)
+    return 8.2, 5.7
 
 
 def salon():
@@ -427,8 +510,7 @@ def salon():
 
 
 unit_rows = lambda P: P / np.linalg.norm(P, axis=1)[:, None]
-HIGHT = args[0] in ("atalaya", "totem")
-size = (768, 1344) if HIGHT else (1344, 768)
+size = {"atalaya": (768, 1344), "totem": (1008, 1344)}.get(args[0], (1344, 768))
 H, W = {"tienda": tienda, "atalaya": atalaya, "totem": totem, "salon": salon}[args[0]]()
 k = max(H, W * .62) / 5.75
 q.ground(EARTH, max(1, k))

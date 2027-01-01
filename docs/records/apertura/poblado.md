@@ -10,7 +10,7 @@
 | 1. Tienda | 3 × 4 m | cazadores y visitas; lo más bajo | dos pares de palos cruzados, pieles cosidas, cerco de piedras rojas | `construccion/campamento-base-orco-llanuras-banner.png` |
 | Choza (hecha) | 5,75 × 8 m | una familia | costillares y pieles | `construccion/choza-basica-orco-llanuras-banner.png` |
 | 2. Atalaya | 10 × 4 m | ver venir a quien se acerca | cuatro troncos, aspas, plataforma y techo de piel; cuerda de tendón | receta `torre-vigia`; mapa y estandarte Serhu |
-| 3. Gran tótem | 8 m | insignia del clan; preside la plaza | tronco tallado de ciénaga, aros rojos, plumas con cuentas, colmillos | `lore-mundo/razas.md:95`, `item/totem-maktor-banner.png` |
+| 3. Gran tótem | 8 m | insignia del clan; preside la plaza | tronco de ciénaga con un animal por piso: gargantúa, corredor de cauce y cruzavientos | `lore-mundo/razas.md:95`, `item/totem-maktor-banner.png`, `fauna/*-macho-banner.png` |
 | 4. Gran salón | 11 × 15 m | donde el clan se reúne | ocho costillares de gargantúa, zócalo de piedra roja, pieles, corona de colmillos | fondo de `faction/clan-serhu-banner.png`; círculo central de `zona/restos-de-maktor-mapa.png` |
 
 **El juego no describe el poblado Maktor en pie.** Estos edificios son de las llanuras (Serhu) o de sus ruinas; las alturas
@@ -19,3 +19,7 @@ son propuesta de este repo. Serhu tiene empalizada de 4-5 m; en las ruinas de Ma
 **Empalizada:** la persona no la ha mencionado; se sigue sin ella, que era lo recomendado, hasta que diga otra cosa.
 
 **Mejoras que heredan de la choza:** huesos más gruesos y de una pieza, techo cerrado, contraluz más fuerte.
+
+**Tótem por animales (persona, 2027-01-01):** un piso por bestia, en lugar de las caras inventadas. En el juego la gargantúa es
+sagrada y el corredor, «presa sagrada» (`llanuras-del-viento-rojo.md:44-57`); del cruzavientos solo dice que avisa de la tormenta.
+El emblema de Maktor es otro: un colmillo mellado por un Canizor (`clanes-orcos.md:252`).

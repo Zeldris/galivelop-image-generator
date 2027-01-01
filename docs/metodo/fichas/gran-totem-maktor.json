@@ -2,10 +2,13 @@
   "category": "fantasia",
   "type": "edificio",
   "orders": [],
-  "request": "El gran tótem de Maktor, de 8 m, que preside la plaza: insignia del clan. A escala con la choza aprobada.",
+  "request": "El gran tótem de Maktor, de 8 m, que preside la plaza: cada piso, un animal del bestiario de Tarkor (pedido por la persona el 2027-01-01). A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
   "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/fauna/gargantua-de-ceniza-macho-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/fauna/corredor-de-cauce-macho-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/fauna/cruzavientos-macho-banner.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/totem-maktor-banner.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/zona/restos-de-maktor-mapa.png",
     "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
@@ -26,36 +29,84 @@
         "joint": "enterrado y calzado con piedras"
       },
       {
-        "name": "cara de orco",
+        "name": "piso de la gargantúa",
         "count": 1,
-        "purpose": "el clan: ceño, cuencas, nariz ancha y boca",
-        "material": "tallada en el tronco, ceño con barro rojo y hondo tiznado",
-        "wear": "cantos gastados",
-        "joint": "tallada en la parte alta"
+        "purpose": "abajo, porque es la más pesada y sostiene a las demás; sagrada, guía las migraciones",
+        "material": "tallado en el tronco: coraza de placas en punta, ceño, morro ancho; pigmento de ceniza en las placas",
+        "wear": "pigmento saltado",
+        "joint": "tallado"
       },
       {
-        "name": "cara de fiera",
-        "count": 1,
-        "purpose": "la caza de las llanuras: ojos rasgados, hocico y fauces",
-        "material": "tallada en el tronco",
-        "wear": "cantos gastados",
-        "joint": "tallada en el medio"
-      },
-      {
-        "name": "colmillos de las bocas",
-        "count": 4,
-        "purpose": "dos por cara; hacen que se reconozcan de lejos",
+        "name": "colmillos y cuerno",
+        "count": 5,
+        "purpose": "un cuerno en el morro, dos colmillos grandes que bajan y vuelven a subir y dos pequeños",
         "material": "colmillo de verdad",
-        "wear": "amarillentos",
+        "wear": "amarillentos, cada uno distinto",
         "joint": "metidos en agujeros del tronco"
       },
       {
-        "name": "marcas",
-        "count": 2,
-        "purpose": "dos filas de ángulos, sin significado",
-        "material": "cortes tiznados",
+        "name": "piso del corredor de cauce",
+        "count": 1,
+        "purpose": "en medio: presa sagrada, la carrera que prueba a los jóvenes",
+        "material": "tallado y pintado con barro rojo: placas del lomo y seis patas abrazadas al tronco",
+        "wear": "madera vista donde se saltó el barro",
+        "joint": "tallado"
+      },
+      {
+        "name": "hocico, ojos y orejas del corredor",
+        "count": 5,
+        "purpose": "lo que lo distingue: hocico largo, ojos redondos y oscuros, orejas pequeñas pegadas",
+        "material": "madera con barro rojo; ojos de piedra negra pulida",
+        "wear": "gastados",
+        "joint": "piezas encajadas en el tronco"
+      },
+      {
+        "name": "bigotes",
+        "count": 8,
+        "purpose": "cuatro por lado, como en el juego",
+        "material": "tendón tieso",
         "wear": "desiguales",
-        "joint": "talladas abajo, alrededor"
+        "joint": "clavados en el hocico"
+      },
+      {
+        "name": "piso del cruzavientos",
+        "count": 1,
+        "purpose": "arriba: es el cielo y avisa de la tormenta",
+        "material": "tallado: cuello de escamas claras en punta hacia abajo y ceño de rapaz",
+        "wear": "pigmento saltado",
+        "joint": "tallado"
+      },
+      {
+        "name": "pico",
+        "count": 1,
+        "purpose": "ganchudo, en dos piezas",
+        "material": "hueso",
+        "wear": "estrías",
+        "joint": "encajado en el tronco"
+      },
+      {
+        "name": "cresta",
+        "count": 16,
+        "purpose": "púas de la cabeza, en tres filas; las de atrás, más largas",
+        "material": "hueso",
+        "wear": "cada una de un largo",
+        "joint": "clavadas en la cima"
+      },
+      {
+        "name": "garras",
+        "count": 6,
+        "purpose": "tres por pata: agarran el aro de debajo",
+        "material": "madera tiznada",
+        "wear": "gastadas",
+        "joint": "clavadas sobre el aro"
+      },
+      {
+        "name": "alas",
+        "count": 2,
+        "purpose": "abiertas: se reconocen desde todo el poblado",
+        "material": "un palo curvo y once plumas de tabla, casi negras y con la punta roja",
+        "wear": "cantos mellados",
+        "joint": "el palo, metido en el tronco y atado con tendón; las plumas, atadas al palo; gancho de hueso en la muñeca"
       },
       {
         "name": "aros rojos",
@@ -63,23 +114,15 @@
         "purpose": "color del clan, como en el tótem del juego",
         "material": "cuero teñido con tachones de hueso",
         "wear": "borde roto",
-        "joint": "cosidos y claveteados: al pie, sobre las marcas y entre las caras"
+        "joint": "cosidos y claveteados: al pie y entre piso y piso"
       },
       {
-        "name": "corona de colmillos",
-        "count": 2,
-        "purpose": "se ve desde todo el poblado; dos colmillos de gargantúa",
-        "material": "colmillo entero",
-        "wear": "uno con la punta gastada",
-        "joint": "atados con tendón a la cima, en tres tandas de vueltas"
-      },
-      {
-        "name": "plumas y ristras",
-        "count": 7,
-        "purpose": "cinco plumas con cuentas y dos ristras de vértebras",
-        "material": "pluma gris, cuenta azul claro y hueso",
+        "name": "plumas con cuentas",
+        "count": 5,
+        "purpose": "adorno del clan, como en el tótem del juego",
+        "material": "pluma gris y cuenta azul claro",
         "wear": "rotas",
-        "joint": "colgadas de una cuerda bajo el aro de en medio, a los lados para no tapar las caras"
+        "joint": "colgadas del aro de en medio, a los lados"
       },
       {
         "name": "círculo de piedras",
@@ -90,16 +133,18 @@
         "joint": "apoyadas en tierra, alrededor"
       }
     ],
-    "build": "1) Se talla el tronco en el suelo. 2) Se levanta y se entierra. 3) Se calza con piedras y tierra. 4) Se atan los colmillos de la cima. 5) Se ponen los aros y los colgantes. Se sostiene por lo enterrado y por su peso.",
+    "build": "1) Se tallan los tres animales en el suelo, en un solo tronco. 2) Se encajan hocico, pico, cuerno y colmillos. 3) Se levanta, se entierra y se calza. 4) Se meten y atan los brazos de las alas y sus plumas. 5) Aros y colgantes. Lo sostienen lo enterrado y su peso.",
     "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
-    "detail": "Las dos caras y la corona.",
+    "detail": "Las tres cabezas, que se reconozcan de lejos, y la silueta de las alas.",
     "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",
     "avoid": [
       "piezas sueltas sin función",
       "huesos o palos iguales, rectos o a la misma distancia",
       "clavos, metal o tabla serrada",
       "símbolos que parezcan letras",
-      "aspecto de foto del mundo real o de render"
+      "aspecto de foto del mundo real o de render",
+      "ojos saltones o gesto de dibujo animado",
+      "rasgos que el animal no tenga en el juego"
     ]
   },
   "design_ok": "",
