@@ -71,16 +71,16 @@ def guerra(X, D):
 def caidos():
     """Los caídos, todos orcos del poblado: tres montones (brecha, sendero, plaza) y unos pocos sueltos. Devuelve (montón o −1, x, y, hacia dónde cae)."""
     bx, bd = cerco()[0]; r = np.random.default_rng(5); px, pd = m(*PLAZA[:2]); L = []
-    for k, (x, y, n) in enumerate(((*m(1374, 119.5), 4), (*m(1258, 186), 3), (px + .5, pd - 12, 3))): L += [(k, x + (i - n / 2 + .5) * 2. + r.normal() * .3, y + (i % 2) * 2.2 + r.normal() * .4, (i % 2) * np.pi + r.uniform(-.55, .55)) for i in range(n)]
-    return L + [(-1, *p, a) for p, a in ((m(1440, 112), .4), (m(1010, 140), 2.7), (m(1190, 124), -.3), (m(860, 150), 3.5))]
+    for k, (x, y, n) in enumerate(((*m(1352, 118.6), 4), (*m(1355, 192), 3), (px + .5, pd - 12, 3))): L += [(k, x + (i - n / 2 + .5) * 2. + r.normal() * .3, y + (i % 2) * 1.8 + r.normal() * .4, (i % 2) * np.pi + r.uniform(-.55, .55)) for i in range(n)]
+    return L + [(-1, *p, a) for p, a in ((m(1440, 112), .4), (m(1010, 140), 2.7), (m(1190, 124), -.3), (m(860, 139), 3.5))]
 @functools.cache
 def rastros():
     """Rastros de sangre: (arrastre o goteo, puntos en metros, ancho). Los goirntes se llevaron a los suyos: dos arrastres salen por la brecha y acaban sin cuerpo."""
     bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2]); C = caidos(); return [
-        ("arrastre", [(bx + 1, bd + 15), (bx - 1, bd + 2), (bx - 3.5, bd - 10), (bx - 9, bd - 24)], 1.4), ("arrastre", [(px + 9, pd - 10), m(1230, 146), m(1330, 128), (bx - 2, bd + 5), (bx + .5, bd - 14)], 1.2), ("arrastre", [m(1330, 130), m(1260, 124), C[-2][1:3]], 1.2), ("arrastre", [(px - 13, pd + 3), (px - 7, pd - 7), C[-1][1:3]], 1.2),
+        ("arrastre", [(bx + 1, bd + 15), (bx - 1, bd + 2), (bx - 3.5, bd - 10), (bx - 9, bd - 24)], 1.2), ("arrastre", [(px + 9, pd - 10), m(1230, 146), m(1330, 128), (bx - 2, bd + 5), (bx + .5, bd - 14)], .85), ("arrastre", [m(1330, 130), m(1260, 124), C[-2][1:3]], .85), ("arrastre", [(px - 13, pd + 3), (px - 7, pd - 7), C[-1][1:3]], 1.1),
         ("goteo", [C[4][1:3], m(1050, 172), m(900, 150), m(760, 132)], .7), ("goteo", [(-2.0, 7.5), (-2.45, 6.2), (-2.3, 5.0), (-2.6, 4.1)], .05)]
-# huellas de la loma: quién (orco descalzo o bota goirnte con clavos), por dónde va y su zancada. Salen y vuelven al poblado; ninguna a menos de un metro del niño
-HUELLAS = [("orco", [(-.25, 7.3), (-.75, 6), (-1.15, 4.6), (-1.2, 3.2)], .78), ("bota", [(-.55, 3.1), (-.45, 4.6), (-.5, 6), (-.1, 7.3)], .62), ("bota", [(2.75, 7.2), (2.2, 5.9), (1.95, 4.6), (1.55, 3.3)], .62)]
+# huellas de la loma, de 0,29 m las del orco y 0,25 las de la bota (el pie del niño, 0,18); se pisan unas a otras: quién (orco descalzo o bota goirnte con clavos), por dónde va y su zancada. Salen y vuelven al poblado; ninguna a menos de un metro del niño
+HUELLAS = [("orco", [(-.25, 7.3), (-.75, 6), (-1.15, 4.6), (-1.2, 3.5)], .74), ("bota", [(-1.0, 3.5), (-1.05, 4.6), (-.8, 5.8), (-.1, 7.3)], .6), ("bota", [(2.75, 7.2), (2.2, 5.9), (1.95, 4.6), (1.75, 3.6)], .6), ("orco", [(2.0, 3.7), (2.1, 4.9), (2.05, 6), (2.5, 7.3)], .78)]
 def pisadas():
     for q, P, z in HUELLAS:
         P = anda(curva(P, 3, False), z / 2)
@@ -94,39 +94,46 @@ def marcas(X, D):
         f = franja(D, d - R * 2, d + R * 2); q = np.hypot(X[f] - x, D[f] - d) / R; q = q * (1 + .22 * ruido(X[f], D[f], R * .9, 2, 22)); Z[f] += -h * s(1.12 - q) + max(h, 0) * .45 * np.exp(-((q - 1.15) / .22) ** 2); re[f] = np.maximum(re[f], s((1.9 - q) / .7)); ho[f] = np.maximum(ho[f], ne * s((1.5 - q) / .8))
     def mancha(x, d, R, ma=1., al=1.): f = franja(D, d - R * 2, d + R * 2); q = np.hypot((X[f] - x) / al, D[f] - d) / R * (1 + .45 * ruido(X[f], D[f], R * .7, 3, 34)); sa[f] = np.maximum(sa[f], ma * s((1.15 - q) / .3))
     def surco(P, an, h): l = dist(X, D, P, 6) / an; l = l * (1 + .3 * ruido(X, D, an * 4, 2, 24)); Z[...] += -h * s(1.3 - l) + h * .5 * np.exp(-((l - 1.35) / .35) ** 2); re[...] = np.maximum(re, .8 * s(2.2 - l)); return l
-    bx, bd = cerco()[0]; p = np.c_[r.uniform(-130, 150, 9000), r.uniform(50, 380, 9000)]; i = np.searchsorted(D[:, 0], p[:, 1]); j = np.searchsorted(X[0] / D[0], p[:, 0] / p[:, 1]); k = (j > 0) & (j < X.shape[1]); g = np.where(k, G[i, np.minimum(j, X.shape[1] - 1)], 0) ** 1.6; k = r.uniform(size=9000) < g * .2; n = 0
+    (bx, bd), (px, pd) = cerco()[0], m(*PLAZA[:2]); p = np.c_[r.uniform(-130, 150, 9000), r.uniform(50, 380, 9000)]; i = np.searchsorted(D[:, 0], p[:, 1]); j = np.searchsorted(X[0] / D[0], p[:, 0] / p[:, 1]); k = (j > 0) & (j < X.shape[1]); g = np.where(k, G[i, np.minimum(j, X.shape[1] - 1)], 0) ** 1.6; k = r.uniform(size=9000) < g * .2; n = 0
     for (x, d), e in zip(p[k], g[k]):
         if n < 190 and (np.hypot(S[:, 0] - x, S[:, 1] - d) > S[:, 2] * 1.5 + 2).all() and np.hypot(*(V - (x, d)).T).min() > 4: R = r.uniform(.7, 1.6) + 2.1 * e * r.uniform() ** 2; u = r.uniform(); hoyo(x, d, R, R * (.3 if u < .68 else -.24), .8 * (r.uniform() < .4)); n += 1
-    for x, d, R, h in ((bx - 7, bd - 9, 3.4, .9), (bx + 5, bd - 3, 2.6, .8), (bx + 6, bd + 9, 3, .8), (bx + 11, bd + 3, 2.2, -.7), (bx - 11, bd - 5, 2.6, -.8), (-9, 74, 3.2, .8), (3, 72, 2.2, .6)): hoyo(x, d, R, h, .7)
-    for x, d, R, h in ((-2.35, 5.7, .36, .09), (2.45, 6.5, .42, .1), (-1.75, 6.9, .4, -.1), (-1.9, 4.15, .2, -.05), (-3.1, 6.6, .5, .11), (3.1, 7., .4, -.1), (2.2, 3.9, .2, .05)): hoyo(x, d, R, h, .35)       # en la loma, pocos y a los lados
+    for x, d, R, h in ((bx - 7, bd - 9, 2.6, .5), (bx + 5, bd - 3, 2.2, .5), (bx + 6, bd + 9, 2.4, .5), (bx + 11, bd + 3, 2.2, -.7), (bx - 11, bd - 5, 2.6, -.8), (-9, 74, 3.2, .8), (3, 72, 2.2, .6)): hoyo(x, d, R, h, .7)
+    for x, d, R, h in ((*m(1500, 6.3), .2, .05), (*m(1400, 6.9), .26, -.05), (*m(1890, 3.7), .15, .03), (-2.35, 5.7, .36, .09), (2.45, 6.5, .42, .1), (-1.75, 6.9, .4, -.1), (-1.9, 4.15, .2, -.05), (-3.1, 6.6, .5, .11), (3.1, 7., .4, -.1), (2.2, 3.9, .2, .05)): hoyo(x, d, R, h, .35)       # en la loma, pocos y a los lados
     for k in range(9): a = r.uniform(-.7, .7) + np.pi / 2; l = r.uniform(6, 16); c = np.array([bx, bd]) + r.normal(size=2) * [10, 12]; u = np.array([np.cos(a), np.sin(a)]) * l / 2; surco(np.array([c - u, c + [1, 0], c + u]), r.uniform(.25, .5), .3)
-    surco(curva([(-3.0, 7.4), (-2.3, 6.3), (-2.05, 5.2), (-1.75, 4.6)], 2, False), .06, .035); surco(curva([(3.1, 7.6), (2.5, 5.6), (2.25, 4.2)], 2, False), .05, .03)
+    surco(curva([(-3.0, 7.4), (-2.3, 6.3), (-2.05, 5.2), (-1.75, 4.6)], 2, False), .04, .02); surco(curva([(3.1, 7.6), (2.5, 5.6), (2.25, 4.2)], 2, False), .035, .018)
+    surco(curva([(-.9, 5.6), (.1, 5.9), (1.3, 6.6)], 2, False), .028, .014); surco(curva([(-.5, 7.2), (.0, 6.1), (-.1, 4.9), (-.25, 4.3)], 2, False), .03, .014)       # cruzan el sendero
+    Z += ruido(X, D, .3, 3, 42) * .018 * s((.55 - dist(X, D, caminos()[0], 2)) / .3) * (D < 12)       # pisado
     for q, P, an in rastros():
         P = curva(P, 2, False)
-        if q == "arrastre": l = surco(P, an, .16); sa = np.maximum(sa, .95 * s((1.05 - l) / .35) * s((ruido(X, D, 2.2, 2, 35) + .62) / .4))
+        if q == "arrastre": l = surco(P, an, .16); sa = np.maximum(sa, .95 * s((1.05 - l) / .35) * s((ruido(X, D, 2.6, 2, 35) + .35) / .35))
         else:
             for c in anda(P, an * 3.2): mancha(*(c + r.normal(size=2) * an * .8), an * r.uniform(.5, 1.15), .95, r.uniform(1, 1.6))
-    for k in range(3): v = V[[i for i, c in enumerate(K) if c[0] == k]]; mancha(v[:, 0].mean(), v[:, 1].mean() - 2, 3.4, 1, len(v) * .42)       # el charco de cada montón, sobre todo por delante
+    for k in range(3): v = V[[i for i, c in enumerate(K) if c[0] == k]]; mancha(v[:, 0].mean(), v[:, 1].mean() - 2, 2.5, 1, len(v) * .5)       # el charco de cada montón, sobre todo por delante
     for c in K:
         if c[0] < 0: mancha(c[1] + .4, c[2] - 1, 1.7, .95, 1.1)
-    Z += G * (ruido(X, D, 2.1, 3, 23) * .24 + .12 * np.abs(ruido(X, D, .9, 2, 25))) * (1 - .8 * sa); re = np.maximum(re, s((G - .25) / .5) * s(ruido(X, D, 5, 3, 26) + .6)); ho = np.maximum(ho, .85 * s((G * 1.25 + ruido(X, D, 9, 3, 27) * .55 - .62) / .3)); ce = s((G + ruido(X, D, 6, 3, 28) * .7 - .78) / .35)
-    for q, c, t, la in pisadas():
-        f = franja(D, c[1] - .35, c[1] + .35); x, y = X[f] - c[0], D[f] - c[1]; u, v = x * t[0] + y * t[1], (x * t[1] - y * t[0]) * la; el = lambda a, b, A, B: np.hypot((u - a) / A, (v - b) / B)       # u hacia la punta, v hacia fuera
-        if q == "orco": k = np.minimum(np.minimum(el(-.12, 0, .085, .062), el(.055, .005, .105, .098)), el(-.04, .018, .11, .055)); de = np.minimum.reduce([el(.185 - .009 * i * i, -.075 + .043 * i, .034 - .003 * i, .024 - .002 * i) for i in range(5)]); h = .024 * s((1.1 - k) / .3) + .024 * s((1.1 - de) / .35)
-        else: k = np.minimum(el(.06, 0, .115, .056), el(-.105, 0, .058, .047)); k = np.where((u > -.06) & (u < -.035), 9, k); cl = np.hypot(u / .037 - np.round(u / .037), v / .034 - np.round(v / .034)); h = .013 * s((1.1 - k) / .2) + .013 * (k < .92) * s((.42 - cl) / .14)
-        Z[f] += -h + .006 * np.exp(-((k - 1.25) / .16) ** 2); ho[f] = np.maximum(ho[f], .5 * s(h / .024))
+    Z += G * (ruido(X, D, 2.1, 3, 23) * .13 + .07 * np.abs(ruido(X, D, .9, 2, 25))) * (1 - .8 * sa); re = np.maximum(re, s((G - .25) / .5) * s(ruido(X, D, 5, 3, 26) + .6)); ho = np.maximum(ho, .85 * s((G * 1.25 + ruido(X, D, 6, 3, 27) * .7 - .95 - .5 * s((PLAZA[2] + 2 - np.hypot(X - px, D - pd)) / 3)) / .25)); ce = s((G + ruido(X, D, 6, 3, 28) * .7 - .78) / .35)
+    for n, (q, c, t, la) in enumerate(pisadas()):
+        f = franja(D, c[1] - .35, c[1] + .35); e = .69 if q == "orco" else .74; x, y = X[f] - c[0], D[f] - c[1]; ro = 1 + .30 * ruido(X[f], D[f], .05, 2, 37); u, v = (x * t[0] + y * t[1]) / e, (x * t[1] - y * t[0]) * la / e; el = lambda a, b, A, B: np.hypot((u - a) / A, (v - b) / B)       # u hacia la punta, v hacia fuera
+        if q == "orco": k = np.minimum(np.minimum(el(-.12, 0, .085, .062), el(.055, .005, .105, .098)), el(-.04, .018, .11, .055)); de = np.minimum.reduce([el(.185 - .009 * i * i, -.075 + .043 * i, .034 - .003 * i, .024 - .002 * i) for i in range(5)]); k = k * ro; h = .013 * s((1.1 - k) / .3) + .012 * s((1.1 - de) / .35)
+        else: k = np.minimum(el(.06, 0, .115, .056), el(-.105, 0, .058, .047)); k = np.where((u > -.06) & (u < -.035), 9, k * ro); cl = np.hypot(u / .037 - np.round(u / .037), v / .034 - np.round(v / .034)); h = .009 * s((1.1 - k) / .2) + .009 * (k < .92) * s((.42 - cl) / .14)
+        h = h * (.55 + .45 * (n * 7 % 5) / 4); Z[f] += -h + .003 * np.exp(-((k - 1.25) / .16) ** 2) * ro; ho[f] = np.maximum(ho[f], .4 * s(h / .016))
     return Z, ho, ce, re, sa
-def llano(X, D):
+def roto(X, D):
+    """Dónde se ha venido abajo el bancal (0-1): ahí es una rampa de tierra con bloques. Nunca junto a un edificio, ni en la plaza."""
+    q = s((ruido(X, D, 24, 3, 36) - .02) / .25)
+    for _, n, x, d, _ in SITIOS: x, d = m(x, d); q = q * s((np.hypot(X - x, D - d) - RADIO[n] * 2) / 6)
+    px, pd = m(*PLAZA[:2]); return q * s((420 - D) / 60) * s((np.hypot(X - px, D - pd) - PLAZA[2] * 1.3) / 8)
+def llano(X, D, liso=False):
     """Vaguada: sube de abajo a la izquierda a arriba a la derecha, en bancales de roca. Detrás del niño no pasa del horizonte; la cresta empieza a su derecha."""
     az = X / np.maximum(D, .1); z = -BAJA + ruido(X, D, 75, 2) * 1.1 + ruido(X, D, 17, 2, 3) * .28; t = .088 * X + .016 * (D - 180) + ruido(X, D, 48, 2, 7) * 1.3; z = z + np.clip(t, -7, 15 + ruido(X, D, 90, 2, 5) * 2.5)
-    te = -2.2 + 21 * s((az - .245) / .17); z = te - np.logaddexp(0, (te - z) / 1.1) * 1.1; q = z / 3.1 + ruido(X, D, 6, 3, 31) * .13 + ruido(X, D, 1.7, 2, 32) * .04; e = np.floor(q); z = z * .22 + .78 * 3.1 * (e + s((q - e - .80) / .09) + .4); lejos = s((D - 480) / 500); return z * (1 - lejos) - 9 * lejos
+    te = -2.2 + 21 * s((az - .245) / .17); z = te - np.logaddexp(0, (te - z) / 1.1) * 1.1; q = z / 3.1 + ruido(X, D, 6, 3, 31) * .13 + ruido(X, D, 1.7, 2, 32) * .04; e = np.floor(q); z = z - .3 if liso else z * .22 + .78 * 3.1 * (e + s((q - e - .80) / .09) + .4); lejos = s((D - 480) / 500); return z * (1 - lejos) - 9 * lejos
 def alto(X, D):
-    X, D = np.asarray(X, np.float32), np.asarray(D, np.float32); z = llano(X, D); c = dist(X, D, curva(CARCAVA)) + ruido(X, D, 9, 2, 9) * 2.2; z = z - 6 * s((8 - c) / 3); px, pd = m(*PLAZA[:2]); z0 = llano(np.float32(px), np.float32(pd)); q = s((PLAZA[2] * 1.5 - np.hypot(X - px, D - pd)) / (PLAZA[2] * .6)); z = z * (1 - q) + z0 * q
+    X, D = np.asarray(X, np.float32), np.asarray(D, np.float32); q = roto(X, D); z = llano(X, D) * (1 - q) + (llano(X, D, True) + ruido(X, D, 4, 3, 39) * .22) * q; c = dist(X, D, curva(CARCAVA)) + ruido(X, D, 9, 2, 9) * 2.2; z = z - 6 * s((8 - c) / 3); px, pd = m(*PLAZA[:2]); z0 = llano(np.float32(px), np.float32(pd)); q = s((PLAZA[2] * 1.5 - np.hypot(X - px, D - pd)) / (PLAZA[2] * .6)); z = z * (1 - q) + z0 * q
     for _, n, x, d, _ in SITIOS: sx, sd = m(x, d); q = s((RADIO[n] * 2 - np.hypot(X - sx, D - sd)) / RADIO[n]); z1 = z0 if n in ("salon", "totem") else llano(np.float32(sx), np.float32(sd)); z = z * (1 - q) + z1 * q
     az = X / np.maximum(D, .1); b = BORDE * (1 + .17 * ruido(az, az * 0, .16, 3, 2) + .08 * ruido(X, D, 1.1, 2, 4)); q = s((b + LADERA - D) / LADERA) ** 1.15      # la loma del niño
     lo = ruido(X, D, 2.3, 3, 6) * .07 * s((np.hypot(X - NINO[0], D - 4.9) - .7) / 1.5) + (.13 * s((az - .36) / .2) - .16 * s((-az - .06) / .25)) * s((D - 5) / 3); return z * (1 - q) + lo * q
 def rejilla(c=None):
-    D = np.concatenate([np.geomspace(1.6, 3, 40, False), np.geomspace(3, 9, 480, False), np.geomspace(9, 60, 170, False), np.geomspace(60, 420, 950, False), np.geomspace(420, 9000, 150)]); a = np.linspace(-W / 2 / F, W / 2 / F, c) if c else np.r_[np.linspace(-.95, -.53, 110, False), np.linspace(-.53, .53, 1400, False), np.linspace(.53, .75, 60)]
+    D = np.concatenate([np.geomspace(1.6, 3, 40, False), np.geomspace(3, 9, 760, False), np.geomspace(9, 60, 170, False), np.geomspace(60, 420, 950, False), np.geomspace(420, 9000, 150)]); a = np.linspace(-W / 2 / F, W / 2 / F, c) if c else np.r_[np.linspace(-.95, -.53, 110, False), np.linspace(-.53, .53, 1400, False), np.linspace(.53, .75, 60)]
     Y = np.repeat(D[:, None], len(a), 1).astype(np.float32); X = (Y * a[None]).astype(np.float32); M = marcas(X, Y); return X, Y, alto(X, Y) + M[0] + ruido(X, Y, 3.1, 3, 8) * .07 * s((Y - 9) / 20), M[1:]
 def zs(X, Y, Z, x, d): return Z[np.minimum(np.searchsorted(Y[:, 0], d), len(Z) - 1), np.minimum(np.searchsorted(X[0] / Y[0], np.asarray(x) / d), Z.shape[1] - 1)]       # altura del suelo ya hecho
 def colocacion():
@@ -137,10 +144,10 @@ def color(X, D, Z, M):
     """Color y aspereza de cada punto; qué parte está pisada, quemada o removida, y dónde hay pared de roca."""
     ho, ce, re, sa = (v[..., None] for v in M); T = lambda *c: np.array(c, np.float32); v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v; ma = s((ruido(X, D, 24, 3, 12) - .25) / .5)[..., None] * .4 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
     gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .42) / .35)[..., None] * (D > 30)[..., None]; est = (.62 + .3 * np.sin(Z * 9 + ruido(X, D, 6) * 2) + .25 * ruido(X, D, 1.6, 2, 33))[..., None]; C = C * (1 - r) + T(.215, .075, .046) * est * r; q = np.zeros(X.shape)
-    for i, P in enumerate(caminos()): an = np.interp(D, [0, 6, 30, 60], [.25, .3, 1, 3.2 if i == 0 else 2]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.maximum(q, s((an - dist(X, D, P)) / (an * .6) + .5) * .95)
-    q = q * (.3 + .7 * s((ruido(X, D, 8, 2, 29) + .55 - guerra(X, D) * .25) / .35)); px, pd = m(*PLAZA[:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 5, 2, 14) * .9; q = np.maximum(q, s((PLAZA[2] - rp) / 1.6) * (.72 + .28 * s((rp - PLAZA[2] + 5) / 2)))       # a trozos; la plaza, un disco con el borde más claro
+    for i, P in enumerate(caminos()): an = np.interp(D, [0, 6, 30, 60], [.25, .3, 1, 3.2 if i == 0 else 2]) * (1 + .25 * ruido(X, D, 3.5, 2, 13) + .8 * ruido(X, D, .55, 3, 40) * s((20 - D) / 8)); q = np.maximum(q, s((an - dist(X, D, P)) / (an * .6) + .5) * .95)
+    q = q * (.42 + .58 * s((ruido(X, D, 8, 2, 29) + .55 - guerra(X, D) * .25) / .35)); q = q * (1 - .75 * s((ruido(X, D, .8, 3, 41) + .1) / .4) * s((20 - D) / 8)) * (1 - .6 * re[..., 0]); px, pd = m(*PLAZA[:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 5, 2, 14) * .9; q = np.maximum(q, s((PLAZA[2] - rp) / 1.6) * (.8 + .2 * s((rp - PLAZA[2] + 4) / 2)) * (1 - .35 * re[..., 0]))       # a trozos; la plaza, un disco con el borde más claro
     for _, n, x, d, _ in SITIOS: sx, sd = m(x, d); q = np.maximum(q, .5 * s((RADIO[n] * 1.6 - np.hypot(X - sx, D - sd)) / RADIO[n]))
-    q = q[..., None] * (1 - .6 * re) * (1 - .7 * r); mez = lambda C, c, k: C * (1 - k) + c * k; C = mez(C, T(.56, .345, .225) * (.85 + .3 * v), q * np.interp(D, [7, 20], [.45, 1])[..., None]); C = mez(C, T(.12, .048, .030), .55 * re); C = mez(C, T(.25, .225, .205), .6 * ce * (1 - r)); C = mez(C, T(.030, .024, .022), .75 * ho); fu = .8 * s((5 - rp) / 3)[..., None]; C = mez(C, T(.045, .04, .038), fu); C = mez(C, T(.045, .005, .004), .94 * sa)
+    q = q[..., None] * (1 - .7 * r); mez = lambda C, c, k: C * (1 - k) + c * k; C = mez(C, T(.62, .40, .27) * (.85 + .3 * v), q * np.interp(D, [7, 20], [.45, 1])[..., None]); C = mez(C, T(.17, .074, .045), .5 * re); C = mez(C, T(.25, .225, .205), .6 * ce * (1 - r)); C = mez(C, T(.030, .024, .022), .75 * ho); fu = .8 * s((5 - rp) / 3)[..., None]; C = mez(C, T(.045, .04, .038), fu); C = mez(C, T(.055, .006, .005), .94 * sa)
     return np.dstack([C * np.interp(D, [0, 3, 8, 70], [.36, .38, .52, 1])[..., None], .95 - .6 * sa]), np.maximum.reduce([q, re, ho, ce, fu, sa])[..., 0], r[..., 0]       # cerca, tan oscuro como el niño
 def gris(sal):
     """Vista rápida sin Blender: el terreno con luz rasante, el muro en rayas y los caídos en puntos."""
@@ -206,10 +213,10 @@ def caido(r, k):       # un orco tendido: solo el bulto
     for g in (-1, 1): d = do * (g > 0); ro = np.array([-.62, g * (.13 + ab * .6 + d * .3), .13 + d * .12]); p.tubo([(-.15, g * .1, .15), ro, ro + [-.5 + d * .55, g * (ab * .4 - d * .1), -.04 - d * .1], ro + [-.62 + d * .6, g * (ab * .4 + .05), -.03 - d * .08]], [.125, .09, .07, .04], PIEL)
     g = 1 if k % 2 else -1; p.tubo([(.6, g * .2, .22), (.72 - .3 * do, g * .55, .1), (1.05 - .7 * do, g * (.8 + .1 * ab), .07), (1.15 - .7 * do, g * .86, .06)], [.09, .07, .055, .05], PIEL); return p.tubo([(.55, -g * .22, .2), (.25, -g * .38, .1), (.0, -g * .36, .08)], [.09, .065, .05], PIEL)
 def muro(r, z):
-    """Troncos en bruto, cada uno distinto: los tramos en pie, con su travesaño atado; el resto, tocones, caídos y huecos."""
+    """Troncos en bruto, cada uno distinto: los tramos en pie, con su travesaño atado; el resto, tocones a saltos, caídos cruzados y huecos."""
     P = cerco(); n = len(P); o = Pila(); en = np.zeros(n, bool); t = np.gradient(P, axis=0); t /= np.hypot(*t.T)[:, None]; nor = np.c_[-t[:, 1], t[:, 0]]; brecha = np.minimum(np.arange(n), n - np.arange(n)) * .4
     def tronco(l, ra, pta, col, k=8):       # a lo largo de z; pta: afilado o astillado
-        h = np.linspace(0, 1, 7); Q = np.c_[r.normal(size=7).cumsum() * .018 * l, r.normal(size=7).cumsum() * .018 * l, h * l - .25]; R = ra * (1.12 - .2 * h) * (1 + .07 * r.normal(size=7)); p = Pila()
+        h = np.linspace(0, 1, 7); Q = np.c_[r.normal(size=7).cumsum() * .034 * l, r.normal(size=7).cumsum() * .034 * l, h * l - .25]; R = ra * (1.15 - .28 * h) * (1 + .09 * r.normal(size=7)); p = Pila()
         if pta: return p.tubo(np.vstack([Q, Q[-1] + [.01, 0, ra * 2.2]]), np.r_[R, .012], [col] * 6 + [TOC if col != QUE else QUE] * 2, k)
         p.tubo(Q, R, col, k)
         for _ in range(4): a = r.uniform(0, 6.3); b = Q[-1] + np.array([np.cos(a), np.sin(a), 0]) * ra * .55; p.tubo([b - [0, 0, .1], b + [0, 0, r.uniform(.1, .45)]], [ra * .45, .008], TOC if col != QUE else QUE, 4)
@@ -217,23 +224,23 @@ def muro(r, z):
     for a, b in tramos():
         en[a:b] = True; inc = r.normal(size=2) * [.16, .10]; h0 = r.uniform(1.55, 2.05); Q = []; q0 = r.uniform() < .35
         for i in range(a, b):
-            bo = min(i - a, b - 1 - i); ro = bo < 3 and r.uniform() < .55 or r.uniform() < .1; h = h0 * r.uniform(.86, 1.08) * (r.uniform(.45, .8) if ro else 1); x, y = P[i] + nor[i] * r.normal() * .07; col = QUE if q0 or r.uniform() < .18 else SAN if r.uniform() < .03 else np.array(MAD) * [*[r.uniform(.7, 1.35)] * 3, 1, 1]; col = tuple(col)
-            if r.uniform() > .06: ix, iy = nor[i] * (inc[0] + r.normal() * .05) + t[i] * (inc[1] + r.normal() * .06); o.mete(tronco(h + .25, r.uniform(.13, .205), not ro, col), (x, y, z(x, y)), 0, ix, -iy)
+            bo = min(i - a, b - 1 - i); ro = bo < 3 and r.uniform() < .55 or r.uniform() < .1; h = h0 * r.uniform(.62, 1.15) * (r.uniform(.4, .75) if ro else 1); x, y = P[i] + nor[i] * r.normal() * .07; col = QUE if q0 or r.uniform() < .18 else SAN if r.uniform() < .03 else np.array(MAD) * [*[r.uniform(.7, 1.35)] * 3, 1, 1]; col = tuple(col)
+            if r.uniform() > .38: ix, iy = nor[i] * (inc[0] + r.normal() * .13) + t[i] * (inc[1] + r.normal() * .15); o.mete(tronco(h + .25, r.uniform(.17, .32), not ro, col), (x, y, z(x, y)), 0, ix, -iy)
             Q.append((*(P[i] + nor[i] * (.2 + inc[0] * h0 * .6)), z(x, y) + h0 * .58 + r.normal() * .02))
         if len(Q) > 8:       # el travesaño, atado con fibra a los postes
             u = r.integers(0, 3); w = len(Q) - r.integers(0, 4); G = np.array(Q[u:w])[::3]; o.tubo(G, .085, MAD)
             for g in Q[u:w:2]: o.tubo([np.array(g) - [0, 0, .13], np.array(g) + [0, 0, .13]], .2, FIB, 8)
     for i in np.where(~en)[0]:
-        x, y = P[i]; ce = np.exp(-(brecha[i] / 14) ** 2); u = r.uniform(); quem = r.uniform() < .35 + .4 * ce
-        if u < .34 - .2 * ce and brecha[i] > 2.5: ix, iy = r.normal(size=2) * .2; o.mete(tronco(r.uniform(.4, .95), r.uniform(.13, .2), False, QUE if quem else MAD), (x, y, z(x, y)), 0, ix, iy)
-        elif u > .80 - .28 * ce:       # caído cerca de la línea; en la brecha, hacia dentro y amontonados
-            l = r.uniform(1., 2.3); q = P[i] + nor[i] * r.normal() * (1.2 + 2.5 * ce) + t[i] * r.normal() * ce * 1.5; rz = r.uniform(0, 6.3); p = tronco(l, r.uniform(.13, .2), r.uniform() < .5, QUE if quem else MAD); o.mete(p, (*q, z(*q) + .12 + .35 * ce * r.uniform()), rz, np.pi / 2 + r.normal() * .09 - .2 * ce * r.uniform())
+        x, y = P[i]; ce = np.exp(-(brecha[i] / 14) ** 2); u = r.uniform() if ce < .3 and ruido(x, y, 7, 2, 38) > -.05 or ce >= .3 else .5; quem = r.uniform() < .35 + .4 * ce
+        if u < .26 - .12 * ce and brecha[i] > 2.5: ix, iy = r.normal(size=2) * .28; o.mete(tronco(r.uniform(.45, 1.35), r.uniform(.17, .32), False, QUE if quem else MAD), (x, y, z(x, y)), 0, ix, iy)
+        elif u > .76 - .12 * ce:       # caído cerca de la línea; en la brecha, hacia dentro y amontonados
+            l = r.uniform(1.5, 2.9); q = P[i] + nor[i] * r.normal() * (1.2 + 2.5 * ce) + t[i] * r.normal() * ce * 1.5; rz = r.uniform(0, 6.3); p = tronco(l, r.uniform(.17, .3), r.uniform() < .5, QUE if quem else MAD); o.mete(p, (*q, z(*q) + .12 + .35 * ce * r.uniform()), rz, np.pi / 2 + r.normal() * .09 - .2 * ce * r.uniform())
     return o
 def restos(r, z):
     """Armas: en la loma, cinco piezas grandes a los lados; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
     o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    for f, x, d, rz, ry, rx, h in ((escudo, 560, 6.3, .5, -.28, .25, .10), (hacha, 330, 4.75, .35, .03, .95, .12), (maza, 985, 6.55, 2.7, .06, .3, .07), (functools.partial(lanza, l=1), 2520, 6.9, 1.9, -.6, 0, .26), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
-    for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1262, 180), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
+    for f, x, d, rz, ry, rx, h in ((escudo, 560, 6.3, .5, -.28, .25, .10), (hacha, 430, 4.6, 2.85, .03, 2.2, .12), (maza, 985, 6.55, 2.7, .06, .3, .07), (functools.partial(lanza, l=1), 2520, 6.9, 1.9, -.6, 0, .26), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1365, 194), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
         for i in range(n):
             x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
             f = estandarte if i == 0 else escudo if i == 1 and n > 6 else pica if i == 2 and n > 8 else (hacha, lanza, lanza, maza)[r.integers(4)]; cl = f in (estandarte, lanza) and u < .75; l = {estandarte: 1.5, lanza: .95}.get(f, .1); ry = -r.uniform(.85, 1.35) if cl else r.normal() * .1
@@ -290,9 +297,10 @@ def blender(sal, pct=100, mu=48):
         for _ in range(nu + 3): x, d = m(cx + r.normal() * 150, cd * BORDE + r.normal() * .5); pon(guijas[r.integers(6)], x, d, r.uniform(.02, .15), .25, "loma")
     for _ in range(230): x, d = m(r.uniform(0, W), r.uniform(3.3, BORDE + .4)); pon(guijas[r.integers(6)], x, d, .008 + .035 * r.uniform() ** 4, .2, "loma")
     az, di = r.uniform(-.62, .62, 9000), np.exp(r.uniform(np.log(BORDE + LADERA), np.log(900), 9000)); x = az * di; en = lambda A: zs(X, Y, A, x, di)
-    for a, d, lim, g, pa, gu, u in zip(x, di, en(limpio), ruido(x, di, 15, 2, 12), en(pared), en(G), r.uniform(size=9000)):       # matas en rodales sueltos, nunca en fila, ni donde se luchó, ni detrás de los brazos; bloques al pie de la roca
+    for a, d, lim, g, pa, gu, ro, u in zip(x, di, en(limpio), ruido(x, di, 15, 2, 12), en(pared), en(G), roto(x, di), r.uniform(size=9000)):       # matas en rodales sueltos, nunca en fila, ni donde se luchó, ni detrás de los brazos; bloques al pie de la roca
         if u < .22 and g > .62 and lim < .12 and gu < .2 and not (.05 < a / d < .25 and d > 170): pon(arbusto[r.integers(4)], a, d, r.uniform(.35, .95) * (1 + d / 900), .03)
         elif pa > .3 and u > .45: pon(piedras[r.integers(6)], a, d, .25 + 1.5 * r.uniform() ** 4, .3)
+        elif .1 < ro < .9 and u > .6: pon(piedras[r.integers(6)], a, d, .3 + 1.5 * r.uniform() ** 3, .35)
         elif gu > .3 and u > .72: pon(piedras[r.integers(6)], a, d, .1 + .35 * r.uniform() ** 4, .3)
     px, pd = m(*PLAZA[:2])
     for a in np.arange(0, 2 * np.pi, .075):       # cerco de piedras de la plaza, con faltas
