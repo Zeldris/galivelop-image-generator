@@ -145,7 +145,12 @@
   },
   "design_ok": "la persona, 01-01: la C3, con la maza rehecha",
   "scene": "escenas/maktor-terreno.json",
-  "coherence_ok": {},
+  "coherence_ok": {
+    "pies:choza 479": "8-9 cm a más de 130 m: menos de 2 px en la imagen; lo tapa la sombra de contacto del montaje",
+    "pies:choza 1390": "8-9 cm a más de 130 m: menos de 2 px en la imagen; lo tapa la sombra de contacto del montaje",
+    "pies:tienda 1482": "8-9 cm a más de 130 m: menos de 2 px en la imagen; lo tapa la sombra de contacto del montaje",
+    "pies:tienda 2411": "8-9 cm a más de 130 m: menos de 2 px en la imagen; lo tapa la sombra de contacto del montaje"
+  },
   "attempts": [
     {
       "id": "cie2",

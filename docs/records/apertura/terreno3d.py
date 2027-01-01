@@ -363,6 +363,8 @@ def blender(sal, pct=100, mu=48):
     for rad, al, z in ((.17, .75, .55), (.1, .24, 1.03)): bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=al, location=(.775, 4.75, z)); bpy.context.object.visible_camera = False       # y la del niño
     li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 8.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
     def lejos(*_): q.scene.camera.data.clip_end = 20000       # si no, corta a 1000 m
+    pinta = q.render       # lo ya pintado no se repite: si el equipo para la tarea a medias, se vuelve a lanzar y sigue (para rehacer, borra los archivos)
+    q.render = lambda f, *r: print("ya está:", f) if os.path.exists(f) else (pinta(f[:-4] + ".parte.png", *r), os.replace(f[:-4] + ".parte.png", f))
     bpy.app.handlers.render_pre.append(lejos); cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .62); q.render(sal + ".png", mu, *cam, pct); capa["llano"] += [o for o in q.scene.objects if o.name.startswith("mesa")]; todo = [o for l in capa.values() for o in l]
     for v in (True, False):       # el suelo sin armas ni caídos: es el que se pinta, y ellos se montan después; taparlos con tierra copiada dejaba cortes
         for o in capa["restos"] + capa["caidos"]: o.hide_render = v
