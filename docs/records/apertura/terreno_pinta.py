@@ -54,7 +54,7 @@ def alisa(M):       # deja el hueco y el borde de cada huella y le quita el dibu
 def monta(d, v="C3c"):       # lo pintado en su sitio, con las máscaras de la maqueta; lo que aún no está pintado se ve en maqueta
     import glob
     A = f32(base(d, v, False)); loma, R0 = alfa(d, v, "loma"), alfa(d, v, "restos"); cerca = R0 * (np.arange(H)[:, None] > 1000); M = A.copy()       # las armas de delante ya van pintadas en loc1 y loc2
-    loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(25))) / 255, 4)); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
+    loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(35))), 8) / 255); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
     cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]
     for n, (x, y), w, h, z in [(n, p, HW, HH, lejos) for n, p in HORI.items()] + [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
         f = sorted(glob.glob(mt.mp.V + f"{n}/@panorama/attempts/q*.raw.png")); h = min(h, H - y)

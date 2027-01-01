@@ -106,3 +106,9 @@ Queda por corregir en el montaje: sombras de contacto bajo los edificios y franj
 **Pozos negros bajo chozas y salón (01-01):** el bloque que da la sombra de cada edificio no se ve, pero deja sin luz el
 suelo que encierra, y su borde asomaba bajo las puertas. `sin_pozos` (`terreno_pinta.py`) pone ahí la tierra de
 alrededor; bajo las tiendas queda una raya fina que tapa la tela. Con esa base van `lln1`-`lln5`, `loc2` y `hor2`.
+
+**Ensayo del montaje (01-01), con el suelo viejo:** `monta` funciona con `C3c`. Primero, una vez, `monta_terreno.py
+~/.cache/gvt/gorhorn2/poblado/c3/C3c ~/.cache/gvt/gorhorn2/poblado` (unos 6 min, en segundo plano: deja `C3c-edificios.png`, ya
+hecho) y luego `terreno_pinta.py CARPETA SALIDA.png` (30 s). El filtro vio dos parches de borde duro, junto a la maza y
+la espinillera: el difuminado se hacía sobre valores de 0 a 1 y `bl` trabaja en 8 bits; arreglado. El corte en x = 2184 es la
+ventana `lln5`, sin pintar. Lo demás que marca son estacas y roca estriada de la maqueta: mirarlo otra vez ya pintado.
