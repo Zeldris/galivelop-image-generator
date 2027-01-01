@@ -76,3 +76,5 @@ Lo que dice el juego de esa batalla (consultado el 01-01, `docs/rpgtarkor/lore-m
 - **Caídos** (persona, 01-01): todos orcos; los goirntes ganaron y recuperaron a los suyos. Lejos y sin detalle, con rastros de sangre y algún charco donde hay varios juntos.
 
 Prueba gris de la C2 (01-01): colocación y cresta, bien. A corregir: huellas enormes (como mucho 1,6 veces el pie del niño), muro de valla de jardín, bancales de bordes paralelos, sendero como una banda lisa y plaza que parece un socavón.
+
+C2 calculada sin pintar (01-01), pendiente de la persona: `perspectiva-c2-SIN-PINTAR.png`; capas y máscaras en `~/.cache/gvt/gorhorn2/poblado/c2/`. Vale: 16 chozas y tiendas, hueco medio de 22 m (antes 39), muro roto y quemado, cresta fuera de los brazos. Flojo: las armas de la izquierda pesan demasiado y tapan una choza; plaza, senderos, sangre y caídos apenas se leen; hoyo redondo tras el niño; loma de arena lisa. Propuesta: sacar el hacha, quitar el hoyo, y aclarar y agrandar sangre, charco y senderos en la maqueta antes de pintar.
