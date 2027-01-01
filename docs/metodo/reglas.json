@@ -287,6 +287,18 @@
     "check": "agente"
   },
   {
+    "id": "fondo-con-su-figura",
+    "category": "todas",
+    "type": "escena",
+    "when": "comprobar",
+    "text": "Un fondo se juzga con la figura puesta, en su pose más abierta, no vacío.",
+    "why": "El poblado cercano valía vacío; con el niño gritando, los brazos se perdían contra la choza y la atalaya.",
+    "dates": [
+      "2027-01-01"
+    ],
+    "check": "agente"
+  },
+  {
     "id": "serie-coherente",
     "category": "fantasia",
     "type": "serie",
