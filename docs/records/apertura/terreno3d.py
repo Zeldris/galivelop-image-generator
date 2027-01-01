@@ -239,7 +239,7 @@ def muro(r, z):
 def restos(r, z):
     """Armas: en la loma, cinco piezas grandes a los lados; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
     o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    for f, x, d, rz, ry, rx, h in ((escudo, 560, 6.3, .5, -.28, .25, .10), (hacha, 430, 4.6, 2.85, .03, 2.2, .12), (maza, 985, 6.55, 2.7, .06, .3, .07), (functools.partial(lanza, l=1), 2520, 6.9, 1.9, -.6, 0, .26), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    for f, x, d, rz, ry, rx, h in ((escudo, 690, 6.6, .5, -.2, .2, .0), (hacha, 400, 4.9, 2.85, .03, 2.45, .07), (maza, 1080, 6.4, 2.5, .06, .3, .05), (functools.partial(lanza, l=1), 2520, 6.9, 1.9, -.6, 0, .26), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
     for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1365, 194), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
         for i in range(n):
             x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
