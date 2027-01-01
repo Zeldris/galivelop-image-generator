@@ -2,7 +2,8 @@
   "category": "fantasia",
   "type": "personaje",
   "orders": [
-    "aus1"
+    "aus1",
+    "aus2"
   ],
   "request": "Aullador Rojo entero, en el aire hacia cámara, patas delanteras por delante, boca abierta: la imagen que se queda congelada. Rojo oscuro y a contraluz, fondo transparente, 2688x1536.",
   "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",

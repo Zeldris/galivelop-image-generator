@@ -26,23 +26,23 @@ step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x) - 
 mix = lambda a, b, t: a * (1 - t) + b * t
 
 # ---------------------------------------------------------------- postura: cabeza, espinazo y patas
-yaw, pitch, roll = math.radians(17), math.radians(5), math.radians(-7)
+yaw, pitch, roll = math.radians(25), math.radians(4), math.radians(-7)
 HF = V(-math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch))
 HL = unit(np.cross(V(0, 0, 1), HF))
 HU = np.cross(HF, HL)
 HL, HU = HL * math.cos(roll) + HU * math.sin(roll), HU * math.cos(roll) - HL * math.sin(roll)
 HM, HO = np.stack([HF, HL, HU]), V(-.56, 3.08, .02)         # filas: hocico, izquierda del animal, coronilla
-LONG = 1.18                                                  # el hocico, estirado desde el lagrimal
+LONG, HS = 1.36, .90                                         # el hocico, estirado desde el lagrimal; y la cabeza entera, a escala
 
 
 def to_head(P):
-    Q = (P - HO) @ HM.T
+    Q = (P - HO) @ HM.T / HS
     return np.c_[np.where(Q[:, 0] > .15, .15 + (Q[:, 0] - .15) / LONG, Q[:, 0]), Q[:, 1:]]
 
 
 def head(x, y, z):
-    return HO + V(x if x < .15 else .15 + (x - .15) * LONG, y, z) @ HM
-JAW, GAPE = V(-.13, 0, -.13), math.radians(50)               # la mandíbula gira en su articulación
+    return HO + HS * V(x if x < .15 else .15 + (x - .15) * LONG, y, z) @ HM
+JAW, GAPE = V(-.13, 0, -.13), math.radians(45)               # la mandíbula gira en su articulación
 cg, sg = math.cos(GAPE), math.sin(GAPE)
 
 
@@ -58,8 +58,8 @@ def unjaw(Q):
 
 
 #        punto                radio  cuánto se vuelca el lomo hacia la cámara
-ROUTE = [(head(-.20, 0, -.02), .24, 0), (head(-.52, 0, -.10), .27, .1), (V(-.12, 3.98, .06), .34, .3), (V(.36, 4.65, .27), .315, .5), (V(.90, 5.36, .52), .30, .6),
-         (V(1.45, 6.08, .62), .32, .6), (V(2.10, 6.70, .62), .265, .5), (V(2.80, 7.22, .68), .22, .45), (V(3.32, 7.68, .95), .17, .4), (V(3.52, 8.10, 1.40), .045, .4)]
+ROUTE = [(head(-.20, 0, -.02), .24, 0), (head(-.52, 0, -.10), .24, .1), (V(-.12, 3.98, .06), .315, .3), (V(.40, 4.75, .32), .285, .5), (V(.98, 5.58, .60), .27, .6),
+         (V(1.62, 6.45, .71), .29, .6), (V(2.28, 7.15, .70), .245, .5), (V(2.96, 7.75, .76), .205, .45), (V(3.50, 8.28, 1.04), .16, .4), (V(3.70, 8.72, 1.50), .045, .4)]
 
 
 def spline(C, n):
@@ -88,9 +88,9 @@ HIP = int(np.argmin(np.linalg.norm(SC - ROUTE[5][0], axis=1)))
 
 # articulaciones: hombro, codo, muñeca, nudillos | cadera, rodilla, corvejón, nudillos; y el dorso de la mano
 LEGS = [dict(front=True, j=[V(.16, 3.82, -.06), V(.44, 3.52, -.32), V(.38, 3.04, -.42), V(.34, 2.78, -.45)], up=V(.10, -.45, .88)),
-        dict(front=True, j=[V(-.42, 3.92, -.08), V(-.82, 3.64, -.29), V(-.96, 3.20, -.42), V(-.97, 2.95, -.46)], up=V(-.12, -.45, .88)),
-        dict(front=False, j=[V(1.62, 5.92, .44), V(1.92, 5.98, .02), V(2.40, 6.42, -.12), V(2.70, 6.76, -.26)], up=V(.45, -.55, .55)),
-        dict(front=False, j=[V(1.20, 6.28, .42), V(1.26, 6.42, -.06), V(1.60, 6.95, -.28), V(1.84, 7.38, -.42)], up=V(.45, -.55, .55))]
+        dict(front=True, j=[V(-.42, 3.92, -.08), V(-.82, 3.64, -.29), V(-1.01, 3.20, -.40), V(-1.04, 2.95, -.43)], up=V(-.12, -.45, .88)),
+        dict(front=False, j=[V(1.79, 6.29, .51), V(2.09, 6.35, .08), V(2.57, 6.79, -.07), V(2.87, 7.13, -.21)], up=V(.45, -.55, .55)),
+        dict(front=False, j=[V(1.37, 6.65, .49), V(1.43, 6.79, .0), V(1.77, 7.32, -.23), V(2.01, 7.75, -.37)], up=V(.45, -.55, .55))]
 
 
 # ---------------------------------------------------------------- distancias
@@ -135,28 +135,28 @@ def d_eye(Q, grow=0.):
     return ell(R, EYE + n * .030, V(.060, .055, .023) + grow, np.stack([f, n, np.cross(f, n)]))
 
 
-EYE = V(.135, .128, .068)
+EYE = V(.135, .110, .060)
 
 
 def d_head(P):
     Q = to_head(P)
     S = np.stack([Q[:, 0], np.abs(Q[:, 1]), Q[:, 2]], 1)
-    d = melt([ell(Q, V(-.16, 0, .035), V(.29, .235, .205)), ell(S, V(-.12, .135, -.075), V(.19, .120, .135)), cone(Q, V(.02, 0, .035), V(.45, 0, -.045), .155, .057),
-              cone(Q, V(.10, 0, .10), V(.46, 0, .000), .07, .038)], .09)
+    d = melt([ell(Q, V(-.16, 0, .035), V(.29, .205, .170)), ell(S, V(-.15, .120, -.060), V(.21, .095, .110)), cone(Q, V(.02, 0, .025), V(.46, 0, -.040), .135, .050),
+              cone(Q, V(.06, 0, .090), V(.46, 0, -.004), .07, .034)], .09)
     d = smin(d, ell(S, V(.42, .038, -.066), V(.10, .040, .040)), .04)            # belfos
-    d = smin(d, ell(S, V(.120, .104, .112), V(.100, .048, .032)), .05)           # arco de la ceja
-    d = smin(d, ell(S, V(.11, .15, -.01), V(.11, .045, .035)), .05)              # pómulo
+    d = smin(d, ell(S, V(.120, .090, .100), V(.100, .045, .028)), .05)           # arco de la ceja
+    d = smin(d, ell(S, V(.11, .122, -.01), V(.11, .040, .032)), .05)              # pómulo
     J = unjaw(Q)
     K = np.stack([J[:, 0], np.abs(J[:, 1]), J[:, 2]], 1)
-    low = melt([cone(K, V(-.13, .135, -.17), V(.20, .068, -.185), .070, .046), cone(K, V(.20, .068, -.185), V(.40, .030, -.165), .046, .040),
-                cone(J, V(-.05, 0, -.215), V(.34, 0, -.195), .070, .026)], .05)
+    low = melt([cone(K, V(-.13, .120, -.17), V(.20, .062, -.185), .066, .043), cone(K, V(.20, .062, -.185), V(.455, .026, -.165), .043, .034),
+                cone(J, V(-.05, 0, -.215), V(.40, 0, -.195), .066, .024)], .05)
     d = smin(d, low, .05)
-    d = smin(d, cone(S, V(-.16, .165, -.13), V(-.04, .150, -.24), .085, .060), .07)  # músculo del carrillo, da continuidad a la comisura
+    d = smin(d, cone(S, V(-.16, .140, -.13), V(-.04, .130, -.23), .080, .058), .07)  # músculo del carrillo, da continuidad a la comisura
     d = -smin(-d, d_cavity(Q), .025)
     d = -smin(-d, d_eye(Q), .012)
     nose = ell(Q, V(.515, 0, -.018), V(.044, .052, .038))
     d = smin(d, nose, .014)
-    return -smin(-d, ell(S, V(.553, .028, -.022), V(.018, .013, .010)), .006)
+    return -smin(-d, ell(S, V(.553, .028, -.022), V(.018, .013, .010)), .006) * HS
 
 
 def reach(P):
@@ -179,7 +179,7 @@ def d_body(P):
 def d_leg(P, L):
     a, b, c, e = L["j"]
     if L["front"]:
-        return melt([cone(P, a, b, .215, .150), cone(P, b, c, .160, .105), cone(P, c, e, .105, .10)], .09)
+        return melt([cone(P, a, b, .215, .150), cone(P, b, c, .150, .122), cone(P, c, e, .122, .115)], .09)
     return melt([cone(P, a, b, .31, .20), cone(P, b, c, .175, .088), cone(P, c, e, .088, .095)], .09)
 
 
@@ -194,12 +194,12 @@ def toes(L):
     d, n, s = paw_frame(L)
     k, c = (1., L["j"][3]) if L["front"] else (1.08, L["j"][3])
     o = []
-    for x, a, ln in ((-1.5, -34, .88), (-.5, -11, 1.), (.5, 11, 1.), (1.5, 34, .88)):
+    for x, a, ln in ((-1.5, -28, .86), (-.5, -9, 1.), (.5, 9, 1.), (1.5, 28, .86)):
         a = math.radians(a * (1. if L["front"] else .7))
         v = d * math.cos(a) + s * math.sin(a)
-        p0 = c + s * x * .058 * k
-        p1 = p0 + (v * .145 * ln + n * .045) * k
-        p2 = p1 + (v * .125 * ln - n * .060) * k
+        p0 = c + s * x * .064 * k
+        p1 = p0 + (v * .105 * ln + n * .038) * k
+        p2 = p1 + (v * .095 * ln - n * .055) * k
         o.append((p0, p1, p2, v, .058 * k))
     return o
 
@@ -223,7 +223,7 @@ def whole(P):
     for L in LEGS:
         if far < 1 and min(np.linalg.norm(p - c) for p in L["j"]) > far + .55:
             continue
-        d = smin(d, smin(d_leg(P, L), d_paw(P, L), .04), .11 if L["front"] else .13)
+        d = smin(d, smin(d_leg(P, L), d_paw(P, L), .09), .11 if L["front"] else .13)
     return d
 
 
@@ -313,7 +313,7 @@ def horn(P, r0, m, shape=lambda u: (1 - u) ** .8, flat=1., side=None, n=26, w=14
 
 
 # ---------------------------------------------------------------- piel: malla y color por zonas
-RUST, DEEP, CREAM, GREY, BLACK = V(.36, .088, .026), V(.17, .036, .014), V(.78, .58, .40), V(.15, .125, .115), V(.014, .011, .010)
+RUST, DEEP, CREAM, GREY, BLACK = V(.36, .088, .026), V(.17, .036, .014), V(.92, .74, .55), V(.120, .096, .086), V(.014, .011, .010)
 WET, THROAT = V(.30, .035, .030), V(.030, .004, .004)
 
 
@@ -330,21 +330,22 @@ def zones(P, N):
     wob = .16 * np.sin(far * 9 + P[:, 2] * 5) + .10 * np.sin(far * 23 + P[:, 0] * 11)
     c = mix(DEEP, RUST, step(up + wob, 1.0, .25)[:, None])
     c = mix(c, CREAM, (step(up + wob * 1.5, -.35, -.80) * .85)[:, None])
-    c = mix(c, CREAM, (.70 * step(np.abs(up + .12 + wob), .16, .02) * step(far, .9, 1.6))[:, None])   # vetas claras del costado
+    c = mix(c, CREAM, (step(far, 2.0, 1.2) * step(up, .05, -.45) * .9)[:, None])                      # garganta y pecho
+    c = mix(c, CREAM, (.92 * step(np.abs(up - .05 + wob), .26, .06) * step(far, .9, 1.6))[:, None])   # vetas claras del costado
     c = mix(c, BLACK, (step(far, SS[-1] - 1.9, SS[-1] - .8) * .97)[:, None])
     ln, go = mix(.125, .18, step(far, SS[HIP], SS[HIP] + 1)), ST[i].copy()
     bald = (side < mix(.195, .075, step(far, .55 * SS[-1], SS[-1]))) & (up > .2)  # bajo las placas no hay pelo
     c[bald] = BLACK
     # cabeza
     hc = np.tile(RUST, (n, 1))
-    hc = mix(hc, CREAM, (step(Q[:, 2], .010, -.045) * step(np.abs(Q[:, 1]), .025, .055) * .95)[:, None])            # bigotera y carrillos claros
+    hc = mix(hc, CREAM, (step(Q[:, 2], .025, -.020) * step(np.abs(Q[:, 1]), .025, .055) * .95)[:, None])            # bigotera y carrillos claros
     hc = mix(hc, DEEP, (step(np.abs(Q[:, 1]), .05, .0) * step(Q[:, 0], .42, .1) * .7)[:, None])
     hc = mix(hc, CREAM, (step(J[:, 2], -.16, -.20) * step(Q[:, 2], -.14, -.2))[:, None])                             # barbilla y garganta
     e = d_eye(Q)
     hc = mix(hc, CREAM, (step(np.abs(e - .055), .03, .0) * step(Q[:, 2], .05, .12) * .5)[:, None])
     tear = cone(np.stack([Q[:, 0], np.abs(Q[:, 1]), Q[:, 2]], 1), V(.17, .115, .05), V(.33, .085, -.03), .018, .008)
     hc = mix(hc, BLACK, np.maximum(step(e, .026, .008), step(tear, .018, .0) * .8)[:, None])
-    hl = mix(.022, .17, step(np.where(Q[:, 2] < -.13, np.maximum(Q[:, 0], J[:, 0]), Q[:, 0]), .30, -.25)) * mix(1, .35, step(e, .07, .02))
+    hl = mix(.022, .17, step(np.where(Q[:, 2] < -.13, np.maximum(Q[:, 0], J[:, 0]), Q[:, 0]), .20, -.30)) * mix(1, .35, step(e, .07, .02))
     out = np.stack([np.zeros(n), np.sign(Q[:, 1]), np.zeros(n)], 1)
     hd = unit(V(-1, 0, 0) + out * .35 * step(Q[:, 0], .1, -.1)[:, None] + np.where(Q[:, 2] < -.1, 1, 0)[:, None] * V(0, 0, -.35)) @ HM
     # boca: encías, paladar y garganta; labio negro en el borde; nariz
@@ -372,20 +373,19 @@ def zones(P, N):
         a, b, k, g = L["j"]
         along = ((P - k) @ unit(g - k))
         shin = unit(k - b)
-        bare = step((P - k) @ shin, -.16, .06) if L["front"] else step((P - k) @ unit(g - k), -.10, .12)
+        bare = step((P - k) @ shin, -.34, .16) if L["front"] else step((P - k) @ unit(g - k), -.25, .22)
         lc = mix(RUST, CREAM, (step((N @ nn), -.1, -.7) * .4)[:, None])
         lc = mix(lc, GREY, bare[:, None])
         pad = (dp < .01) & ((N @ nn) < -.45) & (along > .2)
         lc[pad] = BLACK * 1.6
         ld = unit(mix(np.tile(unit(b - a), (n, 1)), np.tile(shin, (n, 1)), step((P - b) @ unit(k - a), -.15, .15)[:, None]))
-        ll = mix(.13, .030, step(bare, 0, .7)) * (along < .24)
-        ll[(dp < .012) & (along > .16)] = 0
+        ll = mix(mix(.13, .040, bare), .013, step(along, -.05, .12))             # pelo cada vez más corto, hasta la garra
         c, ln, go = mix(c, lc, w[:, None]), mix(ln, ll, w), mix(go, ld, w[:, None])
     ln[bald & (wh < .5)] = 0
     return c, ln, unit(go)
 
 
-lo, hi = V(-1.45, 2.25, -.75), V(4.1, 8.85, 2.35)
+lo, hi = V(-1.45, 2.25, -.75), V(4.1, 9.3, 2.35)
 PV, PF = polygonize(whole, lo, hi, VOX)
 body = mesh("piel", PV, PF, SKIN)
 PN = np.empty(len(PV) * 3)
@@ -446,13 +446,13 @@ fur(PV[pick] + jit, PN[pick], fdir[pick], flen[pick], tint[pick], thick=.0016 if
 # ---------------------------------------------------------------- orejas
 def ear(s):
     """Oreja grande y cóncava echada atrás: dorso negro, borde mellado; cara interior clara en la raíz."""
-    base, ax = head(-.17, .130 * s, .085), unit(V(-.40, .27 * s, .88) @ HM)
+    base, ax = head(-.17, .118 * s, .070), unit(V(-.40, .27 * s, .88) @ HM)
     op = V(.62, .70 * s, .02) @ HM                                                # hacia dónde se abre
     op = unit(op - ax * (op @ ax))
     sd = np.cross(ax, op)
     nv, nw = 60, 41
     v, w = np.linspace(0, 1, nv)[:, None], np.linspace(-1, 1, nw)[None]
-    half = .185 * (1 - step(v, .25, 1.02) ** .85 * .985) * (.50 + .50 * step(v, 0, .3))
+    half = .185 * (1 - step(v, .25, 1.02) ** .85 * .985) * (.38 + .62 * step(v, 0, .38))
     tear = 1 - .16 * np.exp(-((v - .56) / .030) ** 2) * (w > .6) - .12 * np.exp(-((v - .74) / .022) ** 2) * (w < -.6) * (s > 0)
     ang = w * mix(1.9, 1.15, v)
     X = base + ax * (.88 * v)[..., None] * 1. + sd * (half * np.sin(ang) * tear)[..., None] - op * (half * .95 * np.cos(ang) + .05 * np.sin(v * 3) - .10 * v * v)[..., None]
@@ -465,7 +465,7 @@ def ear(s):
     th = (.020 * (1 - v * .6))[..., None]
     pts = np.stack([X, X - nrm * th]).reshape(-1, 3)
     vv, ww = np.broadcast_to(v, (nv, nw)).ravel(), np.broadcast_to(np.abs(w), (nv, nw)).ravel()
-    inner = mix(mix(CREAM * .8, V(.16, .070, .050), step(vv, .1, .55)[:, None]), BLACK * 2, (step(ww, .76, .96) * .9 * step(vv, .12, .3) + step(vv, .75, 1) * .7).clip(0, 1)[:, None])
+    inner = mix(mix(CREAM * .8, V(.40, .17, .12), step(vv, .15, .65)[:, None]), BLACK * 2, (step(ww, .84, .97) * .9 * step(vv, .12, .3) + step(vv, .75, 1) * .7).clip(0, 1)[:, None])
     back = mix(RUST, BLACK, step(vv, .10, .34)[:, None])
     mesh("oreja", pts, f, SKIN, np.vstack([inner * .7, back]))
     n = 26000 if FINE else 9000
@@ -482,7 +482,7 @@ ear(-1)
 
 # ---------------------------------------------------------------- ojos, dientes y lengua
 def eyeball(s):
-    c, r = head(*(EYE * V(1, s, 1) - V(.010, .012 * s, 0))), .046
+    c, r = head(*(EYE * V(1, s, 1) - V(.010, .012 * s, 0))), .046 * HS
     n = 90
     a, b = np.meshgrid(np.linspace(0, np.pi, n), np.linspace(0, 2 * np.pi, n), indexing="ij")
     D = np.stack([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)], -1).reshape(-1, 3)
@@ -510,10 +510,10 @@ for s in (1, -1):
     tooth = lambda p, q, r: horn([p, mix(p, q, .5) + HF * .004, q], r, IVORY, lambda u: (1 - u ** 1.6) ** .9, n=12, w=10)
     for x, y, h, r in ((.462, .012, .040, .011), (.455, .030, .046, .012), (.335, .062, .046, .017), (.275, .068, .056, .021), (.205, .074, .066, .027), (.125, .080, .050, .024)):
         tooth(head(x, y * s, -.100), head(x - .008, y * s, -.118 - h), r)
-    for x, y, h, r in ((.415, .010, .030, .009), (.410, .026, .034, .010), (.385, .046, .105, .020), (.300, .056, .045, .016), (.240, .064, .052, .020), (.170, .074, .058, .024), (.100, .084, .044, .021)):
+    for x, y, h, r in ((.470, .009, .030, .009), (.465, .023, .034, .010), (.435, .038, .100, .019), (.345, .056, .045, .016), (.240, .064, .052, .020), (.170, .074, .058, .024), (.100, .084, .044, .021)):
         tooth(head(*jaw((x, y * s, -.170))), head(*jaw((x - .010, y * s * 1.04, -.145 + h))), r)
-TP = np.array([head(*jaw(p)) for p in ((-.06, 0, -.150), (.06, 0, -.120), (.18, 0, -.108), (.29, 0, -.122), (.375, 0, -.118))])
-TR = [(.060, .030), (.072, .034), (.070, .030), (.058, .022), (.030, .014)]
+TP = np.array([head(*jaw(p)) for p in ((-.06, 0, -.150), (.06, 0, -.120), (.18, 0, -.108), (.30, 0, -.122), (.395, 0, -.118))])
+TR = [(.052, .026), (.060, .030), (.056, .026), (.046, .019), (.024, .012)]
 
 
 def d_tongue(P):
@@ -620,7 +620,7 @@ light((1.8, 13.5, -2.2), 9000, (1., .20, .045), 4., (.3, 4, .2))                
 light((-5.5, 8.0, .4), 4200, (1., .24, .06), 2., (-.3, 3.3, .2))               # filo por la izquierda
 light((5.2, 3.2, 3.4), 170, (1., .40, .28), 2.2, (.9, 5.2, .4))                   # rasante: saca el canto de las placas y el costado
 light((1.5, 13., 6.0), 600, (1., .18, .05), 3., (.6, 4.6, .4))                   # filo alto del lomo
-light((-1.6, -.6, 1.9), 36, (1., .48, .36), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee
+light((-1.6, -.6, 1.9), 66, (1., .50, .38), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee
 ca = bpy.data.cameras.new("c")
 cam = bpy.data.objects.new("c", ca)
 scene.collection.objects.link(cam)
