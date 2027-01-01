@@ -125,7 +125,8 @@
       "wins": "madera, ataduras, luz y color al nivel de la choza; patas, escalera y tejado como en la maqueta",
       "loses": "sin las paredes de piel de la garita; el emblema es un aspa de huesos",
       "cause": "el pedido decía «parapet», que no obliga a una pared cerrada, y «crossed by», que se entendió como un aspa; ata2 cambia solo esas dos frases",
-      "person": ""
+      "person": null,
+      "failed": true
     }
   ],
   "result": {},

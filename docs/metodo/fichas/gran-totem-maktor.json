@@ -2,7 +2,11 @@
   "category": "fantasia",
   "type": "edificio",
   "orders": [
-    "tot1"
+    "tot1",
+    "tot2",
+    "totg1",
+    "totc1",
+    "totp1"
   ],
   "request": "El gran tótem de Maktor, de 8 m, que preside la plaza: cada piso, un animal del bestiario de Tarkor (pedido por la persona el 2027-01-01). A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
@@ -18,7 +22,7 @@
   ],
   "base": "choza-llanuras",
   "improve": "Sobre cho8: piezas gruesas y continuas, techo cerrado y contraluz más fuerte; maqueta de docs/records/apertura/poblado.py.",
-  "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+  "path": "La misma maqueta 3D con la luz de Gorhorn, a 0,42 de fuerza para conservar los animales; cada animal en grande sobre su trozo del render y montado en su sitio (totem_piezas.py)",
   "doubts": [],
   "design": {
     "parts": [
@@ -167,7 +171,21 @@
     ]
   },
   "design_ok": "persona 2027-01-01",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "tot1",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/tot1/@portrait/attempts/q2450.png",
+      "own": 3,
+      "compared": "su maqueta aprobada y choza-llanuras-1",
+      "wins": "madera, luz y color al nivel de la choza; silueta y alas",
+      "loses": "los tres animales no son los aprobados: calavera de pájaro, rana y rinoceronte; un hacha clavada; faltan la coraza y los aros rojos",
+      "cause": "0,60 de fuerza sobre tres cabezas pequeñas dentro del cuadro, y palabras que el modelo pinta tal cual (skull, axe, rhino-like, bone shield)",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "resultado",
+      "person": null,
+      "failed": true
+    }
+  ],
   "result": {},
   "closed": false
 }

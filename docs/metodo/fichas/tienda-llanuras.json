@@ -120,7 +120,20 @@
     ]
   },
   "design_ok": "persona 2027-01-01",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "tie1",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/tie1/@panorama/attempts/q2449.png",
+      "own": 8,
+      "compared": "su maqueta aprobada y choza-llanuras-1",
+      "wins": "cuero, palos y colgantes creíbles; forma, piedras del borde y puerta como en la maqueta; misma luz que la choza",
+      "loses": "las cuerdas de los vientos quedan muy finas y sin estaca; en la hoguera hay una brasa y algo que parece vidrio",
+      "cause": "detalles de pocos píxeles que la pasada reinterpreta",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "resultado",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }

@@ -1,5 +1,5 @@
 """poblado_pedido.py tienda|atalaya|totem|salon <render de poblado.py>: una sola pasada sobre la maqueta aprobada (docs/metodo/fichas/).
-Mismo camino y mismas frases de luz que la choza aprobada (choza_llanuras_pedido.py, cho8)."""
+Mismo camino y mismas frases de luz que la choza aprobada (choza_llanuras_pedido.py, cho8). El tótem, a 0,42: con 0,60 cambiaba los animales."""
 import json
 import sys
 from pathlib import Path
@@ -16,6 +16,15 @@ MARK = ("one single simple mark: a pale crescent shaped like a curved tusk with 
         "pigment rubbed into the hide by hand, cracked and worn, nothing sewn or tied onto it")
 END = (" Bare cracked brown earth, dust, a few dry grass tufts. Behind it only a plain dark grey sky and a flat dark plain. No visible fire, no people, "
        "no skulls, no other buildings, no text.")
+# Los animales del tótem, dichos uno a uno: nada de «skull», «axe» ni animales de nuestro mundo, que la pasada los pinta tal cual (tot1).
+GARGANTUA = ("At the bottom, a carved horned beast with its head hung low: a thick pale ash-coated crust with a broken edge and short spikes covers the forehead; "
+             "below it a dark wrinkled broad muzzle with two big nostrils, a wide mouth with a few short teeth, a small deep-set amber eye, one thick ivory horn "
+             "on the nose, two ivory tusks rising from the jaw and two hanging at the cheeks; all around, big overlapping jagged pale plates with a spike each.")
+RUNNER = ("a dark red carved lizard head, broad, blunt and scaly, with heavy eyelids, round black stone eyes, big nostrils, a closed straight mouth, small round "
+          "ears and thin drooping whiskers, its clawed legs carved around the trunk.")
+BIRD = ("a carved bird of prey looking down, its pale scaly forehead running into one very long hooked beak that points down against its chest, a fierce slanted "
+        "brow over a small amber eye, a crest of many long pale spikes swept back, a neck of pale pointed wooden scales, black talons, and two hanging open wings "
+        "of long carved planks, almost black, with faded blood-red tips.")
 WHAT = {
     "tienda": ("tie1", "panorama", 8811, "real wood and real hide",
                "One single small orc ridge tent, alone, seen from a low camera, sturdy, crude and asymmetrical. Two pairs of crossed rough wooden poles with the "
@@ -38,22 +47,16 @@ WHAT = {
               "the wall is " + HIDE + ", in overlapping rows, above a low dry-stone wall of red desert rock. The doorway is tall and black inside, framed by two "
               "huge leaning tusks, and across it hangs a leather thong with eight curved yellowed fangs. At each side of the door hangs a blood-red hide banner "
               "with " + MARK + ". A few long grey feathers with pale blue beads hang from the lashings."),
-    "totem": ("tot1", "portrait", 8814, "real carved wood and real bone",
-              "One single huge orc totem pole, alone, seen whole from a low camera, one massive old swamp trunk carved with an axe into three animals, one above "
-              "another, with dry flaking pigment, long cracks and deep tool marks. At the bottom a heavy rhino-like armoured beast with its head hung low: a "
-              "pale pitted bone shield with a broken spiked edge covers its forehead and muzzle, dark wrinkled skin below, a small deep amber eye, one thick real "
-              "horn on the nose, two real tusks rising from the jaw and two hanging at the cheeks, and big overlapping pale plates with a spike each. In the middle a dark red lizard-like beast with a broad blunt scaly head, heavy eyelids, round black stone eyes, big nostrils, a closed straight mouth with no "
-              "teeth showing, small round ears, two small swept-back horns, thin drooping whiskers, and clawed legs carved around the trunk. At the top a "
-              "great bird of prey whose pale armoured skull and long hooked beak are one wedge, with a fierce slanted brow, a small amber eye, a crest of "
-              "long bone lances swept back, a neck of pale pointed scales, black talons, and two open wings of "
-              "overlapping carved wooden planks, almost black, with dried-blood red tips, lashed to the trunk with sinew cord. Bands of red hide studded with bone "
-              "separate the animals; a few long grey feathers with pale blue beads hang from the lower one. Red desert stones are wedged around its foot."),
+    "totem": ("tot2", "portrait", 8814, "carved wood",
+              "One single huge orc totem pole, alone, seen whole from a low camera: one massive old swamp trunk, deeply carved by hand into three stacked animals "
+              "and rubbed with flaking pigment, long cracks and tool marks in the wood. " + GARGANTUA + " In the middle: " + RUNNER + " At the top: " + BIRD +
+              " Bands of red hide studded with bone separate the animals. Red desert stones are wedged around its foot."),
 }
 key, profile, seed, stuff, text = WHAT[sys.argv[1]]
 root = Path(__file__).resolve().parents[3]
 name = f"init-{sys.argv[1]}-1.png"
 Image.open(sys.argv[2]).convert("RGB").save(root / "examples/tarkor/entrega/referencias" / name)
 order = {"profile": profile, "prompt": LIGHT.format(stuff=stuff) + text + END, "params": {"steps": 12}, "key": f"video/{key}", "seed": seed, "count": 1,
-         "initImage": f"entrega/referencias/{name}", "strength": .60}
+         "initImage": f"entrega/referencias/{name}", "strength": {"totem": .42}.get(sys.argv[1], .60)}
 (Path.home() / f".cache/gvt/gorhorn2/{key}.json").write_text(json.dumps(order))
 print(key, len(order["prompt"]))
