@@ -44,6 +44,18 @@ def recorta(n):
 def pon(n):
     c,al=recorta(n); k,gx,gy,sx,sy=DAT[n][:5]; h,w=al.shape; nw,nh=round(w*k),round(h*k); pm=[Image.fromarray(c[...,i]*al).resize((nw,nh),Image.LANCZOS) for i in range(3)]; A=np.clip(np.asarray(Image.fromarray(al.astype(np.float32)).resize((nw,nh),Image.LANCZOS)),0,1)
     q=np.dstack([np.clip(np.asarray(p)/np.maximum(A,.02),0,255) for p in pm]+[A*255]).astype(np.uint8); L=Image.new('RGBA',(W,H),(0,0,0,0)); L.paste(Image.fromarray(q,'RGBA'),(round(sx-gx*k),round(sy-gy*k))); return L
+def limpia(L,mapa=lambda x,y:(x,y)):
+    # grito: restos del recorte en los dos costados de la tunica; el borde sigue la linea de la tela de arriba a la de abajo y se rellena con tela
+    a=np.asarray(L).copy()
+    for y0,y1,x0,x1,l in ((1113,1133,1698,1694,-1),(1086,1109,1833,1838,1)):
+        (x0,y0),(x1,y1)=mapa(x0,y0),mapa(x1,y1)
+        for y in range(y0,y1):
+            x=round(x0+(y-y0)*(x1-x0)/(y1-y0)); f=x+(np.arange(1,31) if l>0 else -np.arange(1,31)); d=x-l*np.arange(0,9); a[y,f,3]=0; a[y,d,:3]=a[y,x-l*(9+np.arange(0,9)),:3] if l>0 else a[2*y0-y-1,d+9,:3]; a[y,d,3]=255; a[y,x,3]=130
+    return Image.fromarray(a)
+def grande(n):
+    # el recorte a su tamano de origen, en su propio lienzo, para un plano cercano
+    c,al=recorta(n); k,gx,gy,sx,sy=DAT[n][:5]; L=Image.fromarray(np.dstack([c,al*255]).clip(0,255).astype(np.uint8),'RGBA')
+    return limpia(L,lambda x,y:(round(gx+(x-sx)/k),round(gy+(y-sy)/k))) if n=='grito' else L
 def escena(p,suelo,rod,fondo='fondo-10.png'):
     c=Image.open(O+fondo).convert('RGBA'); c.alpha_composite(Image.open(O+suelo).convert('RGBA')); x0,_,x1,y1=p.getchannel('A').point(lambda v:255*(v>120)).getbbox(); cx=1772 if not rod else 1762
     s=Image.new('L',c.size,0); D=ImageDraw.Draw(s); D.ellipse((cx-125,y1-(75 if rod else 30),cx+130,y1+22),fill=110); D.ellipse((cx-75,y1-(65 if rod else 18),cx+80,y1+6),fill=190); a=np.asarray(c.convert('RGB')).astype(np.float32)*(1-np.asarray(s.filter(B(11))).astype(np.float32)[...,None]/255*.75)
@@ -51,6 +63,6 @@ def escena(p,suelo,rod,fondo='fondo-10.png'):
 if __name__=='__main__':
     G=Image.new('RGB',(3*640+8,880),(255,0,255)); G2=Image.new('RGB',(3*640+8,880),(200,60,200))
     for i,(n,s) in enumerate((('de-pie','suelo.png'),('de-rodillas','suelo-pasos.png'),('grito','suelo-pasos.png'))):
-        p=pon(n); p.save(O+n+'-escena.png'); print(n,p.getchannel('A').point(lambda v:255*(v>120)).getbbox()); G.paste(escena(p,s,i>0).crop((1450,560,2090,1440)).point(lambda v:min(255,int((v/255)**.75*290))),(i*644,0))
+        p=limpia(pon(n)) if n=='grito' else pon(n); p.save(O+n+'-escena.png'); print(n,p.getchannel('A').point(lambda v:255*(v>120)).getbbox()); G.paste(escena(p,s,i>0).crop((1450,560,2090,1440)).point(lambda v:min(255,int((v/255)**.75*290))),(i*644,0))
         m=Image.new('RGBA',p.size,(200,60,200,255)); m.alpha_composite(p); G2.paste(m.convert('RGB').crop((1450,560,2090,1440)),(i*644,0))
     G.save(sys.argv[1]); G2.save(sys.argv[1].replace('.png','-m.png'))

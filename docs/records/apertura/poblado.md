@@ -41,4 +41,7 @@ Lo que lo hizo bueno, y vale para cualquier animal tallado (`carve` en `poblado.
 `incendio.py` (fuego, humo y resplandor en capas). Una llama es luz y se suma, pero contra un cielo claro tiene que tapar lo de detrás o sale rosada;
 sin humo ni interiores encendidos, el fuego parece pegado. Cielo: `terreno.py SALIDA --nubes` (un cielo
 pintado trae suelo: se recorta por el horizonte). La luz del fuego en el suelo va en charcos sueltos; pareja, parece una alfombra. Borrador, sin aprobar:
-`pendiente/apertura/fondo-antes-y-ahora.png`. **Por decidir con la persona:** está más cerca que en el fondo aprobado (el lore lo pone lejos) y casi en una fila.
+`pendiente/apertura/fondo-antes-y-ahora.png`. **Por decidir con la persona:**
+cerca o lejos (`pendiente/apertura/cerca-o-lejos.png`). Cerca, los brazos del grito se pierden contra la choza y la atalaya; `aleja.py TERRENO POBLADO
+ENCENDIDO SALIDA .66 830` lleva todo el poblado más lejos y a la izquierda, como pide el lore, y deja al niño contra cielo limpio. **Regla:** un fondo se
+juzga con la figura puesta, en su pose más abierta, no vacío.
