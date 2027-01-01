@@ -59,7 +59,7 @@ def unjaw(Q):
 
 #        punto                radio  cuánto se vuelca el lomo hacia la cámara
 ROUTE = [(head(-.20, 0, -.02), .24, 0), (head(-.52, 0, -.10), .27, .1), (V(-.12, 3.98, .06), .34, .3), (V(.36, 4.65, .26), .345, .5), (V(.90, 5.36, .50), .335, .6),
-         (V(1.45, 6.08, .62), .34, .6), (V(2.10, 6.70, .62), .265, .5), (V(2.80, 7.22, .68), .22, .45), (V(3.32, 7.68, .95), .17, .4), (V(3.52, 8.12, 1.42), .09, .4)]
+         (V(1.45, 6.08, .62), .34, .6), (V(2.10, 6.70, .62), .265, .5), (V(2.80, 7.22, .68), .22, .45), (V(3.32, 7.68, .95), .17, .4), (V(3.52, 8.10, 1.40), .045, .4)]
 
 
 def spline(C, n):
@@ -249,7 +249,7 @@ def material(name, color=None, rough=.6, bump=0., scale=30., stretch=(1, 1, 1), 
     N, L = m.node_tree.nodes, m.node_tree.links
     b = N["Principled BSDF"]
     b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Subsurface Weight"].default_value = rough, coat, sss
-    b.inputs["Specular IOR Level"].default_value = .18 if name in ("pelo", "pua") else .5
+    b.inputs["Specular IOR Level"].default_value = {"pelo": .12, "pua": .18, "cuerno": .35}.get(name, .5)
     b.inputs["Subsurface Radius"].default_value, b.inputs["Subsurface Scale"].default_value = (1, .3, .2), .03
     n, co, mp = N.new("ShaderNodeTexNoise"), N.new("ShaderNodeTexCoord"), N.new("ShaderNodeMapping")
     n.inputs["Scale"].default_value, n.inputs["Detail"].default_value, mp.inputs["Scale"].default_value = scale, 8, stretch
@@ -278,7 +278,7 @@ def material(name, color=None, rough=.6, bump=0., scale=30., stretch=(1, 1, 1), 
 
 
 SKIN = material("piel", None, .62, .5, 60)
-HORN = material("cuerno", (.030, .027, .027), .38, .7, 26, (1, 1, 3), coat=.0)
+HORN = material("cuerno", (.055, .050, .050), .40, .30, 34, coat=.10)
 SPIKE = material("pua", (.17, .009, .005), .5, .3, 20, glow=.02, sss=.3)
 IVORY = material("marfil", (.62, .47, .27), .30, .25, 18, (1, 1, .25), coat=.3, vary=.18, sss=.15)
 CLAW = material("garra", (.012, .010, .010), .28, .3, 30, coat=.4)
@@ -572,7 +572,7 @@ while s < CS[-1] - .05:
         ph = (w * nar * wide / R0)[:, None]
         ray = U * np.cos(ph) + L_ * np.sin(ph)
         t = skin(c, ray)
-        high = .006 + (.016 + .032 * u) * (1 - np.abs(w) ** 4 * .6) + .022 * np.clip(1 - np.abs(w) * 3, 0, 1) + rng.normal(size=nw) * .0008
+        high = .006 + (.012 + .044 * u) * (1 - np.abs(w) ** 4 * .6) + .022 * np.clip(1 - np.abs(w) * 3, 0, 1) + rng.normal(size=nw) * .0008
         rows.append(c + ray * (t + high * mix(.55, 1, wide / .215))[:, None])
     top = np.array(rows)
     nr = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
@@ -596,10 +596,10 @@ while s < CS[-1] - .05:
 print("PLACAS", plate, flush=True)
 # mechón negro de la punta de la cola
 n = 9000 if FINE else 3500
-k = rng.integers(len(SC) - 9, len(SC), n)
+k = rng.integers(len(SC) - 14, len(SC), n)
 D = unit(rng.normal(size=(n, 3)))
 D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
-fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.10, .55, n) * mix(.5, 1, (k - len(SC) + 9) / 9), np.tile(BLACK, (n, 1)), .14, .0030, 70)
+fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.12, .42, n), np.tile(BLACK, (n, 1)), -.10, .0030, 70)
 
 
 # ---------------------------------------------------------------- luz, cámara y acabado
@@ -614,7 +614,8 @@ def light(p, energy, color, size, at):
 
 light((1.8, 13.5, -2.2), 9000, (1., .20, .045), 4., (.3, 4, .2))                   # contraluz bajo, desde detrás
 light((-5.5, 8.0, .4), 3600, (1., .24, .06), 2., (-.3, 3.3, .2))               # filo por la izquierda
-light((1.5, 13., 6.0), 1500, (1., .18, .05), 3., (.6, 4.6, .4))                   # filo alto del lomo
+light((5.2, 3.2, 3.4), 210, (1., .40, .28), 2.2, (.9, 5.2, .4))                   # rasante: saca el canto de las placas y el costado
+light((1.5, 13., 6.0), 600, (1., .18, .05), 3., (.6, 4.6, .4))                   # filo alto del lomo
 light((-1.6, -.6, 1.9), 46, (1., .48, .36), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee
 ca = bpy.data.cameras.new("c")
 cam = bpy.data.objects.new("c", ca)
