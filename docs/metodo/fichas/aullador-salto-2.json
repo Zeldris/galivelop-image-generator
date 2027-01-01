@@ -4,7 +4,9 @@
   "orders": [
     "aus1",
     "aus2",
-    "aus3"
+    "aus3",
+    "auq3a",
+    "auq3b"
   ],
   "request": "Aullador Rojo entero, en el aire hacia cámara, patas delanteras por delante, boca abierta: la imagen que se queda congelada. Rojo oscuro y a contraluz, fondo transparente, 2688x1536.",
   "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",
@@ -23,7 +25,7 @@
     },
     {
       "q": "¿Vale quieto con la cara, los pies, el pelo y las púas corregidos, antes de posar el salto?",
-      "a": ""
+      "a": "Sí, la tercera ronda (auq3): una prueba de pintura quieta (persona, 01-01). El salto espera a que la apruebe."
     }
   ],
   "design": {

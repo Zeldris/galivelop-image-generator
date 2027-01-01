@@ -136,7 +136,20 @@
     ]
   },
   "design_ok": "la persona, 01-01: la C3, con la maza rehecha",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "cie2",
+      "path": "Cielo solo de texto, con nubes más pesadas y sin pedir grano de película",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/cie2/@panorama/attempts/q2470.raw.png",
+      "own": 8,
+      "compared": "cie1, el cielo de la maqueta C3, y la luz de los edificios aprobados",
+      "wins": "nubes con peso y volumen, filos cálidos por debajo, luz dorada a la izquierda como en los edificios, sin grano",
+      "loses": "cortinas de lluvia pedidas fuera, a la izquierda; azul algo verdoso arriba a la derecha",
+      "cause": "«storm cloud» arrastra lluvia; se corrigen con color al montar",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }

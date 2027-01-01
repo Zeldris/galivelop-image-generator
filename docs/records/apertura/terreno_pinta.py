@@ -20,10 +20,14 @@ P = {
    "Dark dried red stains soaked into the soil, a wide dark red stain with drag marks leading out of it, and a few tiny distant fallen warriors lying still on the ground, without any detail. Thin spears stuck in the earth. "
    "Dust haze in the distance. No houses, no tents, no standing people, no animals, no fire, no text."),
 }
+def cielo2():       # cie2: la franja de encima de su horizonte, sin estirarla; menos verde arriba a la derecha
+    import glob
+    N = Image.open(sorted(glob.glob(mt.mp.V + "cie2/@panorama/attempts/q*.raw.png"))[-1]).convert("RGB"); N = f32(N.crop((0, 100, N.width, 556)).resize((W, 820), Image.LANCZOS))
+    l = (N @ [.3, .59, .11])[..., None]; N = N * .72 + l * [.27, .28, .30]; return np.concatenate([N, np.repeat(N[-1:], H - 820, 0)])
 def base(d):       # la maqueta sin edificios, sobre el cielo; la sangre, a rojo oscuro; la tierra pisada, menos blanca
     a = f32(Image.open(d / "C3.png")); m = lambda n: f32(Image.open(d / f"C3-m-{n}.png"))[..., None]; s, p = m("sangre"), m("senderos"); s, p = s / max(s.max(), 1), p / max(p.max(), 1)
     c = a[..., :3]; l = c @ [.3, .59, .11]; l = l[..., None]; c = c * (1 - .55 * p) + .55 * p * l * [1.22, .93, .68]; c = c * (1 - .8 * s) + .8 * s * (l * [.62, .10, .07] + [20, 2, 2])
-    t = a[..., 3:] / 255; return Image.fromarray(np.clip(c * t + np.clip(mt.bl(mt.cielo(), 5), 0, 255) * (1 - t), 0, 255).astype(np.uint8))
+    t = a[..., 3:] / 255; return Image.fromarray(np.clip(c * t + np.clip(mt.bl(cielo2(), 2), 0, 255) * (1 - t), 0, 255).astype(np.uint8))
 if __name__ == "__main__":
     d = Path(sys.argv[1]).expanduser(); B = None
     for k in sys.argv[2:]:
