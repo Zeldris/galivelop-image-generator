@@ -45,3 +45,9 @@ pintado trae suelo: se recorta por el horizonte). La luz del fuego en el suelo v
 cerca o lejos (`pendiente/apertura/cerca-o-lejos.png`). Cerca, los brazos del grito se pierden contra la choza y la atalaya; `aleja.py TERRENO POBLADO
 ENCENDIDO SALIDA .66 830` lleva todo el poblado más lejos y a la izquierda, como pide el lore, y deja al niño contra cielo limpio. **Regla:** un fondo se
 juzga con la figura puesta, en su pose más abierta, no vacío.
+
+**El fondo se rediseña para el poblado (persona, 2027-01-01):** los edificios pintados gustan y se quedan; falla el fondo. El poblado, **lejos**, con chozas y
+tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. **Causa:** con la cámara del niño (0,91 m) y suelo
+plano, de 100 m en adelante toda base cae a menos de 24 px del horizonte, así que separar los edificios no se ve. Hay que bajar el suelo del poblado
+respecto al niño (una loma) y darle relieve. Mapa del juego (`zona/restos-de-maktor-mapa.png`): grupos sueltos unidos por senderos, plaza redonda, cárcava y
+roca; horizonte de mesetas. Ficha: `maktor-terreno`.

@@ -151,6 +151,19 @@
       "loses": "trajo tierra en el 27 % de abajo y un claro fuerte a la izquierda",
       "cause": "un paisaje pintado siempre trae suelo: se recorta por el horizonte y se aplana el claro por script",
       "person": null
+    },
+    {
+      "id": "inc2",
+      "path": "Edificios pintados en grande y montados sobre el llano plano lla1",
+      "is": "resultado",
+      "file": "~/.cache/gvt/gorhorn2/poblado/inc2.png",
+      "own": 6,
+      "compared": "tarkor-apertura-fondo.png y las imágenes de Maktor del juego",
+      "wins": "los edificios: la persona dice que su calidad es buena y que le gustan",
+      "loses": "el fondo: vista frontal de un llano plano, edificios juntos y en una raya, cielo y tierra lisos",
+      "cause": "con la cámara a 0,91 m y suelo plano, de 100 m en adelante toda base cae a menos de 24 px del horizonte; colocar mejor no lo arregla, hay que diseñar el terreno (ficha maktor-terreno)",
+      "person": null,
+      "failed": true
     }
   ],
   "result": {},
