@@ -9,21 +9,21 @@ W, H, HZ, F, OJO = 2688, 1536, 808, 2613, .91
 # sitios: grupo, edificio, x en el lienzo, distancia, ¿espejo?   caminos: puntos (x en el lienzo, distancia)
 OP = {
     "A": dict(baja=7, borde=9.5, ladera=15, plaza=(1000, 168, 17), sitios=[
-        ("centro", "salon", 880, 186, 0), ("centro", "totem", 1085, 163, 0), ("torre1", "atalaya", 1235, 205, 0), ("torre2", "atalaya", 2625, 222, 1),
-        ("g1", "choza", 320, 127, 1), ("g1", "tienda", 520, 117, 0), ("g2", "choza", 75, 236, 0), ("g2", "choza", 205, 256, 1), ("g3", "choza", 1345, 268, 0), ("g3", "tienda", 1450, 283, 1),
-        ("g4", "tienda", 2085, 128, 1), ("g4", "choza", 2260, 147, 0), ("g4", "choza", 2450, 137, 1), ("g5", "choza", 2060, 325, 1), ("g5", "choza", 2165, 345, 0), ("g6", "choza", 560, 302, 1), ("g6", "tienda", 660, 318, 0)],
-        carcava=[(-700, 70), (-60, 88), (250, 96), (420, 84), (560, 70)]),
+        ("centro", "salon", 880, 186, 0), ("centro", "totem", 1085, 163, 0), ("torre1", "atalaya", 1235, 205, 0), ("torre2", "atalaya", 2625, 222, 1), ("g1", "choza", 320, 127, 1), ("g1", "tienda", 534, 117, 0),
+        ("g2", "choza", 46, 236, 0), ("g2", "choza", 159, 238, 1), ("g3", "choza", 1341, 279, 0), ("g3", "tienda", 1450, 281, 1), ("g4", "tienda", 2069, 128, 1), ("g4", "choza", 2260, 147, 0),
+        ("g4", "choza", 2452, 133, 1), ("g5", "choza", 2035, 312, 1), ("g5", "choza", 2125, 408, 0), ("g6", "choza", 562, 309, 1), ("g6", "tienda", 664, 317, 0)],
+        carcava=[(-700, 190), (0, 178), (220, 172), (400, 165), (520, 158)]),
     "B": dict(baja=16, borde=6.6, ladera=30, plaza=(960, 192, 20), sitios=[
-        ("centro", "salon", 840, 216, 0), ("centro", "totem", 1075, 188, 0), ("torre1", "atalaya", 1230, 236, 0), ("torre2", "atalaya", 2600, 290, 1),
-        ("g1", "choza", 230, 153, 1), ("g1", "tienda", 420, 143, 0), ("g2", "choza", 90, 292, 0), ("g2", "choza", 205, 318, 1), ("g3", "choza", 520, 338, 0), ("g3", "choza", 620, 362, 1),
-        ("g4", "choza", 1340, 282, 0), ("g4", "tienda", 1440, 262, 1), ("g5", "tienda", 2065, 181, 1), ("g5", "choza", 2235, 168, 0), ("g5", "choza", 2450, 157, 1),
-        ("g6", "choza", 2110, 388, 1), ("g6", "choza", 2210, 415, 0), ("g7", "choza", 1130, 440, 1), ("g7", "tienda", 1215, 420, 0)],
-        carcava=[(-700, 95), (-60, 118), (200, 128), (480, 118), (700, 104)]),
+        ("centro", "salon", 840, 216, 0), ("centro", "totem", 1075, 188, 0), ("torre1", "atalaya", 1201, 237, 0), ("torre2", "atalaya", 2600, 290, 1), ("g1", "choza", 230, 153, 1), ("g1", "tienda", 420, 143, 0),
+        ("g2", "choza", 90, 292, 0), ("g2", "choza", 205, 318, 1), ("g3", "choza", 520, 338, 0), ("g3", "choza", 619, 343, 1), ("g4", "choza", 1338, 280, 0), ("g4", "tienda", 1440, 260, 1),
+        ("g5", "tienda", 2065, 181, 1), ("g5", "choza", 2235, 168, 0), ("g5", "choza", 2450, 157, 1), ("g6", "choza", 2110, 388, 1), ("g6", "choza", 2210, 415, 0), ("g7", "choza", 1130, 440, 1),
+        ("g7", "tienda", 1260, 419, 0)],
+        carcava=[(-700, 215), (0, 200), (250, 190), (430, 182), (540, 172)]),
     "C": dict(baja=8, borde=7.2, ladera=22, plaza=(960, 172, 17), sitios=[
-        ("centro", "salon", 830, 192, 0), ("centro", "totem", 1060, 168, 0), ("torre1", "atalaya", 1215, 222, 0), ("torre2", "atalaya", 2600, 236, 1),
-        ("g1", "choza", 210, 138, 1), ("g1", "tienda", 400, 127, 0), ("g2", "choza", 430, 262, 0), ("g2", "choza", 545, 280, 1), ("g3", "choza", 1345, 248, 0), ("g3", "tienda", 1450, 262, 1),
-        ("g4", "choza", 2080, 178, 1), ("g4", "choza", 2255, 190, 0), ("g4", "tienda", 2400, 170, 1), ("g5", "choza", 2330, 300, 0), ("g5", "choza", 2450, 318, 1), ("g6", "choza", 2060, 355, 0), ("g6", "tienda", 2145, 372, 1)],
-        carcava=[(-700, 78), (-60, 100), (220, 106), (470, 98), (640, 84)])}
+        ("centro", "salon", 830, 192, 0), ("centro", "totem", 1060, 168, 0), ("torre1", "atalaya", 1215, 222, 0), ("torre2", "atalaya", 2610, 212, 1), ("g1", "choza", 205, 138, 1), ("g1", "tienda", 401, 127, 0),
+        ("g2", "choza", 430, 262, 0), ("g2", "choza", 545, 280, 1), ("g3", "choza", 1345, 248, 0), ("g3", "tienda", 1450, 262, 1), ("g4", "choza", 2072, 140, 1), ("g4", "choza", 2240, 162, 0),
+        ("g4", "tienda", 2420, 138, 1), ("g5", "choza", 2330, 242, 0), ("g5", "choza", 2470, 256, 1), ("g6", "choza", 2060, 322, 0), ("g6", "tienda", 2150, 345, 1)],
+        carcava=[(-700, 195), (0, 185), (220, 178), (400, 172), (520, 165)])}
 RADIO = dict(choza=4.6, tienda=3, atalaya=3, salon=7.5, totem=2.4); ALTO = dict(choza=5.75, tienda=3, atalaya=10, salon=11, totem=8)
 RET = np.random.default_rng(4).uniform(-1, 1, (256, 256)).astype(np.float32)
 def s(v): t = np.clip(v, 0, 1); return t * t * (3 - 2 * t)
@@ -56,7 +56,7 @@ def caminos(op):
 def llano(op, X, D):
     o = OP[op]; z = -o["baja"] + ruido(X, D, 75, 2) * 1.1 + ruido(X, D, 17, 2, 3) * .28
     if op == "C":          # sube de abajo a la izquierda a arriba a la derecha, en bancales de roca
-        t = .098 * X + .016 * (D - 180) + ruido(X, D, 48, 2, 7) * 1.3; z = z + np.clip(t, -7, 15 + ruido(X, D, 90, 2, 5) * 2.5) ; q = z / 3.1; e = np.floor(q)
+        t = .088 * X + .016 * (D - 180) + ruido(X, D, 48, 2, 7) * 1.3; z = z + np.clip(t, -7, 14 + ruido(X, D, 90, 2, 5) * 2.5) ; q = z / 3.1; e = np.floor(q)
         z = z * .25 + .75 * 3.1 * (e + s((q - e - .72) / .2)); lejos = s((D - 480) / 500); z = z * (1 - lejos) - 9 * lejos
     return z
 def alto(op, X, D, det=True):
@@ -112,10 +112,10 @@ def blender(op, sal, pct=100, mu=48):
         sb = N.new("ShaderNodeMath"); sb.operation = "SUBTRACT"; sb.use_clamp = True; L.new(mt.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = .14
         L.new(tc.outputs["Window"], xy.inputs[0]); L.new(xy.outputs[0], rp.inputs[0]); e = rp.color_ramp.elements; e[0].color = (.36, .175, .095, 1); e[1].color = (.085, .095, .125, 1); e[1].position = .9; L.new(rp.outputs[0], em.inputs[0]); L.new(sb.outputs[0], mx.inputs[0]); L.new(su, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); return mat
     tie = bpy.data.materials.new("tierra"); tie.use_nodes = True; N, L = tie.node_tree.nodes, tie.node_tree.links; b = N["Principled BSDF"]; b.inputs["Roughness"].default_value = .95; at, co = N.new("ShaderNodeAttribute"), N.new("ShaderNodeTexCoord"); at.attribute_name = "col"
-    no, vo, rg, mu1, mu2, bu, bu2 = [N.new("ShaderNode" + t) for t in ("TexNoise", "TexVoronoi", "MapRange", "Mix", "Mix", "Bump", "Bump")]; no.inputs["Scale"].default_value = 2.2; no.inputs["Detail"].default_value = 14; vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 2.6
+    no, vo, rg, mu1, mu2, bu, bu2 = [N.new("ShaderNode" + t) for t in ("TexNoise", "TexVoronoi", "MapRange", "Mix", "Mix", "Bump", "Bump")]; mu1.data_type = mu2.data_type = "RGBA"; no.inputs["Scale"].default_value = 2.2; no.inputs["Detail"].default_value = 14; vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 2.6
     wr = N.new("ShaderNodeVectorMath"); wr.operation = "ADD"; n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 3; sc = N.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs["Scale"].default_value = .35; L.new(co.outputs["Object"], n2.inputs[0]); L.new(n2.outputs["Color"], sc.inputs[0]); L.new(co.outputs["Object"], wr.inputs[0]); L.new(sc.outputs[0], wr.inputs[1]); L.new(wr.outputs[0], vo.inputs[0]); L.new(co.outputs["Object"], no.inputs[0])
     L.new(vo.outputs["Distance"], rg.inputs[0]); rg.inputs[2].default_value = .035; rg.inputs[3].default_value = .45
-    for x, a, f in ((mu1, at.outputs["Color"], 1), (mu2, mu1.outputs["Result"], 1)): x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs["Factor"].default_value = f; L.new(a, x.inputs["A"])
+    for x, a, f in ((mu1, at.outputs["Color"], 1), (mu2, mu1.outputs["Result"], 1)): x.blend_type = "MULTIPLY"; x.inputs["Factor"].default_value = f; L.new(a, x.inputs["A"])
     r2 = N.new("ShaderNodeValToRGB"); r2.color_ramp.elements[0].color = (.45, .43, .42, 1); r2.color_ramp.elements[1].color = (1.5, 1.45, 1.4, 1); r2.color_ramp.elements[0].position = .3; r2.color_ramp.elements[1].position = .7; L.new(no.outputs["Fac"], r2.inputs[0]); L.new(r2.outputs[0], mu1.inputs["B"]); L.new(rg.outputs[0], mu2.inputs["B"]); L.new(mu2.outputs["Result"], b.inputs["Base Color"])
     bu.inputs["Strength"].default_value = .7; bu.inputs["Distance"].default_value = .05; L.new(no.outputs["Fac"], bu.inputs["Height"]); bu2.inputs["Strength"].default_value = .8; bu2.inputs["Distance"].default_value = .03; L.new(rg.outputs[0], bu2.inputs["Height"]); L.new(bu.outputs["Normal"], bu2.inputs["Normal"]); L.new(bu2.outputs["Normal"], b.inputs["Normal"]); bruma(tie)
     roca = bruma(q.material("roca", (.10, .038, .024), (.29, .115, .070), .93, .9, 1.)); lejana = bruma(q.material("mesa", (.13, .045, .028), (.29, .11, .065), .95, .012, .6, stretch=(1, 1, 7))); mata = bruma(q.material("mata", (.075, .062, .026), (.27, .205, .095), .9, 3, .2))
@@ -134,9 +134,9 @@ def blender(op, sal, pct=100, mu=48):
     def pon(me, x, d, e, z=0, hund=0):
         o = bpy.data.objects.new("x", me); o.location = (x, d, float(alto(op, np.array([x]), np.array([d]))[0]) - hund * e); o.scale = (e,) * 3; o.rotation_euler = (r.uniform(-.1, .1), r.uniform(-.1, .1), r.uniform(0, 6.3)); q.scene.collection.objects.link(o); return o
     bo = OP[op]["borde"]
-    for cx, cd, nu in ((140, .80, 7), (560, 1.02, 4), (330, .62, 4), (2480, .78, 7), (2250, 1.03, 3), (2610, .6, 4), (1010, 1.04, 2)):       # matas sueltas y piedras, a los lados
-        for _ in range(nu): x, d = m(cx + r.normal() * 85, cd * bo + r.normal() * .35); cerca.append(pon(hierba[r.integers(4)], x, d, r.uniform(.45, 1.15), hund=.02))
-        for _ in range(nu + 2): x, d = m(cx + r.normal() * 150, cd * bo + r.normal() * .5); cerca.append(pon(piedras[r.integers(6)], x, d, r.uniform(.02, .17) ** 1., hund=.25))
+    for cx, cd, nu in ((20, .74, 4), (690, 1., 2), (610, .58, 1), (2650, .70, 5), (2345, .96, 1), (1120, 1.03, 1)):       # matas sueltas y piedras, a los lados
+        for _ in range(nu): x, d = m(cx + r.normal() * 60, cd * bo + r.normal() * .3); cerca.append(pon(hierba[r.integers(4)], x, d, r.uniform(.3, .8), hund=.02))
+        for _ in range(nu + 3): x, d = m(cx + r.normal() * 150, cd * bo + r.normal() * .5); cerca.append(pon(piedras[r.integers(6)], x, d, r.uniform(.02, .17) ** 1., hund=.25))
     for _ in range(90): x, d = m(r.uniform(0, W), r.uniform(3.4, bo)); cerca.append(pon(piedras[r.integers(6)], x, d, .012 + .03 * r.uniform() ** 3, hund=.2))
     az, di = r.uniform(-.62, .62, 5200), np.exp(r.uniform(np.log(bo + OP[op]["ladera"]), np.log(1100), 5200)); i, j = np.searchsorted(Y[:, 0], di), np.searchsorted(X[0] / Y[0], az); ver = ruido(az * di, di, 24, 3, 12)
     for a, d, lim, g, u in zip(az, di, limpio[i, j], ver, r.uniform(size=5200)):
@@ -157,6 +157,8 @@ def blender(op, sal, pct=100, mu=48):
         for o in ob: o.visible_camera = False
     for rad, al, z in ((.17, .75, .55), (.1, .24, 1.03)): bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=al, location=(.775, 4.75, z)); bpy.context.object.visible_camera = False       # y la del niño
     li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 5.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
+    def lejos(*_): q.scene.camera.data.clip_end = 20000       # si no, corta a 1000 m
+    bpy.app.handlers.render_pre.append(lejos)
     cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .95); q.render(sal + ".png", mu, *cam, pct)
     ce = {o.name for o in cerca}
     for o in q.scene.objects:

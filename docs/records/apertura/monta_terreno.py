@@ -1,10 +1,11 @@
 """P-hrfeqw: monta los edificios pintados y al niño sobre el terreno de terreno3d.py, y comprueba la colocación.
 Uso: monta_terreno.py A|B|C TERRENO (sin .png) MÁSCARAS (carpeta de m-*.png y escalas.txt) [--gris]   → TERRENO-de-pie.png, TERRENO-alzando.png y TERRENO-edificios.png"""
-import glob, json, os, sys
+import functools, glob, json, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import coloca, monta_poblado as mp, terreno3d as t3
 W, H, HZ = t3.W, t3.H, t3.HZ; f32, im = mp.f32, mp.im; bl = lambda a, r: f32(im(a).filter(ImageFilter.GaussianBlur(r)))
+pon = functools.lru_cache(None)(coloca.pon)
 def cielo():
     N = Image.open(sorted(glob.glob(mp.V + "cie1/@panorama/attempts/q*.raw.png"))[-1]).convert("RGB"); N = bl(f32(N.crop((0, 0, N.width, int(N.height * .71))).resize((W, HZ + 12), Image.LANCZOS)), 1.2)
     return np.concatenate([N, np.repeat(N[-1:], H - len(N), 0)]) * 1.25
@@ -24,7 +25,7 @@ def comprueba(L, C, vis, mal):
             A, B = caja(a, C), caja(b, C); so = min(A[1], B[1]) - max(A[0], B[0])
             if so > 6 and min(a["y"], b["y"]) > max(A[2], B[2]): mal.append(f"se montan {so:.0f} px: {a['grupo']} {a['edificio']} {a['x']} / {b['grupo']} {b['edificio']} {b['x']}")
     for p in ("de-pie", "alzando", "grito"):
-        z = f32(coloca.pon(p).getchannel("A").filter(ImageFilter.MaxFilter(9))) > 60; s_ = (vis > .1) & z; mal += [f"{int(s_.sum())} px detrás de {p}"] * bool(s_.any())
+        z = f32(pon(p).getchannel("A").filter(ImageFilter.MaxFilter(9))) > 60; s_ = (vis > .1) & z; mal += [f"{int(s_.sum())} px detrás de {p}"] * bool(s_.any())
     for t in L: print(f"  {t['grupo']:7}{t['edificio']:8} x {t['x']:5} base {t['y']:6.0f}  a {t['distancia']} m  {t['px_m']:5.1f} px/m  alto {t['y'] - caja(t, C)[2]:4.0f} px")
     print(f"{n} parejas;", "TODO BIEN" if not mal else "\n  MAL: " + "\n  MAL: ".join(mal))
 def main():
@@ -42,6 +43,6 @@ def main():
     lo = None if g else f32(Image.open(ter + "-loma.png").convert("RGBA").resize((W, H), Image.LANCZOS))[..., 3:] / 255
     if lo is not None: G = G * (1 - lo) + L * lo      # la loma y sus matas, por delante
     for p in ("de-pie", "alzando"):
-        k = coloca.pon(p); x0, _, x1, y1 = k.getchannel("A").point(lambda v: 255 * (v > 120)).getbbox(); cx = 1772 if p == "de-pie" else 1762; s_ = Image.new("L", (W, H), 0); D = ImageDraw.Draw(s_); D.ellipse((cx - 110, y1 - 34, cx + 115, y1 + 16), fill=170)
+        k = pon(p); x0, _, x1, y1 = k.getchannel("A").point(lambda v: 255 * (v > 120)).getbbox(); cx = 1772 if p == "de-pie" else 1762; s_ = Image.new("L", (W, H), 0); D = ImageDraw.Draw(s_); D.ellipse((cx - 110, y1 - 34, cx + 115, y1 + 16), fill=170)
         r = im(G * (1 - f32(s_.filter(ImageFilter.GaussianBlur(11)))[..., None] / 255 * .7)).convert("RGBA"); r.alpha_composite(k); r.convert("RGB").save(f"{ter}-{p}.png")
 if __name__ == "__main__": main()
