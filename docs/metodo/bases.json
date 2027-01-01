@@ -46,12 +46,12 @@
   {
     "category": "fantasia",
     "type": "edificio",
-    "piece": "cho3a",
-    "score": null,
+    "piece": "choza-llanuras",
+    "score": 7,
     "scoredBy": "persona",
-    "recipe": "docs/metodo-elementos-realistas.md",
-    "why": "Maqueta 3D propia y una pasada encima: los detalles gustaron mucho, sin nota numérica.",
-    "next": "estructura que se pueda construir, más alta, y luz de fantasía sin perder el detalle",
+    "recipe": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+    "why": "Pedida como fotograma de película, con la luz y el color de Gorhorn ya puestos en la maqueta, pierde el aspecto pasteloso; los materiales se leen de verdad con una sola pasada a 0,60.",
+    "next": "Huesos más gruesos y continuos en la maqueta (a 0,60 los nudos se pintan como juntas de hueso), techo cerrado y contraluz más fuerte, hasta brillos de 0,85; adornos pequeños en grande y montados aparte.",
     "history": [
       {
         "piece": "cho1",
@@ -59,6 +59,10 @@
       },
       {
         "piece": "cho2",
+        "score": null
+      },
+      {
+        "piece": "cho3a",
         "score": null
       }
     ]
