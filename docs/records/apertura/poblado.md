@@ -73,3 +73,4 @@ Lo que dice el juego de esa batalla (consultado el 01-01, `docs/rpgtarkor/lore-m
 - **Huellas:** orcos descalzos, pie ancho; goirntes, suela con clavos.
 - **Muro:** de Maktor no se dice que tuviera; lo pide la persona. Técnica de la empalizada Serhu (troncos en bruto atados con fibra, puntas afiladas), más baja.
 - **Caminos:** plaza redonda y unas seis salidas; anillos entre grupos.
+- **Caídos** (persona, 01-01): todos orcos; los goirntes ganaron y recuperaron a los suyos. Lejos y sin detalle, con rastros de sangre y algún charco donde hay varios juntos.

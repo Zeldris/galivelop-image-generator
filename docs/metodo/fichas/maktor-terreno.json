@@ -2,7 +2,7 @@
   "category": "fantasia",
   "type": "fondo",
   "orders": [],
-  "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla.",
+  "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla. Caídos (persona, 01-01): sí, todos orcos, porque los goirntes ganaron y recuperaron a los suyos; lejos y sin detalle. Con rastros de sangre y algún charco donde haya varios cadáveres juntos.",
   "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; por capas: cielo, llano del poblado, loma de delante. Sustituye al fondo aprobado con un 6.",
   "approves": "la persona",
   "references": [
@@ -99,8 +99,16 @@
         "count": 1,
         "purpose": "dicen quién luchó; lo que diga el juego",
         "material": "orcos: hachas de hierro negro, mazas de hueso, lanzas con punta de hueso, estandarte del colmillo; goirntes: escudos de torre curvados, picas largas y espadas cortas de aleación gris",
-        "wear": "clavados, caídos, medio enterrados",
+        "wear": "clavados, caídos, medio enterrados; de los goirntes, pocas piezas y todas rotas: ganaron y recogieron lo suyo",
         "joint": "en grupos donde se luchó, no repartidos al azar"
+      },
+      {
+        "name": "caídos",
+        "count": 12,
+        "purpose": "es una masacre: sin ellos el poblado parece abandonado",
+        "material": "orcos del clan, todos; bultos de silueta clara, sin detalle",
+        "wear": "sangre: charco oscuro bajo cada montón, 4-6 rastros de arrastre y goteo, salpicaduras en troncos y armas; sin heridas a la vista",
+        "joint": "solo lejos: 2-3 montones de 2-4 en la brecha, el sendero y la plaza, el resto sueltos; algún rastro sale por la brecha y acaba sin cuerpo (los goirntes se llevaron a los suyos)"
       }
     ],
     "build": "Cámara del niño: horizonte en y=808 pase lo que pase; lo que cambia es cuánto baja el suelo del poblado. px/m = (y base - 808) / (0,91 + altura de la loma).",
