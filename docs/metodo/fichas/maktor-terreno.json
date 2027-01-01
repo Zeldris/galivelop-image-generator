@@ -3,9 +3,13 @@
   "type": "fondo",
   "orders": [
     "cie2",
-    "llc1",
-    "llc2",
-    "llc3"
+    "lln1",
+    "lln2",
+    "lln3",
+    "lln4",
+    "lln5",
+    "loc1",
+    "loc2"
   ],
   "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla. Caídos (persona, 01-01): sí, todos orcos, porque los goirntes ganaron y recuperaron a los suyos; lejos y sin detalle. Con rastros de sangre y algún charco donde haya varios cadáveres juntos.",
   "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; por capas: cielo, llano del poblado, loma de delante. Sustituye al fondo aprobado con un 6.",
@@ -18,7 +22,8 @@
     "examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
     "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-fondo.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/location/restos-de-maktor-dia-primavera-banner.png",
-    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/hacha-guerra-maktor-rota-banner.png"
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/hacha-guerra-maktor-rota-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/maza-orca-banner.png"
   ],
   "base": "fondo-10",
   "improve": "Sobre el fondo de 6: profundidad de verdad (el poblado se reparte en el suelo, no en una raya), paisaje del juego (mesetas, senderos, tierra agrietada, matorral) y la luz rasante de los edificios.",
@@ -107,7 +112,7 @@
         "name": "restos de batalla",
         "count": 1,
         "purpose": "dicen quién luchó; lo que diga el juego",
-        "material": "orcos: hachas de hierro negro, mazas de hueso, lanzas con punta de hueso, estandarte del colmillo; goirntes: escudos de torre curvados, picas largas y espadas cortas de aleación gris",
+        "material": "orcos: hachas de hierro negro, mazas de bola de piedra agrietada con pinchos de hierro negro y mango con cuero (maza-orca-banner), lanzas con punta de hueso, estandarte del colmillo; goirntes: escudos de torre curvados, picas largas y espadas cortas de aleación gris",
         "wear": "clavados, caídos, medio enterrados; de los goirntes, pocas piezas y todas rotas: ganaron y recogieron lo suyo",
         "joint": "en grupos donde se luchó, no repartidos al azar"
       },
@@ -148,6 +153,19 @@
       "loses": "cortinas de lluvia pedidas fuera, a la izquierda; azul algo verdoso arriba a la derecha",
       "cause": "«storm cloud» arrastra lluvia; se corrigen con color al montar",
       "person": null
+    },
+    {
+      "id": "llc1",
+      "path": "Llano en tres ventanas de 1000x571 con cielo, a 0,50",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/llc1/@panorama/attempts/q2472.raw.png",
+      "own": 3,
+      "compared": "la maqueta C3 aprobada",
+      "wins": "textura de tierra real, luz rasante",
+      "loses": "desaparecen los caídos, los troncos y las mesetas; la sangre sale como rodadas de coche; terrazas en otro sitio",
+      "cause": "elementos de unos 40 px con 0,50 de cambio; «ruts» y «drag marks» en el texto",
+      "person": null,
+      "failed": true
     }
   ],
   "result": {},
