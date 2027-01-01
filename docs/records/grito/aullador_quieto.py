@@ -688,7 +688,7 @@ D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
 e = (D * SU[k]).sum(1)
 f_ = (k - len(SC) + 11) / 10
 fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k] + SU[k] * (.14 + .05 * e[:, None]), mix(.35, 1.45, f_ ** 1.5) * rng.uniform(.45, 1, n) * np.where(e < -.6, .6, 1),
-    np.where((e < -.7)[:, None], V(.30, .022, .008), mix(BLACK * 1.8, V(.22, .185, .17), (rng.random((n, 1)) < .15) * 1.)), .07, .0085, 60, 8, .08, True, .20)
+    np.where((e < -.7)[:, None], V(.30, .022, .008), mix(BLACK * 1.8, V(.22, .185, .17), (rng.random((n, 1)) < .15) * 1.)), .07, .0085, 60, 8, .08, True, .32)
 
 # ---------------------------------------------------------------- puntos para medir el parecido
 F_ = np.array([f[1] for f in filo])
