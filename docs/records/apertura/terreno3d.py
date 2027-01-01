@@ -20,9 +20,9 @@ OP = {
         ("g7", "tienda", 1260, 419, 0)],
         carcava=[(-700, 215), (0, 200), (250, 190), (430, 182), (540, 172)]),
     "C": dict(baja=8, borde=7.2, ladera=22, plaza=(960, 172, 17), sitios=[
-        ("centro", "salon", 830, 192, 0), ("centro", "totem", 1060, 168, 0), ("torre1", "atalaya", 1215, 222, 0), ("torre2", "atalaya", 2610, 212, 1), ("g1", "choza", 205, 138, 1), ("g1", "tienda", 401, 127, 0),
-        ("g2", "choza", 430, 262, 0), ("g2", "choza", 545, 280, 1), ("g3", "choza", 1345, 248, 0), ("g3", "tienda", 1450, 262, 1), ("g4", "choza", 2072, 140, 1), ("g4", "choza", 2240, 162, 0),
-        ("g4", "tienda", 2420, 138, 1), ("g5", "choza", 2330, 242, 0), ("g5", "choza", 2470, 256, 1), ("g6", "choza", 2060, 322, 0), ("g6", "tienda", 2150, 345, 1)],
+        ("centro", "salon", 830, 192, 0), ("centro", "totem", 1060, 168, 0), ("torre1", "atalaya", 1215, 222, 0), ("torre2", "atalaya", 2610, 201, 1), ("g1", "choza", 205, 138, 1), ("g1", "tienda", 401, 127, 0),
+        ("g2", "choza", 430, 262, 0), ("g2", "choza", 543, 280, 1), ("g3", "choza", 1345, 248, 0), ("g3", "tienda", 1450, 262, 1), ("g4", "choza", 2092, 116, 1), ("g4", "choza", 2241, 180, 0),
+        ("g4", "tienda", 2420, 138, 1), ("g5", "choza", 2377, 235, 0), ("g5", "choza", 2491, 261, 1), ("g6", "choza", 2053, 354, 0), ("g6", "tienda", 2125, 345, 1)],
         carcava=[(-700, 195), (0, 185), (220, 178), (400, 172), (520, 165)])}
 RADIO = dict(choza=4.6, tienda=3, atalaya=3, salon=7.5, totem=2.4); ALTO = dict(choza=5.75, tienda=3, atalaya=10, salon=11, totem=8)
 RET = np.random.default_rng(4).uniform(-1, 1, (256, 256)).astype(np.float32)
