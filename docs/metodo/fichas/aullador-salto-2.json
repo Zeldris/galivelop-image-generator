@@ -17,7 +17,14 @@
   "improve": "Sobre el banner: el mismo animal en escorzo y en movimiento, más oscuro y a contraluz.",
   "path": "Maqueta 3D corregida en la postura y con la cámara del banner, medida rasgo a rasgo contra él; una pasada de prueba quieta, que aprueba la persona; solo después, el salto con la misma maqueta.",
   "doubts": [
-    "Falta que la persona reconozca al animal quieto antes de volver al salto"
+    {
+      "q": "¿Se reconoce al animal quieto?",
+      "a": "La silueta, sí (persona, 01-01: «se ve bien esa silueta»). Queda fijada."
+    },
+    {
+      "q": "¿Vale quieto con la cara, los pies, el pelo y las púas corregidos, antes de posar el salto?",
+      "a": ""
+    }
   ],
   "design": {
     "parts": [

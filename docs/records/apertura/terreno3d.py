@@ -1,29 +1,20 @@
-"""P-hrfeqw: terreno 3D del fondo nuevo (ficha maktor-terreno), con la cámara del niño; tres perspectivas: A loma baja, B loma alta, C vaguada en diagonal.
-Solo numpy:  python terreno3d.py A|B|C SALIDA   → SALIDA-sitios.json (edificios: base, distancia, escala) y SALIDA-gris.png (colocación).
-En Blender:  blender -b -P terreno3d.py -- A|B|C SALIDA [%] [muestras]   → SALIDA.png (terreno solo, cielo transparente) y SALIDA-loma.png (máscara de la loma).
+"""P-hrfeqw: terreno 3D del fondo nuevo (ficha maktor-terreno), con la cámara del niño: vaguada en diagonal, muro de troncos destruido y suelo de batalla.
+Solo numpy:  python terreno3d.py SALIDA   → SALIDA-sitios.json (edificios: base, distancia, escala; muro en pie; caídos), SALIDA-gris.png y SALIDA-fondo.png.
+En Blender:  blender -b -P terreno3d.py -- SALIDA [%] [muestras]   → SALIDA.png (terreno solo, cielo transparente), SALIDA-fondo.png (distancia / 1000 m, en 16 bits)
+             y las máscaras SALIDA-m-loma.png, -llano, -muro, -restos y -caidos (alfa: lo que se ve de cada capa) y -sangre (gris).
 Metros; la cámara está en (0, 0, 0,91) y mira hacia +y. El suelo del niño es z = 0."""
-import json, os, sys
+import functools, json, os, sys
 import numpy as np
 W, H, HZ, F, OJO = 2688, 1536, 808, 2613, .91
-# por opción: baja = metros que baja el llano; borde = dónde acaba la loma; ladera = lo que tarda en bajar
-# sitios: grupo, edificio, x en el lienzo, distancia, ¿espejo?   caminos: puntos (x en el lienzo, distancia)
-OP = {
-    "A": dict(baja=7, borde=9.5, ladera=15, plaza=(1000, 168, 17), sitios=[
-        ("centro", "salon", 880, 186, 0), ("centro", "totem", 1085, 163, 0), ("torre1", "atalaya", 1235, 205, 0), ("torre2", "atalaya", 2625, 222, 1), ("g1", "choza", 320, 127, 1), ("g1", "tienda", 534, 117, 0),
-        ("g2", "choza", 46, 236, 0), ("g2", "choza", 159, 238, 1), ("g3", "choza", 1341, 279, 0), ("g3", "tienda", 1450, 281, 1), ("g4", "tienda", 2069, 128, 1), ("g4", "choza", 2260, 147, 0),
-        ("g4", "choza", 2452, 133, 1), ("g5", "choza", 2035, 312, 1), ("g5", "choza", 2125, 408, 0), ("g6", "choza", 562, 309, 1), ("g6", "tienda", 664, 317, 0)],
-        carcava=[(-700, 190), (0, 178), (220, 172), (400, 165), (520, 158)]),
-    "B": dict(baja=16, borde=6.6, ladera=30, plaza=(960, 192, 20), sitios=[
-        ("centro", "salon", 840, 216, 0), ("centro", "totem", 1075, 188, 0), ("torre1", "atalaya", 1201, 237, 0), ("torre2", "atalaya", 2600, 290, 1), ("g1", "choza", 230, 153, 1), ("g1", "tienda", 420, 143, 0),
-        ("g2", "choza", 90, 292, 0), ("g2", "choza", 205, 318, 1), ("g3", "choza", 520, 338, 0), ("g3", "choza", 619, 343, 1), ("g4", "choza", 1338, 280, 0), ("g4", "tienda", 1440, 260, 1),
-        ("g5", "tienda", 2065, 181, 1), ("g5", "choza", 2235, 168, 0), ("g5", "choza", 2450, 157, 1), ("g6", "choza", 2110, 388, 1), ("g6", "choza", 2210, 415, 0), ("g7", "choza", 1130, 440, 1),
-        ("g7", "tienda", 1260, 419, 0)],
-        carcava=[(-700, 215), (0, 200), (250, 190), (430, 182), (540, 172)]),
-    "C": dict(baja=8, borde=7.2, ladera=22, plaza=(960, 172, 17), sitios=[
-        ("centro", "salon", 830, 192, 0), ("centro", "totem", 1060, 168, 0), ("torre1", "atalaya", 1215, 222, 0), ("torre2", "atalaya", 2610, 201, 1), ("g1", "choza", 205, 138, 1), ("g1", "tienda", 401, 127, 0),
-        ("g2", "choza", 430, 262, 0), ("g2", "choza", 543, 280, 1), ("g3", "choza", 1345, 248, 0), ("g3", "tienda", 1450, 262, 1), ("g4", "choza", 2092, 116, 1), ("g4", "choza", 2241, 180, 0),
-        ("g4", "tienda", 2420, 138, 1), ("g5", "choza", 2377, 235, 0), ("g5", "choza", 2491, 261, 1), ("g6", "choza", 2053, 354, 0), ("g6", "tienda", 2125, 345, 1)],
-        carcava=[(-700, 195), (0, 185), (220, 178), (400, 172), (520, 165)])}
+BAJA, BORDE, LADERA, PLAZA = 8, 7.2, 22, (960, 172, 17)       # metros que baja el llano, dónde acaba la loma, lo que tarda en bajar; plaza: x en el lienzo, distancia, radio
+# grupo, edificio, x en el lienzo, distancia, ¿espejo?
+SITIOS = [
+    ("centro", "salon", 830, 186, 0), ("centro", "totem", 1121, 177, 0), ("torre1", "atalaya", 1251, 297, 0), ("torre2", "atalaya", 2623, 157, 1),
+    ("g1", "choza", 189, 147, 1), ("g1", "tienda", 510, 159, 0), ("g2", "choza", 479, 276, 0), ("g2", "choza", 622, 260, 1),
+    ("g2", "choza", 357, 254, 0), ("g3", "choza", 1390, 267, 0), ("g3", "tienda", 1482, 210, 1), ("g4", "choza", 2066, 131, 1),
+    ("g4", "choza", 2273, 182, 0), ("g4", "tienda", 2411, 153, 1), ("g5", "choza", 2403, 270, 0), ("g5", "choza", 2503, 274, 1),
+    ("g6", "choza", 2062, 322, 0), ("g6", "tienda", 2147, 298, 1), ("g7", "choza", 1015, 249, 1), ("g7", "tienda", 1222, 233, 0),]
+CARCAVA = [(-700, 195), (0, 185), (200, 179), (330, 174)]; NINO = (.775, 4.75)
 RADIO = dict(choza=4.6, tienda=3, atalaya=3, salon=7.5, totem=2.4); ALTO = dict(choza=5.75, tienda=3, atalaya=10, salon=11, totem=8)
 RET = np.random.default_rng(4).uniform(-1, 1, (256, 256)).astype(np.float32)
 def s(v): t = np.clip(v, 0, 1); return t * t * (3 - 2 * t)
@@ -35,93 +26,254 @@ def ruido(x, y, esc, cap=1, k=0):
         o = o + a * ((r(0, 0) * (1 - fx) + r(1, 0) * fx) * (1 - fy) + (r(0, 1) * (1 - fx) + r(1, 1) * fx) * fy); a *= .5
     return o
 m = lambda x, d: ((x - W / 2) / F * d, d)       # del lienzo al suelo
-def curva(P, n=3):
-    P = np.array([m(*p) for p in P], float)
+def curva(P, n=3, lienzo=True):
+    P = np.array([m(*p) for p in P] if lienzo else P, float)
     for _ in range(n): P = np.vstack([P[:1], np.stack([P[:-1] * .75 + P[1:] * .25, P[:-1] * .25 + P[1:] * .75], 1).reshape(-1, 2), P[-1:]])
     return P
-def dist(X, Y, P):
-    k = (X > P[:, 0].min() - 20) & (X < P[:, 0].max() + 20) & (Y > P[:, 1].min() - 20) & (Y < P[:, 1].max() + 20); x, y = X[k], Y[k]; o = np.full(x.shape, 1e9, np.float32); O = np.full(X.shape, 1e9, np.float32)
+def franja(D, a, b): return slice(*np.searchsorted(D[:, 0], [a, b]))       # filas de la rejilla entre dos distancias
+def dist(X, D, P, lim=26):
+    """Distancia a una línea; más allá de `lim` no se calcula."""
+    O = np.full(X.shape, 1e3, np.float32)
     for a, b in zip(P[:-1], P[1:]):
-        d = (b - a).astype(np.float32); t = np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / max(d @ d, 1e-6), 0, 1); o = np.minimum(o, np.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1]))
-    O[k] = o; return O
-def caminos(op):
-    """El sendero baja de la loma y entra en curva en la plaza; de ella sale un ramal a cada grupo."""
-    o = OP[op]; px, pd, _ = o["plaza"]; b = o["borde"]
-    R = [[(2100, 2.1), (1800, 4.3), (1560, 6), (1330, b), (1240, b + 12), (1360, b + 45), (1470, pd * .62), (1390, pd * .8), (1200, pd * .92), (px, pd)]]
-    for g in sorted({t[0] for t in o["sitios"]} - {"centro", "torre1", "torre2"}):
-        q = [t for t in o["sitios"] if t[0] == g]; x, d = np.mean([t[2] for t in q]), np.mean([t[3] for t in q]) - 4; n = 60 if x < px else -60
-        R.append([(px, pd), (px * .65 + x * .35 + n, pd * .55 + d * .45), (px * .3 + x * .7 - n, pd * .3 + d * .7 - 6), (x, d)])
-    x, d, _ = o["plaza"]; R.append([(x, d), (x + 260, d * 1.7), (x + 60, d * 2.6), (x + 420, d * 5)])
-    return [curva(c) for c in R]
-def llano(op, X, D):
-    o = OP[op]; z = -o["baja"] + ruido(X, D, 75, 2) * 1.1 + ruido(X, D, 17, 2, 3) * .28
-    if op == "C":          # sube de abajo a la izquierda a arriba a la derecha, en bancales de roca
-        t = .088 * X + .016 * (D - 180) + ruido(X, D, 48, 2, 7) * 1.3; z = z + np.clip(t, -7, 14 + ruido(X, D, 90, 2, 5) * 2.5) ; q = z / 3.1; e = np.floor(q)
-        z = z * .25 + .75 * 3.1 * (e + s((q - e - .72) / .2)); lejos = s((D - 480) / 500); z = z * (1 - lejos) - 9 * lejos
-    return z
-def alto(op, X, D, det=True):
-    o = OP[op]; X, D = np.asarray(X, np.float32), np.asarray(D, np.float32); z = llano(op, X, D)
-    c = dist(X, D, curva(o["carcava"])) + ruido(X, D, 9, 2, 9) * 2.2; z = z - (4.5 if op == "A" else 6) * s((8 - c) / 4.5)
-    px, pd = m(*o["plaza"][:2]); z0 = llano(op, np.float32(px), np.float32(pd)); q = s((o["plaza"][2] * 1.5 - np.hypot(X - px, D - pd)) / (o["plaza"][2] * .6)); z = z * (1 - q) + z0 * q
-    for _, n, x, d, _ in o["sitios"]:
-        sx, sd = m(x, d); q = s((RADIO[n] * 2 - np.hypot(X - sx, D - sd)) / RADIO[n]); z1 = z0 if n in ("salon", "totem") else llano(op, np.float32(sx), np.float32(sd)); z = z * (1 - q) + z1 * q
-    az = X / np.maximum(D, .1); b = o["borde"] * (1 + .17 * ruido(az, az * 0, .16, 3, 2) + .08 * ruido(X, D, 1.1, 2, 4)); q = s((b + o["ladera"] - D) / o["ladera"]) ** 1.15      # la loma del niño
-    lo = ruido(X, D, 2.3, 3, 6) * .07 * s((np.hypot(X - .77, D - 4.9) - .7) / 1.5) + (.13 * s((az - .36) / .2) - .16 * s((-az - .06) / .25)) * s((D - 5) / 3); z = z * (1 - q) + lo * q
-    if det: z = z + ruido(X, D, 3.1, 3, 8) * .07 * (1 - q)
-    return z
-def rejilla(op, n=1500, c=1100, az=(-.95, .75)):
-    D = np.concatenate([np.geomspace(1.6, 40, n * 3 // 10, False), np.geomspace(40, 600, n * 6 // 10, False), np.geomspace(600, 9000, n // 10)]); a = np.linspace(*az, c); Y = np.repeat(D[:, None], c, 1); X = Y * a[None]
-    return X.astype(np.float32), Y.astype(np.float32), alto(op, X, Y)
-def profundidad(op, c=896):
-    """Distancia del terreno que se ve en cada punto del lienzo: el rayo para en el primer suelo que toca."""
-    X, Y, Z = rejilla(op, 1500, c, (-W / 2 / F, W / 2 / F)); y = np.minimum.accumulate(HZ + F * (OJO - Z) / Y, 0); P = np.full((H, c), 1e5, np.float32)
-    for i in range(c):
-        k = np.searchsorted(-y[:, i], -np.arange(H)); v = k < len(y); P[v, i] = Y[k[v], 0]
-    return P, X, Y, Z, y
-def sitios(op):
+        f = franja(D, min(a[1], b[1]) - lim, max(a[1], b[1]) + lim); d = b - a; t = np.clip(((X[f] - a[0]) * d[0] + (D[f] - a[1]) * d[1]) / max(d @ d, 1e-6), 0, 1); O[f] = np.minimum(O[f], np.hypot(X[f] - a[0] - t * d[0], D[f] - a[1] - t * d[1]))
+    return O
+def anda(P, paso):       # puntos cada `paso` metros de una línea
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; q = np.arange(0, L[-1], paso); return np.c_[np.interp(q, L, P[:, 0]), np.interp(q, L, P[:, 1])]
+@functools.cache
+def cerco():
+    """Línea cerrada del muro, un punto cada 0,4 m: rodea los grupos a unos 11 m; empieza y acaba en la brecha, por donde entra el sendero."""
+    S = np.array([[*m(x, d), RADIO[n]] for _, n, x, d, _ in SITIOS]); c = S[:, :2].mean(0); v = S[:, :2] - c; a, l = np.arctan2(v[:, 1], v[:, 0]), np.hypot(*v.T) + S[:, 2] + 11; t = np.linspace(-np.pi, np.pi, 720, False)
+    r = (l * np.exp(-((t[:, None] - a + np.pi) % (2 * np.pi) - np.pi) ** 2 / .5)).max(1); k = np.exp(-np.linspace(-2, 2, 41) ** 2); r = np.convolve(np.r_[r[-20:], r, r[:20]], k / k.sum(), "valid") + 1.6 * ruido(np.cos(t) * 5, np.sin(t) * 5, 1, 3, 4)
+    P = c + np.c_[np.cos(t), np.sin(t)] * r[:, None]; P = np.roll(P, -int(np.argmin(np.abs(P[:, 0] / P[:, 1] * F + W / 2 - 1400) + 1e4 * (P[:, 1] > c[1]))), 0); return anda(np.vstack([P, P[:1]]), .4)
+@functools.cache
+def tramos():
+    """Lo que queda en pie del muro: (primer poste, último), en tramos de 4 a 13 m; el resto son tocones, troncos caídos y huecos."""
+    r = np.random.default_rng(23); n = len(cerco()); T = []; i = 24
+    while i < n - 30:
+        k = int(r.uniform(11, 35)); x, d = cerco()[min(i + k // 2, n - 1)]
+        if d < 140 or not .05 < x / d < .25: T.append((i, min(i + k, n - 24)))       # al fondo, detrás de los brazos del niño, nada en pie
+        i += k + int(r.uniform(42, 138))
+    return T
+@functools.cache
+def caminos():
+    """El sendero baja de la loma y entra en curva por la brecha a la plaza; de ella sale un ramal a cada grupo y otro hacia el horizonte."""
+    px, pd, _ = PLAZA; bx, bd = cerco()[0]; b = bx / bd * F + W / 2
+    R = [[(2100, 2.1), (1800, 4.3), (1560, 6), (1330, BORDE), (1240, 19), (1360, 52), (b, bd - 9), (b - 6, bd + 7), (1330, pd * .83), (1160, pd * .93), (px, pd)]]
+    for g in sorted({t[0] for t in SITIOS} - {"centro", "torre1", "torre2"}):
+        q = [t for t in SITIOS if t[0] == g]; x, d = np.mean([t[2] for t in q]), np.mean([t[3] for t in q]) - 5; n = 60 if x < px else -60; R.append([(px, pd), (px * .65 + x * .35 + n, pd * .55 + d * .45), (px * .3 + x * .7 - n, pd * .3 + d * .7 - 6), (x, d)])
+    R.append([(px, pd), (px + 260, pd * 1.6), (px + 60, pd * 2.6), (px + 420, pd * 5)]); return [curva(c, 2) for c in R]
+def guerra(X, D):
+    """Cuánto se luchó en cada punto (0-1): la brecha, el sendero y la plaza; se apaga hacia los lados y hacia el niño."""
+    bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2]); C = caminos(); g = np.exp(-((X - bx) ** 2 + (D - bd) ** 2) / 19 ** 2); g = np.maximum(g, .7 * np.exp(-(dist(X, D, C[0]) / 9) ** 2) * s((D - 30) / 30)); g = np.maximum(g, .75 * s((PLAZA[2] * 1.6 - np.hypot(X - px, D - pd)) / 14))
+    for P in C[1:-1]: g = np.maximum(g, .36 * np.exp(-(dist(X, D, P) / 6) ** 2))
+    g = np.maximum(g, .34 * np.exp(-(dist(X, D, cerco()[::12]) / 7) ** 2)); return g * np.clip(1 + .5 * ruido(X, D, 13, 2, 21), .3, 1)
+@functools.cache
+def caidos():
+    """Los caídos, todos orcos del poblado: tres montones (brecha, sendero, plaza) y unos pocos sueltos. Devuelve (montón o −1, x, y, hacia dónde cae)."""
+    bx, bd = cerco()[0]; r = np.random.default_rng(5); px, pd = m(*PLAZA[:2]); L = []
+    for k, (x, y, n) in enumerate(((*m(1360, 119.5), 4), (*m(1258, 186), 3), (px + .5, pd - 12, 3))): L += [(k, x + (i - n / 2 + .5) * 2. + r.normal() * .3, y + (i % 2) * 2.2 + r.normal() * .4, (i % 2) * np.pi + r.uniform(-.55, .55)) for i in range(n)]
+    return L + [(-1, *p, a) for p, a in ((m(1440, 112), .4), (m(1010, 140), 2.7), (m(1190, 124), -.3), (m(860, 150), 3.5))]
+@functools.cache
+def rastros():
+    """Rastros de sangre: (arrastre o goteo, puntos en metros, ancho). Los goirntes se llevaron a los suyos: dos arrastres salen por la brecha y acaban sin cuerpo."""
+    bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2]); C = caidos(); return [
+        ("arrastre", [(bx + 1, bd + 15), (bx - 1, bd + 2), (bx - 3.5, bd - 10), (bx - 9, bd - 24)], .95), ("arrastre", [(px + 9, pd - 10), m(1230, 146), m(1330, 128), (bx - 2, bd + 5), (bx + .5, bd - 14)], .8), ("arrastre", [m(1330, 130), m(1260, 124), C[-2][1:3]], .9), ("arrastre", [(px - 13, pd + 3), (px - 7, pd - 7), C[-1][1:3]], .9),
+        ("goteo", [C[4][1:3], m(1050, 172), m(900, 150), m(760, 132)], .42), ("goteo", [(-2.0, 7.5), (-2.45, 6.2), (-2.3, 5.0), (-2.6, 4.1)], .05)]
+# huellas de la loma: quién (orco descalzo o bota goirnte con clavos), por dónde va y su zancada. Salen y vuelven al poblado; ninguna a menos de un metro del niño
+HUELLAS = [("orco", [(-.25, 7.3), (-.75, 6), (-1.15, 4.6), (-1.2, 3.2)], .78), ("bota", [(-.55, 3.1), (-.45, 4.6), (-.5, 6), (-.1, 7.3)], .62), ("bota", [(2.75, 7.2), (2.2, 5.9), (1.95, 4.6), (1.55, 3.3)], .62)]
+def pisadas():
+    for q, P, z in HUELLAS:
+        P = anda(curva(P, 3, False), z / 2)
+        for i, (c, t) in enumerate(zip(P[:-1], np.diff(P, axis=0))):
+            t = t / np.hypot(*t); la = i % 2 * 2 - 1; c = c + np.array([t[1], -t[0]]) * la * (.15 if q == "orco" else .11)
+            if np.hypot(*(c - NINO)) > 1.2: yield q, c, t, la
+def marcas(X, D):
+    """Lo que la batalla hizo en el suelo: relieve en metros y cuánto hay de hollín, ceniza, tierra removida y sangre seca."""
+    r = np.random.default_rng(31); G = guerra(X, D); Z, ho, re, sa = (np.zeros(X.shape, np.float32) for _ in range(4)); S = np.array([[*m(x, d), RADIO[n]] for _, n, x, d, _ in SITIOS]); K = caidos(); V = np.array([c[1:3] for c in K])
+    def hoyo(x, d, R, h, ne=0.):       # h > 0, hoyo con su reborde; h < 0, montón de tierra
+        f = franja(D, d - R * 2, d + R * 2); q = np.hypot(X[f] - x, D[f] - d) / R; q = q * (1 + .22 * ruido(X[f], D[f], R * .9, 2, 22)); Z[f] += -h * s(1.12 - q) + max(h, 0) * .45 * np.exp(-((q - 1.15) / .22) ** 2); re[f] = np.maximum(re[f], s((1.9 - q) / .7)); ho[f] = np.maximum(ho[f], ne * s((1.5 - q) / .8))
+    def mancha(x, d, R, ma=1., al=1.): f = franja(D, d - R * 2, d + R * 2); q = np.hypot((X[f] - x) / al, D[f] - d) / R * (1 + .45 * ruido(X[f], D[f], R * .7, 3, 34)); sa[f] = np.maximum(sa[f], ma * s((1.15 - q) / .3))
+    def surco(P, an, h): l = dist(X, D, P, 6) / an; l = l * (1 + .3 * ruido(X, D, an * 4, 2, 24)); Z[...] += -h * s(1.3 - l) + h * .5 * np.exp(-((l - 1.35) / .35) ** 2); re[...] = np.maximum(re, .8 * s(2.2 - l)); return l
+    bx, bd = cerco()[0]; p = np.c_[r.uniform(-130, 150, 9000), r.uniform(50, 380, 9000)]; i = np.searchsorted(D[:, 0], p[:, 1]); j = np.searchsorted(X[0] / D[0], p[:, 0] / p[:, 1]); k = (j > 0) & (j < X.shape[1]); g = np.where(k, G[i, np.minimum(j, X.shape[1] - 1)], 0) ** 1.6; k = r.uniform(size=9000) < g * .2; n = 0
+    for (x, d), e in zip(p[k], g[k]):
+        if n < 190 and (np.hypot(S[:, 0] - x, S[:, 1] - d) > S[:, 2] * 1.5 + 2).all() and np.hypot(*(V - (x, d)).T).min() > 4: R = r.uniform(.7, 1.6) + 2.1 * e * r.uniform() ** 2; u = r.uniform(); hoyo(x, d, R, R * (.3 if u < .68 else -.24), .8 * (r.uniform() < .4)); n += 1
+    for x, d, R, h in ((bx - 7, bd - 9, 3.4, .9), (bx + 5, bd - 3, 2.6, .8), (bx + 6, bd + 9, 3, .8), (bx + 11, bd + 3, 2.2, -.7), (bx - 11, bd - 5, 2.6, -.8), (-9, 74, 3.2, .8), (3, 72, 2.2, .6)): hoyo(x, d, R, h, .7)
+    for x, d, R, h in ((-2.35, 5.7, .36, .09), (2.45, 6.5, .42, .1), (-1.75, 6.9, .4, -.1), (-1.9, 4.15, .2, -.05), (-3.1, 6.6, .5, .11), (3.1, 7., .4, -.1), (2.2, 3.9, .2, .05)): hoyo(x, d, R, h, .35)       # en la loma, pocos y a los lados
+    for k in range(9): a = r.uniform(-.7, .7) + np.pi / 2; l = r.uniform(6, 16); c = np.array([bx, bd]) + r.normal(size=2) * [10, 12]; u = np.array([np.cos(a), np.sin(a)]) * l / 2; surco(np.array([c - u, c + [1, 0], c + u]), r.uniform(.25, .5), .3)
+    surco(curva([(-3.0, 7.4), (-2.3, 6.3), (-2.05, 5.2), (-1.75, 4.6)], 2, False), .06, .035); surco(curva([(3.1, 7.6), (2.5, 5.6), (2.25, 4.2)], 2, False), .05, .03)
+    for q, P, an in rastros():
+        P = curva(P, 2, False)
+        if q == "arrastre": l = surco(P, an, .16); sa = np.maximum(sa, .95 * s((1.05 - l) / .35) * s((ruido(X, D, 2.2, 2, 35) + .62) / .4))
+        else:
+            for c in anda(P, an * 3.2): mancha(*(c + r.normal(size=2) * an * .8), an * r.uniform(.5, 1.15), .95, r.uniform(1, 1.6))
+    for k in range(3): v = V[[i for i, c in enumerate(K) if c[0] == k]]; mancha(v[:, 0].mean(), v[:, 1].mean() - 1.2, 2.1, 1, len(v) * .55)       # el charco de cada montón, sobre todo por delante
+    for c in K:
+        if c[0] < 0: mancha(c[1] + .4, c[2] - .7, 1, .95, 1.5)
+    Z += G * (ruido(X, D, 2.1, 3, 23) * .24 + .12 * np.abs(ruido(X, D, .9, 2, 25))) * (1 - .8 * sa); re = np.maximum(re, s((G - .25) / .5) * s(ruido(X, D, 5, 3, 26) + .6)); ho = np.maximum(ho, .85 * s((G * 1.25 + ruido(X, D, 9, 3, 27) * .55 - .62) / .3)); ce = s((G + ruido(X, D, 6, 3, 28) * .7 - .78) / .35)
+    for q, c, t, la in pisadas():
+        f = franja(D, c[1] - .35, c[1] + .35); x, y = X[f] - c[0], D[f] - c[1]; u, v = x * t[0] + y * t[1], (x * t[1] - y * t[0]) * la; el = lambda a, b, A, B: np.hypot((u - a) / A, (v - b) / B)       # u hacia la punta, v hacia fuera
+        if q == "orco": k = np.minimum(np.minimum(el(-.12, 0, .085, .062), el(.055, .005, .105, .098)), el(-.04, .018, .11, .055)); de = np.minimum.reduce([el(.185 - .009 * i * i, -.075 + .043 * i, .034 - .003 * i, .024 - .002 * i) for i in range(5)]); h = .024 * s((1.1 - k) / .3) + .024 * s((1.1 - de) / .35)
+        else: k = np.minimum(el(.06, 0, .115, .056), el(-.105, 0, .058, .047)); k = np.where((u > -.06) & (u < -.035), 9, k); cl = np.hypot(u / .037 - np.round(u / .037), v / .034 - np.round(v / .034)); h = .013 * s((1.1 - k) / .2) + .013 * (k < .92) * s((.42 - cl) / .14)
+        Z[f] += -h + .006 * np.exp(-((k - 1.25) / .16) ** 2); ho[f] = np.maximum(ho[f], .5 * s(h / .024))
+    return Z, ho, ce, re, sa
+def llano(X, D):
+    """Vaguada: sube de abajo a la izquierda a arriba a la derecha, en bancales de roca. Detrás del niño no pasa del horizonte; la cresta empieza a su derecha."""
+    az = X / np.maximum(D, .1); z = -BAJA + ruido(X, D, 75, 2) * 1.1 + ruido(X, D, 17, 2, 3) * .28; t = .088 * X + .016 * (D - 180) + ruido(X, D, 48, 2, 7) * 1.3; z = z + np.clip(t, -7, 15 + ruido(X, D, 90, 2, 5) * 2.5)
+    te = -2.2 + 21 * s((az - .245) / .17); z = te - np.logaddexp(0, (te - z) / 1.1) * 1.1; q = z / 3.1 + ruido(X, D, 6, 3, 31) * .13 + ruido(X, D, 1.7, 2, 32) * .04; e = np.floor(q); z = z * .22 + .78 * 3.1 * (e + s((q - e - .80) / .09) + .4); lejos = s((D - 480) / 500); return z * (1 - lejos) - 9 * lejos
+def alto(X, D):
+    X, D = np.asarray(X, np.float32), np.asarray(D, np.float32); z = llano(X, D); c = dist(X, D, curva(CARCAVA)) + ruido(X, D, 9, 2, 9) * 2.2; z = z - 6 * s((8 - c) / 3); px, pd = m(*PLAZA[:2]); z0 = llano(np.float32(px), np.float32(pd)); q = s((PLAZA[2] * 1.5 - np.hypot(X - px, D - pd)) / (PLAZA[2] * .6)); z = z * (1 - q) + z0 * q
+    for _, n, x, d, _ in SITIOS: sx, sd = m(x, d); q = s((RADIO[n] * 2 - np.hypot(X - sx, D - sd)) / RADIO[n]); z1 = z0 if n in ("salon", "totem") else llano(np.float32(sx), np.float32(sd)); z = z * (1 - q) + z1 * q
+    az = X / np.maximum(D, .1); b = BORDE * (1 + .17 * ruido(az, az * 0, .16, 3, 2) + .08 * ruido(X, D, 1.1, 2, 4)); q = s((b + LADERA - D) / LADERA) ** 1.15      # la loma del niño
+    lo = ruido(X, D, 2.3, 3, 6) * .07 * s((np.hypot(X - NINO[0], D - 4.9) - .7) / 1.5) + (.13 * s((az - .36) / .2) - .16 * s((-az - .06) / .25)) * s((D - 5) / 3); return z * (1 - q) + lo * q
+def rejilla(c=None):
+    D = np.concatenate([np.geomspace(1.6, 3, 40, False), np.geomspace(3, 9, 480, False), np.geomspace(9, 60, 170, False), np.geomspace(60, 420, 950, False), np.geomspace(420, 9000, 150)]); a = np.linspace(-W / 2 / F, W / 2 / F, c) if c else np.r_[np.linspace(-.95, -.53, 110, False), np.linspace(-.53, .53, 1400, False), np.linspace(.53, .75, 60)]
+    Y = np.repeat(D[:, None], len(a), 1).astype(np.float32); X = (Y * a[None]).astype(np.float32); M = marcas(X, Y); return X, Y, alto(X, Y) + M[0] + ruido(X, Y, 3.1, 3, 8) * .07 * s((Y - 9) / 20), M[1:]
+def zs(X, Y, Z, x, d): return Z[np.minimum(np.searchsorted(Y[:, 0], d), len(Z) - 1), np.minimum(np.searchsorted(X[0] / Y[0], np.asarray(x) / d), Z.shape[1] - 1)]       # altura del suelo ya hecho
+def colocacion():
     L = []
-    for g, n, x, d, e in OP[op]["sitios"]:
-        z = float(alto(op, *[np.array([v]) for v in m(x, d)], False)[0]); L.append(dict(grupo=g, edificio=n, x=x, y=round(HZ + F * (OJO - z) / d, 1), distancia=d, suelo=round(z, 2), px_m=round(F / d, 2), espejo=e))
-    return L
-def color(op, X, D, Z):
-    o = OP[op]; v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; T = lambda *c: np.array(c, np.float32); C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v
-    ma = s((ruido(X, D, 24, 3, 12) - .05) / .5)[..., None] * .55 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
-    gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .35) / .4)[..., None] * (D > 30)[..., None]; est = (.75 + .35 * np.sin(Z * 5 + ruido(X, D, 6) * 2))[..., None]; C = C * (1 - r) + T(.235, .085, .052) * est * r
-    an = np.interp(D, [0, 6, 30, 60], [.27, .33, .9, 2.3]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.zeros(X.shape)
-    for i, P in enumerate(caminos(op)): q = np.maximum(q, s((an * (1.25 if i == 0 else .8) - dist(X, D, P)) / (an * .6) + .5) * (.95 if i == 0 else .85))
-    px, pd = m(*o["plaza"][:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 7, 2, 14) * 2; q = np.maximum(q, .85 * s((o["plaza"][2] - rp) / 4))
-    for _, n, x, d, _ in o["sitios"]: sx, sd = m(x, d); q = np.maximum(q, .55 * s((RADIO[n] * 1.7 - np.hypot(X - sx, D - sd)) / RADIO[n]))
-    q = q[..., None]; C = C * (1 - q) + T(.56, .345, .225) * (.85 + .3 * v) * q; ce = (.55 * s((5 - rp) / 4))[..., None]; return C * (1 - ce) + T(.07, .06, .055) * ce, np.maximum(q[..., 0], r[..., 0])
-def gris(op, sal):
+    for g, n, x, d, e in SITIOS: z = float(alto(*[np.array([[v]]) for v in m(x, d)])[0, 0]); L.append(dict(grupo=g, edificio=n, x=x, y=round(HZ + F * (OJO - z) / d, 1), distancia=d, suelo=round(z, 2), px_m=round(F / d, 2), espejo=e))
+    K = [dict(monton=k, x=round(W / 2 + F * x / d), y=round(HZ + F * (OJO - float(alto(np.array([[x]]), np.array([[d]]))[0, 0])) / d), distancia=round(float(d), 1)) for k, x, d, _ in caidos()]; return dict(edificios=L, caidos=K, muro_en_pie=round(sum(b - a for a, b in tramos()) / len(cerco()), 3))
+def color(X, D, Z, M):
+    """Color y aspereza de cada punto; qué parte está pisada, quemada o removida, y dónde hay pared de roca."""
+    ho, ce, re, sa = (v[..., None] for v in M); T = lambda *c: np.array(c, np.float32); v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v; ma = s((ruido(X, D, 24, 3, 12) - .25) / .5)[..., None] * .4 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
+    gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .42) / .35)[..., None] * (D > 30)[..., None]; est = (.62 + .3 * np.sin(Z * 9 + ruido(X, D, 6) * 2) + .25 * ruido(X, D, 1.6, 2, 33))[..., None]; C = C * (1 - r) + T(.215, .075, .046) * est * r; q = np.zeros(X.shape)
+    for i, P in enumerate(caminos()): an = np.interp(D, [0, 6, 30, 60], [.25, .3, .8, 1.9 if i == 0 else 1.25]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.maximum(q, s((an - dist(X, D, P)) / (an * .6) + .5) * .95)
+    q = q * (.16 + .84 * s((ruido(X, D, 8, 2, 29) + .55 - guerra(X, D) * .25) / .35)); px, pd = m(*PLAZA[:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 5, 2, 14) * .9; q = np.maximum(q, s((PLAZA[2] - rp) / 1.6) * (.72 + .28 * s((rp - PLAZA[2] + 5) / 2)))       # a trozos; la plaza, un disco con el borde más claro
+    for _, n, x, d, _ in SITIOS: sx, sd = m(x, d); q = np.maximum(q, .5 * s((RADIO[n] * 1.6 - np.hypot(X - sx, D - sd)) / RADIO[n]))
+    q = q[..., None] * (1 - .75 * re); mez = lambda C, c, k: C * (1 - k) + c * k; C = mez(C, T(.56, .345, .225) * (.85 + .3 * v), q * np.interp(D, [7, 20], [.45, 1])[..., None]); C = mez(C, T(.12, .048, .030), .55 * re); C = mez(C, T(.25, .225, .205), .6 * ce); C = mez(C, T(.030, .024, .022), .88 * ho); fu = .8 * s((5 - rp) / 3)[..., None]; C = mez(C, T(.045, .04, .038), fu); C = mez(C, T(.030, .0045, .004), .94 * sa)
+    return np.dstack([C * np.interp(D, [0, 3, 8, 70], [.36, .38, .52, 1])[..., None], .95 - .6 * sa]), np.maximum.reduce([q, re, ho, ce, fu, sa])[..., 0], r[..., 0]       # cerca, tan oscuro como el niño
+def gris(sal):
+    """Vista rápida sin Blender: el terreno con luz rasante, el muro en rayas y los caídos en puntos."""
     from PIL import Image, ImageDraw
-    P, X, Y, Z, y = profundidad(op); C, _ = color(op, X, Y, Z); gy, gx = np.gradient(Z); gx = gx / np.gradient(X, axis=1); gy = gy / np.gradient(Y, axis=0); N = np.dstack([-gx, -gy, np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2)[..., None]
-    lu = np.clip(N @ np.array([-.75, .5, .35]), 0, 1); R = np.zeros((H, X.shape[1], 3)) + 150; k = np.clip(np.searchsorted(Y[:, 0], P), 0, len(Y) - 1); c = np.arange(X.shape[1])[None]; v = P < 1e4
-    R = np.where(v[..., None], (C[k, c] * (.25 + 1.6 * lu[k, c])[..., None]).clip(0, 1) ** .45 * 255, R); Image.fromarray(R.clip(0, 255).astype(np.uint8)).resize((W, H)).save(sal + "-gris.png"); return P
-def blender(op, sal, pct=100, mu=48):
+    X, Y, Z, M = rejilla(896); C = color(X, Y, Z, M)[0][..., :3]; c = X.shape[1]; y = np.minimum.accumulate(HZ + F * (OJO - Z) / Y, 0); k = np.stack([np.searchsorted(-y[:, i], -np.arange(H)) for i in range(c)], 1); v = k < len(Y); k = np.minimum(k, len(Y) - 1); i = np.arange(c)[None]
+    gy, gx = np.gradient(Z); N = np.dstack([-gx / np.gradient(X, axis=1), -gy / np.gradient(Y, axis=0), np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2)[..., None]; lu = np.clip(N @ np.array([-.75, .5, .35]), 0, 1); R = np.where(v[..., None], (C[k, i] * (.25 + 1.6 * lu[k, i])[..., None]).clip(0, 1) ** .45 * 255, 150)
+    I = Image.fromarray(R.clip(0, 255).astype(np.uint8)).resize((W, H)); d = ImageDraw.Draw(I); en = np.zeros(len(cerco()), bool)
+    for a, b in tramos(): en[a:b] = True
+    for (x, q), e in zip(cerco(), en): z = zs(X, Y, Z, x, q); u = W / 2 + F * x / q; d.line([(u, HZ + F * (OJO - z) / q), (u, HZ + F * (OJO - z - (1.8 if e else .3)) / q)], fill=(40, 20, 15) if e else (110, 60, 45), width=4)
+    for _, x, q, _ in caidos(): u, w = W / 2 + F * x / q, HZ + F * (OJO - zs(X, Y, Z, x, q)) / q; d.ellipse((u - 1.1 * F / q, w - .4 * F / q, u + 1.1 * F / q, w), fill=(70, 80, 60))
+    I.save(sal + "-gris.png"); Image.fromarray(np.where(v, Y[:, 0][k], 0).clip(0, 1000) / 1000 * 65535).convert("I").resize((W, H), Image.NEAREST).convert("I;16").save(sal + "-fondo.png")
+# --- piezas: cada una devuelve una Pila en torno al origen, tendida a lo largo de x. Color: rojo, verde, azul, aspereza y sangre
+MAD, QUE, TOC = (.14, .075, .042, .9, 0), (.022, .018, .016, .95, 0), (.27, .16, .09, .95, 0); HUE, HIE, ALE, CUE, FIB, PIEL, SAN = (.46, .38, .27, .75, 0), (.035, .033, .034, .5, 0), (.20, .205, .22, .42, 0), (.075, .038, .024, .9, 0), (.30, .22, .12, .95, 0), (.085, .078, .05, .8, 0), (.03, .0045, .004, .4, 1)
+class Pila:
+    """Mallas de cuadriláteros que se juntan en una."""
+    def __init__(o): o.V, o.Q, o.C, o.n = [], [], [], 0
+    def rej(o, V, col):       # rejilla de puntos (filas, columnas, 3)
+        a, b = V.shape[:2]; i = np.arange(a * b).reshape(a, b) + o.n; o.V.append(V.reshape(-1, 3)); o.Q.append(np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)); o.C.append(np.broadcast_to(np.asarray(col, float), (a, b, 5)).reshape(-1, 5)); o.n += a * b; return o
+    def tubo(o, P, R, col, k=7):       # tronco, palo, hueso o miembro: una línea con su grueso en cada punto
+        P = np.asarray(P, float); R = np.broadcast_to(np.asarray(R, float), len(P)); t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; u = np.cross(t, [0, .05, 1] if abs(t[:, 2]).mean() < .8 else [1, 0, .05]); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(t, u); a = np.linspace(0, 2 * np.pi, k + 1)
+        V = P[:, None] + R[:, None, None] * (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * w[:, None]); c = np.asarray(col, float); return o.rej(np.concatenate([P[:1, None].repeat(k + 1, 1), V, P[-1:, None].repeat(k + 1, 1)]), c if c.ndim == 1 else np.r_[c[:1], c, c[-1:]][:, None])
+    def hoja(o, L, M, g, col): L, M = np.asarray(L, float), np.asarray(M, float); n = np.array([0, 0, g]); return o.rej(np.stack([L + n, M, L - n, L + n], 1), col)       # hoja con lomo L y filo M
+    def mete(o, p, xyz, rz=0., ry=0., rx=0., e=1.):
+        c, n = np.cos, np.sin; R = np.array([[c(rz), -n(rz), 0], [n(rz), c(rz), 0], [0, 0, 1]]) @ np.array([[c(ry), 0, n(ry)], [0, 1, 0], [-n(ry), 0, c(ry)]]) @ np.array([[1, 0, 0], [0, c(rx), -n(rx)], [0, n(rx), c(rx)]])
+        o.V.append(np.vstack(p.V) @ R.T * e + np.asarray(xyz, float)); o.Q.append(np.vstack(p.Q) + o.n); o.C.append(np.vstack(p.C)); o.n += p.n; return o
+    def junta(o): return np.vstack(o.V), np.vstack(o.Q), np.vstack(o.C)
+recta = lambda a, b, n=6: np.linspace(a, b, n)
+def asta(l, r, col, r0, comba=.02): P = recta((-l / 2, 0, 0), (l / 2, 0, 0), 9); P[:, 1] += comba * l * np.sin(np.linspace(0, 3.1, 9)) + r0.normal(size=9) * r * .15; return P, r * (1 + .12 * r0.normal(size=9)), col
+def hacha(r):       # hierro negro, mellada, mango de madera con tiras de cuero (hacha-guerra-maktor-rota)
+    p = Pila().tubo(*asta(1.35, .027, MAD, r))
+    for x in (-.5, -.42, -.35, .1, .17, .24): p.tubo(recta((x, 0, 0), (x + .055, 0, 0), 3), .036, CUE)
+    n = 26; t = np.linspace(-1, 1, n); me = np.abs(r.normal(size=n)) * .025 * (r.uniform(size=n) < .5); L = np.c_[.52 + .085 * t, np.full(n, .02), 0 * t]; M = np.c_[.52 + .30 * t + .05 * t * t, .40 - .13 * t * t - me, 0 * t]; A = (L * .35 + M * .65); A[:, 2] = 0; p.rej(np.stack([L + [0, 0, .035], A + [0, 0, .018], M, A - [0, 0, .018], L - [0, 0, .035], L + [0, 0, .035]], 1), HIE)
+    p.hoja(M[::4] * [1, .88, 1], M[::4], .004, SAN); k = np.linspace(-1, 1, 7); return p.hoja(np.c_[.52 + .07 * k, 0 * k - .02, 0 * k], np.c_[.52 + .10 * k, -.17 + .1 * np.abs(k), 0 * k], .03, HIE)
+def maza(r):       # hueso con remaches de hierro
+    x = np.linspace(-.5, .5, 14); R = np.interp(x, [-.5, -.46, -.4, .1, .2, .33, .46, .5], [.04, .055, .034, .042, .09, .135, .105, .05]) * (1 + .1 * r.normal(size=14)); p = Pila().tubo(np.c_[x, .03 * np.sin(x * 4), 0 * x], R, HUE, 11)
+    for a in np.arange(0, 6.2, .7):
+        for q in (.24, .34, .43): u = np.array([0, np.cos(a + q * 9), np.sin(a + q * 9)]); p.tubo([np.array([q, 0, 0]) + u * .09, np.array([q, 0, 0]) + u * .15, np.array([q, 0, 0]) + u * .185], [.024, .019, .002], HIE, 5)
+    for q in (-.32, -.25, -.18, -.1): p.tubo(recta((q, 0, 0), (q + .05, 0, 0), 3), .052, CUE)
+    return p
+def lanza(r, l=2.3):       # punta de hueso atada con fibra
+    p = Pila().tubo(*asta(l, .024, MAD, r)); t = np.linspace(0, 1, 9); a = .062 * np.sin(np.pi * np.clip(t * .8 + .2, 0, 1)) + .002; L = np.c_[l / 2 - .03 + .36 * t, 0 * t, 0 * t]
+    for g in (-1, 1): p.hoja(L, L + np.c_[0 * t, g * a, 0 * t], .017, HUE)
+    return p.tubo(recta((l / 2 - .13, 0, 0), (l / 2 + .02, 0, 0), 4), .038, FIB)
+def pica(r):       # goirnte, quebrada: dos trozos de asta gris y la punta larga
+    p = Pila().tubo(*asta(1.9, .024, ALE, r, .004)); t = np.linspace(0, 1, 5); L = np.c_[.95 + .5 * t, 0 * t, 0 * t]
+    for g in (-1, 1): p.hoja(L, L + np.c_[0 * t, g * (.035 * (1 - t) + .001), 0 * t], .014, ALE)
+    q = Pila().tubo(*asta(1.3, .024, ALE, r, .01)); p.mete(q, (-1.55, .22, .01), .5)
+    for k in range(4): p.tubo([(-.93, 0, 0), (-1.06 - .03 * k, .012 * (k - 1.5), .01 * (k % 2))], [.009, .001], TOC, 4)
+    return p
+def escudo(r):       # escudo de torre goirnte, curvado y partido de arriba abajo: dos trozos
+    p = Pila()
+    for g, c0, c1, dx, gi in ((1, -1., .12, 0, 0), (-1, .18, 1., .13, .28)):
+        v = np.linspace(0, 1, 13); u = np.linspace(-.58, .58, 17); q = Pila(); ro = .09 * r.normal(size=17).cumsum() * .25; U, V = np.meshgrid(u, v, indexing="ij"); a, b = (c0, c1 + ro) if g > 0 else (c0 + ro, c1); S = np.broadcast_to(np.asarray(a).reshape(-1, 1) * (1 - v) + np.asarray(b).reshape(-1, 1) * v, U.shape); E = lambda f: np.stack([U * (1 - .05 * S ** 2), .37 * f * np.sin(S * .95) / .95, .37 * f * (np.cos(S * .95) - .8)], -1)
+        q.rej(E(1.06), ALE); q.rej(E(.99), CUE); q.rej(np.stack([E(1.06)[:, 0], E(.99)[:, 0]], 1), ALE); q.rej(np.stack([E(1.06)[:, -1], E(.99)[:, -1]], 1), ALE)
+        for k in (0, -1): q.tubo(E(1.04)[k], .018, HIE, 5)
+        q.tubo(E(1.04)[:, 0 if g > 0 else -1], .018, HIE, 5); p.mete(q, (dx, -dx, 0), gi, 0, gi * .6)
+    return p.mete(Pila().tubo([(-.1, 0, .06), (0, 0, .11), (.1, 0, .06)], [.06, .1, .06], HIE, 9), (0, 0, .03))
+def estandarte(r):       # palo partido, travesaño y paño rasgado con el colmillo mellado en ceniza
+    p = Pila().tubo(*asta(3.6, .05, MAD, r)); p.tubo([(1.55, -.65, .03), (1.55, 0, .07), (1.6, .6, .02)], .035, MAD); n = 22; u, v = np.meshgrid(np.linspace(-.6, .55, n), np.linspace(0, 1, n), indexing="ij"); la = 1.35 - .5 * np.abs(r.normal(size=n)) * (r.uniform(size=n) < .6); V = np.stack([1.52 - v * la[:, None], u, .05 - .25 * v + .07 * np.sin(u * 9 + v * 3)], -1); C = np.zeros((n, n, 5)) + np.array([.13, .03, .022, .95, 0])
+    C[(np.abs(u - .22 * (v - .2) ** 2 * 3) < .17 * (1 - v * 1.25)) & (v > .12) & (v < .75) & ~((v > .4) & (v < .47) & (u > .02))] = (.5, .46, .4, .95, 0); return p.rej(V, C)
+def caido(r, k):       # un orco tendido: solo el bulto
+    p = Pila(); ab = [.16, .5, .3, .1][k % 4]; do = [0, .5, .15, .9][k % 4]; p.tubo([(-.1, 0, .17), (.15, 0, .2), (.5, .02, .25), (.75, 0, .2)], [.17, .2, .27, .13], PIEL, 9); p.tubo([(.75, 0, .17), (.93, .04, .16), (1.08, .05, .14)], [.1, .145, .09], [PIEL, PIEL, QUE], 8); p.tubo([(-.3, 0, .15), (-.05, 0, .18), (.1, 0, .19)], [.2, .225, .215], CUE, 9)
+    for g in (-1, 1): d = do * (g > 0); ro = np.array([-.62, g * (.13 + ab * .6 + d * .3), .13 + d * .12]); p.tubo([(-.15, g * .1, .15), ro, ro + [-.5 + d * .55, g * (ab * .4 - d * .1), -.04 - d * .1], ro + [-.62 + d * .6, g * (ab * .4 + .05), -.03 - d * .08]], [.125, .09, .07, .04], PIEL)
+    g = 1 if k % 2 else -1; p.tubo([(.6, g * .2, .22), (.72 - .3 * do, g * .55, .1), (1.05 - .7 * do, g * (.8 + .1 * ab), .07), (1.15 - .7 * do, g * .86, .06)], [.09, .07, .055, .05], PIEL); return p.tubo([(.55, -g * .22, .2), (.25, -g * .38, .1), (.0, -g * .36, .08)], [.09, .065, .05], PIEL)
+def muro(r, z):
+    """Troncos en bruto, cada uno distinto: los tramos en pie, con su travesaño atado; el resto, tocones, caídos y huecos."""
+    P = cerco(); n = len(P); o = Pila(); en = np.zeros(n, bool); t = np.gradient(P, axis=0); t /= np.hypot(*t.T)[:, None]; nor = np.c_[-t[:, 1], t[:, 0]]; brecha = np.minimum(np.arange(n), n - np.arange(n)) * .4
+    def tronco(l, ra, pta, col, k=8):       # a lo largo de z; pta: afilado o astillado
+        h = np.linspace(0, 1, 7); Q = np.c_[r.normal(size=7).cumsum() * .018 * l, r.normal(size=7).cumsum() * .018 * l, h * l - .25]; R = ra * (1.12 - .2 * h) * (1 + .07 * r.normal(size=7)); p = Pila()
+        if pta: return p.tubo(np.vstack([Q, Q[-1] + [.01, 0, ra * 2.2]]), np.r_[R, .012], [col] * 6 + [TOC if col != QUE else QUE] * 2, k)
+        p.tubo(Q, R, col, k)
+        for _ in range(4): a = r.uniform(0, 6.3); b = Q[-1] + np.array([np.cos(a), np.sin(a), 0]) * ra * .55; p.tubo([b - [0, 0, .1], b + [0, 0, r.uniform(.1, .45)]], [ra * .45, .008], TOC if col != QUE else QUE, 4)
+        return p
+    for a, b in tramos():
+        en[a:b] = True; inc = r.normal(size=2) * [.16, .10]; h0 = r.uniform(1.55, 2.05); Q = []; q0 = r.uniform() < .35
+        for i in range(a, b):
+            bo = min(i - a, b - 1 - i); ro = bo < 3 and r.uniform() < .55 or r.uniform() < .1; h = h0 * r.uniform(.86, 1.08) * (r.uniform(.45, .8) if ro else 1); x, y = P[i] + nor[i] * r.normal() * .07; col = QUE if q0 or r.uniform() < .18 else SAN if r.uniform() < .03 else np.array(MAD) * [*[r.uniform(.7, 1.35)] * 3, 1, 1]; col = tuple(col)
+            if r.uniform() > .06: ix, iy = nor[i] * (inc[0] + r.normal() * .05) + t[i] * (inc[1] + r.normal() * .06); o.mete(tronco(h + .25, r.uniform(.13, .205), not ro, col), (x, y, z(x, y)), 0, ix, -iy)
+            Q.append((*(P[i] + nor[i] * (.2 + inc[0] * h0 * .6)), z(x, y) + h0 * .58 + r.normal() * .02))
+        if len(Q) > 8:       # el travesaño, atado con fibra a los postes
+            u = r.integers(0, 3); w = len(Q) - r.integers(0, 4); G = np.array(Q[u:w])[::3]; o.tubo(G, .085, MAD)
+            for g in Q[u:w:2]: o.tubo([np.array(g) - [0, 0, .13], np.array(g) + [0, 0, .13]], .2, FIB, 8)
+    for i in np.where(~en)[0]:
+        x, y = P[i]; ce = np.exp(-(brecha[i] / 14) ** 2); u = r.uniform(); quem = r.uniform() < .35 + .4 * ce
+        if u < .34 - .2 * ce and brecha[i] > 2.5: ix, iy = r.normal(size=2) * .2; o.mete(tronco(r.uniform(.4, .95), r.uniform(.13, .2), False, QUE if quem else MAD), (x, y, z(x, y)), 0, ix, iy)
+        elif u > .80 - .28 * ce:       # caído cerca de la línea; en la brecha, hacia dentro y amontonados
+            l = r.uniform(1., 2.3); q = P[i] + nor[i] * r.normal() * (1.2 + 2.5 * ce) + t[i] * r.normal() * ce * 1.5; rz = r.uniform(0, 6.3); p = tronco(l, r.uniform(.13, .2), r.uniform() < .5, QUE if quem else MAD); o.mete(p, (*q, z(*q) + .12 + .35 * ce * r.uniform()), rz, np.pi / 2 + r.normal() * .09 - .2 * ce * r.uniform())
+    return o
+def restos(r, z):
+    """Armas: en la loma, cinco piezas grandes a los lados; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
+    o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
+    for f, x, d, rz, ry, rx, h in ((escudo, 560, 6.3, .5, -.28, .25, .10), (hacha, 330, 4.75, .35, .03, .12, .05), (maza, 985, 6.55, 2.7, .06, .3, .07), (functools.partial(lanza, l=1), 2520, 6.9, 1.9, -.6, 0, .26), (pica, 2290, 6.1, 1.0, .02, 0, .03)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1262, 180), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
+        for i in range(n):
+            x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
+            f = estandarte if i == 0 else escudo if i == 1 and n > 6 else pica if i == 2 and n > 8 else (hacha, lanza, lanza, maza)[r.integers(4)]; cl = f in (estandarte, lanza) and u < .75; l = {estandarte: 1.5, lanza: .95}.get(f, .1); ry = -r.uniform(.85, 1.35) if cl else r.normal() * .1
+            o.mete(f(r), (x, d, z(x, d) + (l * np.sin(-ry) if cl else .07)), r.uniform(0, 6.3), ry, r.uniform(-.3, .3), 1.15)
+    return o
+def cuerpos(r, z):
+    o = Pila()
+    for i, (k, x, y, a) in enumerate(caidos()): o.mete(caido(r, i), (x, y, z(x, y) + .02), a, 0, 0, 1.12)
+    return o
+def blender(sal, pct=100, mu=48):
     import bpy, math
     os.environ["MASCARA"] = "1"; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import maqueta as q
     from mathutils import Vector
-    def malla(n, V, Q, mat, col=None):
+    def malla(n, V, Q, mat, col=None):       # col: rojo, verde, azul, aspereza y sangre
         me = bpy.data.meshes.new(n); me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype(np.float32).ravel()); k = Q.shape[1]; me.loops.add(Q.size); me.loops.foreach_set("vertex_index", Q.astype(np.int32).ravel()); me.polygons.add(len(Q)); me.polygons.foreach_set("loop_start", np.arange(0, Q.size, k, dtype=np.int32)); me.update(calc_edges=True)
         me.polygons.foreach_set("use_smooth", np.ones(len(Q), bool)); me.materials.append(mat)
-        if col is not None: me.color_attributes.new("col", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.c_[col, np.ones(len(col))].astype(np.float32).ravel())
+        if col is not None: me.color_attributes.new("col", "FLOAT_COLOR", "POINT").data.foreach_set("color", col[:, :4].astype(np.float32).ravel()); me.attributes.new("sangre", "FLOAT", "POINT").data.foreach_set("value", col[:, 4].astype(np.float32))
         o = bpy.data.objects.new(n, me); q.scene.collection.objects.link(o); return o
     def bruma(mat):        # más lejos, más bruma: cálida hacia el sol y fría al otro lado
         N, L = mat.node_tree.nodes, mat.node_tree.links; out = N["Material Output"]; su = out.inputs[0].links[0].from_socket; cd, mt, mx, em, tc, xy, rp = [N.new("ShaderNode" + t) for t in ("CameraData", "Math", "MixShader", "Emission", "TexCoord", "SeparateXYZ", "ValToRGB")]
         mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHERSTEP"; mt.operation = "POWER"; L.new(cd.outputs["View Distance"], mr.inputs[0]); mr.inputs[1].default_value = -900; mr.inputs[2].default_value = 5200; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = 1; L.new(mr.outputs[0], mt.inputs[0]); mt.inputs[1].default_value = .62
         sb = N.new("ShaderNodeMath"); sb.operation = "SUBTRACT"; sb.use_clamp = True; L.new(mt.outputs[0], sb.inputs[0]); sb.inputs[1].default_value = .14
         L.new(tc.outputs["Window"], xy.inputs[0]); L.new(xy.outputs[0], rp.inputs[0]); e = rp.color_ramp.elements; e[0].color = (.36, .175, .095, 1); e[1].color = (.085, .095, .125, 1); e[1].position = .9; L.new(rp.outputs[0], em.inputs[0]); L.new(sb.outputs[0], mx.inputs[0]); L.new(su, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); return mat
-    tie = bpy.data.materials.new("tierra"); tie.use_nodes = True; N, L = tie.node_tree.nodes, tie.node_tree.links; b = N["Principled BSDF"]; b.inputs["Roughness"].default_value = .95; at, co = N.new("ShaderNodeAttribute"), N.new("ShaderNodeTexCoord"); at.attribute_name = "col"
-    no, vo, rg, mu1, mu2, bu, bu2 = [N.new("ShaderNode" + t) for t in ("TexNoise", "TexVoronoi", "MapRange", "Mix", "Mix", "Bump", "Bump")]; mu1.data_type = mu2.data_type = "RGBA"; no.inputs["Scale"].default_value = 2.2; no.inputs["Detail"].default_value = 14; vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 2.6
-    wr = N.new("ShaderNodeVectorMath"); wr.operation = "ADD"; n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 3; sc = N.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs["Scale"].default_value = .35; L.new(co.outputs["Object"], n2.inputs[0]); L.new(n2.outputs["Color"], sc.inputs[0]); L.new(co.outputs["Object"], wr.inputs[0]); L.new(sc.outputs[0], wr.inputs[1]); L.new(wr.outputs[0], vo.inputs[0]); L.new(co.outputs["Object"], no.inputs[0])
-    L.new(vo.outputs["Distance"], rg.inputs[0]); rg.inputs[2].default_value = .035; rg.inputs[3].default_value = .45
-    for x, a, f in ((mu1, at.outputs["Color"], 1), (mu2, mu1.outputs["Result"], 1)): x.blend_type = "MULTIPLY"; x.inputs["Factor"].default_value = f; L.new(a, x.inputs["A"])
-    r2 = N.new("ShaderNodeValToRGB"); r2.color_ramp.elements[0].color = (.45, .43, .42, 1); r2.color_ramp.elements[1].color = (1.5, 1.45, 1.4, 1); r2.color_ramp.elements[0].position = .3; r2.color_ramp.elements[1].position = .7; L.new(no.outputs["Fac"], r2.inputs[0]); L.new(r2.outputs[0], mu1.inputs["B"]); L.new(rg.outputs[0], mu2.inputs["B"]); L.new(mu2.outputs["Result"], b.inputs["Base Color"])
-    bu.inputs["Strength"].default_value = .7; bu.inputs["Distance"].default_value = .05; L.new(no.outputs["Fac"], bu.inputs["Height"]); bu2.inputs["Strength"].default_value = .8; bu2.inputs["Distance"].default_value = .03; L.new(rg.outputs[0], bu2.inputs["Height"]); L.new(bu.outputs["Normal"], bu2.inputs["Normal"]); L.new(bu2.outputs["Normal"], b.inputs["Normal"]); bruma(tie)
-    roca = bruma(q.material("roca", (.10, .038, .024), (.29, .115, .070), .93, .9, 1.)); lejana = bruma(q.material("mesa", (.13, .045, .028), (.29, .11, .065), .95, .012, .6, stretch=(1, 1, 7))); mata = bruma(q.material("mata", (.075, .062, .026), (.27, .205, .095), .9, 3, .2))
-    X, Y, Z = rejilla(op); C, limpio = color(op, X, Y, Z); n, c = X.shape; V = np.dstack([X, Y, Z]); k = int(np.searchsorted(Y[:, 0], OP[op]["borde"] + OP[op]["ladera"])); idx = np.arange(n * c).reshape(n, c); cara = lambda i: np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); cerca = []
-    for a, z_, nom in ((0, k + 1, "loma"), (k, n, "llano")):
-        o = malla(nom, V[a:z_].reshape(-1, 3), cara(idx[:z_ - a]), tie, C[a:z_].reshape(-1, 3)); cerca += [o] * (a == 0)
+    def tierra(nom, esc, grietas):       # color de cada vértice × ruido; las grietas, finas y solo por zonas
+        mat = bpy.data.materials.new(nom); mat.use_nodes = True; N, L = mat.node_tree.nodes, mat.node_tree.links; b = N["Principled BSDF"]; at, co, no, r2, mu1, bu = [N.new("ShaderNode" + t) for t in ("Attribute", "TexCoord", "TexNoise", "ValToRGB", "Mix", "Bump")]; at.attribute_name = "col"; L.new(at.outputs["Alpha"], b.inputs["Roughness"])
+        no.inputs["Scale"].default_value, no.inputs["Detail"].default_value = esc, 14; L.new(co.outputs["Object"], no.inputs[0]); e = r2.color_ramp.elements; e[0].color, e[1].color, e[0].position, e[1].position = (.45, .43, .42, 1), (1.5, 1.45, 1.4, 1), .3, .7; L.new(no.outputs["Fac"], r2.inputs[0])
+        mu1.data_type, mu1.blend_type = "RGBA", "MULTIPLY"; mu1.inputs["Factor"].default_value = 1; L.new(at.outputs["Color"], mu1.inputs["A"]); L.new(r2.outputs[0], mu1.inputs["B"]); bu.inputs["Strength"].default_value, bu.inputs["Distance"].default_value = .7, .11 / esc; L.new(no.outputs["Fac"], bu.inputs["Height"]); col, nor = mu1.outputs["Result"], bu.outputs["Normal"]
+        if grietas:
+            n2, zo, sc, wr, vo, an, rg, mu2, bu2 = [N.new("ShaderNode" + t) for t in ("TexNoise", "TexNoise", "VectorMath", "VectorMath", "TexVoronoi", "MapRange", "MapRange", "Mix", "Bump")]; n2.inputs["Scale"].default_value, n2.inputs["Detail"].default_value, zo.inputs["Scale"].default_value, zo.inputs["Detail"].default_value = 3.5, 6, .62, 4
+            sc.operation, wr.operation, vo.feature = "SCALE", "ADD", "DISTANCE_TO_EDGE"; sc.inputs["Scale"].default_value, vo.inputs["Scale"].default_value = .55, 4.3; L.new(co.outputs["Object"], n2.inputs[0]); L.new(co.outputs["Object"], zo.inputs[0]); L.new(n2.outputs["Color"], sc.inputs[0]); L.new(co.outputs["Object"], wr.inputs[0]); L.new(sc.outputs[0], wr.inputs[1]); L.new(wr.outputs[0], vo.inputs[0])
+            L.new(zo.outputs["Fac"], an.inputs[0])
+            for i, v in enumerate((.50, .68, .0005, .026)): an.inputs[i + 1].default_value = v
+            L.new(vo.outputs["Distance"], rg.inputs[0]); L.new(an.outputs[0], rg.inputs[2]); rg.inputs[3].default_value = .42       # el ancho de la grieta sale de la zona
+            mu2.data_type, mu2.blend_type = "RGBA", "MULTIPLY"; mu2.inputs["Factor"].default_value = 1; L.new(col, mu2.inputs["A"]); L.new(rg.outputs[0], mu2.inputs["B"]); bu2.inputs["Strength"].default_value, bu2.inputs["Distance"].default_value = .6, .015; L.new(rg.outputs[0], bu2.inputs["Height"]); L.new(nor, bu2.inputs["Normal"]); col, nor = mu2.outputs["Result"], bu2.outputs["Normal"]
+        L.new(col, b.inputs["Base Color"]); L.new(nor, b.inputs["Normal"]); return bruma(mat)
+    suelo, cosa = tierra("tierra", 2.2, True), tierra("cosa", 14, False); roca = bruma(q.material("roca", (.10, .038, .024), (.29, .115, .070), .93, .9, 1.)); guija = q.material("guija", (.045, .019, .013), (.12, .05, .032), .93, 2, 1.)
+    lejana = bruma(q.material("mesa", (.13, .045, .028), (.29, .11, .065), .95, .012, .6, stretch=(1, 1, 7))); mata = bruma(q.material("mata", (.06, .05, .022), (.20, .155, .075), .9, 3, .2))
+    X, Y, Z, M = rejilla(); C, limpio, pared = color(X, Y, Z, M); C = np.dstack([C, M[3]]); n, c = X.shape; V = np.dstack([X, Y, Z]); k = int(np.searchsorted(Y[:, 0], BORDE + LADERA)); idx = np.arange(n * c).reshape(n, c); cara = lambda i: np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); G = guerra(X, Y); z = functools.partial(zs, X, Y, Z)
+    capa = {nom: [malla(nom, V[f].reshape(-1, 3), cara(idx[:len(V[f])]), suelo, C[f].reshape(-1, 5))] for nom, f in (("loma", np.s_[:k + 1]), ("llano", np.s_[k:]))}
+    for nom, f in (("muro", muro), ("restos", restos), ("caidos", cuerpos)): a, b_, e = f(np.random.default_rng(11), z).junta(); capa[nom] = [malla(nom, a, b_, cosa, e)]
     r = np.random.default_rng(8)
     def matojo(al, an, nb):
         vs, fs = [], []
@@ -129,24 +281,28 @@ def blender(op, sal, pct=100, mu=48):
             a, d = r.uniform(0, 6.3), r.uniform(0, 1) ** .7; p = np.array([np.cos(a), np.sin(a), 0]) * an * .45 * d; u = np.array([np.cos(a), np.sin(a), 0]) * an * .6 * d * r.uniform(.4, 1.3); w = np.cross(u + [1e-3, 0, 0], [0, 0, 1]); w = w / np.linalg.norm(w) * al * .012 * (1 if al < .9 else 2.4); h = al * r.uniform(.45, 1) * (1 - .4 * d); j = len(vs)
             vs += [p - w, p + w, p + u * .45 + [0, 0, h * .62] + w * .7, p + u * .45 + [0, 0, h * .62] - w * .7, p + u * 1.1 + [0, 0, h] + w * .1, p + u * 1.1 + [0, 0, h] - w * .1]; fs += [(j, j + 1, j + 2, j + 3), (j + 3, j + 2, j + 4, j + 5)]
         o = malla("mata", np.array(vs), np.array(fs), mata); o.hide_render = True; return o.data
-    hierba = [matojo(.42, .42, 230) for _ in range(4)]; arbusto = [matojo(1, 1.5, 260) for _ in range(4)]; piedras = []
-    for i in range(6): q.stone((0, 0, -900), 1, roca); piedras.append(bpy.context.object.data)
-    def pon(me, x, d, e, z=0, hund=0):
-        o = bpy.data.objects.new("x", me); o.location = (x, d, float(alto(op, np.array([x]), np.array([d]))[0]) - hund * e); o.scale = (e,) * 3; o.rotation_euler = (r.uniform(-.1, .1), r.uniform(-.1, .1), r.uniform(0, 6.3)); q.scene.collection.objects.link(o); return o
-    bo = OP[op]["borde"]
-    for cx, cd, nu in ((20, .74, 4), (690, 1., 2), (610, .58, 1), (2650, .70, 5), (2345, .96, 1), (1120, 1.03, 1)):       # matas sueltas y piedras, a los lados
-        for _ in range(nu): x, d = m(cx + r.normal() * 60, cd * bo + r.normal() * .3); cerca.append(pon(hierba[r.integers(4)], x, d, r.uniform(.3, .8), hund=.02))
-        for _ in range(nu + 3): x, d = m(cx + r.normal() * 150, cd * bo + r.normal() * .5); cerca.append(pon(piedras[r.integers(6)], x, d, r.uniform(.02, .17) ** 1., hund=.25))
-    for _ in range(90): x, d = m(r.uniform(0, W), r.uniform(3.4, bo)); cerca.append(pon(piedras[r.integers(6)], x, d, .012 + .03 * r.uniform() ** 3, hund=.2))
-    az, di = r.uniform(-.62, .62, 5200), np.exp(r.uniform(np.log(bo + OP[op]["ladera"]), np.log(1100), 5200)); i, j = np.searchsorted(Y[:, 0], di), np.searchsorted(X[0] / Y[0], az); ver = ruido(az * di, di, 24, 3, 12)
-    for a, d, lim, g, u in zip(az, di, limpio[i, j], ver, r.uniform(size=5200)):
-        if lim < .12 and g > r.uniform(-.5, .35): pon(arbusto[r.integers(4)], a * d, d, r.uniform(.5, 1.25) * (1 + d / 900), hund=.03) if u < .8 else pon(piedras[r.integers(6)], a * d, d, .25 + 1.3 * u ** 9, hund=.3)
+    hierba = [matojo(.42, .42, 230) for _ in range(4)]; arbusto = [matojo(1, 1.5, 260) for _ in range(4)]; piedras, guijas = [], []
+    for i in range(12): q.stone((0, 0, -900), 1, roca if i < 6 else guija); (piedras if i < 6 else guijas).append(bpy.context.object.data)
+    def pon(me, x, d, e, hund=0, ca="llano"):
+        o = bpy.data.objects.new("x", me); o.location = (x, d, z(x, d) - hund * e); o.scale = (e,) * 3; o.rotation_euler = (r.uniform(-.1, .1), r.uniform(-.1, .1), r.uniform(0, 6.3)); q.scene.collection.objects.link(o); capa[ca].append(o)
+    for cx, cd, nu in ((20, .74, 4), (690, 1., 1), (2650, .70, 4)):       # en la loma: pocas matas sueltas y piedras, a los lados
+        for _ in range(nu): x, d = m(cx + r.normal() * 60, cd * BORDE + r.normal() * .3); pon(hierba[r.integers(4)], x, d, r.uniform(.25, .6), .02, "loma")
+        for _ in range(nu + 3): x, d = m(cx + r.normal() * 150, cd * BORDE + r.normal() * .5); pon(guijas[r.integers(6)], x, d, r.uniform(.02, .15), .25, "loma")
+    for _ in range(230): x, d = m(r.uniform(0, W), r.uniform(3.3, BORDE + .4)); pon(guijas[r.integers(6)], x, d, .008 + .035 * r.uniform() ** 4, .2, "loma")
+    az, di = r.uniform(-.62, .62, 9000), np.exp(r.uniform(np.log(BORDE + LADERA), np.log(900), 9000)); x = az * di; en = lambda A: zs(X, Y, A, x, di)
+    for a, d, lim, g, pa, gu, u in zip(x, di, en(limpio), ruido(x, di, 15, 2, 12), en(pared), en(G), r.uniform(size=9000)):       # matas en rodales sueltos, nunca en fila, ni donde se luchó, ni detrás de los brazos; bloques al pie de la roca
+        if u < .22 and g > .62 and lim < .12 and gu < .2 and not (.05 < a / d < .25 and d > 170): pon(arbusto[r.integers(4)], a, d, r.uniform(.35, .95) * (1 + d / 900), .03)
+        elif pa > .3 and u > .45: pon(piedras[r.integers(6)], a, d, .25 + 1.5 * r.uniform() ** 4, .3)
+        elif gu > .3 and u > .72: pon(piedras[r.integers(6)], a, d, .1 + .35 * r.uniform() ** 4, .3)
+    px, pd = m(*PLAZA[:2])
+    for a in np.arange(0, 2 * np.pi, .075):       # cerco de piedras de la plaza, con faltas
+        if r.uniform() < .72: pon(piedras[r.integers(6)], px + np.cos(a) * (PLAZA[2] + r.normal() * .25), pd + np.sin(a) * (PLAZA[2] + r.normal() * .25), r.uniform(.3, .6), .2)
     def meseta(x, d, an, al, ag=0):       # talud abajo y pared arriba; `ag` la estrecha en aguja
         nt, t = 150, np.array([0, .18, .36, .46, .5, .56, .68, .8, .92, 1, 1.0]); f = np.array([1.75, 1.5, 1.27, 1.13, 1.0, .97, .96, .9, .89, .86, 0]); f = np.where(t > .4, f * (1 - ag * t), f); an_ = np.linspace(0, 2 * np.pi, nt, False); cx, cy = m(x, d); sd = x * .01; rr = 1 + .30 * ruido(np.cos(an_) * 1.3, np.sin(an_) * 1.3, 1, 2, sd) + .13 * ruido(np.cos(an_) * 7, np.sin(an_) * 7, 1, 2, sd); vs = []
-        for tt, ff in zip(t, f): ro = an * ff * (rr + .07 * ruido(np.cos(an_) * 14, np.sin(an_) * 14 + tt * 3, 1, 2, sd) * (tt > .1)); top = 1 + .16 * ruido(np.cos(an_) * 1.7, np.sin(an_) * 1.7, 1, 3, sd + 3) * (tt > .45); vs.append(np.c_[cx + np.cos(an_) * ro, cy + np.sin(an_) * ro * .7, -OP[op]["baja"] - 4 + al * tt * top])
+        for tt, ff in zip(t, f): ro = an * ff * (rr + .07 * ruido(np.cos(an_) * 14, np.sin(an_) * 14 + tt * 3, 1, 2, sd) * (tt > .1)); top = 1 + .16 * ruido(np.cos(an_) * 1.7, np.sin(an_) * 1.7, 1, 3, sd + 3) * (tt > .45); vs.append(np.c_[cx + np.cos(an_) * ro, cy + np.sin(an_) * ro * .7, -BAJA - 4 + al * tt * top])
         nf = len(t); ii = np.c_[np.arange(nt * nf).reshape(nf, nt), np.arange(nf) * nt]; malla("mesa", np.vstack(vs), cara(ii), lejana)
     for a in ((330, 2300, 210, 120), (95, 2100, 60, 135, .35), (640, 4300, 420, 150), (1130, 5200, 60, 190, .5), (1215, 5300, 42, 150, .6), (1310, 5600, 170, 120), (2420, 3300, 235, 170), (2585, 1650, 130, 118), (2120, 5200, 46, 170, .5)): meseta(*a)
-    for t in sitios(op):        # bloques que no se ven y dan la sombra
+    for t in colocacion()["edificios"]:        # bloques que no se ven y dan la sombra
         x, d = m(t["x"], t["distancia"]); n_, al = t["edificio"], ALTO[t["edificio"]]; z = t["suelo"]
         if n_ in ("choza", "salon"): bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x, d, z)); bpy.context.object.scale = (RADIO[n_] * .9, RADIO[n_] * .9, al * .85); pie = []
         elif n_ == "tienda": bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=2.8, radius2=.9, depth=al, location=(x, d, z + al / 2)); pie = []
@@ -158,14 +314,18 @@ def blender(op, sal, pct=100, mu=48):
     for rad, al, z in ((.17, .75, .55), (.1, .24, 1.03)): bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=al, location=(.775, 4.75, z)); bpy.context.object.visible_camera = False       # y la del niño
     li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 8.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
     def lejos(*_): q.scene.camera.data.clip_end = 20000       # si no, corta a 1000 m
-    bpy.app.handlers.render_pre.append(lejos)
-    cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .62); q.render(sal + ".png", mu, *cam, pct)
-    ce = {o.name for o in cerca}
-    for o in q.scene.objects:
-        if o.type == "MESH" and o.name not in ce: o.hide_render = True
-    q.render(sal + "-loma.png", 8, *cam, pct)
+    bpy.app.handlers.render_pre.append(lejos); cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .62); q.render(sal + ".png", mu, *cam, pct); capa["llano"] += [o for o in q.scene.objects if o.name.startswith("mesa")]; todo = [o for l in capa.values() for o in l]
+    for nom, l in capa.items():       # una máscara por capa: las demás tapan, pero no pintan
+        for o in todo: o.is_holdout = o not in l
+        q.render(f"{sal}-m-{nom}.png", 4, *cam, pct)
+    for o in todo: o.is_holdout = False
+    def crudo(*_): e = q.scene; e.view_settings.view_transform = "Raw"; e.cycles.use_denoising = e.render.film_transparent = False; e.world.node_tree.nodes["Background"].inputs[1].default_value = 0; i = e.render.image_settings; i.color_mode, i.color_depth = "BW", "16"
+    bpy.app.handlers.render_pre.append(crudo)
+    for nom, nodo, sale, por in (("fondo", "CameraData", "View Z Depth", .001), ("m-sangre", "Attribute", "Fac", 1)):       # dato de cada punto, sin luz
+        mat = bpy.data.materials.new(nom); mat.use_nodes = True; N, L = mat.node_tree.nodes, mat.node_tree.links; em, da = N.new("ShaderNodeEmission"), N.new("ShaderNode" + nodo); em.inputs[1].default_value = por; L.new(em.outputs[0], N["Material Output"].inputs[0]); L.new(da.outputs[sale], em.inputs[0])
+        if nodo == "Attribute": da.attribute_name = "sangre"
+        q.scene.view_layers[0].material_override = mat; q.render(f"{sal}-{nom}.png", 1 if por < 1 else 8, *cam, pct)
 if __name__ == "__main__":
-    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    json.dump(sitios(a[0]), open(a[1] + "-sitios.json", "w"), indent=1)
-    if "--" in sys.argv: blender(a[0], a[1], *map(int, a[2:]))
-    else: gris(a[0], a[1])
+    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]; json.dump(colocacion(), open(a[0] + "-sitios.json", "w"), indent=1)
+    if "--" in sys.argv: blender(a[0], *map(int, a[1:]))
+    else: gris(a[0])
