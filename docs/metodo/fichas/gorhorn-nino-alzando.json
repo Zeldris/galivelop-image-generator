@@ -85,6 +85,18 @@
       "loses": "la cabeza está erguida y apenas se lee que empieza a irse atrás; motas claras en los antebrazos; cuello de pelo y costados de la túnica más blandos que en grito; menos cuentas que en grito La pose parece de sacar músculo: antebrazos verticales, casi simétricos, y cabeza erguida.",
       "cause": "el modelo alisó la raya y la caída del pelo de la guía, que eran lo que contaba la inclinación",
       "person": null
+    },
+    {
+      "id": "alz3",
+      "path": "La misma guía medida y una sola pasada de Z-Image a 0,38, con brazos abiertos y desiguales, cabeza más baja y lienzo de 1024 (a 704 no caben); encima, espalda, falda, pies, pelo y cuentas aprobados (alzando.py final)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/alz3/@emblema/attempts/q2467.png",
+      "own": 8,
+      "compared": "de-rodillas, alz2 y grito (nino-en-grande-2), a la misma escala y puestas en la escena",
+      "wins": "se lee que lanza los brazos: codos a la altura de los hombros, puños por encima de la cabeza y el derecho 75 px más alto; antebrazos sin motas; raya, trenzas y cuentas de grito; brazo y antebrazo a ±2 % de de-pie, medidos a ojo sobre rejilla con el hombro supuesto bajo el cuello de pelo",
+      "loses": "la cabeza se inclina poco, menos que a medio camino de grito; el brazo izquierdo sale casi horizontal; el cuello de pelo es más liso y más claro que el de grito y los hombros quedan anchos; la cuerda no enseña el nudo",
+      "cause": "el contorno de la cabeza viene de una vista sin inclinar: la inclinación la cuentan solo la raya y la altura",
+      "person": null
     }
   ],
   "result": {},

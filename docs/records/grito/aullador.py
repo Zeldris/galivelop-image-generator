@@ -26,7 +26,7 @@ step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x) - 
 mix = lambda a, b, t: a * (1 - t) + b * t
 
 # ---------------------------------------------------------------- postura: cabeza, espinazo y patas
-yaw, pitch, roll = math.radians(14), math.radians(5), math.radians(-7)
+yaw, pitch, roll = math.radians(17), math.radians(5), math.radians(-7)
 HF = V(-math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch))
 HL = unit(np.cross(V(0, 0, 1), HF))
 HU = np.cross(HF, HL)
@@ -360,8 +360,8 @@ def zones(P, N):
     hl[lip] = .012
     crown = (np.abs(Q[:, 1]) < .07) & (Q[:, 0] < .06) & (Q[:, 2] > .08)          # placas de la frente a la nuca
     hc[crown], hl[crown] = BLACK, 0
-    scar = np.minimum(cone(Q, V(.07, .175, .01), V(-.04, .245, -.13), .006, .004), cone(Q, V(.36, .005, .035), V(.29, .075, -.03), .006, .003)) < .008
-    hc[scar], hl[scar] = V(.50, .20, .15), 0
+    scar = np.minimum(cone(Q, V(.07, .175, .01), V(-.04, .245, -.13), .006, .004), cone(Q, V(.36, .005, .035), V(.29, .075, -.03), .006, .003)) < .014
+    hc[scar], hl[scar] = V(.62, .27, .21), 0
     c, ln, go = mix(c, hc, wh[:, None]), mix(ln, hl, wh), mix(go, hd, wh[:, None])
     # patas
     rest = np.minimum(d_body(P), d_head(P))
@@ -603,7 +603,7 @@ n = 9000 if FINE else 3500
 k = rng.integers(len(SC) - 14, len(SC), n)
 D = unit(rng.normal(size=(n, 3)))
 D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
-fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.15, .55, n), np.tile(BLACK, (n, 1)), -.10, .0030, 70)
+fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.12, .40, n) + .45 * ((k - len(SC) + 14) / 13) ** 3 * rng.uniform(.3, 1, n), np.tile(BLACK, (n, 1)), -.10, .0030, 70)
 
 
 # ---------------------------------------------------------------- luz, cámara y acabado
@@ -617,7 +617,7 @@ def light(p, energy, color, size, at):
 
 
 light((1.8, 13.5, -2.2), 9000, (1., .20, .045), 4., (.3, 4, .2))                   # contraluz bajo, desde detrás
-light((-5.5, 8.0, .4), 3600, (1., .24, .06), 2., (-.3, 3.3, .2))               # filo por la izquierda
+light((-5.5, 8.0, .4), 4200, (1., .24, .06), 2., (-.3, 3.3, .2))               # filo por la izquierda
 light((5.2, 3.2, 3.4), 170, (1., .40, .28), 2.2, (.9, 5.2, .4))                   # rasante: saca el canto de las placas y el costado
 light((1.5, 13., 6.0), 600, (1., .18, .05), 3., (.6, 4.6, .4))                   # filo alto del lomo
 light((-1.6, -.6, 1.9), 36, (1., .48, .36), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee

@@ -51,7 +51,8 @@ SUBE=40   # lo que sube el pelo del grito: a medio camino entre mirar al frente 
 def pelo(f,sombra=True):   # pelo, raya, trenzas y cuentas del grito, tal cual, cayendo rectos y separados de la espalda
     g=T('grito'); c=g.convert('RGB'); m=A(M([(296,604),(312,590),(346,584),(384,588),(410,604),(424,640),(432,700),(440,830),(425,880),(412,960),(398,1012),(340,1000),(310,870),(286,800),(276,700),(280,640)],4))/255
     osc=np.clip((95-A(c.convert('L')))*9,0,255); cla=255*(A(c).min(-1)>120)*(A(M([(270,590),(440,590),(445,860),(270,860)],1))>99); k=np.maximum(A(I(np.maximum(osc,cla)).filter(B(1))),A(M([(300,590),(405,590),(428,700),(420,850),(312,850),(284,700)],9))); m=I(m*k)
-    sube=lambda i:i.transform(i.size,Image.AFFINE,(1,0,0,0,1,SUBE))
+    Y,X=np.mgrid[0:H,0:W].astype(np.float32); yy=np.interp(Y[:,0],[0,640-SUBE,960,H],[SUBE,640,932,H-28])   # de la nuca para abajo se estira hasta que el cinturon que asoma entre el pelo cae sobre el de verdad
+    def sube(i): o=I(np.stack([A(remap(np.repeat(A(j)[...,None],3,2),X,Y*0+yy[:,None]))[...,0] for j in i.split()],-1).squeeze()); return o
     if sombra: s=A(sube(m).filter(ImageFilter.MaxFilter(9)).filter(B(9)))/255*(np.arange(H)[:,None]>700); f=I(A(f)*(1-.45*s[...,None]))
     f=f.copy(); f.paste(sube(c),(0,0),sube(m)); return f
 def cabeza(f):   # contorno de la cabeza de q2430, mas baja y mas cerca de los hombros; orejas de de-rodillas, caidas
@@ -66,8 +67,9 @@ NUEVO=('He is caught in mid-motion, flinging both arms up towards the sky in fur
  'His head is tipping back towards us, low between his raised shoulders, so we look at the top of his head, with a clear parting down the middle and tight thin braids on both sides of it; his hair falls straight down and hangs free of his back. ')
 def texto():
     assert PR.count(VIEJO)==1 and PR.count('reddish-brown skin with dust and real pores')==1; return PR.replace(VIEJO,NUEVO).replace('reddish-brown skin with dust and real pores','smooth matte reddish-brown skin with real pores')
-def final(im):
-    f=guia(); f.paste(im,(0,ARR)); t=tronco(); f.paste(t,(0,0),M([(252,930),(456,930)]+SAYA[1:-5]+[(590,1190),(590,H),(110,H),(110,1190)]+SAYA[-5:]+[SAYA[0]],4)); return pelo(f)
+def final(im):   # de la espalda a los pies, lo aprobado; el suelo, con el borde muy blando
+    f=guia(); f.paste(im,(0,ARR)); m=M([(230,845),(474,845)]+SAYA[1:-1]+[(238,960)],4); a=A(m)*np.clip((np.arange(H)[:,None]-825)/45,0,1)
+    m=ImageChops.lighter(I(a),ImageChops.lighter(M([(222,1150),(480,1150),(478,1318),(222,1318)],8),M([(190,1185),(520,1185),(530,1320),(180,1320)],28))); f.paste(tronco(),(0,0),m); return pelo(f)
 def medida(Q=None):
     for l in ('izq','der'):
         p={k:V(*v) for k,v in (Q[l] if Q else puntos(l)).items()}; d=lambda i,j:float(np.hypot(*(p[i]-p[j]))); print(l,{k:tuple(v.round().astype(int).tolist()) for k,v in p.items()},'brazo %.0f px %+.0f%%, antebrazo %.0f px %+.0f%%'%(d('hombro','codo'),(d('hombro','codo')/BR-1)*100,d('codo','muneca'),(d('codo','muneca')/AN-1)*100))
