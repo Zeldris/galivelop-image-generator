@@ -1137,3 +1137,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí, por partes y detrás de P-hrfeqw: muestra de aullador-salto-2 y tormenta-roja con objetivo 4-01 sin garantía; del resto, fecha después de verla
 - Answer: sí
 - Answered: 2026-12-31
+
+## Q-127
+- Refs: P-d9wve2
+- Status: open
+- Asked: 2027-01-01
+- Question: P-d9wve2 (Grito mi nombre, escena 9; unas 20 imágenes, quieren la prueba el 4-01 y el resto el 9-01; el vídeo sale el 14-01): ¿a) aceptar por partes, b) aceptar entera o c) rechazar?
+- Recommendation: a) aceptar por partes: primero la prueba de la luz de noche y 2-3 diseños del enemigo, sin fecha asegurada; el resto, tras verlos
