@@ -11,8 +11,8 @@ def cielo():
 def caja(t, C):       # silueta del edificio en el lienzo: x0, x1, y de arriba
     a, px, su = C[t["edificio"]]; e = t["px_m"] / px; v = a[:int(su)] * (a[:int(su), :, 3:] > 110); ys, xs = np.where(v[..., 3] > 0); c = a.shape[1] / 2; xs = (xs - c) * (-1 if t["espejo"] else 1)
     return t["x"] + xs.min() * e, t["x"] + xs.max() * e, t["y"] - (su - ys.min()) * e
-def comprueba(L, C, vis):
-    mal = []; n = 0
+def comprueba(L, C, vis, mal):
+    n = 0
     for i, a in enumerate(L):
         r = a["px_m"] * a["distancia"]; mal += [f"escala {a['edificio']}"] * (abs(r - t3.F) > 15)
         for b in L[i + 1:]:
@@ -29,15 +29,16 @@ def comprueba(L, C, vis):
     print(f"{n} parejas;", "TODO BIEN" if not mal else "\n  MAL: " + "\n  MAL: ".join(mal))
 def main():
     op, ter = sys.argv[1:3]; g = "--gris" in sys.argv; R = Image.open(ter + ("-gris.png" if g else ".png")).convert("RGBA").resize((W, H), Image.LANCZOS); R = f32(R); al = R[..., 3:] / 255; T = R[..., :3]; L = T * al + cielo() * (1 - al)
-    P = f32(Image.fromarray(t3.profundidad(op)[0]).resize((W, H), Image.NEAREST)); S = json.load(open(ter + "-sitios.json")); C = {n: mp.sprite(n) for n in mp.ED}; E = np.zeros((H, W, 4), np.float32); G = L.copy()
+    P = f32(Image.fromarray(t3.profundidad(op)[0]).resize((W, H), Image.NEAREST)); S = json.load(open(ter + "-sitios.json")); C = {n: mp.sprite(n) for n in mp.ED}; E = np.zeros((H, W, 4), np.float32); G = L.copy(); oc = []
     for t in sorted(S, key=lambda t: -t["distancia"]):
         a, px, su = C[t["edificio"]]; e = t["px_m"] / px; d = t["distancia"]; a = a[:, ::-1] if t["espejo"] else a; w, h = round(a.shape[1] * e), round(a.shape[0] * e); al = a[..., 3] / 255
         q = np.dstack([f32(Image.fromarray(c).resize((w, h), Image.LANCZOS)) for c in (*np.moveaxis(a[..., :3] * al[..., None], 2, 0), al)]); al = q[..., 3:].clip(0, 1); rgb = q[..., :3].clip(0, 255)
         x0, y0 = round(t["x"] - w / 2), round(t["y"] - su * e); ya, yb, xa, xb = max(0, y0), min(H, y0 + h), max(0, x0), min(W, x0 + w); o = np.s_[ya:yb, xa:xb]; s_ = np.s_[ya - y0:yb - y0, xa - x0:xb - x0]
         br = L[HZ + 2:HZ + 12, max(0, t["x"] - 90):t["x"] + 90].mean((0, 1)); n = 1 - np.exp(-d / 1300); ras = np.clip((np.arange(h) - su * e + 1.6 * t["px_m"]) / (1.6 * t["px_m"]), 0, 1)[:, None, None]
         v = bl(np.repeat((P[o] >= d - t3.RADIO[t["edificio"]] * .75)[..., None] * 255., 3, 2), .8)[..., :1] / 255; A = al[s_] * v        # lo que tiene delante lo tapa
+        oc += [f"tapado al {100 - 100 * A.sum() / al[:int(su * e)].sum():.0f} %: {t['grupo']} {t['edificio']}"] * bool(A.sum() < .8 * al[:int(su * e)].sum())
         c = rgb * np.array([.86, .78, .78]) * (1 - .35 * ras) * (1 - n) + br * n * al; G[o] = G[o] * (1 - A) + c[s_] * v; E[o] = E[o] * (1 - A) + np.dstack([c[s_] * v, 255 * A])
-    comprueba(S, C, E[..., 3] / 255); E[..., :3] /= np.maximum(E[..., 3:] / 255, 1e-3); Image.fromarray(E.clip(0, 255).astype(np.uint8), "RGBA").save(ter + "-edificios.png")
+    comprueba(S, C, E[..., 3] / 255, oc); E[..., :3] /= np.maximum(E[..., 3:] / 255, 1e-3); Image.fromarray(E.clip(0, 255).astype(np.uint8), "RGBA").save(ter + "-edificios.png")
     lo = None if g else f32(Image.open(ter + "-loma.png").convert("RGBA").resize((W, H), Image.LANCZOS))[..., 3:] / 255
     if lo is not None: G = G * (1 - lo) + L * lo      # la loma y sus matas, por delante
     for p in ("de-pie", "alzando"):

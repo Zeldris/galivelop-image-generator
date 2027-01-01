@@ -47,7 +47,7 @@ def dist(X, Y, P):
 def caminos(op):
     """El sendero baja de la loma y entra en curva en la plaza; de ella sale un ramal a cada grupo."""
     o = OP[op]; px, pd, _ = o["plaza"]; b = o["borde"]
-    R = [[(1560, 4.2), (1480, 5.5), (1330, b), (1240, b + 12), (1360, b + 45), (1470, pd * .62), (1390, pd * .8), (1200, pd * .92), (px, pd)]]
+    R = [[(2100, 2.1), (1800, 4.3), (1560, 6), (1330, b), (1240, b + 12), (1360, b + 45), (1470, pd * .62), (1390, pd * .8), (1200, pd * .92), (px, pd)]]
     for g in sorted({t[0] for t in o["sitios"]} - {"centro", "torre1", "torre2"}):
         q = [t for t in o["sitios"] if t[0] == g]; x, d = np.mean([t[2] for t in q]), np.mean([t[3] for t in q]) - 4; n = 60 if x < px else -60
         R.append([(px, pd), (px * .65 + x * .35 + n, pd * .55 + d * .45), (px * .3 + x * .7 - n, pd * .3 + d * .7 - 6), (x, d)])
@@ -66,7 +66,7 @@ def alto(op, X, D, det=True):
     for _, n, x, d, _ in o["sitios"]:
         sx, sd = m(x, d); q = s((RADIO[n] * 2 - np.hypot(X - sx, D - sd)) / RADIO[n]); z1 = z0 if n in ("salon", "totem") else llano(op, np.float32(sx), np.float32(sd)); z = z * (1 - q) + z1 * q
     az = X / np.maximum(D, .1); b = o["borde"] * (1 + .17 * ruido(az, az * 0, .16, 3, 2) + .08 * ruido(X, D, 1.1, 2, 4)); q = s((b + o["ladera"] - D) / o["ladera"]) ** 1.15      # la loma del niño
-    lo = ruido(X, D, 2.3, 3, 6) * .07 * s((np.hypot(X - .77, D - 4.9) - .7) / 1.5) + .22 * s((np.abs(az - .16) - .28) / .25) * s((D - 5) / 4); z = z * (1 - q) + lo * q
+    lo = ruido(X, D, 2.3, 3, 6) * .07 * s((np.hypot(X - .77, D - 4.9) - .7) / 1.5) + (.13 * s((az - .36) / .2) - .16 * s((-az - .06) / .25)) * s((D - 5) / 3); z = z * (1 - q) + lo * q
     if det: z = z + ruido(X, D, 3.1, 3, 8) * .07 * (1 - q)
     return z
 def rejilla(op, n=1500, c=1100, az=(-.95, .75)):
@@ -87,7 +87,7 @@ def color(op, X, D, Z):
     o = OP[op]; v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; T = lambda *c: np.array(c, np.float32); C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v
     ma = s((ruido(X, D, 24, 3, 12) - .05) / .5)[..., None] * .55 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
     gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .35) / .4)[..., None] * (D > 30)[..., None]; est = (.75 + .35 * np.sin(Z * 5 + ruido(X, D, 6) * 2))[..., None]; C = C * (1 - r) + T(.235, .085, .052) * est * r
-    an = np.where(D < 40, .42, 1.7) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.zeros(X.shape)
+    an = np.interp(D, [0, 6, 30, 60], [.27, .33, .8, 1.7]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.zeros(X.shape)
     for i, P in enumerate(caminos(op)): q = np.maximum(q, s((an * (1.25 if i == 0 else .8) - dist(X, D, P)) / (an * .6) + .5) * (.9 if i == 0 else .7))
     px, pd = m(*o["plaza"][:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 7, 2, 14) * 2; q = np.maximum(q, .85 * s((o["plaza"][2] - rp) / 4))
     for _, n, x, d, _ in o["sitios"]: sx, sd = m(x, d); q = np.maximum(q, .55 * s((RADIO[n] * 1.7 - np.hypot(X - sx, D - sd)) / RADIO[n]))

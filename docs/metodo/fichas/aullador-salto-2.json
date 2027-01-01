@@ -15,8 +15,10 @@
   ],
   "base": "gorhorn-reposo-1",
   "improve": "Sobre el banner: el mismo animal en escorzo y en movimiento, más oscuro y a contraluz.",
-  "path": "Maqueta 3D propia y una sola pasada a 0,40: la forma la pone la maqueta; el texto, sin nombrar ningún animal real, solo describe pelo, cuerno, dientes y luz.",
-  "doubts": [],
+  "path": "Maqueta 3D corregida en la postura y con la cámara del banner, medida rasgo a rasgo contra él; una pasada de prueba quieta, que aprueba la persona; solo después, el salto con la misma maqueta.",
+  "doubts": [
+    "Falta que la persona reconozca al animal quieto antes de volver al salto"
+  ],
   "design": {
     "parts": [
       {
@@ -77,7 +79,18 @@
       "patas largas",
       "púas sueltas que no salgan de una placa",
       "segundo animal"
-    ]
+    ],
+    "measures": {
+      "cabeza (nariz a base de la oreja)": "1/10 del largo total (nariz a punta de la cola); en aus3 era casi 1/3",
+      "ojo": "pequeño y rasgado, 1/14 del largo de la cabeza, bajo ceño recto y con raya negra; en aus3, redondo y de frente",
+      "sables": "finos, rectos con curva leve, unas 8 veces más largos que anchos, marfil claro; en aus3, 4-5 veces y naranjas",
+      "hocico": "cuña fina; quijada delgada y labio negro",
+      "placas": "franja negra continua desde la frente, entre las orejas, hasta el pincel de la cola",
+      "púas": "cortas, como media placa de alto; en aus3, el triple",
+      "patas": "cortas y delgadas; pie pequeño, gris, de dedos largos y separados; en aus3, zarpas de oso",
+      "pelo": "corto, liso y peinado hacia atrás, con banda clara en mejilla, cuello y costado; en aus3, lana enredada",
+      "cola": "casi 4 cabezas de largo, gruesa en la base, con anillos y pincel negro erizado; en aus3, corta y en gancho"
+    }
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
   "attempts": [
@@ -112,12 +125,13 @@
       "path": "Maqueta 3D propia y una sola pasada a 0,40: la forma la pone la maqueta; el texto, sin nombrar ningún animal real, solo describe pelo, cuerno, dientes y luz.",
       "is": "resultado",
       "file": "~/.local/share/gvig/projects/tarkor/orders/video/aus3/@panorama/attempts/q2469.raw.png",
-      "own": 8,
+      "own": 4,
       "compared": "aullador-rojo-macho-banner.png del juego, la maqueta init-aus2b y gorhorn-reposo-1.png",
       "wins": "pose, cuerpo largo, sables, cresta de placas con púas hasta la cola, orejas y patas de la maqueta, con pelo y boca de animal filmado y luz de contorno",
-      "loses": "patas de detrás pequeñas y sin garras; una pieza de cuerno suelta detrás de la mejilla; los sables, más gruesos que en el juego; la mejilla recibe más luz de la que pide un contraluz; falta el recorte",
-      "cause": "a 0,40 manda la maqueta: lo que falla (sables gruesos, pies pequeños) ya venía de ella",
-      "person": null
+      "loses": "no es el animal del juego: cabeza, ojo, sables, patas, placas y cola con otras proporciones. patas de detrás pequeñas y sin garras; una pieza de cuerno suelta detrás de la mejilla; los sables, más gruesos que en el juego; la mejilla recibe más luz de la que pide un contraluz; falta el recorte",
+      "cause": "la nota (era 8) se puso contra la maqueta, y la maqueta nunca se midió contra el original; la persona (01-01): «hay inconsistencias y lo hiciste que no se parece nada al original»",
+      "person": null,
+      "failed": true
     }
   ],
   "result": {},

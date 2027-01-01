@@ -459,5 +459,17 @@
       "2026-12-31"
     ],
     "check": "agente"
+  },
+  {
+    "id": "parecido-antes-que-pose",
+    "category": "fantasia",
+    "type": "personaje",
+    "when": "disenar",
+    "text": "Un animal o personaje del juego se hace primero en la postura y con la cámara de su imagen, y se mide contra ella rasgo a rasgo (cabeza, ojo, dientes, patas, cola, en proporción al cuerpo); solo cuando se reconoce se cambia la pose. La nota compara con la imagen del juego, nunca con la maqueta propia.",
+    "why": "El Aullador en salto llevaba un 8 por parecerse a su maqueta, y la maqueta no se parecía al animal: cabeza el triple de grande, patas de oso y sables gordos.",
+    "dates": [
+      "2027-01-01"
+    ],
+    "check": "agente"
   }
 ]
