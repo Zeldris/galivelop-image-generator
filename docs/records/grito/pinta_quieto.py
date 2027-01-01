@@ -34,6 +34,8 @@ def monta():       # de la cola a la cabeza, cada ventana con los bordes difumin
         (x, y, w, h), *_ = P[k]; q = sorted((O / k).glob("@*/attempts/q*.raw.png"))[-1]; im = f32(Image.open(q).convert("RGB").resize((w, h), Image.LANCZOS)); H, W = S.shape[:2]
         u, v = np.arange(w) + .5, np.arange(h) + .5; dx = np.minimum(u if x else u * 0 + 999, (560 - x if k == 'auq4c' else w) - u if x + w < W else u * 0 + 999); m = np.minimum(dx[None] / 110, np.minimum(v, h - v)[:, None] / 30).clip(0, 1); m = (m * m * (3 - 2 * m))[..., None]
         S[y:y + h, x:x + w] = S[y:y + h, x:x + w] * (1 - m) + im * m
+    for X, Y, r, dx, dy in ((2055, 779, 8, 0, -22), (565, 762, 15, 42, 20)):       # una mota suelta en el aire junto a la cola y un mechón claro del hombro que parecía un diente: lo de al lado encima
+        y, x = np.mgrid[-2 * r:2 * r, -2 * r:2 * r]; m = np.clip(2 - np.hypot(x, y) / r, 0, 1)[..., None]; z = np.s_[Y - 2 * r:Y + 2 * r, X - 2 * r:X + 2 * r]; S[z] = S[z] * (1 - m) + S[Y + dy - 2 * r:Y + dy + 2 * r, X + dx - 2 * r:X + dx + 2 * r] * m
     return Image.fromarray(S.clip(0, 255).astype(np.uint8))
 
 

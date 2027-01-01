@@ -161,6 +161,18 @@
       "loses": "cabeza: hocico y nariz gruesos, ojo grande y redondo, manchas claras que parecen pintura, falta la mejilla clara; calvas como heridas en el costado; unas púas sueltas como agujas detrás",
       "cause": "la cabeza mide unos 330 px dentro de la ventana y a 0,40 se rehace; «matted», «clumps» y «worn» dan calvas; la maqueta tenía la mejilla oscura",
       "person": null
+    },
+    {
+      "id": "auq4c-f",
+      "path": "Maqueta quieta auq3 por ventanas pequeñas: cabeza a 0,28 con la mejilla aclarada, cuerpo en tres de 1008x576 a 0,34; montadas con pinta_quieto.py",
+      "is": "resultado",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-quieto-pintado-prueba-2.png",
+      "own": 8,
+      "compared": "aullador-rojo-macho-banner.png del juego",
+      "wins": "cabeza fina del juego, con ojo rasgado ámbar, mejilla clara y sables en su sitio; pelo continuo sin calvas; placas, garras, patas oscuras y cola con mechón negro; cuatro ventanas sin costura a la vista; filtro: seis avisos, todos bordes de placas, colmillo o pelo",
+      "loses": "púas más pequeñas y juntas que en el juego, donde son triángulos grandes y separados; cuerpo algo más oscuro y vientre claro más corto; pelos largos sueltos bajo la cola",
+      "cause": "las púas vienen así de la maqueta; la luz de la maqueta es más baja que la del juego",
+      "person": null
     }
   ],
   "result": {},
