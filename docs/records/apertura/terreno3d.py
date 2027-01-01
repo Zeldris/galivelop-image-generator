@@ -192,11 +192,23 @@ def hacha(r):       # hierro negro, mellada, mango de madera con tiras de cuero 
     for x in (-.5, -.42, -.35, .1, .17, .24): p.tubo(recta((x, 0, 0), (x + .055, 0, 0), 3), .036, CUE)
     n = 26; t = np.linspace(-1, 1, n); me = np.abs(r.normal(size=n)) * .025 * (r.uniform(size=n) < .5); L = np.c_[.52 + .085 * t, np.full(n, .02), 0 * t]; M = np.c_[.52 + .30 * t + .05 * t * t, .40 - .13 * t * t - me, 0 * t]; A = (L * .35 + M * .65); A[:, 2] = 0; p.rej(np.stack([L + [0, 0, .035], A + [0, 0, .018], M, A - [0, 0, .018], L - [0, 0, .035], L + [0, 0, .035]], 1), HIE)
     p.hoja(M[::4] * [1, .88, 1], M[::4], .004, SAN); k = np.linspace(-1, 1, 7); return p.hoja(np.c_[.52 + .07 * k, 0 * k - .02, 0 * k], np.c_[.52 + .10 * k, -.17 + .1 * np.abs(k), 0 * k], .03, HIE)
-def maza(r):       # hueso con remaches de hierro
-    x = np.linspace(-.5, .5, 14); R = np.interp(x, [-.5, -.46, -.4, .1, .2, .33, .46, .5], [.04, .055, .034, .042, .09, .135, .105, .05]) * (1 + .1 * r.normal(size=14)); p = Pila().tubo(np.c_[x, .03 * np.sin(x * 4), 0 * x], R, HUE, 11)
-    for a in np.arange(0, 6.2, .7):
-        for q in (.24, .34, .43): u = np.array([0, np.cos(a + q * 9), np.sin(a + q * 9)]); p.tubo([np.array([q, 0, 0]) + u * .09, np.array([q, 0, 0]) + u * .15, np.array([q, 0, 0]) + u * .185], [.024, .019, .002], HIE, 5)
-    for q in (-.32, -.25, -.18, -.1): p.tubo(recta((q, 0, 0), (q + .05, 0, 0), 3), .052, CUE)
+def maza(r):       # maza-orca-banner: bola de piedra agrietada con pinchos de hierro negro, cuello remachado y mango de madera con cuero; 1,15 m, cabeza de 31 cm
+    r.normal(size=14); q = np.random.default_rng(5); az = q.normal(size=(40, 3)); az /= np.linalg.norm(az, axis=1)[:, None]; hx = .42; p = Pila().tubo(*asta(1.0, .027, MAD, q, .012)); p.V[0][:, 0] -= .075        # `r` gasta lo mismo que antes: lo demás de la escena no se mueve
+    a, b = np.meshgrid(np.linspace(0, np.pi, 70), np.linspace(0, 2 * np.pi, 120), indexing="ij"); U = np.stack([np.cos(a), np.sin(a) * np.cos(b), np.sin(a) * np.sin(b)], -1)
+    def radio(u): c = np.clip(u @ az[:18].T, .3, 1); return np.minimum((np.linspace(.138, .158, 18) / c).min(-1), .16)        # caras de piedra picada
+    k = np.sort(u_ := U @ az[18:].T, -1); gr = s(1 - (k[..., -1] - k[..., -2]) / .035); gr[:, -1] = gr[:, 0]; R = radio(U) - .012 * gr; C = np.zeros(U.shape[:2] + (5,)); C[...] = (.135, .105, .08, .9, 0); C[..., :3] *= (.75 + .5 * q.uniform(size=22)[u_.argmax(-1)])[..., None]; C[..., :3] = C[..., :3] * (1 - gr[..., None]) + np.array([.035, .006, .005]) * gr[..., None]
+    o = np.array([hx, 0, 0]); p.rej(U * R[..., None] + o, C)
+    i = np.arange(20); x = 1 - 2 * (i + .5) / 20; f = i * 2.39996; D = np.c_[x, np.sqrt(1 - x * x) * np.cos(f), np.sqrt(1 - x * x) * np.sin(f)] + q.normal(size=(20, 3)) * .09; D /= np.linalg.norm(D, axis=1)[:, None]
+    for j, u in enumerate(D[D[:, 0] > -.72]):        # pinchos gruesos y desiguales, con arandela; dos partidos
+        ra, l, g = radio(u), q.uniform(.075, .135), q.uniform(.85, 1.2); p.tubo([o + u * (ra - .015), o + u * (ra + .008), o + u * (ra + .012)], [.044 * g, .044 * g, .034 * g], HIE, 9)
+        w = q.normal(size=3) * .006; p.tubo([o + u * ra, o + u * (ra + l * .45) + w, o + u * (ra + l * (.5 if j in (4, 9) else 1))], [.030 * g, .018 * g, .014 * g if j in (4, 9) else .002], HIE, 8)
+    for g in np.arange(0, 6.2, 1.571) + .4:        # cuatro lengüetas de hierro que abrazan la piedra desde el cuello
+        t = np.linspace(2.95, 1.95, 7); L = np.stack([np.stack([np.cos(t), np.sin(t) * np.cos(g + w / np.maximum(np.sin(t), .2)), np.sin(t) * np.sin(g + w / np.maximum(np.sin(t), .2))], -1) for w in (-.13, 0, .13)], 1); p.rej(L * (.166 * np.array([.96, 1.02, .96]))[None, :, None] + o, HIE)
+    p.tubo([(.13, 0, 0), (.14, 0, 0), (.27, 0, 0), (.285, 0, 0)], [.036, .046, .056, .05], HIE, 12)
+    for g in np.arange(0, 6.2, .9): p.tubo([(.2, .045 * np.cos(g), .045 * np.sin(g)), (.2, .064 * np.cos(g), .064 * np.sin(g))], [.011, .006], ALE, 5)
+    for x in np.r_[np.arange(-.5, -.12, .042), .04, .08]: d = q.normal() * .006; p.tubo([(x, 0, 0), (x + .006, 0, d), (x + .034, 0, -d), (x + .044, 0, 0)], [.03, .039, .036, .03], CUE, 9)        # cuero enrollado en la empuñadura y bajo el cuello
+    p.tubo(recta((-.1, 0, 0), (-.07, 0, 0), 3), .038, HIE, 10); p.tubo([(-.585, 0, 0), (-.58, 0, 0), (-.54, 0, 0), (-.52, 0, 0)], [.03, .042, .044, .032], HIE, 10)
+    for d in (-1, 1): p.tubo([(-.5, 0, -.02), (-.56, .07 * d, -.03), (-.62, .09 * d + .03, -.035)], [.011, .009, .003], CUE, 5)        # cabos sueltos
     return p
 def lanza(r, l=2.3):       # punta de hueso atada con fibra
     p = Pila().tubo(*asta(l, .024, MAD, r)); t = np.linspace(0, 1, 9); a = .062 * np.sin(np.pi * np.clip(t * .8 + .2, 0, 1)) + .002; L = np.c_[l / 2 - .03 + .36 * t, 0 * t, 0 * t]
@@ -251,7 +263,7 @@ def muro(r, z):
 def restos(r, z):
     """Armas: en la loma, cuatro piezas a los lados, medio enterradas; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
     o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    for f, x, d, rz, ry, rx, h in ((escudo, 350, 5.7, .75, -.2, .2, -.07), (maza, 1090, 6.1, 2.6, .05, .3, .03), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    for f, x, d, rz, ry, rx, h in ((escudo, 350, 5.7, .75, -.2, .2, -.07), (maza, 1090, 6.1, 2.6, -.08, .3, .085), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
     for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1365, 194), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
         for i in range(n):
             x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
