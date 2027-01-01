@@ -144,6 +144,8 @@
     ]
   },
   "design_ok": "la persona, 01-01: la C3, con la maza rehecha",
+  "scene": "escenas/maktor-terreno.json",
+  "coherence_ok": {},
   "attempts": [
     {
       "id": "cie2",
@@ -155,7 +157,7 @@
       "wins": "nubes con peso y volumen, filos cálidos por debajo, luz dorada a la izquierda como en los edificios, sin grano",
       "loses": "cortinas de lluvia pedidas fuera, a la izquierda; azul algo verdoso arriba a la derecha",
       "cause": "«storm cloud» arrastra lluvia; se corrigen con color al montar",
-      "person": null
+      "person": "aprobado (01-01)"
     },
     {
       "id": "llc1",

@@ -73,6 +73,7 @@
     ]
   },
   "design_ok": "",
+  "no_scene": "Un personaje solo; sus medidas las compara alzando.py con la pose aprobada.",
   "attempts": [
     {
       "id": "alz2",

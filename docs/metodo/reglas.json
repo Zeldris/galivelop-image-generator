@@ -325,6 +325,19 @@
     "check": "agente"
   },
   {
+    "id": "todo-conexo",
+    "category": "todas",
+    "type": "todos",
+    "when": "comprobar",
+    "text": "Todo se apoya en algo y nada se cruza, tapa una puerta ni acaba en un corte: lo mide coherencia.py antes de pintar y antes de enseñar, y después se mira a ojo.",
+    "why": "Una lanza pareció flotar delante de una choza y lo vio la persona, no quien la hizo.",
+    "dates": [
+      "2026-12-29",
+      "2027-01-01"
+    ],
+    "check": "script"
+  },
+  {
     "id": "nota-antes-de-ensenar",
     "category": "todas",
     "type": "todos",

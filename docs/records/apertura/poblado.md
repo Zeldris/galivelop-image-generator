@@ -91,8 +91,14 @@ C3 calculada sin pintar (01-01), pendiente de la persona: `perspectiva-c3-SIN-PI
 
 **`lln3` (7,5) funciona:** tierra, troncos y sangre al nivel de las chozas. Los caídos salen como maderos: los otros cuatro trozos se pintan sin ellos (`rellena`) y se montan con su máscara (`terreno_pinta.py CARPETA SALIDA.png`). Por corregir en `lln3`: trastos de colores al fondo y un madero bajo el cuerpo de la derecha.
 
-**Maza nueva aprobada por la persona (01-01, «si apruebo la maza»).** En cola la loma, `loc1` y `loc2`, a 0,40 (a 0,50 el llano perdía las piezas). El cielo `cie2` se le preguntó a la vez y no lo ha contestado: sigue pendiente.
+**Maza nueva aprobada por la persona (01-01, «si apruebo la maza»).** En cola la loma, `loc1` y `loc2`, a 0,40 (a 0,50 el llano perdía las piezas). **Cielo `cie2`, aprobado por la persona (01-01).**
 
 **Loma pintada (`loc1` 8, `loc2` 7,5):** las armas aguantan a 0,40 y se montan las pintadas, no las de la maqueta. «Footprints» pinta suelas de zapatilla: en el texto no se nombran las huellas, las da la maqueta. Se arreglan sin repintar con `alisa`: se queda el hueco y el borde, y el interior pierde el dibujo y toma el grano de la tierra limpia (difuminar también el borde lo deja en mancha). `lln2`, 7,5.
 
 **Horizonte, en cola (`hor1`-`hor3`):** tres ventanas de 1000x571 desde y 440, a 0,38; de ellas solo vale lo que no es cielo y está por encima del llano. Al terminar: montaje entero con fuego y humo, y se enseña.
+
+**Incoherencias (01-01).** La persona vio una lanza flotando a la derecha, junto a la entrada, y pide que se detecten con un script antes de mirar. `docs/metodo/coherencia.py` (paso 5 del ciclo; sin él en limpio `turno.sh` no pinta) mira dos cosas: `escena` mide en el JSON de la maqueta lo que flota, lo que tiene una punta al aire, lo clavado de más o de menos, lo que tapa una puerta y los palos que se cruzan; `imagen` busca cortes rectos en el montaje. No ve todo (sombras, estilo, piezas pintadas raras): después se mira igual.
+La colocación vieja daba 23 fallos, con la lanza de la persona entre ellos (x 2281, a 76 cm del suelo). La nueva (`C3c`, `restos` en `terreno3d.py`) da cero: lo tendido sigue el suelo, lo clavado va casi de pie, nada tapa puertas ni se cruza, y la pica del frente se quita. Borrador de la escena en 15 s: `escena.py docs/metodo/escenas/maktor-terreno.json`; al pintar la maqueta, Blender escribe la exacta (`C3c-escena.json`): cópiala encima y vuelve a pasar el filtro.
+
+**Los parches de corte recto** salían de tapar armas y caídos con tierra copiada. Dos rellenos distintos fallaron; ahora Blender pinta también el suelo sin ellos (`C3c-limpio.png`) y sobre él se pinta el llano. Hay que repetir con esa base `lln1`-`lln5` y `loc2` (solo lanza y escudo; `loc1` se mira contra la C3c), y cambiar `monta` a las máscaras C3c (hecho en `terreno_pinta.py`, sin probar). `lln5` viejo, cancelado.
+Queda por corregir en el montaje: sombras de contacto bajo los edificios y franjas negras bajo las puertas, sangre más oscura, caídos integrados, pies de la atalaya derecha en la cuesta.

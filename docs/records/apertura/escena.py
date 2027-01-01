@@ -1,17 +1,24 @@
-# suelo-pasos.png (suelo + las dos huellas que deja al echar a andar) y la secuencia entera en su sitio. uso: escena.py salida.png
-import os,sys,numpy as np
-from PIL import Image, ImageFilter, ImageDraw
-B=os.path.expanduser('~/Desktop/images-social/galivelop/Tarkor/2027-01/'); O=B+'pendiente/apertura/'; G=ImageFilter.GaussianBlur; f=lambda i:np.asarray(i,np.float32)
-im=lambda a:Image.fromarray(np.clip(a,0,255).astype(np.uint8)); lu=Image.open(B+'tarkor-2-gorhorn-nino.png').convert('L'); x0,y0,x1,y1=1870,1415,2035,1536
-R=np.clip(f(lu)/np.maximum(f(lu.filter(G(70))),1),.35,1.45)[y0:y1,x0:x1]; m=Image.new('L',(x1-x0,y1-y0),0); ImageDraw.Draw(m).ellipse((14,12,x1-x0-14,y1-y0-12),fill=255); q=1+(R-1)*f(m.filter(G(9)))/255
-Su=Image.open(O+'suelo.png').convert('RGBA'); L=f(Su).copy()
-for cx,cy,k,e in ((1722,1304,.44,True),(1828,1308,.44,False)):   # donde pisaba en de-pie
-    r=f(Image.fromarray((q[:,::-1] if e else q).astype(np.float32),'F').resize((int(q.shape[1]*k),int(q.shape[0]*k*.8)),Image.BICUBIC)); a,b=cx-r.shape[1]//2,cy-r.shape[0]//2; L[b:b+r.shape[0],a:a+r.shape[1],:3]*=r[...,None]
-Sp=im(L); Sp.save(O+'suelo-pasos.png'); F=Image.open(O+'fondo-10.png').convert('RGBA')
-P=[('de-pie-limpio',Su,0),('paso-1',Sp,0),('paso-2',Sp,0),('cayendo-1',Sp,0),('cayendo-2',Sp,0),('de-rodillas',Sp,1),('alzando',Sp,1),('grito',Sp,1)]
-H=Image.new('RGB',(1344,2*465+4)); d=ImageDraw.Draw(H)
-for i,(n,su,rod) in enumerate(P):
-    p=Image.open(O+n+'.png').convert('RGBA'); x0,_,x1,y1=p.getchannel('A').point(lambda v:255*(v>120)).getbbox(); c=F.copy(); c.alpha_composite(su); s=Image.new('L',F.size,0); D=ImageDraw.Draw(s); cx=(x0+x1)//2
-    D.ellipse((cx-125,y1-(75 if rod else 30),cx+130,y1+22),fill=110); D.ellipse((cx-75,y1-(65 if rod else 18),cx+80,y1+6),fill=190); c=im(f(c.convert('RGB'))*(1-f(s.filter(G(11)))[...,None]/255*.75)).convert('RGBA'); c.alpha_composite(p)
-    c=c.convert('RGB').crop((1500,585,2060,1360)).resize((336,465),1).point(lambda v:min(255,int((v/255)**.8*265))); H.paste(c,(i%4*336,i//4*469)); d.text((i%4*336+5,i//4*469+4),n,fill=(255,255,0))
-H.save(sys.argv[1])
+"""P-hrfeqw: escribe la escena de la maqueta para docs/metodo/coherencia.py: cada arma, tronco y edificio, con el suelo que tiene debajo.
+Uso: escena.py SALIDA.json   (borrador en 15 s). Blender escribe la exacta al pintar la maqueta."""
+import json, sys
+import numpy as np
+import terreno3d as t3
+px = lambda p: [round(float(t3.W / 2 + t3.F * p[0] / p[1]), 1), round(float(t3.HZ + t3.F * (t3.OJO - p[2]) / p[1]), 1)]
+def pieza(nombre, V, z, **k):
+    """Hasta 40 puntos: las dos puntas, el más bajo y el resto repartidos."""
+    s = z(V[:, 0], V[:, 1]); c = V - V.mean(0); eje = np.linalg.svd(c, full_matrices=False)[2][0]; t = c @ eje; i = np.unique(np.r_[t.argmin(), t.argmax(), (V[:, 2] - s).argmin(), np.linspace(0, len(V) - 1, 37).astype(int)])
+    u, v = np.array([px(p) for p in V]).T; d = dict(name=nombre, points=[[round(float(q), 3) for q in (*V[j], s[j])] for j in i], box=[float(q) for q in (u.min(), v.min(), u.max(), v.max())])
+    if k.pop("recta", 0) and np.ptp(t) > .6: d["line"] = [[round(float(q), 1) for q in p] for p in t3.puntas(V)]
+    return d | k
+def escena(X, Y, Z):
+    z = lambda x, d: t3.zs(X, Y, Z, x, d); P, D = [], []
+    r = t3.restos(np.random.default_rng(11), z); P += [pieza(n, v, z, recta=1) for n, v in zip(r.N, r.V)]
+    for g, n, x, d, e in t3.SITIOS:
+        mx, md = t3.m(x, d); R = t3.RADIO[n]; s = float(z(mx, md)); a = np.linspace(0, 2 * np.pi, 8, False); q = np.c_[mx + R * .8 * np.cos(a), md + R * .8 * np.sin(a)]; w = R * .28 * t3.F / d; y = px((mx, md, s))[1]; nom = f"{n} {x}"
+        P.append(dict(name=nom, points=[[round(float(v), 3) for v in (mx, md, s, s)]], feet=[[round(float(v), 3) for v in (*p, s, z(*p))] for p in q]))
+        if n in ("choza", "tienda", "salon"): D.append(dict(name=nom, box=[x - w, y - 2.2 * t3.F / d, x + w, y], distance=d))
+    return dict(pieces=P, doors=D)
+def escribe(f, *G): E = escena(*G); json.dump(E, open(f, "w"), ensure_ascii=False); print(len(E["pieces"]), "piezas en", f)
+def alto(X, Y, Z, x, d):       # el suelo solo en los puntos que hacen falta, sin huellas ni cráteres: 15 s en vez de minutos
+    x, d = np.broadcast_arrays(np.float32(x), np.float32(d)); o = np.argsort(d.ravel(), kind="stable"); r = np.empty(x.size, np.float32); r[o] = t3.alto(x.ravel()[o][:, None], d.ravel()[o][:, None])[:, 0]; r = r.reshape(x.shape); return r if r.shape else float(r)
+if __name__ == "__main__": t3.zs = alto; escribe(sys.argv[1], None, None, None)

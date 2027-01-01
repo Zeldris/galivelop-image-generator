@@ -2,6 +2,7 @@
 Solo numpy:  python terreno3d.py SALIDA   → SALIDA-sitios.json (edificios: base, distancia, escala; muro en pie; caídos), SALIDA-gris.png y SALIDA-fondo.png.
 En Blender:  blender -b -P terreno3d.py -- SALIDA [%] [muestras]   → SALIDA.png (terreno solo, cielo transparente), SALIDA-fondo.png (distancia / 1000 m, en 16 bits)
              y las máscaras SALIDA-m-loma.png, -llano, -muro, -restos y -caidos (alfa: lo que se ve de cada capa), y -sangre, -senderos y -plaza (gris).
+             Y SALIDA-limpio.png (sin armas ni caídos) y SALIDA-escena.json (para docs/metodo/coherencia.py).
 Metros; la cámara está en (0, 0, 0,91) y mira hacia +y. El suelo del niño es z = 0."""
 import functools, json, os, sys
 import numpy as np
@@ -174,7 +175,7 @@ def gris(sal):
 MAD, QUE, TOC = (.14, .075, .042, .9, 0), (.022, .018, .016, .95, 0), (.27, .16, .09, .95, 0); HUE, HIE, ALE, CUE, FIB, PIEL, SAN = (.46, .38, .27, .75, 0), (.035, .033, .034, .5, 0), (.20, .205, .22, .42, 0), (.075, .038, .024, .9, 0), (.30, .22, .12, .95, 0), (.20, .21, .12, .8, 0), (.11, .008, .006, .35, 1)
 class Pila:
     """Mallas de cuadriláteros que se juntan en una."""
-    def __init__(o): o.V, o.Q, o.C, o.n = [], [], [], 0
+    def __init__(o): o.V, o.Q, o.C, o.n, o.N = [], [], [], 0, []       # N: nombre de cada pieza, para escena.py
     def rej(o, V, col):       # rejilla de puntos (filas, columnas, 3)
         a, b = V.shape[:2]; i = np.arange(a * b).reshape(a, b) + o.n; o.V.append(V.reshape(-1, 3)); o.Q.append(np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)); o.C.append(np.broadcast_to(np.asarray(col, float), (a, b, 5)).reshape(-1, 5)); o.n += a * b; return o
     def tubo(o, P, R, col, k=7):       # tronco, palo, hueso o miembro: una línea con su grueso en cada punto
@@ -261,16 +262,30 @@ def muro(r, z):
             if libre(*q): o.mete(p, (*q, e[0]), *e[1:])
     return o
 def restos(r, z):
-    """Armas: en la loma, cuatro piezas a los lados, medio enterradas; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
-    o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    for f, x, d, rz, ry, rx, h in ((escudo, 350, 5.7, .75, -.2, .2, -.07), (maza, 1090, 6.1, 2.6, -.015, .3, .035), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    """Armas: en la loma, tres piezas a los lados, medio enterradas; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto. Cada una, tendida siguiendo el suelo o clavada casi de pie: lo mide docs/metodo/coherencia.py."""
+    o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2]); U = []
+    for f, x, d, rz, ry, rx, h in ((escudo, 350, 5.7, .75, -.2, .2, -.07), (maza, 1090, 6.1, 2.6, -.015, .3, .035), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 0, 0, 0, 0, 0, 0)):
+        p = f(r); x, d = m(x, d)
+        if d: o.mete(p, (x, d, z(x, d) + h), rz, ry, rx); o.N.append(f"{getattr(f, 'func', f).__name__} delante {len(o.N) + 1}")       # la pica cruzaba la lanza: se quitó (01-01), pero gasta su azar para no mover lo demás
     for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1365, 194), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
         for i in range(n):
             x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
             f = estandarte if i == 0 else escudo if i == 1 and n > 6 else pica if i == 2 and n > 8 else (hacha, lanza, lanza, maza)[r.integers(4)]; cl = f in (estandarte, lanza) and u < .75; l = {estandarte: 1.5, lanza: .95}.get(f, .1); ry = -r.uniform(.85, 1.35) if cl else r.normal() * .1
             p = f(r); rz, rx = r.uniform(0, 6.3), r.uniform(-.3, .3)
-            if libre(x, d): o.mete(p, (x, d, z(x, d) + (l * np.sin(-ry) if cl else .07)), rz, ry, rx, 1.15)
+            if not libre(x, d): continue
+            if cl and not delante(x, d): ry = -1.28 - .5 * (-ry - .85); h = z(x, d) + l * np.sin(-ry)       # clavada, a menos de 17° de la vertical
+            else:       # tendida: las dos puntas al suelo que tienen debajo
+                V = np.vstack(p.V)[:, 0] * 1.15; a, b = (z(x + t * np.cos(rz), d + t * np.sin(rz)) for t in (V.min(), V.max())); ry = -np.arctan2(b - a, np.ptp(V)); h = a - V.min() * np.sin(-ry) + .05; rx *= .3
+                if abs(ry) > .5: continue       # en un cortado no se queda
+            o.mete(p, (x, d, h), rz, ry, rx, 1.15); v = puntas(o.V[-1])
+            if any(cruzan(v, w) for w in U): o.n -= p.n; o.V.pop(), o.Q.pop(), o.C.pop(); continue       # dos palos que se cruzan parecen colgados uno del otro
+            U.append(v); o.N.append(f"{f.__name__} x{W / 2 + F * x / d:.0f} a {d:.0f} m")
     return o
+def puntas(V):       # las dos puntas de una pieza, en la imagen
+    c = V - V.mean(0); t = c @ np.linalg.svd(c, full_matrices=False)[2][0]; return [(W / 2 + F * a / b, HZ + F * (OJO - h) / b) for a, b, h in (V[t.argmin()], V[t.argmax()])]
+def cruzan(a, b):
+    l = lambda u, v, w: (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); return l(*a, b[0]) * l(*a, b[1]) < 0 and l(*b, a[0]) * l(*b, a[1]) < 0
+def delante(x, d): return any(d < e[3] and abs(W / 2 + F * x / d - e[2]) < RADIO[e[1]] * F / e[3] + 10 for e in SITIOS)       # de pie, taparía un edificio
 def cuerpos(r, z):
     o = Pila()
     for i, (k, x, y, a) in enumerate(caidos()): o.mete(caido(r, i), (x, y, .03), a, 0, 0, 1.25); v = o.V[-1]; v[:, 2] += z(v[:, 0], v[:, 1])       # se amolda al suelo
@@ -303,7 +318,7 @@ def blender(sal, pct=100, mu=48):
         L.new(col, b.inputs["Base Color"]); L.new(nor, b.inputs["Normal"]); return bruma(mat)
     suelo, cosa = tierra("tierra", 2.2, True), tierra("cosa", 14, False); roca = bruma(q.material("roca", (.10, .038, .024), (.29, .115, .070), .93, .9, 1.)); guija = q.material("guija", (.045, .019, .013), (.12, .05, .032), .93, 2, 1.)
     lejana = bruma(q.material("mesa", (.13, .045, .028), (.29, .11, .065), .95, .012, .6, stretch=(1, 1, 7))); mata = bruma(q.material("mata", (.06, .05, .022), (.20, .155, .075), .9, 3, .2))
-    X, Y, Z, M = rejilla(); C, limpio, pared, sen = color(X, Y, Z, M); C = np.dstack([C, M[3], sen]); n, c = X.shape; V = np.dstack([X, Y, Z]); k = int(np.searchsorted(Y[:, 0], BORDE + LADERA)); idx = np.arange(n * c).reshape(n, c); cara = lambda i: np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); G = guerra(X, Y); z = functools.partial(zs, X, Y, Z)
+    X, Y, Z, M = rejilla(); C, limpio, pared, sen = color(X, Y, Z, M); C = np.dstack([C, M[3], sen]); n, c = X.shape; V = np.dstack([X, Y, Z]); k = int(np.searchsorted(Y[:, 0], BORDE + LADERA)); idx = np.arange(n * c).reshape(n, c); cara = lambda i: np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); G = guerra(X, Y); z = functools.partial(zs, X, Y, Z); import escena as es; es.escribe(sal + "-escena.json", X, Y, Z)
     capa = {nom: [malla(nom, V[f].reshape(-1, 3), cara(idx[:len(V[f])]), suelo, C[f].reshape(-1, 7))] for nom, f in (("loma", np.s_[:k + 1]), ("llano", np.s_[k:]))}
     for nom, f in (("muro", muro), ("restos", restos), ("caidos", cuerpos)): a, b_, e = f(np.random.default_rng(11), z).junta(); capa[nom] = [malla(nom, a, b_, cosa, e)]
     r = np.random.default_rng(8)
@@ -349,6 +364,9 @@ def blender(sal, pct=100, mu=48):
     li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 8.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
     def lejos(*_): q.scene.camera.data.clip_end = 20000       # si no, corta a 1000 m
     bpy.app.handlers.render_pre.append(lejos); cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .62); q.render(sal + ".png", mu, *cam, pct); capa["llano"] += [o for o in q.scene.objects if o.name.startswith("mesa")]; todo = [o for l in capa.values() for o in l]
+    for v in (True, False):       # el suelo sin armas ni caídos: es el que se pinta, y ellos se montan después; taparlos con tierra copiada dejaba cortes
+        for o in capa["restos"] + capa["caidos"]: o.hide_render = v
+        if v: q.render(sal + "-limpio.png", mu, *cam, pct)
     for nom, l in capa.items():       # una máscara por capa: las demás tapan, pero no pintan
         for o in todo: o.is_holdout = o not in l
         q.render(f"{sal}-m-{nom}.png", 4, *cam, pct)

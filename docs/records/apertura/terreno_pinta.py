@@ -2,7 +2,8 @@
 Uso: terreno_pinta.py CARPETA_C3 cie2 | lln1 … lln5 | hor1 … hor3 | loc1 loc2 | SALIDA.png (montaje)      → init en examples/tarkor/entrega/referencias y pedido en ~/.cache/gvt/gorhorn2
 El llano va en cinco ventanas de 672x384 sin cielo que se solapan 168 px, pintadas al doble y a 0,36. En tres de 1000x571 y a 0,50 (llc1)
 el modelo rehacía la escena: borró caídos y troncos, y «ruts» y «drag marks» dieron rodadas de coche.
-La loma, en dos de 1440x823 que se solapan 192 px, sobre la C3b (la maza nueva). Al montar, siempre con las máscaras C3b."""
+La loma, en dos de 1440x823 que se solapan 192 px. Todo sale de la C3c, que pasa docs/metodo/coherencia.py; el llano, de su suelo limpio (C3c-limpio).
+Tapar armas y caídos con tierra copiada dejaba cortes rectos que el modelo pintaba como rocas; por eso ahora Blender pinta el suelo sin ellos."""
 import json, sys
 from pathlib import Path
 import numpy as np
@@ -29,8 +30,8 @@ P = {
  "loc1": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
    "footprints pressed into the crust, a few tufts of dry scrub. On the left a broken curved tower shield of dull grey metal half buried in the earth, scratched and dented. Right of it a heavy dark war mace lying on the ground: round head of "
    "pitted cracked brown stone with dried blood in the cracks, thick uneven black iron spikes, a riveted iron collar, a dark wooden shaft wrapped in worn leather. Far behind, out of focus, an eroded red plain. No people, no buildings, no fire, no text."),
- "loc2": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
-   "footprints pressed into the crust, tufts of dry scrub on the right. On the right a broken long pike of dull grey metal and a wooden spear with a dirty bone point lie on the ground, scratched and dusty. "
+ "loc2": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, shallow "
+   "soft hollows pressed into the crust, tufts of dry scrub on the right. On the right a single wooden spear with a dirty bone point lies flat on the ground, half sunk in dust, its shadow touching it along its whole length. "
    "Far behind, out of focus, eroded red earth terraces. No people, no buildings, no fire, no text."),
 }
 def cielo2():       # cie2: la franja de encima de su horizonte, sin estirarla; menos verde arriba a la derecha
@@ -38,27 +39,6 @@ def cielo2():       # cie2: la franja de encima de su horizonte, sin estirarla; 
     N = Image.open(sorted(glob.glob(mt.mp.V + "cie2/@panorama/attempts/q*.raw.png"))[-1]).convert("RGB"); N = f32(N.crop((0, 100, N.width, 556)).resize((W, 820), Image.LANCZOS))
     l = (N @ [.3, .59, .11])[..., None]; N = N * .72 + l * [.27, .28, .30]; return np.concatenate([N, np.repeat(N[-1:], H - 820, 0)])
 def alfa(d, v, n): a = f32(Image.open(d / f"{v}-m-{n}.png").convert("RGBA").getchannel("A")); return a / max(a.max(), 1)
-def rellena(c, m):       # tapa cada pieza con la tierra de al lado, a la misma altura (misma escala), y difumina el borde
-    dil = lambda a, r: np.asarray(Image.fromarray(a.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(r))) > 0
-    m = dil(m > .03, 9); o = c.copy(); t = dil(m, 5).reshape(H // 8, 8, W // 8, 8).any((1, 3)); L = np.zeros(t.shape, int); cajas = []
-    for p in zip(*np.nonzero(t)):       # piezas sueltas, en cuadros de 8 px
-        if L[p]: continue
-        cola, v = [p], [p]; L[p] = len(cajas) + 1
-        while cola:
-            a, b = cola.pop()
-            for n in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
-                if 0 <= n[0] < t.shape[0] and 0 <= n[1] < t.shape[1] and t[n] and not L[n]: L[n] = L[p]; cola.append(n); v.append(n)
-        y, x = zip(*v); cajas.append((slice(min(y) * 8, max(y) * 8 + 8), slice(min(x) * 8, max(x) * 8 + 8)))
-    L = L.repeat(8, 0).repeat(8, 1)
-    for q, z in enumerate(cajas, 1):
-        g = (L[z] == q) & m[z]; x0, x1 = z[1].start, z[1].stop; best = None
-        for dx in sorted((e * k for k in range(x1 - x0, 1400, 12) for e in (1, -1)), key=abs):
-            if x0 + dx < 0 or x1 + dx > W: continue
-            u = m[z[0], x0 + dx:x1 + dx][g].mean()
-            if best is None or u < best[0] - .02: best = (u, dx)
-            if u == 0: break
-        if best: o[z][g] = c[z[0], x0 + best[1]:x1 + best[1]][g]
-    k = mt.bl(m.astype(np.float32), 2)[..., None]; return c * (1 - np.clip(k * 2, 0, 1)) + o * np.clip(k * 2, 0, 1)
 # loc1 y loc2 pintaron suelas modernas («footprints»): centro, medios ejes del interior (sin el borde) y giro en grados
 SUELAS = [(718, 1311, 40, 25, -14), (602, 1377, 50, 21, 14), (738, 1436, 55, 29, -14), (918, 1283, 48, 15, -14), (1943, 1432, 55, 27, 36),
           (2301, 1161, 32, 8, 14), (2300, 1206, 38, 12, 20), (2306, 1257, 40, 11, 14), (2580, 1366, 56, 12, 22), (30, 1284, 40, 14, -10)]
@@ -71,9 +51,9 @@ def alisa(M):       # deja el hueco y el borde de cada huella y le quita el dibu
         C = S[z]; suave = mt.bl(C * m, 5) / np.maximum(mt.bl(m.repeat(3, 2) * 255, 5) / 255, .02)       # solo con luz de dentro: el borde no se corre
         t = S[GRANO[1] + y0 - y:GRANO[1] + y1 - y, GRANO[0] + x0 - x:GRANO[0] + x1 - x]; M[z] = M[z] * (1 - k) + k * suave * np.clip(t / np.maximum(mt.bl(t, 5), 1), .7, 1.35)
     return M
-def monta(d, v="C3b"):       # lo pintado en su sitio, con las máscaras de la maqueta; lo que aún no está pintado se ve en maqueta
+def monta(d, v="C3c"):       # lo pintado en su sitio, con las máscaras de la maqueta; lo que aún no está pintado se ve en maqueta
     import glob
-    A = f32(base(d, v)); loma, R0 = alfa(d, v, "loma"), alfa(d, v, "restos"); cerca = R0 * (np.arange(H)[:, None] > 1000); M = A.copy()       # las armas de delante ya van pintadas en loc1 y loc2
+    A = f32(base(d, v, False)); loma, R0 = alfa(d, v, "loma"), alfa(d, v, "restos"); cerca = R0 * (np.arange(H)[:, None] > 1000); M = A.copy()       # las armas de delante ya van pintadas en loc1 y loc2
     loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(25))) / 255, 4)); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
     cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]
     for n, (x, y), w, h, z in [(n, p, HW, HH, lejos) for n, p in HORI.items()] + [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
@@ -84,14 +64,13 @@ def monta(d, v="C3b"):       # lo pintado en su sitio, con las máscaras de la m
         if w == VW: g *= np.clip(np.arange(h, dtype=np.float32) / 12, 0, 1)[:, None]
         g = (g * z[y:y + h, x:x + w])[..., None]; M[y:y + h, x:x + w] = M[y:y + h, x:x + w] * (1 - g) + f32(I) * g
     k = (k * (1 - loma))[..., None]; M = alisa(M) * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.open(d / f"{v}-edificios.png")); return I.convert("RGB")
-def base(d, v="C3"):       # la maqueta sin edificios, sobre el cielo; la sangre, a rojo oscuro; la tierra pisada, menos blanca
-    a = f32(Image.open(d / f"{v}.png")); m = lambda n: f32(Image.open(d / f"{v}-m-{n}.png"))[..., None]; s, p = m("sangre"), m("senderos"); s, p = s / max(s.max(), 1), p / max(p.max(), 1); p = p * (1 - f32(Image.open(d / f"{v}-m-loma.png").convert("RGBA").getchannel("A"))[..., None] / 255)
+def base(d, v="C3c", limpio=True):       # la maqueta sin edificios, sobre el cielo; limpio: sin armas ni caídos, que salían como maderos y se montan después; la sangre, a rojo oscuro; la tierra pisada, menos blanca
+    a = f32(Image.open(d / f"{v}{'-limpio' * limpio}.png")); m = lambda n: f32(Image.open(d / f"{v}-m-{n}.png"))[..., None]; s, p = m("sangre"), m("senderos"); s, p = s / max(s.max(), 1), p / max(p.max(), 1); p = p * (1 - f32(Image.open(d / f"{v}-m-loma.png").convert("RGBA").getchannel("A"))[..., None] / 255)
     rng = np.random.default_rng(7); q = 0     # la sangre, absorbida a manchas: bordes rotos y huecos de tierra, no una cinta
     for r, k in ((2, .3), (7, .4), (20, .3)):
         z = f32(Image.fromarray(rng.integers(0, 256, (H // 2, W), np.uint8)).resize((W, H)).filter(ImageFilter.GaussianBlur(r))); q = q + k * (z - z.mean()) / z.std()
     s = f32(Image.fromarray((s[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)))[..., None] / 255; s = np.clip((s - .42 + .30 * q[..., None]) * 2.2, 0, 1) * (s > .04)
     c = a[..., :3]; l = c @ [.3, .59, .11]; l = l[..., None]; c = c * (1 - .55 * p) + .55 * p * l * [1.22, .93, .68]; c = c * (1 - .8 * s) + .8 * s * (l * [.62, .10, .07] + [20, 2, 2])
-    if v == 'C3': c = rellena(c, np.maximum(alfa(d, v, 'caidos'), alfa(d, v, 'restos')))     # los caídos salen como maderos: ellos y las armas se quitan antes de pintar y se montan después
     t = a[..., 3:] / 255; return Image.fromarray(np.clip(c * t + np.clip(mt.bl(cielo2(), 2), 0, 255) * (1 - t), 0, 255).astype(np.uint8))
 if __name__ == "__main__":
     d = Path(sys.argv[1]).expanduser(); B = {}
@@ -99,6 +78,6 @@ if __name__ == "__main__":
         if k.endswith('.png'): monta(d).save(k); continue
         s, f, t = P.get(k) or P["hori" if k in HORI else "llano"]; o = {"profile": "panorama", "prompt": t, "params": {"steps": 12}, "key": f"video/{k}", "seed": s, "count": 1}
         if f:
-            v, (x, y), w, h = ("C3b", LOMA[k], 1440, 823) if k in LOMA else ("C3", HORI[k], HW, HH) if k in HORI else ("C3", LLANO[k], VW, VH); B[v] = B.get(v) or base(d, v)
+            (x, y), w, h = (LOMA[k], 1440, 823) if k in LOMA else (HORI[k], HW, HH) if k in HORI else (LLANO[k], VW, VH); v = k not in LOMA; B[v] = B.get(v) or base(d, limpio=v)
             B[v].crop((x, y, x + w, y + h)).resize((1344, 768), Image.LANCZOS).save(R / f"init-{k}.png"); o |= {"initImage": f"entrega/referencias/init-{k}.png", "strength": f}
         (G / f"{k}.json").write_text(json.dumps(o, ensure_ascii=False)); print(k, "listo")

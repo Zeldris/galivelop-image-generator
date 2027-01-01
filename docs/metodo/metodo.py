@@ -14,11 +14,15 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import coherencia  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 GOOD = 8.5  # nota de la persona desde la que un tipo tiene camino probado
 CATEGORIES = ("marca", "fantasia", "redes", "fotorrealismo")
 WHENS = ("entender", "disenar", "generar", "comprobar", "ensenar", "cerrar")
 SCOPES = ("general", "categoria", "tipo", "pieza")
+SCENES = ("fondo", "serie")  # tipos con varias cosas puestas en un sitio: su maqueta pasa por coherencia.py
 KINDS = ("prueba", "maqueta sin pintar", "resultado")
 CHECKS = ("script", "agente", "persona")
 
@@ -84,6 +88,7 @@ def missing(root, key, sheet, files=True):
         out.append(f"el punto de partida de hoy es «{(base or {}).get('piece')}», no «{sheet.get('base')}»")
     if ((base or {}).get("score") or 0) < GOOD and not sheet.get("design_ok"):
         out.append(f"este tipo aún no tiene camino probado (nota {GOOD} o más): la persona aprueba el diseño antes")
+    out += incoherent(root, sheet, files=files)
     tries = sheet.get("attempts", [])
     out += [f"el intento {t['id']} falló y no dice la causa" for t in tries if t.get("failed") and not t.get("cause")]
     if len([t for t in tries if t.get("failed") and t.get("path") == sheet.get("path")]) >= 2:
@@ -94,6 +99,25 @@ def missing(root, key, sheet, files=True):
         if other != key and same and judged and not body.get("closed"):
             out.append(f"«{other}» ya tiene nota y sigue sin cerrar: primero se apunta qué enseñó")
     return out
+
+
+def incoherent(root, sheet, picture=None, files=True):
+    """Lo que flota, se cruza, tapa o está cortado, medido por coherencia.py. Lo aceptado dice su motivo en la ficha."""
+    if sheet["type"] not in SCENES:
+        return []
+    scene, accepted = sheet.get("scene"), sheet.get("coherence_ok") or {}
+    if not scene:
+        if str(sheet.get("no_scene") or "").strip():
+            found = []
+        else:
+            return ["falta «scene»: la escena de la maqueta para coherencia.py, o «no_scene» con el motivo"]
+    elif not (root / scene).is_file():
+        return [f"la escena no existe: {scene}"] if files else []
+    else:
+        found = coherencia.scene(json.loads((root / scene).read_text(encoding="utf-8")))
+    if picture and files:
+        found = found + coherencia.image(Path(picture).expanduser())
+    return [f"incoherencia: {x}" for x in coherencia.pending(found, accepted)]
 
 
 def unshowable(sheet, attempt, files=True):
@@ -233,8 +257,9 @@ def main(argv=None, root=HERE):
         print(f"\n{key}: " + ("claro, se puede pintar" if not lacks else "todavía no"))
     elif args.command == "show":
         key, sheet = find(root, args.key)
-        lacks = unshowable(sheet, args.attempt)
         found = next((t for t in sheet["attempts"] if t["id"] == args.attempt), {})
+        lacks = unshowable(sheet, args.attempt)
+        lacks += incoherent(root, sheet, None if lacks else found["file"])
         print(f"{key} {args.attempt}: " + ("todavía no se enseña" if lacks else
               f"{found['is']} en {found['file']}, mi nota {found.get('own', 'ninguna')}; pierde en {found.get('loses', '—')}"))
     elif args.command == "close":

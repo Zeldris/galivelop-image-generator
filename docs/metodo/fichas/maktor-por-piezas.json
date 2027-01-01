@@ -91,6 +91,7 @@
     ]
   },
   "design_ok": "persona 2026-12-31 (pintar el fondo por piezas) y 2027-01-01 (formas y tamaños)",
+  "no_scene": "Elementos sueltos; su escena es la de maktor-terreno, que la sustituye.",
   "attempts": [
     {
       "id": "lla1",
