@@ -166,6 +166,18 @@
       "cause": "elementos de unos 40 px con 0,50 de cambio; «ruts» y «drag marks» en el texto",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "lln3",
+      "path": "Llano en ventanas de 672x384 sin cielo, al doble y a 0,36",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/lln3/@panorama/attempts/q2474.raw.png",
+      "own": 7.5,
+      "compared": "la maqueta C3 aprobada y las chozas pintadas, montado a tamaño real",
+      "wins": "tierra real con piedras y matas, troncos quemados con madera de verdad, sangre absorbida; al nivel de las chozas",
+      "loses": "los caídos salen como maderos (se montan desde la maqueta); trastos de colores al fondo, parecen modernos",
+      "cause": "cuerpos de unos 90 px: se pintan sin ellos; en las siguientes, texto sin metal, tela ni objetos",
+      "person": null
     }
   ],
   "result": {},
