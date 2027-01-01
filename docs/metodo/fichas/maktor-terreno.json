@@ -2,22 +2,31 @@
   "category": "fantasia",
   "type": "fondo",
   "orders": [],
-  "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan.",
+  "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla.",
   "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; por capas: cielo, llano del poblado, loma de delante. Sustituye al fondo aprobado con un 6.",
-  "approves": "",
+  "approves": "la persona",
   "references": [
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/zona/restos-de-maktor-mapa.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/raza/orcos-llanuras-macho-banner.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/location/campamento-serhu-dia-primavera-banner.png",
     "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/construccion/campamento-base-orco-llanuras-banner.png",
     "examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
-    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-fondo.png"
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-fondo.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/location/restos-de-maktor-dia-primavera-banner.png",
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/item/hacha-guerra-maktor-rota-banner.png"
   ],
   "base": "fondo-10",
   "improve": "Sobre el fondo de 6: profundidad de verdad (el poblado se reparte en el suelo, no en una raya), paisaje del juego (mesetas, senderos, tierra agrietada, matorral) y la luz rasante de los edificios.",
   "path": "Maqueta 3D propia del terreno con la cámara del niño, comparando alturas de loma; los edificios pintados se colocan en ella; aprobada la colocación, una sola pasada por capa, cada una en grande.",
   "doubts": [
-    "La persona elige la perspectiva viendo la maqueta, antes de pintar"
+    {
+      "q": "¿Qué perspectiva?",
+      "a": "La C, en diagonal, con los cambios del pedido (persona, 01-01)"
+    },
+    {
+      "q": "¿Vale la C corregida, sin pintar, con el muro, los restos y los edificios de más?",
+      "a": ""
+    }
   ],
   "design": {
     "parts": [
@@ -30,12 +39,12 @@
         "joint": "acaba en un borde irregular a pocos metros de él"
       },
       {
-        "name": "sendero",
-        "count": 1,
+        "name": "senderos",
+        "count": 5,
         "purpose": "lleva la mirada del niño a su casa",
         "material": "tierra clara pisada",
-        "wear": "ramales",
-        "joint": "baja de la loma y llega a la plaza en curva"
+        "wear": "casi borrados por la batalla: se leen a trozos",
+        "joint": "el principal baja de la loma a la plaza; los demás van de la plaza a cada grupo"
       },
       {
         "name": "plaza",
@@ -47,11 +56,11 @@
       },
       {
         "name": "grupos de viviendas",
-        "count": 5,
+        "count": 6,
         "purpose": "familias: 1-3 chozas o tiendas por grupo",
         "material": "edificios ya pintados",
         "wear": "algunos arden",
-        "joint": "cada grupo a distinta distancia y unido por un sendero; entre grupos, al menos dos chozas de hueco"
+        "joint": "grupos a distinta distancia, unidos por senderos; menos hueco que en la primera C, sin llegar a tocarse; 2 o 3 chozas y tiendas más"
       },
       {
         "name": "cárcava",
@@ -68,6 +77,30 @@
         "material": "arenisca roja en bruma",
         "wear": "rotas",
         "joint": "a distancias distintas, ninguna detrás de la cabeza ni de los brazos del niño"
+      },
+      {
+        "name": "muro bajo de troncos",
+        "count": 1,
+        "purpose": "cercaba el poblado",
+        "material": "troncos en bruto atados con fibra, puntas afiladas; técnica Serhu, más bajo",
+        "wear": "casi destruido del todo: tocones, troncos caídos y quemados, pocos tramos en pie",
+        "joint": "sigue el terreno alrededor de los grupos; se abre donde entra el sendero"
+      },
+      {
+        "name": "suelo de batalla",
+        "count": 1,
+        "purpose": "cuenta que aquí hubo una guerra",
+        "material": "tierra revuelta: hoyos, surcos, montones, ceniza y huellas de pie ancho descalzo (orcos) y de suela con clavos (goirntes)",
+        "wear": "reciente",
+        "joint": "más fuerte en la brecha del muro y en la plaza; se apaga hacia el niño"
+      },
+      {
+        "name": "restos de batalla",
+        "count": 1,
+        "purpose": "dicen quién luchó; lo que diga el juego",
+        "material": "orcos: hachas de hierro negro, mazas de hueso, lanzas con punta de hueso, estandarte del colmillo; goirntes: escudos de torre curvados, picas largas y espadas cortas de aleación gris",
+        "wear": "clavados, caídos, medio enterrados",
+        "joint": "en grupos donde se luchó, no repartidos al azar"
       }
     ],
     "build": "Cámara del niño: horizonte en y=808 pase lo que pase; lo que cambia es cuánto baja el suelo del poblado. px/m = (y base - 808) / (0,91 + altura de la loma).",
@@ -77,10 +110,12 @@
     "avoid": [
       "todas las bases en la misma línea",
       "seto de pasto de lado a lado",
-      "edificios pegados",
-      "empalizada",
+      "edificios que se tocan",
+      "muro entero o de tablas iguales",
       "cielo liso",
-      "yermo: aún hay vida"
+      "yermo: aún hay vida",
+      "restos repartidos al azar",
+      "cresta detrás de los brazos en el grito"
     ]
   },
   "design_ok": "",

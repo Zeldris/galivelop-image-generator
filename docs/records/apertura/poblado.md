@@ -63,3 +63,13 @@ roca; horizonte de mesetas. Ficha: `maktor-terreno`.
 
 Recomendada: B con algo del relieve de C. Antes de pintar: bancal a la derecha, plaza más marcada, grietas más finas e
 irregulares, suelo de delante tan oscuro como el niño y más nubes.
+
+**Elegida: la C** (persona, 01-01: «La c, sin tanto espacio entre edificio y alguna choza y tienda mas (2 o 3), un suelo terraformado… que se note que ahi hubo una guerra, huellas y restos de batalla, un muro bajo de madera (troncos) casi totalmente destruido que cerca la tribu… caminos entre los edificios (casi borrados de la batalla)»).
+
+Lo que dice el juego de esa batalla (consultado el 01-01, `docs/rpgtarkor/lore-mundo/` y `worldCatalog.ts`):
+- **Quién:** los Goirntes aniquilan el poblado en el año 4000, con fuego; los Serhu miran. Sin cifras, ni magia, ni monturas, ni máquinas escritas: no se pinta ningún casco.
+- **Restos orcos:** hacha de hierro negro con mango de tiras de cuero, maza de hueso con remaches, lanzas con punta de hueso. Estandarte Maktor: colmillo mellado con un zarpazo (el de la gargantúa es Serhu). Sin escudo escrito.
+- **Restos goirntes:** escudo de torre curvado, pica larga y espada corta recta, de aleación gris. Su imagen los pinta con placas negras: el texto manda.
+- **Huellas:** orcos descalzos, pie ancho; goirntes, suela con clavos.
+- **Muro:** de Maktor no se dice que tuviera; lo pide la persona. Técnica de la empalizada Serhu (troncos en bruto atados con fibra, puntas afiladas), más baja.
+- **Caminos:** plaza redonda y unas seis salidas; anillos entre grupos.
