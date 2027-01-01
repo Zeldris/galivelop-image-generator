@@ -91,7 +91,56 @@
     ]
   },
   "design_ok": "persona 2026-12-31 (pintar el fondo por piezas) y 2027-01-01 (formas y tamaños)",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "lla1",
+      "path": "Cada elemento pintado solo y en grande (como nino-en-grande-2) y montado a escala con la máscara de su maqueta; humo y fuego, capas.",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/lla1/@panorama/attempts/q2458.raw.png",
+      "own": 8,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "llano rojo agrietado, pasto y mesa lejana con la luz de la escena",
+      "loses": "el horizonte cae 22 px hacia la derecha y la tierra es más oscura y roja que la aprobada",
+      "cause": "se corrige por script (terreno.py): horizonte recto y tono de la escena",
+      "person": null
+    },
+    {
+      "id": "fue1",
+      "path": "Fuego real sobre negro, capa que se suma (incendio.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/fue1/@panorama/attempts/q2456.raw.png",
+      "own": 8,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "frente ancho de llamas sueltas, inclinado a la izquierda",
+      "loses": "trae leños, que el pedido excluía",
+      "cause": "los leños son oscuros: la capa de luz y el pie desvanecido los quitan",
+      "person": null
+    },
+    {
+      "id": "fue2",
+      "path": "Fuego real sobre negro, capa que se suma (incendio.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/fue2/@panorama/attempts/q2459.raw.png",
+      "own": 7,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "tres fuegos sueltos sobre negro",
+      "loses": "los tres casi iguales, rectos y con leños",
+      "cause": "«distinto cada uno» no se cumple en una sola pasada",
+      "person": null
+    },
+    {
+      "id": "hum1",
+      "path": "Humo sobre cielo claro liso, capa por lo que oscurece (incendio.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/hum1/@panorama/attempts/q2461.raw.png",
+      "own": 9,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "columna con volumen real que se va a la izquierda; une el fuego con el cielo",
+      "loses": "nubes leves arriba a la izquierda",
+      "cause": "fondo liso y un solo elemento por imagen",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }

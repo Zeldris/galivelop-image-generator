@@ -54,7 +54,7 @@ def acaba(n, cruda, salida, zona=None):
     if zona:   # el acento: lo que la pasada pintó de violeta dentro de la zona, con su sombreado
         sat = np.clip((a[..., 2] - a[..., 1] - 25) / 45, 0, 1); z = np.zeros_like(sat); x0, y0, x1, y1 = zona; z[y0:y1, x0:x1] = 1
         m = Image.fromarray((sat * z * 255).astype("uint8")).filter(ImageFilter.MedianFilter(5)); m = (np.asarray(m) / 255.)[..., None]
-        v = l[..., None] / max(1, np.median(l[m[..., 0] > .6])); out = out * (1 - m) + np.clip(f(INDIGO) * np.clip(v, .25, 1), 0, 255) * m
+        v = np.ones_like(m) if n == "corte-mar" else l[..., None] / max(1, np.median(l[m[..., 0] > .6])); out = out * (1 - m) + np.clip(f(INDIGO) * np.clip(v, .25, 1), 0, 255) * m
     if n == "mano-intro":   # tercio izquierdo liso
         x = np.clip((np.arange(1920) - 640) / 90, 0, 1)[None, :, None]; out = f(FONDO) * (1 - x) + out * x
     Image.fromarray(out.round().astype("uint8")).save(salida)

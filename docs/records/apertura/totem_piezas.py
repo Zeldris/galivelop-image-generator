@@ -1,4 +1,4 @@
-"""totem_piezas.py corta <render grande> [fuerza] [sufijo] | monta <tótem entero pintado> <salida> [sufijo]
+"""totem_piezas.py corta <render grande> [fuerza] [sufijo] | monta <tótem entero pintado> <salida> [sufijo] [máscara de la maqueta]
 Cada animal del tótem, en grande y en una pasada sobre su trozo de la maqueta, y luego en su sitio exacto (pintar en grande y montar).
 Los trozos salen del mismo render, así que encajan sin mover nada."""
 import json
@@ -36,6 +36,8 @@ if mode == "corta":
         print(key + tag, len(order["prompt"]))
 else:
     out, tag = rest[0], rest[1] if len(rest) > 1 else "1"
+    shape = Image.open(rest[2]).getchannel("A").resize((2615, 3360)) if len(rest) > 2 else Image.new("L", (2615, 3360), 255)
+    shape = np.asarray(shape.resize((654, 840)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5)).resize((2615, 3360)), float)[..., None] / 255   # el cielo, del entero
     base = np.asarray(Image.open(src).convert("RGB").resize((2615, 3360), Image.LANCZOS), float)
     for key in ("totp", "totg", "totc"):
         x, y = AT[key]
@@ -44,6 +46,7 @@ else:
         m = Image.new("L", (SIDE, SIDE), 0)
         m.paste(255, (90, 90, SIDE - 90, SIDE - 90))
         m = np.asarray(m.filter(ImageFilter.GaussianBlur(38)), float)[..., None] / 255
+        m = m * shape[y:y + SIDE, x:x + SIDE]
         here = base[y:y + SIDE, x:x + SIDE]
         t = t + ((here - t) * m).sum((0, 1)) / m.sum() * .7       # el tono medio, el del entero
         base[y:y + SIDE, x:x + SIDE] = here * (1 - m) + t * m

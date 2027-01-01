@@ -197,6 +197,54 @@
       "cause": "dentro del cuadro entero cada cabeza mide unos 200 px: el modelo la reinterpreta; totg1, totp1 y totc1 pintan cada animal en grande y se montan sobre este con totem_piezas.py",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "totg1",
+      "path": "Cada animal en grande y montado (totem_piezas.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/totg1/@square/attempts/q2457.raw.png",
+      "own": 9,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "gargantúa clara, misma forma aprobada",
+      "loses": "-",
+      "cause": "el animal llena el cuadro",
+      "person": null
+    },
+    {
+      "id": "totp1",
+      "path": "Cada animal en grande y montado (totem_piezas.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/totp1/@square/attempts/q2460.raw.png",
+      "own": 9,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y gorhorn-reposo-1.png",
+      "wins": "cruzavientos claro: cresta de púas, pico y escamas de madera tallada",
+      "loses": "-",
+      "cause": "el animal llena el cuadro",
+      "person": null
+    },
+    {
+      "id": "totc1",
+      "path": "Cada animal en grande y montado (totem_piezas.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/totc1/@square/attempts/q2462.raw.png",
+      "own": 8,
+      "compared": "forma aprobada por la persona (init-totc-1) y gorhorn-reposo-1.png",
+      "wins": "boca recta, hocico romo, oreja de copa, bigotes y garras como la forma aprobada",
+      "loses": "faltan los dos cuernecillos; las escamas salen como bolitas",
+      "cause": "el pedido no nombra los cuernecillos",
+      "person": null
+    },
+    {
+      "id": "gran-totem-1",
+      "path": "Cada animal en grande y montado (totem_piezas.py)",
+      "is": "resultado",
+      "file": "examples/tarkor/entrega/referencias/totem/gran-totem-1.png",
+      "own": 8,
+      "compared": "forma aprobada por la persona (init-totc-1) y gorhorn-reposo-1.png",
+      "wins": "los tres animales se reconocen, sin costuras ni halos",
+      "loses": "lo del corredor; una bruma leve en el cielo, a la izquierda",
+      "cause": "piezas del mismo render: encajan sin mover nada",
+      "person": null
     }
   ],
   "result": {},

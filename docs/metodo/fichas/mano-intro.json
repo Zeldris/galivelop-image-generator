@@ -52,7 +52,33 @@
     ]
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "mano-intro",
+      "path": "Una sola pasada desde texto",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/portal/orders/marca/mano-intro/@portada/attempts/q2454.raw.png",
+      "own": 5,
+      "compared": "docs/records/taller-85-86/ y portada pública de GVTerm",
+      "wins": "la mano: grabado limpio, grande y natural",
+      "loses": "el dedo toca la tecla, el teclado entra en el tercio izquierdo y las teclas llevan letras",
+      "cause": "una pasada solo de texto no respeta un hueco ni una zona vacía medidos",
+      "person": null,
+      "failed": true
+    },
+    {
+      "id": "mano-intro-montada",
+      "path": "La mano de la pasada, recortada, sobre un teclado dibujado por script (mano.py)",
+      "is": "resultado",
+      "file": "entregas/galivelop-terminal/miniaturas-gvv-54/mano-intro.png",
+      "own": 9,
+      "compared": "docs/records/taller-85-86/ y portada pública de GVTerm",
+      "wins": "hueco de 95 px entre yema y tecla, Intro índigo exacto, tercio izquierdo liso, sin letras; se lee a 336 px",
+      "loses": "las teclas son más mecánicas que la mano",
+      "cause": "lo que se mide lo fija el script; lo orgánico, el generador",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }

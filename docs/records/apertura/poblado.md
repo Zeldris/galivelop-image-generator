@@ -36,3 +36,7 @@ Lo que lo hizo bueno, y vale para cualquier animal tallado (`carve` en `poblado.
 4. la postura del animal: la gargantúa lleva la cabeza gacha, y hasta inclinarla no se veía su casco;
 5. ojo pequeño y hundido bajo el ceño; grande y redondo, parece un dibujo animado;
 6. lo de verdad (cuernos, colmillos, púas) sale de un punto de la piel, nunca del aire.
+
+**Montaje (2027-01-01):** `terreno.py` (tierra de `lla1`, cielo y primer plano aprobados) → `monta_poblado.py` (15 edificios a escala) →
+`incendio.py` (fuego, humo y resplandor en capas). Una llama es luz y se suma, pero contra un cielo claro tiene que tapar lo de detrás o sale rosada;
+sin humo ni interiores encendidos, el fuego parece pegado. Borrador en `pendiente/apertura/hoja-manana.png`, sin aprobar.

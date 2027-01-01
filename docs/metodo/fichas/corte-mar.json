@@ -52,7 +52,20 @@
     ]
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "corte-mar",
+      "path": "Base propia por script, una pasada a 0,55 y acabado por script (bocetos.py acaba)",
+      "is": "resultado",
+      "file": "entregas/galivelop-terminal/miniaturas-gvv-54/corte-mar.png",
+      "own": 9,
+      "compared": "docs/records/taller-85-86/ y portada pública de GVTerm",
+      "wins": "superficie al 35,0 %, pantalla de un solo índigo, zona de debajo lisa; se lee a 336 px",
+      "loses": "el rayado del agua es fino y parece gris a tamaño de móvil",
+      "cause": "la base fijó la colocación y la pasada puso el trazo",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }
