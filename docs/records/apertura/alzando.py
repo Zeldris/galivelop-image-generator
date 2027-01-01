@@ -54,8 +54,14 @@ def guia(): return cabeza(brazos(tronco()))
 VIEJO='He sits on his heels, defeated, his head bowed forward looking at the ground, thin wiry child arms hanging limp at his sides, hands open near the ground; his face cannot be seen. '
 NUEVO='He sits on his heels and is starting to raise both arms in rage: thin wiry child arms held out from his body, elbows bent sharply and pointing down and outwards, forearms upright, clenched fists level with his ears. His head is lifting and starting to tip back towards us, so we see only the crown and back of his head, covered by hair that hangs straight down his back. '
 def texto(): assert PR.count(VIEJO)==1; return PR.replace(VIEJO,NUEVO)
-def final(im):   # de cintura para abajo, lo aprobado sin repintar
-    f=im.copy(); t=tronco(); f.paste(t,(0,0),masc(f.size,lambda D:D.polygon([(252,930),(456,930)]+SAYA[1:]+[SAYA[0]],fill=255),4)); return f
+def final(im):   # de cintura para abajo, y los pies, lo aprobado sin repintar; tres motas fuera y el pelo, negro
+    f=im.copy(); t=tronco(); f.paste(t,(0,0),masc(f.size,lambda D:D.polygon([(252,930),(456,930)]+SAYA[1:-4]+[(590,1190),(590,H),(110,H),(110,1190)]+SAYA[-4:]+[SAYA[0]],fill=255),4))
+    c=f.copy()
+    for (x0,y0,x1,y1),(x,y),p in (((336,528,388,574),(300,575),[(16,3),(38,3),(46,22),(34,42),(18,42),(8,22)]),((188,780,240,814),(178,850),[(4,14),(22,6),(48,6),(48,28),(4,28)]),((284,818,308,848),(262,856),[(4,4),(20,4),(20,26),(4,26)])):   # calva, hebra de la axila, mota roja
+        q=c.crop((x,y,x+x1-x0,y+y1-y0)); f.paste(q,(x0,y0),masc(q.size,lambda D:D.polygon(p,fill=255),2.5))
+    o=np.asarray(f).astype(np.float32); l=np.asarray(f.convert('L').filter(ImageFilter.GaussianBlur(2))).astype(np.float32); m=np.asarray(masc(f.size,lambda D:D.polygon([(300,495),(400,495),(438,560),(436,700),(440,900),(425,945),(330,945),(290,800),(280,700),(262,620),(270,545)],fill=255),8)).astype(np.float32)/255*np.clip((94-l)/14,0,1)
+    return Image.fromarray(np.clip(o*(1-m[...,None]*(1-np.array((.72,.76,.80)))),0,255).astype(np.uint8))
+PINTADO={'izq':dict(hombro=(238,738),codo=(72,831),muneca=(55,687)),'der':dict(hombro=(466,736),codo=(641,812),muneca=(652,670))}   # a ojo sobre la imagen ampliada; el hombro, bajo el cuello
 def medida(M=None):
     a,b=BR,AN
     for l in ('izq','der'):
@@ -66,7 +72,7 @@ if __name__=='__main__':
         guia().save(R+'init-alz2.png'); medida()
         json.dump({'profile':'lateral','prompt':texto(),'params':{'steps':12},'key':'video/alz2','seed':int(sys.argv[3]) if len(sys.argv)>3 else 8001,'count':1,'initImage':R[len('examples/tarkor/'):]+'init-alz2.png','strength':float(sys.argv[2])},open(G+'alz2.json','w'))
     elif o=='final':
-        import glob; im=Image.open(sorted(glob.glob(os.path.expanduser('~/.local/share/gvig/projects/tarkor/orders/video/alz2/@lateral/attempts/q*.png')))[-1]).convert('RGB'); final(im).save(os.path.join(sys.argv[2],'alzando-grande.png'))
+        import glob; im=Image.open(sorted(glob.glob(os.path.expanduser('~/.local/share/gvig/projects/tarkor/orders/video/alz2/@lateral/attempts/q*.png')))[-1]).convert('RGB'); final(im).save(os.path.join(sys.argv[2],'alzando-grande.png')); medida(PINTADO)
     elif o=='hoja':   # hoja <hoja.png> <alzando-grande.png>: las tres juntas a la misma escala y, debajo, recortes al 100 %
         q=Image.open(sys.argv[3]).convert('RGB'); t=tres(); g=Image.new('RGB',(2112,1064+660),(20,20,20))
         for i,x in enumerate((t['de-rodillas'],q,t['grito'])): g.paste(x.crop((0,280,704,1344)),(i*704,0))

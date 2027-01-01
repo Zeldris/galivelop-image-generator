@@ -72,7 +72,20 @@
     ]
   },
   "design_ok": "",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "alz2",
+      "path": "Guía medida con piezas de las poses aprobadas y una sola pasada de Z-Image a 0,38 (alzando.py); falda y pies aprobados encima",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/alz2/@lateral/attempts/q2466.png",
+      "own": 7,
+      "compared": "de-rodillas y grito (nino-en-grande-2), juntas y a la misma escala",
+      "wins": "brazo y antebrazo a ±1 % de de-pie; misma falda, cinturón, mancha y pies; codos y cuello de pelo pintados sin costuras; ningún rasgo de la cara. Acabada con «alzando.py final», que repone falda y pies y quita una calva, una hebra y una mota roja",
+      "loses": "la cabeza está erguida y apenas se lee que empieza a irse atrás; motas claras en los antebrazos; cuello de pelo y costados de la túnica más blandos que en grito; menos cuentas que en grito La pose parece de sacar músculo: antebrazos verticales, casi simétricos, y cabeza erguida.",
+      "cause": "el modelo alisó la raya y la caída del pelo de la guía, que eran lo que contaba la inclinación",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }
