@@ -78,3 +78,5 @@ Lo que dice el juego de esa batalla (consultado el 01-01, `docs/rpgtarkor/lore-m
 Prueba gris de la C2 (01-01): colocación y cresta, bien. A corregir: huellas enormes (como mucho 1,6 veces el pie del niño), muro de valla de jardín, bancales de bordes paralelos, sendero como una banda lisa y plaza que parece un socavón.
 
 C2 calculada sin pintar (01-01), pendiente de la persona: `perspectiva-c2-SIN-PINTAR.png`; capas y máscaras en `~/.cache/gvt/gorhorn2/poblado/c2/`. Vale: 16 chozas y tiendas, hueco medio de 22 m (antes 39), muro roto y quemado, cresta fuera de los brazos. Flojo: las armas de la izquierda pesan demasiado y tapan una choza; plaza, senderos, sangre y caídos apenas se leen; hoyo redondo tras el niño; loma de arena lisa. Propuesta: sacar el hacha, quitar el hoyo, y aclarar y agrandar sangre, charco y senderos en la maqueta antes de pintar.
+
+**La persona acepta la propuesta (01-01): C3, otra maqueta sin pintar** con cuatro cambios: fuera el hacha, escudo y maza más apartados; regueros y charco visibles, con varios caídos juntos en él; senderos algo más marcados; loma dura, agrietada y pisoteada, sin el hoyo. Lo demás no cambia.
