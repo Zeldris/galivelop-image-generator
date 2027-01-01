@@ -102,3 +102,7 @@ La colocación vieja daba 23 fallos, con la lanza de la persona entre ellos (x 2
 
 **Los parches de corte recto** salían de tapar armas y caídos con tierra copiada. Dos rellenos distintos fallaron; ahora Blender pinta también el suelo sin ellos (`C3c-limpio.png`) y sobre él se pinta el llano. Hay que repetir con esa base `lln1`-`lln5` y `loc2` (solo lanza y escudo; `loc1` se mira contra la C3c), y cambiar `monta` a las máscaras C3c (hecho en `terreno_pinta.py`, sin probar). `lln5` viejo, cancelado.
 Queda por corregir en el montaje: sombras de contacto bajo los edificios y franjas negras bajo las puertas, sangre más oscura, caídos integrados, pies de la atalaya derecha en la cuesta.
+
+**Pozos negros bajo chozas y salón (01-01):** el bloque que da la sombra de cada edificio no se ve, pero deja sin luz el
+suelo que encierra, y su borde asomaba bajo las puertas. `sin_pozos` (`terreno_pinta.py`) pone ahí la tierra de
+alrededor; bajo las tiendas queda una raya fina que tapa la tela. Con esa base van `lln1`-`lln5`, `loc2` y `hor2`.

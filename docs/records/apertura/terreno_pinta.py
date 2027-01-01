@@ -8,7 +8,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
-import monta_terreno as mt
+import monta_terreno as mt, terreno3d as t3
 W, H = 2688, 1536; G = Path.home() / ".cache/gvt/gorhorn2"; R = Path(__file__).resolve().parents[3] / "examples/tarkor/entrega/referencias"
 f32 = lambda i: np.asarray(i, np.float32)
 LLANO = {f"lln{i + 1}": (504 * i, 815) for i in range(5)}; VW, VH = 672, 384
@@ -64,13 +64,27 @@ def monta(d, v="C3c"):       # lo pintado en su sitio, con las máscaras de la m
         if w == VW: g *= np.clip(np.arange(h, dtype=np.float32) / 12, 0, 1)[:, None]
         g = (g * z[y:y + h, x:x + w])[..., None]; M[y:y + h, x:x + w] = M[y:y + h, x:x + w] * (1 - g) + f32(I) * g
     k = (k * (1 - loma))[..., None]; M = alisa(M) * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.open(d / f"{v}-edificios.png")); return I.convert("RGB")
+def sin_pozos(c, d, v, tope=3):       # el bloque que da la sombra de cada edificio no se ve, pero deja sin luz el suelo que encierra: parecía un pozo bajo las puertas. Ahí va la tierra de alrededor
+    c = c.copy()
+    for e in json.load(open(d / f"{v}-sitios.json"))["edificios"]:
+        a = max(t3.RADIO[e["edificio"]], 3) * 1.25 * t3.F / e["distancia"]; b = max(a * (t3.OJO - e["suelo"]) / e["distancia"], 3) + 6; X, Y = e["x"], e["y"]
+        x0, x1, y0, y1 = (int(np.clip(k, 0, l)) for k, l in ((X - a - 30, W), (X + a + 30, W), (Y - b - 30, H), (Y + b + 30, H))); z = c[y0:y1, x0:x1]; y, x = np.mgrid[y0:y1, x0:x1]
+        m = (((x - X) / a) ** 2 + ((y - Y) / b) ** 2 < 1) & (z.max(-1) < (15 if e["edificio"] == "tienda" else tope)); l = np.stack([np.convolve(f, np.ones(9), "same") for f in m.astype(float)]) >= 8; m &= np.asarray(Image.fromarray((l * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0       # solo tiras de 8 px o más
+        m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+        if not m.any(): continue
+        n = z.copy()
+        for i in np.nonzero(m.any(0))[0]:
+            q = np.nonzero(m[:, i])[0]
+            for t in np.split(q, np.nonzero(np.diff(q) > 1)[0] + 1): u, w = z[max(t[0] - 1, 0), i], z[min(t[-1] + 1, len(z) - 1), i]; k = ((t - t[0] + 1) / (len(t) + 1))[:, None]; n[t, i] = u * (1 - k) + w * k
+        f = mt.bl(m * 255., 1.5)[..., None] / 255; s = np.stack([mt.bl(n[..., j], 3) for j in range(3)], -1); g = np.random.default_rng(5).normal(size=m.shape); g = mt.bl((g * 30 + 128).clip(0, 255), 1.5) - 128; c[y0:y1, x0:x1] = n * (1 - f) + (s * (1 + g[..., None] / 220)) * f
+    return c
 def base(d, v="C3c", limpio=True):       # la maqueta sin edificios, sobre el cielo; limpio: sin armas ni caídos, que salían como maderos y se montan después; la sangre, a rojo oscuro; la tierra pisada, menos blanca
     a = f32(Image.open(d / f"{v}{'-limpio' * limpio}.png")); m = lambda n: f32(Image.open(d / f"{v}-m-{n}.png"))[..., None]; s, p = m("sangre"), m("senderos"); s, p = s / max(s.max(), 1), p / max(p.max(), 1); p = p * (1 - f32(Image.open(d / f"{v}-m-loma.png").convert("RGBA").getchannel("A"))[..., None] / 255)
     rng = np.random.default_rng(7); q = 0     # la sangre, absorbida a manchas: bordes rotos y huecos de tierra, no una cinta
     for r, k in ((2, .3), (7, .4), (20, .3)):
         z = f32(Image.fromarray(rng.integers(0, 256, (H // 2, W), np.uint8)).resize((W, H)).filter(ImageFilter.GaussianBlur(r))); q = q + k * (z - z.mean()) / z.std()
     s = f32(Image.fromarray((s[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)))[..., None] / 255; s = np.clip((s - .42 + .30 * q[..., None]) * 2.2, 0, 1) * (s > .04)
-    c = a[..., :3]; l = c @ [.3, .59, .11]; l = l[..., None]; c = c * (1 - .55 * p) + .55 * p * l * [1.22, .93, .68]; c = c * (1 - .8 * s) + .8 * s * (l * [.62, .10, .07] + [20, 2, 2])
+    c = sin_pozos(a[..., :3], d, v); l = c @ [.3, .59, .11]; l = l[..., None]; c = c * (1 - .55 * p) + .55 * p * l * [1.22, .93, .68]; c = c * (1 - .8 * s) + .8 * s * (l * [.62, .10, .07] + [20, 2, 2])
     t = a[..., 3:] / 255; return Image.fromarray(np.clip(c * t + np.clip(mt.bl(cielo2(), 2), 0, 255) * (1 - t), 0, 255).astype(np.uint8))
 if __name__ == "__main__":
     d = Path(sys.argv[1]).expanduser(); B = {}
