@@ -1,7 +1,9 @@
 {
   "category": "fantasia",
   "type": "edificio",
-  "orders": [],
+  "orders": [
+    "ata1"
+  ],
   "request": "Torre de vigía de 10 m de alto y 4 m de lado. A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
@@ -84,7 +86,7 @@
       {
         "name": "paño rojo",
         "count": 1,
-        "purpose": "dice de qué clan es: rojo Maktor con una marca de tizne sin significado",
+        "purpose": "dice de qué clan es: rojo Maktor con el emblema de Maktor pintado con ceniza: colmillo mellado con tres zarpazos de Canizor (`clanes-orcos.md:252`)",
         "material": "cuero teñido",
         "wear": "deshilachado",
         "joint": "cosido al palo del pretil"
@@ -110,7 +112,7 @@
       "aspecto de foto del mundo real o de render"
     ]
   },
-  "design_ok": "",
+  "design_ok": "persona 2027-01-01",
   "attempts": [],
   "result": {},
   "closed": false

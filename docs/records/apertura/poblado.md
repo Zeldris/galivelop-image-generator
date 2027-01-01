@@ -23,3 +23,7 @@ son propuesta de este repo. Serhu tiene empalizada de 4-5 m; en las ruinas de Ma
 **Tótem por animales (persona, 2027-01-01):** un piso por bestia, en lugar de las caras inventadas. En el juego la gargantúa es
 sagrada y el corredor, «presa sagrada» (`llanuras-del-viento-rojo.md:44-57`); del cruzavientos solo dice que avisa de la tormenta.
 El emblema de Maktor es otro: un colmillo mellado por un Canizor (`clanes-orcos.md:252`).
+
+**Correcciones (persona, 2027-01-01):** tienda, atalaya y gran salón, aprobados; del tótem, el animal de en medio no es un roedor: ni hocico
+puntiagudo ni dientes fuera. La miniatura del juego y el banner son dos animales distintos: vale el banner (cabeza roma, escamas, boca cerrada).
+Los paños llevan el emblema de Maktor, pintado plano con ceniza, en lugar del signo inventado.

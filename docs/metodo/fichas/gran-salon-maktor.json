@@ -1,7 +1,9 @@
 {
   "category": "fantasia",
   "type": "edificio",
-  "orders": [],
+  "orders": [
+    "sal1"
+  ],
   "request": "El gran salón de Maktor, de 11 × 15 m, donde se reúne el clan. A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
@@ -101,7 +103,7 @@
       {
         "name": "paños del clan",
         "count": 2,
-        "purpose": "rojo Maktor, cada uno con su marca de tizne sin significado",
+        "purpose": "dicen de qué clan es: rojo Maktor con el emblema de Maktor pintado con ceniza: colmillo mellado con tres zarpazos de Canizor (`clanes-orcos.md:252`)",
         "material": "cuero teñido",
         "wear": "deshilachados, de distinto tamaño",
         "joint": "colgados de un palo a cada lado de la puerta"
@@ -135,7 +137,7 @@
       "aspecto de foto del mundo real o de render"
     ]
   },
-  "design_ok": "",
+  "design_ok": "persona 2027-01-01",
   "attempts": [],
   "result": {},
   "closed": false

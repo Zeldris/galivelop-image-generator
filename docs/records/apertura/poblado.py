@@ -16,6 +16,7 @@ WOODS = {ax: [q.material(f"madera{ax}{i}", (.020 * k, .013 * k, .009 * k), (.135
                          [.12 if c == ax else 1 for c in "xyz"], ((.050, .029, .020), .9)) for i, k in enumerate((1., .8, 1.2))] for ax in "xyz"}
 REDS = tones("rojo", ((.135, .030, .020),) * 3, (1, .8, 1.15))
 REDROCK = q.material("piedraroja", (.070, .030, .021), (.20, .095, .066), .92, 2.2, 1.)
+PIGMENT = q.material("pigmento", (.100, .080, .062), (.27, .225, .18), .95, 9, .6)
 DARK = q.material("dentro", (.010, .007, .005), (.022, .014, .010), 1, 3, .3)
 
 
@@ -49,8 +50,9 @@ def tusk(P, r0, m, shape=lambda u: 1 - u ** 2.2):
     return q.mesh("colmillo", v, f + [tuple(range(w))[::-1], tuple(range((n - 1) * w, n * w))], m)
 
 
-def hide(S, box, m, k=0., rag=.07, curl=.03, sew=(), center=(0, 0, 1), flare=None):
-    """Trozo de cuero sobre la superficie S(u, v): borde roto, pliegues y esquinas levantadas. `k` lo separa hacia fuera."""
+def hide(S, box, m, k=0., rag=.07, curl=.03, sew=(), center=(0, 0, 1), flare=None, mark=None):
+    """Trozo de cuero sobre la superficie S(u, v): borde roto, pliegues y esquinas levantadas. `k` lo separa hacia fuera; `mark(x, y)`, en metros
+    desde el centro, dice dónde va teñido de ceniza."""
     u0, u1, v0, v1 = box
     t = np.linspace(0, 1, 20)
     size = lambda P: np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
@@ -71,7 +73,15 @@ def hide(S, box, m, k=0., rag=.07, curl=.03, sew=(), center=(0, 0, 1), flare=Non
     if flare:
         off = off + flare * (1 - v) ** 2
     P = P + N * off[..., None]
-    q.grid(P, m, .03)
+    if mark is None:
+        q.grid(P, m, .03)
+    else:                                                   # malla más fina, solo para que el dibujo tenga filo
+        fine = lambda A, n: np.stack([np.interp(np.linspace(0, len(A) - 1, n), np.arange(len(A)), c) for c in A.reshape(len(A), -1).T], 1).reshape((n,) + A.shape[1:])
+        hi = fine(fine(P, nz * 7).swapaxes(0, 1), na * 7).swapaxes(0, 1)
+        o = q.grid(hi, m, .03)
+        o.data.materials.append(PIGMENT)
+        gx, gy = np.meshgrid((np.linspace(0, 1, na * 7) - .5) * wide, (np.linspace(0, 1, nz * 7) - .5) * tall)
+        o.data.polygons.foreach_set("material_index", mark(gx, gy)[:-1, :-1].ravel().astype(np.int32))
     iu, iv = max(1, int(.10 / wide * na)), max(1, int(.10 / tall * nz))
     for name, L, n in (("left", P[:, iu], N[:, iu]), ("right", P[:, -1 - iu], N[:, -1 - iu]), ("top", P[-1 - iv], N[-1 - iv]), ("bottom", P[iv], N[iv])):
         if name in sew:
@@ -107,15 +117,35 @@ def wedge(c, rad, n, s=(.08, .27), m=None):
 
 
 def banner(x, y, top, w, h, glyph=True):
-    """Paño de cuero rojo del clan, colgado y deshilachado, con una marca de tizne sin significado."""
+    """Paño de cuero rojo del clan, colgado y deshilachado, con el emblema de Maktor: un colmillo mellado por un Canizor."""
     S = lambda u, v: np.stack([x + u * w / 2, y + .05 * np.sin(u * 5 + v * 3) * (1 - v), top - h * (1 - v)], -1)
-    hide(S, (-1, 1, 0, 1), REDS[int(r.integers(3))], 0, .10, .02, ("top",), (x, y + 5, top))
+    hide(S, (-1, 1, 0, 1), REDS[int(r.integers(3))], 0, .10, .02, ("top",), (x, y + 5, top), None, fang_mark(w, x) if glyph else None)
     if glyph:
-        bend = r.uniform(-.16, .16)
-        for A, B in (((bend, .22), (.03, .82)), ((-.5, .70), (.5, .74)), ((-.42, .70), (-.34, .46)), ((.45, .74), (.30, .40)), ((bend - .22, .30), (bend + .24, .26))) if r.random() < .5 else (((0, .22), (.03, .82)), ((-.55, .68), (0, .50)), ((.55, .72), (.02, .50)), ((-.38, .28), (0, .40)), ((.42, .30), (.02, .40))):
-            t = np.linspace(0, 1, 14)[:, None]
-            g = np.array(A) * (1 - t) + np.array(B) * t
-            q.curve([S(g[:, 0], g[:, 1]) + [0, -.075, 0]], .030 * w, SOOT)
+        r.uniform(-.16, .16), r.random()                    # los dos sorteos del signo anterior: sin ellos cambiaría el resto de la maqueta
+
+
+def fang_mark(w, seed):
+    """Emblema del clan (clanes-orcos.md:252), pintado a dedo: colmillo curvo con dos mellas y tres zarpazos que lo cruzan."""
+    rough = np.random.default_rng(int(abs(seed) * 1000))
+    k = rough.uniform(0, 6, 2)
+
+    t = np.linspace(0, 1, 70)
+    knots = np.linspace(0, 1, 6)
+    cx, cy = np.interp(t, knots, (-.20, .02, .14, .17, .09, -.10)), np.interp(t, knots, (-.50, -.38, -.18, .08, .34, .56))
+    cx, cy = (np.convolve(np.pad(c, 8, "edge"), np.ones(17) / 17, "valid") for c in (cx, cy))
+    half = .165 * (1 - t ** 1.5) ** .9
+
+    def mark(gx, gy):
+        X, Y = gx / w / 1.12, gy / w / 1.12
+        X, Y = X + .009 * np.sin(Y * 27 + k[0]), Y + .009 * np.sin(X * 33 + k[1])
+        fang = np.min([np.hypot(X - a, Y - b) - h for a, b, h in zip(cx, cy, half)], axis=0) < 0
+        for x0, y0, size in ((.325, .05, .13), (.20, .36, .085)):      # mellas en el canto de fuera
+            fang &= ~(np.abs(Y - y0 + .25 * (X - x0)) < size * np.clip((X - x0 + size * 1.5) / (size * 1.5), 0, 1.4) * .7)
+        for j in range(3):                                  # zarpazos: cuero limpio, en diagonal
+            s_, d = X * .87 - Y * .50, X * .50 + Y * .87 + .33 - .100 * j
+            fang &= ~(np.abs(d + .25 * (s_ - .1) ** 2) < .019 - .012 * np.clip(s_ - .1, -.5, .5))
+        return fang
+    return mark
 
 
 def plumes(c, sizes, spread=.18):
@@ -308,7 +338,7 @@ def totem():
         dot(e * .20, 1.56, .075, .060, -.12, 1)
         cut([(e * .12, 1.76), (e * .30, 1.72)], .030, .05)
     cut([(-.52, 1.16), (-.2, 1.10), (.2, 1.10), (.52, 1.16)], .050, .15, 1)
-    # 2. Corredor de cauce: rojo, ojos redondos, orejas pegadas, placas del lomo y sus seis patas abrazadas al tronco
+    # 2. Corredor de cauce (el del banner, no el de la miniatura): rojo, placas del lomo y sus seis patas abrazadas al tronco
     paint[(z > 2.95) & (z < 4.68)] = 2
     dot(0, 3.90, .62, .62, .12, 2)
     for e in (-1, 1):
@@ -317,12 +347,11 @@ def totem():
             cut([(e * (c + .10), 3.72 + .2 * min(k, 1)), (e * (c + .24), 3.46), (e * c, 3.22)], .075, -.17, 2)
             cut([(e * (c + .36), 3.90), (e * (c + .38), 3.20)], .035, .07, 1)
             for t in (-.07, 0, .07):
-                cut([(e * c + t, 3.20), (e * c + t * 1.6, 3.08)], .026, -.19, 3)
-        cut([(e * .22, 4.22), (e * .46, 4.34), (e * .72, 4.20)], .06, -.10, 2)    # párpado
+                cut([(e * c + t, 3.20), (e * c + t * 1.6, 3.08)], .026, -.19, 1)
         for k in range(4):
             cut([(e * (.95 + .22 * k), 4.52), (e * (1.02 + .22 * k), 4.18)], .035, .05, 1)
     for k, cz in enumerate((4.50, 4.34, 4.18)):
-        plate(0, cz, .21 - .03 * k, .19, .17 - .02 * k)
+        plate(0, cz, .21 - .03 * k, .19, .17 - .02 * k, 2)
     # 3. Cruzavientos: cuello y pecho de escamas claras en punta hacia abajo, ceño de rapaz
     for j, cz in enumerate(np.arange(5.02, 5.72, .17)):
         n = 9 + j % 2
@@ -361,25 +390,52 @@ def totem():
     for e, k in ((-1, 1.), (1, .86)):
         tusk(path(e * (.50 + .42 * np.sin(t * 2.5)), -.78 - .62 * np.sin(t * 2.0), 1.22 - .42 * np.sin(t * 2.8) + .62 * k * t ** 2), .135, BONE[2 if e < 0 else 4])
         tusk(path(e * (.24 + .02 * t), -1.06 - .05 * t, 1.08 + .22 * t), .045, FANG)
-    # corredor: hocico largo de otra pieza, encajado; bigotes de tendón
-    tip = V3(0, -1.66, 3.56)
-    eye = q.material("ojo", (.004, .003, .003), (.014, .010, .008), .33, 2, .2)
+    # corredor: cabeza de otra pieza, ancha y roma, con la boca cerrada; f es lo que sale hacia el frente y 4.02 su altura
+    f, th = np.meshgrid(np.r_[np.linspace(.30, 1.28, 150), 1.28 + .18 * np.sin(np.linspace(0, np.pi / 2, 70)[1:])], np.linspace(0, 2 * np.pi, 360), indexing="ij")
+    prof = lambda *v: np.interp(f, (.30, .55, .80, 1.00, 1.20, 1.36, 1.46), v)
+    cap = np.clip(1 - np.clip((f - 1.28) / .18, 0, 1) ** 2.6, 0, 1) ** (1 / 2.6)
+    wide, top, low = prof(.62, .66, .61, .47, .37, .345, .335), prof(.36, .42, .41, .33, .24, .19, .17), prof(-.40, -.45, -.43, -.37, -.32, -.29, -.27)
+    sq = lambda c: np.sign(c) * np.abs(c) ** .80
+    mid, half = (top + low) / 2, (top - low) / 2
+    P = np.stack([wide * cap * sq(np.cos(th)), -f, 4.02 + mid + half * cap * sq(np.sin(th))], 2)
+    X, Z = np.abs(P[..., 0]), P[..., 2] - 4.02
+    N = np.stack([P[..., 0] / wide ** 2, -3 * np.clip((f - 1.20) / .2, 0, 1) - .12, (Z - mid) / half ** 2], 2)
+    N /= np.linalg.norm(N, axis=2, keepdims=True)           # punto a punto: unit() normaliza el conjunto entero
+    bump = lambda g, w: np.exp(-(g / w) ** 2)
+    side = (f > .6) & (X > .25)
+    eye_at = int(np.argmin(np.where(P[..., 0] > 0, np.hypot(f - .96, Z - .15) + (X < .3) * 9, 9)))
+    ec = P.reshape(-1, 3)[eye_at]
+    re = np.linalg.norm(np.stack([X, P[..., 1], P[..., 2]], 2) - ec, axis=2)
+    rn = np.sqrt(((X - .17) / 1.1) ** 2 + (f - 1.44) ** 2 * .5 + (Z + .00 - 1.1 * (X - .17) - .02) ** 2)
+    zm = -.120 - .045 * np.clip(X / .33, 0, 1) ** 2 - .05 * np.clip((1.02 - f) / .2, 0, 1)      # boca cerrada, recta y seria
+    mouth = bump(Z - zm, .018) * np.clip((f - .80) / .06, 0, 1)
+    d = .060 * bump(re - .145, .030) + .034 * bump(re - .225, .020) + .020 * bump(re - .290, .018) - .06 * bump(re, .085)          # párpados y pliegues
+    d += .09 * bump(np.hypot((f - .98) / 1.8, Z - .315), .070) * side                                        # ceja
+    d += .08 * bump(np.hypot(f - .68, Z + .16), .17) * (X > .3)                                    # carrillo
+    d += .030 * bump(rn - .085, .028) - .075 * bump(rn, .052)                                      # orificios de la nariz
+    d += .045 * np.clip((f - 1.34) / .04, 0, 1) * np.clip((Z + .045) / .03, 0, 1) * np.clip((.29 - X) / .04, 0, 1)   # trufa
+    d -= .060 * mouth + .025 * bump(X, .016) * (f > 1.3) * (Z > -.15) * (Z < .04)
+    d += .022 * bump(Z - zm - .060, .035) * (f > .9) + .020 * bump(Z - zm + .055, .035) * (f > .9)   # labios
+    scale = np.maximum(np.cos(f * 44) * np.cos(th * 20), 0) ** .5 * .024 * np.clip((1.25 - f) / .3, 0, 1) * (re > .25)
+    fa, fb = q.field(60, 12, *f.shape[::-1]) * .007, -np.clip(.07 - np.abs(q.field(9, 20, *f.shape[::-1])), 0, .07) * .22
+    P = P + N * (d + scale + fa + fb)[..., None]
+    o = q.grid(P, clay, 0)
+    o.data.materials.append(SOOT)
+    o.data.polygons.foreach_set("material_index", ((mouth > .5) | (rn < .050))[:-1, :-1].ravel().astype(np.int32))
+    eye = q.material("ojo", (.004, .003, .003), (.014, .009, .006), .25, 2, .1)
     for e in (-1, 1):
-        c = V3(math.sin(e * .60) * .80, -math.cos(e * .60) * .80, 4.07)
-        o_ = unit(c * [1, 1, 0])
-        for at, rad, m in ((c, .145, eye), (c + [0, 0, .105] - o_ * .005, .155, clay)):   # ojo redondo y oscuro bajo un párpado pesado
-            q.bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=rad, location=tuple(map(float, at)))
-            q.bpy.context.object.data.materials.append(m)
-            q.bpy.ops.object.shade_smooth()
-        ear = V3(e * .60, -.52, 4.36)
-        tusk(ear + np.hstack([e * .30 * t, .30 * t, .20 * np.sin(t * 1.6)]), .15, clay, lambda u: (.55 + .9 * u) * np.clip(1 - u ** 3, 0, 1) ** .5)
-    tusk(path(0 * t, -.45 + (tip[1] + .45) * t, 3.92 + (tip[2] - 3.92) * t + .05 * np.sin(t * 3.1)), .40, clay, lambda u: (1 - .60 * u ** .8) * np.clip(1 - u ** 9, 0, 1) ** .5)
-    q.stone(tip + [0, .02, .05], .105, SOOT)
-    for e in (-1, 1):
-        q.curve([path(e * (.265 - .14 * t), -.80 + (tip[1] + .72) * t, 3.66 - .17 * t)], .016, SOOT)
-        for k in range(4):
-            c = V3(e * .14, -1.46 + .05 * k, 3.58 - .035 * (k % 3))
-            q.curve([c + np.hstack([e * (.62 + .08 * k) * t, (-.10 + .09 * k) * t, (.12 - .07 * k) * t - .22 * t ** 2])], .010, FANG)
+        q.bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=.112, location=(float(e * (ec[0] - .055)), float(ec[1] + .01), float(ec[2])))
+        q.bpy.context.object.data.materials.append(eye)
+        q.bpy.ops.object.shade_smooth()
+        n = unit(V3(e * .80, -.60, .10))                    # oreja: copa pequeña y redonda, detrás del ojo
+        u_ = unit(np.cross(n, V3(0, 0, 1)))
+        v_ = np.cross(u_, n)
+        rr, ph = np.meshgrid(np.linspace(.02, 1, 14), np.linspace(0, 2 * np.pi, 40), indexing="ij")
+        q.grid(V3(e * .70, -.50, 4.24) + n * (.11 * rr ** 2)[..., None] + .115 * rr[..., None] * (np.cos(ph)[..., None] * u_ + 1.12 * np.sin(ph)[..., None] * v_), clay, .035)
+        tusk(path(e * (.22 + .34 * t), -.80 + .02 * t, 4.38 + .26 * t - .07 * t ** 3), .042, clay)     # cuernecillo hacia atrás
+        for k in range(5):                                  # bigotes: tendón fino, caídos
+            c = V3(e * (.34 - .006 * k), -1.22 - .045 * k, 3.99 - .035 * (k % 3))
+            q.curve([c + np.hstack([e * (.20 + .05 * (k % 3)) * np.sin(t * 1.7), -.10 * t, -(.26 + .07 * (k % 2)) * t ** 2])], .0055, SOOT)
     # cruzavientos: pico ganchudo, cresta de púas, garras sobre el aro y alas de tabla ennegrecida con la punta roja
     tusk(path(0 * t, -.50 - .98 * np.sin(t * 1.75), 6.06 + .10 * np.sin(t * 3) - .80 * t ** 2.6), .30, BONE[3], lambda u: 1 - u ** 1.7)
     tusk(path(0 * t, -.50 - .62 * t, 5.84 - .10 * t), .17, BONE[5])
@@ -510,7 +566,7 @@ def salon():
 
 
 unit_rows = lambda P: P / np.linalg.norm(P, axis=1)[:, None]
-size = {"atalaya": (768, 1344), "totem": (1008, 1344)}.get(args[0], (1344, 768))
+size = {"atalaya": (704, 1344), "totem": (1046, 1344)}.get(args[0], (1344, 768))
 H, W = {"tienda": tienda, "atalaya": atalaya, "totem": totem, "salon": salon}[args[0]]()
 k = max(H, W * .62) / 5.75
 q.ground(EARTH, max(1, k))

@@ -1,7 +1,9 @@
 {
   "category": "fantasia",
   "type": "edificio",
-  "orders": [],
+  "orders": [
+    "tot1"
+  ],
   "request": "El gran tótem de Maktor, de 8 m, que preside la plaza: cada piso, un animal del bestiario de Tarkor (pedido por la persona el 2027-01-01). A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
@@ -53,17 +55,17 @@
         "joint": "tallado"
       },
       {
-        "name": "hocico, ojos y orejas del corredor",
-        "count": 5,
-        "purpose": "lo que lo distingue: hocico largo, ojos redondos y oscuros, orejas pequeñas pegadas",
-        "material": "madera con barro rojo; ojos de piedra negra pulida",
+        "name": "cabeza del corredor",
+        "count": 1,
+        "purpose": "ancha y roma como en la imagen grande del juego: boca cerrada y recta, sin dientes fuera, nariz grande, ojos redondos con pliegues, oreja de copa y dos cuernecillos hacia atrás",
+        "material": "madera con barro rojo y escamas talladas; ojos de piedra negra",
         "wear": "gastados",
-        "joint": "piezas encajadas en el tronco"
+        "joint": "una pieza, encajada en el tronco"
       },
       {
         "name": "bigotes",
-        "count": 8,
-        "purpose": "cuatro por lado, como en el juego",
+        "count": 10,
+        "purpose": "cinco por lado, finos y caídos, como en el juego",
         "material": "tendón tieso",
         "wear": "desiguales",
         "joint": "clavados en el hocico"
@@ -144,7 +146,8 @@
       "símbolos que parezcan letras",
       "aspecto de foto del mundo real o de render",
       "ojos saltones o gesto de dibujo animado",
-      "rasgos que el animal no tenga en el juego"
+      "rasgos que el animal no tenga en el juego",
+      "hocico puntiagudo o aire de roedor (persona, 2027-01-01): la miniatura del juego no vale, vale el banner"
     ]
   },
   "design_ok": "",

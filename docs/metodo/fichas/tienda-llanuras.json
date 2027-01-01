@@ -1,7 +1,9 @@
 {
   "category": "fantasia",
   "type": "edificio",
-  "orders": [],
+  "orders": [
+    "tie1"
+  ],
   "request": "Tienda de caza de 3 × 4 m, el edificio más bajo del poblado Maktor. A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
   "approves": "persona",
@@ -117,7 +119,7 @@
       "aspecto de foto del mundo real o de render"
     ]
   },
-  "design_ok": "",
+  "design_ok": "persona 2027-01-01",
   "attempts": [],
   "result": {},
   "closed": false
