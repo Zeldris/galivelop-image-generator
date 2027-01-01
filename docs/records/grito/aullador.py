@@ -58,8 +58,8 @@ def unjaw(Q):
 
 
 #        punto                radio  cuánto se vuelca el lomo hacia la cámara
-ROUTE = [(head(-.20, 0, -.02), .24, 0), (head(-.52, 0, -.10), .27, .1), (V(-.12, 3.98, .06), .34, .3), (V(.36, 4.65, .26), .345, .5), (V(.90, 5.36, .50), .335, .6),
-         (V(1.45, 6.08, .62), .34, .6), (V(2.10, 6.70, .62), .265, .5), (V(2.80, 7.22, .68), .22, .45), (V(3.32, 7.68, .95), .17, .4), (V(3.52, 8.10, 1.40), .045, .4)]
+ROUTE = [(head(-.20, 0, -.02), .24, 0), (head(-.52, 0, -.10), .27, .1), (V(-.12, 3.98, .06), .34, .3), (V(.36, 4.65, .27), .315, .5), (V(.90, 5.36, .52), .30, .6),
+         (V(1.45, 6.08, .62), .32, .6), (V(2.10, 6.70, .62), .265, .5), (V(2.80, 7.22, .68), .22, .45), (V(3.32, 7.68, .95), .17, .4), (V(3.52, 8.10, 1.40), .045, .4)]
 
 
 def spline(C, n):
@@ -192,7 +192,7 @@ def paw_frame(L):
 def toes(L):
     """Cuatro dedos abiertos: nudillo alto, yema y dirección de la garra; y el espolón."""
     d, n, s = paw_frame(L)
-    k, c = (1., L["j"][3]) if L["front"] else (.92, L["j"][3])
+    k, c = (1., L["j"][3]) if L["front"] else (1.08, L["j"][3])
     o = []
     for x, a, ln in ((-1.5, -34, .88), (-.5, -11, 1.), (.5, 11, 1.), (1.5, 34, .88)):
         a = math.radians(a * (1. if L["front"] else .7))
@@ -278,7 +278,7 @@ def material(name, color=None, rough=.6, bump=0., scale=30., stretch=(1, 1, 1), 
 
 
 SKIN = material("piel", None, .62, .5, 60)
-HORN = material("cuerno", (.055, .050, .050), .40, .30, 34, coat=.10)
+HORN = material("cuerno", (.020, .018, .020), .36, .35, 34, coat=.25)
 SPIKE = material("pua", (.17, .009, .005), .5, .3, 20, glow=.02, sss=.3)
 IVORY = material("marfil", (.62, .47, .27), .30, .25, 18, (1, 1, .25), coat=.3, vary=.18, sss=.15)
 CLAW = material("garra", (.012, .010, .010), .28, .3, 30, coat=.4)
@@ -330,9 +330,9 @@ def zones(P, N):
     wob = .16 * np.sin(far * 9 + P[:, 2] * 5) + .10 * np.sin(far * 23 + P[:, 0] * 11)
     c = mix(DEEP, RUST, step(up + wob, 1.0, .25)[:, None])
     c = mix(c, CREAM, (step(up + wob * 1.5, -.35, -.80) * .85)[:, None])
-    c = mix(c, CREAM, (.45 * step(np.abs(up + .12 + wob), .16, .02) * step(far, .9, 1.6))[:, None])   # vetas claras del costado
-    c = mix(c, BLACK, (step(far, SS[-1] - 1.1, SS[-1] - .35) * .95)[:, None])
-    ln, go = mix(.15, .19, step(far, SS[HIP], SS[HIP] + 1)), ST[i].copy()
+    c = mix(c, CREAM, (.70 * step(np.abs(up + .12 + wob), .16, .02) * step(far, .9, 1.6))[:, None])   # vetas claras del costado
+    c = mix(c, BLACK, (step(far, SS[-1] - 1.9, SS[-1] - .8) * .97)[:, None])
+    ln, go = mix(.125, .18, step(far, SS[HIP], SS[HIP] + 1)), ST[i].copy()
     bald = (side < mix(.195, .075, step(far, .55 * SS[-1], SS[-1]))) & (up > .2)  # bajo las placas no hay pelo
     c[bald] = BLACK
     # cabeza
@@ -358,6 +358,10 @@ def zones(P, N):
     hc[lip | nose] = BLACK
     hl[mouth | nose] = 0
     hl[lip] = .012
+    crown = (np.abs(Q[:, 1]) < .07) & (Q[:, 0] < .06) & (Q[:, 2] > .08)          # placas de la frente a la nuca
+    hc[crown], hl[crown] = BLACK, 0
+    scar = np.minimum(cone(Q, V(.07, .175, .01), V(-.04, .245, -.13), .006, .004), cone(Q, V(.36, .005, .035), V(.29, .075, -.03), .006, .003)) < .008
+    hc[scar], hl[scar] = V(.50, .20, .15), 0
     c, ln, go = mix(c, hc, wh[:, None]), mix(ln, hl, wh), mix(go, hd, wh[:, None])
     # patas
     rest = np.minimum(d_body(P), d_head(P))
@@ -560,7 +564,7 @@ while s < CS[-1] - .05:
     at = lambda x, A: np.stack([np.interp(x, CS, A[:, i]) for i in range(3)], -1)
     g = s / CS[-1]
     wide = mix(.085, .215, step(s, .0, .75)) * mix(1, .36, step(g, .55, 1))
-    pitch_ = mix(.085, .170, step(s, 0, .9)) * mix(1, .60, step(g, .6, 1))
+    pitch_ = mix(.085, .195, step(s, 0, .9)) * mix(1, .60, step(g, .6, 1))
     nu, nw = 12, 21
     w = np.linspace(-1, 1, nw)
     rows = []
@@ -572,7 +576,7 @@ while s < CS[-1] - .05:
         ph = (w * nar * wide / R0)[:, None]
         ray = U * np.cos(ph) + L_ * np.sin(ph)
         t = skin(c, ray)
-        high = .006 + (.012 + .044 * u) * (1 - np.abs(w) ** 4 * .6) + .022 * np.clip(1 - np.abs(w) * 3, 0, 1) + rng.normal(size=nw) * .0008
+        high = .006 + (.010 + .062 * u) * (1 - np.abs(w) ** 4 * .6) + .022 * np.clip(1 - np.abs(w) * 3, 0, 1) + rng.normal(size=nw) * .0008
         rows.append(c + ray * (t + high * mix(.55, 1, wide / .215))[:, None])
     top = np.array(rows)
     nr = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
@@ -599,7 +603,7 @@ n = 9000 if FINE else 3500
 k = rng.integers(len(SC) - 14, len(SC), n)
 D = unit(rng.normal(size=(n, 3)))
 D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
-fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.12, .42, n), np.tile(BLACK, (n, 1)), -.10, .0030, 70)
+fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k], rng.uniform(.15, .55, n), np.tile(BLACK, (n, 1)), -.10, .0030, 70)
 
 
 # ---------------------------------------------------------------- luz, cámara y acabado
@@ -614,9 +618,9 @@ def light(p, energy, color, size, at):
 
 light((1.8, 13.5, -2.2), 9000, (1., .20, .045), 4., (.3, 4, .2))                   # contraluz bajo, desde detrás
 light((-5.5, 8.0, .4), 3600, (1., .24, .06), 2., (-.3, 3.3, .2))               # filo por la izquierda
-light((5.2, 3.2, 3.4), 210, (1., .40, .28), 2.2, (.9, 5.2, .4))                   # rasante: saca el canto de las placas y el costado
+light((5.2, 3.2, 3.4), 170, (1., .40, .28), 2.2, (.9, 5.2, .4))                   # rasante: saca el canto de las placas y el costado
 light((1.5, 13., 6.0), 600, (1., .18, .05), 3., (.6, 4.6, .4))                   # filo alto del lomo
-light((-1.6, -.6, 1.9), 46, (1., .48, .36), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee
+light((-1.6, -.6, 1.9), 36, (1., .48, .36), 2.6, (0, 3.6, .1))                    # relleno rojo oscuro: el frente se lee
 ca = bpy.data.cameras.new("c")
 cam = bpy.data.objects.new("c", ca)
 scene.collection.objects.link(cam)

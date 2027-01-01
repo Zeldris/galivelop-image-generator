@@ -2,9 +2,10 @@
   "category": "fantasia",
   "type": "serie",
   "orders": [
-    "alz2"
+    "alz2",
+    "alz3"
   ],
-  "request": "Pose «alzando» de Gorhorn niño, de espaldas y de rodillas, en grande (704x1344): codos doblados y separados, antebrazos subiendo, puños cerrados más o menos a la altura de la cabeza, cabeza entre mirar al suelo e irse atrás; misma figura que las tres poses aprobadas y ningún rasgo de la cara.",
+  "request": "Pose «alzando» de Gorhorn niño, de espaldas y de rodillas, en grande: a medio camino hacia la V de grito, codos a la altura de los hombros, antebrazos abiertos hacia fuera, puños por encima de las orejas y un brazo adelantado al otro; cabeza a medio camino hacia atrás, con la raya a la vista; misma figura que las tres poses aprobadas y ningún rasgo de la cara.",
   "use": "Pose clave entre de-rodillas y grito en la apertura de Tarkor (P-hrfeqw).",
   "approves": "persona",
   "references": [
@@ -21,7 +22,7 @@
       {
         "name": "brazos",
         "count": 2,
-        "purpose": "la acción: empiezan a subir con rabia",
+        "purpose": "la acción: los está lanzando hacia arriba con rabia, el derecho adelantado 75 px",
         "material": "piel desnuda pardo rojiza",
         "wear": "polvo",
         "joint": "salen de debajo del cuello de pelo; codo doblado, puño cerrado; brazo y antebrazo con el largo de de-pie; no son espejo"
