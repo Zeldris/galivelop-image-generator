@@ -87,11 +87,11 @@ def color(op, X, D, Z):
     o = OP[op]; v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; T = lambda *c: np.array(c, np.float32); C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v
     ma = s((ruido(X, D, 24, 3, 12) - .05) / .5)[..., None] * .55 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
     gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .35) / .4)[..., None] * (D > 30)[..., None]; est = (.75 + .35 * np.sin(Z * 5 + ruido(X, D, 6) * 2))[..., None]; C = C * (1 - r) + T(.235, .085, .052) * est * r
-    an = np.interp(D, [0, 6, 30, 60], [.27, .33, .8, 1.7]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.zeros(X.shape)
-    for i, P in enumerate(caminos(op)): q = np.maximum(q, s((an * (1.25 if i == 0 else .8) - dist(X, D, P)) / (an * .6) + .5) * (.9 if i == 0 else .7))
+    an = np.interp(D, [0, 6, 30, 60], [.27, .33, .9, 2.3]) * (1 + .25 * ruido(X, D, 3.5, 2, 13)); q = np.zeros(X.shape)
+    for i, P in enumerate(caminos(op)): q = np.maximum(q, s((an * (1.25 if i == 0 else .8) - dist(X, D, P)) / (an * .6) + .5) * (.95 if i == 0 else .85))
     px, pd = m(*o["plaza"][:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 7, 2, 14) * 2; q = np.maximum(q, .85 * s((o["plaza"][2] - rp) / 4))
     for _, n, x, d, _ in o["sitios"]: sx, sd = m(x, d); q = np.maximum(q, .55 * s((RADIO[n] * 1.7 - np.hypot(X - sx, D - sd)) / RADIO[n]))
-    q = q[..., None]; C = C * (1 - q) + T(.46, .265, .165) * (.85 + .3 * v) * q; ce = (.55 * s((5 - rp) / 4))[..., None]; return C * (1 - ce) + T(.07, .06, .055) * ce, np.maximum(q[..., 0], r[..., 0])
+    q = q[..., None]; C = C * (1 - q) + T(.56, .345, .225) * (.85 + .3 * v) * q; ce = (.55 * s((5 - rp) / 4))[..., None]; return C * (1 - ce) + T(.07, .06, .055) * ce, np.maximum(q[..., 0], r[..., 0])
 def gris(op, sal):
     from PIL import Image, ImageDraw
     P, X, Y, Z, y = profundidad(op); C, _ = color(op, X, Y, Z); gy, gx = np.gradient(Z); gx = gx / np.gradient(X, axis=1); gy = gy / np.gradient(Y, axis=0); N = np.dstack([-gx, -gy, np.ones_like(gx)]); N /= np.linalg.norm(N, axis=2)[..., None]
@@ -145,7 +145,7 @@ def blender(op, sal, pct=100, mu=48):
         nt, t = 150, np.array([0, .18, .36, .46, .5, .56, .68, .8, .92, 1, 1.0]); f = np.array([1.75, 1.5, 1.27, 1.13, 1.0, .97, .96, .9, .89, .86, 0]); f = np.where(t > .4, f * (1 - ag * t), f); an_ = np.linspace(0, 2 * np.pi, nt, False); cx, cy = m(x, d); sd = x * .01; rr = 1 + .30 * ruido(np.cos(an_) * 1.3, np.sin(an_) * 1.3, 1, 2, sd) + .13 * ruido(np.cos(an_) * 7, np.sin(an_) * 7, 1, 2, sd); vs = []
         for tt, ff in zip(t, f): ro = an * ff * (rr + .07 * ruido(np.cos(an_) * 14, np.sin(an_) * 14 + tt * 3, 1, 2, sd) * (tt > .1)); top = 1 + .16 * ruido(np.cos(an_) * 1.7, np.sin(an_) * 1.7, 1, 3, sd + 3) * (tt > .45); vs.append(np.c_[cx + np.cos(an_) * ro, cy + np.sin(an_) * ro * .7, -OP[op]["baja"] - 4 + al * tt * top])
         nf = len(t); ii = np.c_[np.arange(nt * nf).reshape(nf, nt), np.arange(nf) * nt]; malla("mesa", np.vstack(vs), cara(ii), lejana)
-    for a in ((330, 2300, 210, 120), (95, 2100, 60, 135, .35), (640, 4300, 420, 150), (1130, 5200, 60, 190, .5), (1215, 5300, 42, 150, .6), (1370, 5600, 330, 120), (2290, 3300, 330, 170), (2585, 1650, 130, 118), (2085, 5200, 50, 170, .5), (2010, 5600, 130, 90)): meseta(*a)
+    for a in ((330, 2300, 210, 120), (95, 2100, 60, 135, .35), (640, 4300, 420, 150), (1130, 5200, 60, 190, .5), (1215, 5300, 42, 150, .6), (1310, 5600, 170, 120), (2420, 3300, 235, 170), (2585, 1650, 130, 118), (2120, 5200, 46, 170, .5)): meseta(*a)
     for t in sitios(op):        # bloques que no se ven y dan la sombra
         x, d = m(t["x"], t["distancia"]); n_, al = t["edificio"], ALTO[t["edificio"]]; z = t["suelo"]
         if n_ in ("choza", "salon"): bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x, d, z)); bpy.context.object.scale = (RADIO[n_] * .9, RADIO[n_] * .9, al * .85); pie = []
@@ -156,10 +156,10 @@ def blender(op, sal, pct=100, mu=48):
         for a, b_, sx, sy, sz, zz in pie: bpy.ops.mesh.primitive_cube_add(size=1, location=(x + a, d + b_, z + zz)); bpy.context.object.scale = (sx * 2, sy * 2, sz); ob.append(bpy.context.object)
         for o in ob: o.visible_camera = False
     for rad, al, z in ((.17, .75, .55), (.1, .24, 1.03)): bpy.ops.mesh.primitive_cylinder_add(radius=rad, depth=al, location=(.775, 4.75, z)); bpy.context.object.visible_camera = False       # y la del niño
-    li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 5.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
+    li = bpy.data.lights.new("sol", "SUN"); li.energy, li.color, li.angle = 8.5, (1, .50, .25), math.radians(1.2); o = bpy.data.objects.new("sol", li); el, a = math.radians(9), math.radians(52); o.rotation_euler = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); q.scene.collection.objects.link(o)
     def lejos(*_): q.scene.camera.data.clip_end = 20000       # si no, corta a 1000 m
     bpy.app.handlers.render_pre.append(lejos)
-    cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .95); q.render(sal + ".png", mu, *cam, pct)
+    cam = ((0, -1e-6, OJO), 36 * F / W, (HZ - H / 2) / W, (.16, .20, .29), .62); q.render(sal + ".png", mu, *cam, pct)
     ce = {o.name for o in cerca}
     for o in q.scene.objects:
         if o.type == "MESH" and o.name not in ce: o.hide_render = True

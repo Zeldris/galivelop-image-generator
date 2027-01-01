@@ -81,15 +81,15 @@
       "segundo animal"
     ],
     "measures": {
-      "cabeza (nariz a base de la oreja)": "1/10 del largo total (nariz a punta de la cola); en aus3 era casi 1/3",
-      "ojo": "pequeño y rasgado, 1/14 del largo de la cabeza, bajo ceño recto y con raya negra; en aus3, redondo y de frente",
-      "sables": "finos, rectos con curva leve, unas 8 veces más largos que anchos, marfil claro; en aus3, 4-5 veces y naranjas",
+      "cabeza (nariz a base de la oreja)": "1/9 del largo total (206 de 1829 px, nariz a punta de la cola); en aus3 era casi 1/3",
+      "ojo": "pequeño y rasgado, 1/7,6 del largo de la cabeza (27 px; el iris, 1/15), bajo ceño recto y con raya negra; en aus3, redondo y de frente",
+      "sables": "finos, rectos con curva leve, 4,4 veces más largos que anchos el cercano (62 x 14 px) y unas 5 el lejano, marfil claro; en aus3, naranjas y gruesos",
       "hocico": "cuña fina; quijada delgada y labio negro",
       "placas": "franja negra continua desde la frente, entre las orejas, hasta el pincel de la cola",
-      "púas": "cortas, como media placa de alto; en aus3, el triple",
+      "púas": "cortas, como media placa de alto (20-28 px; una placa cada 45-50 px); en aus3, el triple",
       "patas": "cortas y delgadas; pie pequeño, gris, de dedos largos y separados; en aus3, zarpas de oso",
       "pelo": "corto, liso y peinado hacia atrás, con banda clara en mejilla, cuello y costado; en aus3, lana enredada",
-      "cola": "casi 4 cabezas de largo, gruesa en la base, con anillos y pincel negro erizado; en aus3, corta y en gancho"
+      "cola": "3,2 cabezas de largo (650 px), gruesa en la base, con anillos y pincel negro erizado; en aus3, corta y en gancho"
     }
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",

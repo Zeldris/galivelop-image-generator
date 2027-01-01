@@ -51,3 +51,15 @@ tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal
 plano, de 100 m en adelante toda base cae a menos de 24 px del horizonte, así que separar los edificios no se ve. Hay que bajar el suelo del poblado
 respecto al niño (una loma) y darle relieve. Mapa del juego (`zona/restos-de-maktor-mapa.png`): grupos sueltos unidos por senderos, plaza redonda, cárcava y
 roca; horizonte de mesetas. Ficha: `maktor-terreno`.
+
+### Tres perspectivas sin pintar (01-01)
+
+| | A, loma baja | B, loma alta | C, diagonal |
+|---|---|---|---|
+| El poblado queda por debajo del niño | 7 m | 16 m | unos 8 m, y sube por la ladera hasta su altura |
+| Distancias | 117-408 m | 143-440 m | 116-354 m |
+| Franja de las bases (px) | 132 | 235 | 340 |
+| Falla | casi frontal; matorral de lado a lado | edificios más pequeños; llano a la derecha y al fondo | la cresta cruza detrás de los brazos en el grito |
+
+Recomendada: B con algo del relieve de C. Antes de pintar: bancal a la derecha, plaza más marcada, grietas más finas e
+irregulares, suelo de delante tan oscuro como el niño y más nubes.
