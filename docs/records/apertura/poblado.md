@@ -27,3 +27,12 @@ El emblema de Maktor es otro: un colmillo mellado por un Canizor (`clanes-orcos.
 **Correcciones (persona, 2027-01-01):** tienda, atalaya y gran salón, aprobados; del tótem, el animal de en medio no es un roedor: ni hocico
 puntiagudo ni dientes fuera. La miniatura del juego y el banner son dos animales distintos: vale el banner (cabeza roma, escamas, boca cerrada).
 Los paños llevan el emblema de Maktor, pintado plano con ceniza, en lugar del signo inventado.
+
+**Las tres cabezas, con la misma receta (2027-01-01):** la persona pidió para la gargantúa y el cruzavientos el salto que dio el corredor.
+Lo que lo hizo bueno, y vale para cualquier animal tallado (`carve` en `poblado.py`):
+1. mirar el banner grande del juego y apuntar los cinco o seis rasgos que lo distinguen, no la descripción ni la miniatura;
+2. la cabeza es una pieza aparte, con su perfil de lado y de frente; un relieve sobre el tronco no llega;
+3. el relieve se mide desde cada rasgo (ojo, boca, nariz), así las arrugas los rodean;
+4. la postura del animal: la gargantúa lleva la cabeza gacha, y hasta inclinarla no se veía su casco;
+5. ojo pequeño y hundido bajo el ceño; grande y redondo, parece un dibujo animado;
+6. lo de verdad (cuernos, colmillos, púas) sale de un punto de la piel, nunca del aire.

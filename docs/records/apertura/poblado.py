@@ -284,6 +284,67 @@ def atalaya():
     return 10.1, 4.9
 
 
+def carve(rows, sculpt, mats, power=.84, n=(300, 360)):
+    """Cabeza de una pieza: `rows` = (frente, altura, medio ancho, arriba, abajo) a lo largo de su eje. `sculpt(s, f, X, v, th, P)` da el
+    relieve y el material de cada punto. Devuelve pin(s, grados) -> punto y normal, para clavar cosas encima."""
+    rows, k = np.array(rows, float), np.linspace(0, 1, n[0])
+    f, z, w, top, low = (np.interp(k, np.linspace(0, 1, len(rows)), c) for c in rows.T)
+    f, z, w, top, low = (np.convolve(np.pad(c, 12, "reflect", reflect_type="odd"), np.hanning(25) / np.hanning(25).sum(), "valid") for c in (f, z, w, top, low))
+    T = np.stack([-np.gradient(f), np.gradient(z)], 1)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    th = np.linspace(-np.pi / 2, 1.5 * np.pi, n[1])          # la costura, abajo
+    sq = lambda c: np.sign(c) * np.abs(c) ** power
+    v = ((top + low) / 2)[:, None] + ((top - low) / 2)[:, None] * sq(np.sin(th))[None]
+    x = np.maximum(w, .004)[:, None] * sq(np.cos(th))[None]
+    P = np.stack([x, -f[:, None] + v * T[:, 1:], z[:, None] - v * T[:, :1]], 2)          # la sección gira con el eje
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    N /= np.maximum(np.linalg.norm(N, axis=2), 1e-9)[..., None]
+    mid = np.stack([0 * f, -f, z], 1)[:, None]
+    N *= np.sign((N * (P - mid)).sum(2, keepdims=True).mean())
+    S, TH = np.meshgrid(k, th, indexing="ij")
+    d, idx = sculpt(S, np.broadcast_to(f[:, None], S.shape), np.abs(x), v, TH, P)
+    P = P + N * d[..., None]
+    o = q.grid(P, mats[0], 0)
+    for m in mats[1:]:
+        o.data.materials.append(m)
+    o.data.polygons.foreach_set("material_index", idx[:-1, :-1].ravel().astype(np.int32))
+
+    def pin(s, deg):
+        i, j = int(round(s * (n[0] - 1))), int(round(((deg + 90) % 360) / 360 * (n[1] - 1)))
+        return P[i, j], N[i, j]
+
+    def at(e, f0, v0):                                       # el punto de la piel con ese frente y esa altura, a un lado o al otro
+        i = np.argmin(np.abs(f - f0) + (np.arange(n[0]) > .8 * n[0]))
+        j = np.argmin(np.abs(v[i] - v0) + 9 * (x[i] * e < 0))
+        return P[i, j], N[i, j]
+    pin.at = at
+    return pin
+
+
+bump = lambda g, w: np.exp(-(g / w) ** 2)
+
+
+def ball(c, rad, m):
+    q.bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=rad, location=tuple(map(float, c)))
+    q.bpy.context.object.data.materials.append(m)
+    q.bpy.ops.object.shade_smooth()
+
+
+def scute(c, n, rad, m, spike=.16):
+    """Placa de la coraza de la gargantúa: escudo irregular de borde roto, picado, con una púa y el canto de abajo levantado."""
+    n = unit(n)
+    u_ = unit(np.cross(V3(0, 0, 1), n))
+    v_ = np.cross(n, u_)
+    rr, ph = np.meshgrid(np.linspace(0, 1, 22), np.linspace(0, 2 * np.pi, 66), indexing="ij")
+    k = r.uniform(0, 6, 4)
+    edge = 1 + .15 * np.sin(3 * ph + k[0]) + .20 * np.abs(np.sin(4.5 * ph + k[1])) + .05 * np.sin(13 * ph + k[2])
+    edge[:, -1] = edge[:, 0]
+    X, Y = rr * edge * np.cos(ph) * rad, rr * edge * np.sin(ph) * rad * 1.12
+    h = .08 * (1 - rr ** 2) + spike * np.exp(-np.hypot(X, Y - .10 * rad) / (.24 * rad)) - .09 * np.sin(ph) * rr
+    h += (q.field(16, 5, 66, 22) * .020 + q.field(34, 9, 66, 22) * .012) * np.clip(rr * 4, 0, 1)
+    q.grid(V3(*c) + X[..., None] * u_ + Y[..., None] * v_ + h[..., None] * n, m, .045)
+
+
 def totem():
     """8 m: un tronco de ciénaga con tres animales del bestiario, uno por piso y por peso: gargantúa de ceniza, corredor de cauce
     y cruzavientos. Es la insignia del clan, más bandera que ídolo."""
@@ -320,24 +381,9 @@ def totem():
         paint[on] = c
         paint[on & (u > np.where(v > 0, 1 - v ** 1.5, 1 - .25 * v ** 2) - .10)] = 1
 
-    # 1. Gargantúa de ceniza: coraza de placas blanquecinas, ceño, morro ancho; el cuerno y los colmillos son de verdad
-    for row, cz in enumerate((.95, 1.35, 1.75)):            # flancos
-        for cx in np.arange(1.02, 2.1, .36):
-            for e in (-1, 1):
-                plate(e * (cx + .12 * (row % 2)), cz + r.normal() * .02, .21, .27, .12 + r.random() * .04)
-    for cz, n, w in ((2.56, 7, .24), (2.38, 6, .25), (2.20, 5, .26)):
-        for i in range(n):
-            plate((i - (n - 1) / 2) * w * 1.72 + r.normal() * .02, cz + r.normal() * .02, w, .26 + r.random() * .05, .17)
-    for e in (-1, 1):
-        cut([(e * .08, 2.00), (e * .42, 2.06), (e * .74, 1.90)], .10, -.17)
-        dot(e * .42, 1.85, .15, .085, -.15, 1)
-        dot(e * .40, 1.84, .055, .045, .08, 3)
-        cut([(e * .84, 1.75), (e * .78, 1.40), (e * .60, 1.02)], .05, .07)
-    dot(0, 1.36, .56, .46, .30)
-    for e in (-1, 1):
-        dot(e * .20, 1.56, .075, .060, -.12, 1)
-        cut([(e * .12, 1.76), (e * .30, 1.72)], .030, .05)
-    cut([(-.52, 1.16), (-.2, 1.10), (.2, 1.10), (.52, 1.16)], .050, .15, 1)
+    # 1. Gargantúa de ceniza: pliegues del cuello; la cabeza y la coraza son piezas aparte
+    for k in range(-9, 10):
+        cut([(k * .20, 2.70), (k * .21 + .03, 1.7), (k * .20, .70)], .045, -.045)
     # 2. Corredor de cauce (el del banner, no el de la miniatura): rojo, placas del lomo y sus seis patas abrazadas al tronco
     paint[(z > 2.95) & (z < 4.68)] = 2
     dot(0, 3.90, .62, .62, .12, 2)
@@ -357,12 +403,6 @@ def totem():
         n = 9 + j % 2
         for i in range(n):
             plate((i - (n - 1) / 2) * .27 + r.normal() * .012, cz, .165, -.17, .11)
-    dot(0, 6.10, .66, .55, .12, 3)
-    for e in (-1, 1):
-        dot(e * .36, 6.08, .16, .10, -.15, 1)
-        dot(e * .35, 6.07, .055, .05, .09, 2)
-        cut([(e * .05, 6.12), (e * .34, 6.25), (e * .66, 6.42)], .085, -.17, 3)
-        cut([(e * .62, 5.98), (e * .50, 5.80)], .04, .06)
     R = .74 - .020 * z + .035 * np.cos(2 * a + 1) + .03 * np.sin(z * 1.3)
     grain = -np.abs(q.field(46, 5, na, nz)) * .012 - np.clip(np.abs(q.field(17, 3, na, nz)) * -1 + .10, 0, .1) * .8
     chips = q.field(60, 110, na, nz) * .007 + q.field(22, 34, na, nz) * .010
@@ -385,11 +425,52 @@ def totem():
             q.stone((math.sin(b) * (rad + .035), -math.cos(b) * (rad + .035), zc + r.normal() * .02), .050, FANG)
     t = np.linspace(0, 1, 18)[:, None]
     path = lambda x, y, z: np.hstack([x + 0 * t, y + 0 * t, z + 0 * t])
-    # gargantúa: cuerno en el morro y dos colmillos que bajan y vuelven a subir
-    tusk(path(.02 * t, -.98 - .50 * np.sin(t * 1.7), 1.62 + .92 * t ** 1.5), .17, BONE[0])
+    # gargantúa: casco de hueso picado sobre una cara oscura y arrugada, coraza de placas con púa, cuatro colmillos y el cuerno
+    amber = q.material("ambar", (.42, .11, .010), (.80, .30, .035), .22, 3, .1)
+    bare = q.material("piel-ceniza", (.010, .0075, .006), (.046, .034, .026), .66, 5, .35)
+    for zc, step, rad, skip in ((.92, .62, .36, .9), (1.36, .66, .40, 1.05), (1.84, .66, .42, 1.0), (2.28, .60, .40, .75), (2.62, .56, .34, 0)):
+        for b in np.arange(-3.0 + .3 * r.random(), 3.1, step):
+            if abs(b) >= skip:
+                R_ = .80 + .05 * r.random()
+                scute((math.sin(b) * R_, -math.cos(b) * R_, zc + r.normal() * .04), (math.sin(b), -math.cos(b), .25), rad * r.uniform(.88, 1.12), ash, r.uniform(.20, .34))
+    down = .44                                               # la cabeza cuelga: por cada metro al frente baja .44
+    tilt = unit(V3(0, -1, -down))
+    loc = lambda x, f, v: V3(0, 0, 2.20) + np.hstack([x + 0 * t, -f + v * tilt[2] + 0 * t, -down * f - v * tilt[1] + 0 * t])
+
+    def face(s, f, X, v, th, P):
+        helm_v = np.interp(f, (.3, .75, .96, 1.10, 1.25, 1.45, 1.58, 1.64), (-.20, .02, .27, .27, .04, .00, .10, .5)) + .06 * np.abs(np.sin(f * 19)) + .025 * np.sin(f * 43)
+        helm = v > helm_v
+        big, fine = q.field(22, 16, *f.shape[::-1]), q.field(60, 50, *f.shape[::-1])
+        d = np.where(helm, .10 + .024 * big + .016 * fine - .05 * (big < -.55) + .03 * bump(v - helm_v, .03), 0)
+        re = np.sqrt((f - 1.08) ** 2 + (v - .07) ** 2)
+        zm = -.38 + .10 * np.clip((1.25 - f) / .3, 0, 1)
+        mouth = np.clip(1.2 - np.abs(v - zm) / (.100 * np.clip((f - .98) / .35, 0, 1) + .001), 0, 1) * (f > 1.0)
+        rn = np.hypot((X - .17) / 1.25, v + .13 - .4 * (X - .17)) + np.clip(1.50 - f, 0, 9) * 3
+        skin = .024 * np.sin(f * 50 + 2.2 * np.sin(v * 9)) * np.clip((1.0 - f) / .15, 0, 1) + .018 * np.sin(re * 66) * bump(re, .30) + .012 * fine
+        skin += .018 * np.sin(v * 52 + 3 * np.sin(f * 7) + big) * (f > 1.1) * bump(v + .22, .14)
+        d += np.where(helm, 0, skin + .030 * bump(re - .105, .026) - .05 * bump(re, .065) + .13 * bump(v - .155 - .45 * (1.08 - f), .040) * bump(f - 1.08, .16))
+        d += .08 * bump(np.hypot(f - .88, v + .34), .16) + .05 * bump(v - zm - .12, .05) * (f > 1.15) + .08 * bump(v - zm + .13, .06) * (f > 1.10)
+        d += (.055 * bump(rn - .09, .03) - .10 * bump(rn, .055)) * ~helm
+        d -= .17 * mouth
+        return d, np.where((mouth > .35) | ((rn < .055) & ~helm), 2, np.where(helm, 1, 0))
+    shape = ((.25, .66, .56, -.60), (.60, .78, .66, -.68), (.90, .74, .60, -.72), (1.15, .60, .47, -.70), (1.38, .50, .35, -.66), (1.56, .45, .25, -.60), (1.68, .37, .16, -.52), (1.74, .20, .05, -.36), (1.75, 0, -.08, -.20))
+    pin = carve([(f_, 2.20 - down * f_, *o_) for f_, *o_ in shape], face, (bare, ash, SOOT))
+    for s_, a_, k in ((.12, 90, .34), (.15, 62, .28), (.15, 120, .30), (.24, 78, .30), (.25, 104, .26), (.22, 40, .30), (.22, 140, .32), (.33, 58, .22), (.33, 124, .24), (.36, 90, .24), (.44, 72, .17), (.45, 110, .18), (.52, 92, .15)):
+        c, n = pin(s_, a_)
+        tusk(c - n * .06 + n * (k * t) + V3(0, .25 * k, .15 * k) * t ** 2, .10, ash, lambda u: 1 - u ** .9)
+    for e in (-1, 1):
+        c, n = pin.at(e, 1.08, .07)
+        ball(c - n * .020, .064, amber)
+        ball(c + n * .030 + V3(0, 0, -.004), .021, SOOT)
+        for j in range(8):                                  # nudo de hueso del carrillo, de donde cuelga el colmillo de fuera
+            c, n = pin.at(e, .90 + .06 * r.normal(), -.14 - .05 * j)
+            q.stone(c + n * .03, r.uniform(.085, .14), ash)
+    tusk(loc(.02 * t, 1.44 + .42 * np.sin(t * 1.9), .20 + .80 * t ** 1.15), .185, BONE[0], lambda u: 1 - u ** 1.7)
     for e, k in ((-1, 1.), (1, .86)):
-        tusk(path(e * (.50 + .42 * np.sin(t * 2.5)), -.78 - .62 * np.sin(t * 2.0), 1.22 - .42 * np.sin(t * 2.8) + .62 * k * t ** 2), .135, BONE[2 if e < 0 else 4])
-        tusk(path(e * (.24 + .02 * t), -1.06 - .05 * t, 1.08 + .22 * t), .045, FANG)
+        tusk(loc(e * (.38 + .26 * np.sin(t * 2.3)), 1.30 + .34 * np.sin(t * 1.9), -.44 - .10 * np.sin(t * 3) + .78 * k * t ** 1.5), .115, BONE[2 if e < 0 else 4])
+        tusk(loc(e * (.74 + .18 * np.sin(t * 2.4)), .90 + .30 * t, -.48 - .62 * k * t), .135, BONE[3 if e < 0 else 1], lambda u: 1 - u ** 1.8)
+        for x_, k_ in ((.08, .10), (.19, .13), (.30, .16)):
+            tusk(loc(e * x_, 1.66 - .30 * x_, -.50 + k_ * t), .034, FANG)
     # corredor: cabeza de otra pieza, ancha y roma, con la boca cerrada; f es lo que sale hacia el frente y 4.02 su altura
     f, th = np.meshgrid(np.r_[np.linspace(.30, 1.28, 150), 1.28 + .18 * np.sin(np.linspace(0, np.pi / 2, 70)[1:])], np.linspace(0, 2 * np.pi, 360), indexing="ij")
     prof = lambda *v: np.interp(f, (.30, .55, .80, 1.00, 1.20, 1.36, 1.46), v)
@@ -401,7 +482,6 @@ def totem():
     X, Z = np.abs(P[..., 0]), P[..., 2] - 4.02
     N = np.stack([P[..., 0] / wide ** 2, -3 * np.clip((f - 1.20) / .2, 0, 1) - .12, (Z - mid) / half ** 2], 2)
     N /= np.linalg.norm(N, axis=2, keepdims=True)           # punto a punto: unit() normaliza el conjunto entero
-    bump = lambda g, w: np.exp(-(g / w) ** 2)
     side = (f > .6) & (X > .25)
     eye_at = int(np.argmin(np.where(P[..., 0] > 0, np.hypot(f - .96, Z - .15) + (X < .3) * 9, 9)))
     ec = P.reshape(-1, 3)[eye_at]
@@ -436,9 +516,35 @@ def totem():
         for k in range(5):                                  # bigotes: tendón fino, caídos
             c = V3(e * (.34 - .006 * k), -1.22 - .045 * k, 3.99 - .035 * (k % 3))
             q.curve([c + np.hstack([e * (.20 + .05 * (k % 3)) * np.sin(t * 1.7), -.10 * t, -(.26 + .07 * (k % 2)) * t ** 2])], .0055, SOOT)
-    # cruzavientos: pico ganchudo, cresta de púas, garras sobre el aro y alas de tabla ennegrecida con la punta roja
-    tusk(path(0 * t, -.50 - .98 * np.sin(t * 1.75), 6.06 + .10 * np.sin(t * 3) - .80 * t ** 2.6), .30, BONE[3], lambda u: 1 - u ** 1.7)
-    tusk(path(0 * t, -.50 - .62 * t, 5.84 - .10 * t), .17, BONE[5])
+    # cruzavientos: cráneo y pico, una sola cuña clara; ceño afilado, ojo ámbar hundido, mandíbula oscura y cresta de lanzas
+    def bird(s, f, X, v, th, P):
+        head_ = np.clip((.60 - s) / .12, 0, 1)
+        side_ = np.abs(np.cos(th))
+        w_ = np.abs(2 * ((th * 3.2) % 1) - 1)
+        row = (s * 15 + .45 * w_) % 1
+        d = (.045 * (1 - row) - .020) * head_ + q.field(60, 8, *s.shape[::-1]) * .007 - np.clip(.06 - np.abs(q.field(26, 4, *s.shape[::-1])), 0, .06) * .25
+        brow = v - np.interp(f, (.35, .70, 1.02, 1.16), (.42, .25, .105, .05))
+        d += .13 * bump(brow, .050) * (f > .4) * (f < 1.2) * side_ ** .5                         # ceño: baja hacia el pico
+        re = np.hypot(f - .90, v - .055)
+        d -= .085 * bump(re, .085) * (X > .1)
+        d += .045 * bump(X, .045) * (v > 0) * np.clip((s - .3) / .2, 0, 1)                        # lomo del pico
+        rn = np.hypot((f - 1.19) * .7, v - .05)
+        d -= .05 * bump(rn, .030) * (X > .05)
+        gape = bump(v + .165 - .10 * np.clip((1.0 - f) / .4, 0, 1), .018) * (f > .62) * (s < .74)
+        d -= .05 * gape
+        return d, np.where((gape > .5) | ((rn < .022) & (X > .05)) | ((row > .93) & (head_ > .5)) | ((re < .075) & (X > .1)), 1, 0)
+    pin = carve(((.20, 6.10, .60, .46, -.44), (.50, 6.12, .62, .50, -.44), (.78, 6.10, .52, .42, -.36), (1.02, 6.06, .37, .31, -.27), (1.22, 5.99, .27, .24, -.22), (1.42, 5.84, .195, .19, -.18),
+                 (1.55, 5.62, .135, .145, -.13), (1.57, 5.38, .070, .085, -.07), (1.51, 5.20, .0, .01, -.01)), bird, (ash, SOOT))
+    tusk(path(0 * t, -.55 - .84 * t, 5.80 - .30 * t ** 1.3), .20, BONE[3], lambda u: 1 - u ** 1.5)
+    for e in (-1, 1):
+        ball((e * .415, -.915, 6.155), .060, amber)
+    for s_, n, size, lean in ((.34, 7, .50, .55), (.24, 9, .85, .75), (.12, 10, 1.20, .95)):       # lanzas hacia atrás: las del cráneo, más cortas
+        for i in range(n):
+            a_ = -8 + 196 * i / (n - 1)
+            c, nn = pin(s_, a_)
+            k = size * r.uniform(.86, 1.12) * (.62 + .38 * math.sin(math.radians(max(a_, 0))))
+            go = unit(nn * .75 + V3(0, lean, .42))
+            tusk(c - go * .08 + go * (k * t) + V3(0, 0, .10 * k) * t ** 2, .072, ash, lambda u: (.75 + .9 * u) * np.clip(1 - u, 0, 1) ** .8)
     for j, (n, back, size) in enumerate(((5, -.34, .62), (6, -.02, .92), (5, .32, 1.10))):
         for i in range(n):
             e = (i - (n - 1) / 2) / ((n - 1) / 2)
@@ -465,6 +571,12 @@ def totem():
         tie((0, 0, 0), W - A, (W * .96 + A * .04) * [1, 1, 1], .16, 6)
         tie((0, 0, 0), bend[5] - bend[3], bend[5], .19, 7)
         tusk(W + np.hstack([e * (.34 * np.sin(t * 2.6)), -.05 * t, .48 * np.sin(t * 1.9)]), .085, BONE[1])
+        for j in range(3, 17):
+            c = bend[j] + (bend[min(j + 1, 17)] - bend[j]) * r.random()
+            tusk(c + np.hstack([e * (.10 + .20 * t), -.10 - .05 * t, .06 + .20 * t]) * r.uniform(.8, 1.3), .050, ash, lambda u: 1 - u ** 1.2)
+        for i in range(8):
+            g = i / 7
+            blade(bend[int(5 + g * 11)] + [0, -.13 - .03 * (i % 2), .02], V3(e * (.14 + .30 * g), 0, -1), (.55 + .35 * g) * r.uniform(.9, 1.1), .12)
         for i in range(11):
             g = i / 10
             root = bend[int(5 + g * 1.55 * 12)] if g < .645 else W + (T - W) * (g - .645) / .355

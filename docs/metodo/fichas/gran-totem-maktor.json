@@ -34,17 +34,33 @@
         "name": "piso de la gargantúa",
         "count": 1,
         "purpose": "abajo, porque es la más pesada y sostiene a las demás; sagrada, guía las migraciones",
-        "material": "tallado en el tronco: coraza de placas en punta, ceño, morro ancho; pigmento de ceniza en las placas",
+        "material": "tronco tallado con los pliegues del cuello; encima, la cabeza y la coraza",
         "wear": "pigmento saltado",
         "joint": "tallado"
       },
       {
+        "name": "cabeza de la gargantúa",
+        "count": 1,
+        "purpose": "gacha, como en el juego: casco de hueso de borde roto sobre la frente y el morro, con púas; debajo, piel oscura y arrugada, ojo ámbar hundido, nariz ancha y boca entreabierta",
+        "material": "madera tiznada; el casco, con ceniza y picado como piedra; ojos de piedra ámbar",
+        "wear": "casco mellado",
+        "joint": "una pieza, encajada en el tronco"
+      },
+      {
+        "name": "placas de la coraza",
+        "count": 38,
+        "purpose": "la coraza del juego: escudos irregulares, montados como tejas y con una púa cada uno; son unas cuarenta",
+        "material": "madera con ceniza",
+        "wear": "borde roto, cada una de un tamaño",
+        "joint": "clavadas al tronco de abajo arriba, cada una pisa a la anterior"
+      },
+      {
         "name": "colmillos y cuerno",
-        "count": 5,
-        "purpose": "un cuerno en el morro, dos colmillos grandes que bajan y vuelven a subir y dos pequeños",
+        "count": 11,
+        "purpose": "como en el juego: cuerno en la punta del morro, dos colmillos que suben de la mandíbula, dos que cuelgan del carrillo y seis dientes cortos abajo",
         "material": "colmillo de verdad",
         "wear": "amarillentos, cada uno distinto",
-        "joint": "metidos en agujeros del tronco"
+        "joint": "metidos en agujeros de la cabeza"
       },
       {
         "name": "piso del corredor de cauce",
@@ -74,25 +90,25 @@
         "name": "piso del cruzavientos",
         "count": 1,
         "purpose": "arriba: es el cielo y avisa de la tormenta",
-        "material": "tallado: cuello de escamas claras en punta hacia abajo y ceño de rapaz",
+        "material": "tallado: cuello de escamas claras en punta hacia abajo",
         "wear": "pigmento saltado",
         "joint": "tallado"
       },
       {
-        "name": "pico",
+        "name": "cabeza del cruzavientos",
         "count": 1,
-        "purpose": "ganchudo, en dos piezas",
-        "material": "hueso",
-        "wear": "estrías",
-        "joint": "encajado en el tronco"
+        "purpose": "cráneo y pico en una sola cuña clara, como en el juego: pico ganchudo, ceño afilado que baja hacia él, boca que corre hacia atrás, mandíbula corta y ojo ámbar hundido",
+        "material": "madera con ceniza, tallada en escamas; mandíbula de hueso; ojos de piedra ámbar",
+        "wear": "estrías en el pico",
+        "joint": "una pieza, encajada en el tronco"
       },
       {
         "name": "cresta",
-        "count": 16,
-        "purpose": "púas de la cabeza, en tres filas; las de atrás, más largas",
+        "count": 26,
+        "purpose": "lanzas hacia atrás en tres filas, como en el juego; las de atrás, más largas",
         "material": "hueso",
         "wear": "cada una de un largo",
-        "joint": "clavadas en la cima"
+        "joint": "clavadas en la cabeza"
       },
       {
         "name": "garras",
@@ -106,7 +122,7 @@
         "name": "alas",
         "count": 2,
         "purpose": "abiertas: se reconocen desde todo el poblado",
-        "material": "un palo curvo y once plumas de tabla, casi negras y con la punta roja",
+        "material": "un palo curvo con espinas de hueso, once plumas largas de tabla y ocho cortas encima, casi negras y con la punta roja",
         "wear": "cantos mellados",
         "joint": "el palo, metido en el tronco y atado con tendón; las plumas, atadas al palo; gancho de hueso en la muñeca"
       },
@@ -135,7 +151,7 @@
         "joint": "apoyadas en tierra, alrededor"
       }
     ],
-    "build": "1) Se tallan los tres animales en el suelo, en un solo tronco. 2) Se encajan hocico, pico, cuerno y colmillos. 3) Se levanta, se entierra y se calza. 4) Se meten y atan los brazos de las alas y sus plumas. 5) Aros y colgantes. Lo sostienen lo enterrado y su peso.",
+    "build": "1) Se tallan los tres animales en el suelo, en un solo tronco. 2) Se encajan las tres cabezas, las placas, el cuerno, los colmillos y la cresta. 3) Se levanta, se entierra y se calza. 4) Se meten y atan los brazos de las alas y sus plumas. 5) Aros y colgantes. Lo sostienen lo enterrado y su peso.",
     "light": "La de Gorhorn sentado: contraluz bajo y cálido por detrás a la izquierda, frente en sombra parda, cielo gris frío; color apagado.",
     "detail": "Las tres cabezas, que se reconozcan de lejos, y la silueta de las alas.",
     "calm": "El centro de las pieles o de la madera, el suelo y el cielo.",

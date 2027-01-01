@@ -38,11 +38,12 @@ WHAT = {
               "with " + MARK + ". A few long grey feathers with pale blue beads hang from the lashings."),
     "totem": ("tot1", "portrait", 8814, "real carved wood and real bone",
               "One single huge orc totem pole, alone, seen whole from a low camera, one massive old swamp trunk carved with an axe into three animals, one above "
-              "another, with dry flaking pigment, long cracks and deep tool marks. At the bottom a heavy armoured beast with overlapping pointed plates rubbed with "
-              "pale ash, a heavy brow, a broad muzzle with one real curved horn on the nose and two great real tusks that curve down and up again. In the "
-              "middle a dark red lizard-like beast with a broad blunt scaly head, heavy eyelids, round black stone eyes, big nostrils, a closed straight mouth with no "
+              "another, with dry flaking pigment, long cracks and deep tool marks. At the bottom a heavy rhino-like armoured beast with its head hung low: a "
+              "pale pitted bone shield with a broken spiked edge covers its forehead and muzzle, dark wrinkled skin below, a small deep amber eye, one thick real "
+              "horn on the nose, two real tusks rising from the jaw and two hanging at the cheeks, and big overlapping pale plates with a spike each. In the middle a dark red lizard-like beast with a broad blunt scaly head, heavy eyelids, round black stone eyes, big nostrils, a closed straight mouth with no "
               "teeth showing, small round ears, two small swept-back horns, thin drooping whiskers, and clawed legs carved around the trunk. At the top a "
-              "great bird of prey with a hooked bone beak, a crest of bone spikes, a neck of pale pointed scales, black talons, and two open wings of "
+              "great bird of prey whose pale armoured skull and long hooked beak are one wedge, with a fierce slanted brow, a small amber eye, a crest of "
+              "long bone lances swept back, a neck of pale pointed scales, black talons, and two open wings of "
               "overlapping carved wooden planks, almost black, with dried-blood red tips, lashed to the trunk with sinew cord. Bands of red hide studded with bone "
               "separate the animals; a few long grey feathers with pale blue beads hang from the lower one. Red desert stones are wedged around its foot."),
 }
