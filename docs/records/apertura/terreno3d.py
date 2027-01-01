@@ -40,10 +40,10 @@ def curva(P, n=3):
     for _ in range(n): P = np.vstack([P[:1], np.stack([P[:-1] * .75 + P[1:] * .25, P[:-1] * .25 + P[1:] * .75], 1).reshape(-1, 2), P[-1:]])
     return P
 def dist(X, Y, P):
-    o = np.full(X.shape, 1e9, np.float32)
+    k = (X > P[:, 0].min() - 20) & (X < P[:, 0].max() + 20) & (Y > P[:, 1].min() - 20) & (Y < P[:, 1].max() + 20); x, y = X[k], Y[k]; o = np.full(x.shape, 1e9, np.float32); O = np.full(X.shape, 1e9, np.float32)
     for a, b in zip(P[:-1], P[1:]):
-        d = b - a; t = np.clip(((X - a[0]) * d[0] + (Y - a[1]) * d[1]) / max(d @ d, 1e-6), 0, 1); o = np.minimum(o, np.hypot(X - a[0] - t * d[0], Y - a[1] - t * d[1]))
-    return o
+        d = (b - a).astype(np.float32); t = np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / max(d @ d, 1e-6), 0, 1); o = np.minimum(o, np.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1]))
+    O[k] = o; return O
 def caminos(op):
     """El sendero baja de la loma y entra en curva en la plaza; de ella sale un ramal a cada grupo."""
     o = OP[op]; px, pd, _ = o["plaza"]; b = o["borde"]
@@ -72,7 +72,7 @@ def alto(op, X, D, det=True):
 def rejilla(op, n=1500, c=1100, az=(-.95, .75)):
     D = np.concatenate([np.geomspace(1.6, 40, n * 3 // 10, False), np.geomspace(40, 600, n * 6 // 10, False), np.geomspace(600, 9000, n // 10)]); a = np.linspace(*az, c); Y = np.repeat(D[:, None], c, 1); X = Y * a[None]
     return X.astype(np.float32), Y.astype(np.float32), alto(op, X, Y)
-def profundidad(op, c=1344):
+def profundidad(op, c=896):
     """Distancia del terreno que se ve en cada punto del lienzo: el rayo para en el primer suelo que toca."""
     X, Y, Z = rejilla(op, 1500, c, (-W / 2 / F, W / 2 / F)); y = np.minimum.accumulate(HZ + F * (OJO - Z) / Y, 0); P = np.full((H, c), 1e5, np.float32)
     for i in range(c):

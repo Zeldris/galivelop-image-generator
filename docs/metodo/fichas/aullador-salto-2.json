@@ -106,6 +106,18 @@
       "cause": "a 0,55 manda el texto y no la maqueta, y «fox» trae su anatomía; en figuras la fuerza va de 0,32 a 0,42",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "aus3",
+      "path": "Maqueta 3D propia y una sola pasada a 0,40: la forma la pone la maqueta; el texto, sin nombrar ningún animal real, solo describe pelo, cuerno, dientes y luz.",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/aus3/@panorama/attempts/q2469.raw.png",
+      "own": 8,
+      "compared": "aullador-rojo-macho-banner.png del juego, la maqueta init-aus2b y gorhorn-reposo-1.png",
+      "wins": "pose, cuerpo largo, sables, cresta de placas con púas hasta la cola, orejas y patas de la maqueta, con pelo y boca de animal filmado y luz de contorno",
+      "loses": "patas de detrás pequeñas y sin garras; una pieza de cuerno suelta detrás de la mejilla; los sables, más gruesos que en el juego; la mejilla recibe más luz de la que pide un contraluz; falta el recorte",
+      "cause": "a 0,40 manda la maqueta: lo que falla (sables gruesos, pies pequeños) ya venía de ella",
+      "person": null
     }
   ],
   "result": {},
