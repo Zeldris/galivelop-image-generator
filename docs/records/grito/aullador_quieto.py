@@ -403,7 +403,7 @@ def zones(P):
     c = mix(c, V(.34, .030, .012), (t * step(up, -.72, -.95) * .8)[:, None])
     c = mix(c, BLACK, (step(x, 1755, 1800) * step(up, -.7, .0))[:, None])
     ln = mix(mix(.24, .42, step(x, 380, 640)), .30, step(x, 1200, 1350))
-    ln = ln * mix(1, .28, step(up, -.15, -.55))                                  # corto en el vientre: no cuelga del contorno
+    ln = ln * mix(1, mix(.28, .85, step(x, 1400, 1600)), step(up, -.15, -.55))                                  # corto en el vientre: no cuelga del contorno
     down = np.interp(x, [300, 450, 620, 760, 1000, 1180, 1400], [.15, .22, .55, .75, .62, .30, .16])
     go = ST[i] - SU[i] * (down * step(up, -.6, -.1))[:, None]
     bare = (np.arccos(np.clip(((P - SC[i]) * SU[i]).sum(1) / np.linalg.norm(P - SC[i], axis=1), -1, 1)) < PHI[i] * .88)
@@ -687,7 +687,7 @@ D = unit(rng.normal(size=(n, 3)))
 D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
 e = (D * SU[k]).sum(1)
 f_ = (k - len(SC) + 11) / 10
-fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k] + SU[k] * (.24 + .05 * e[:, None]), mix(.35, 1.45, f_ ** 1.5) * rng.uniform(.45, 1, n) * np.where(e < -.6, .6, 1),
+fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k] + SU[k] * (.14 + .05 * e[:, None]), mix(.35, 1.45, f_ ** 1.5) * rng.uniform(.45, 1, n) * np.where(e < -.6, .6, 1),
     np.where((e < -.7)[:, None], V(.30, .022, .008), mix(BLACK * 1.8, V(.22, .185, .17), (rng.random((n, 1)) < .15) * 1.)), .07, .0085, 60, 8, .08, True, .20)
 
 # ---------------------------------------------------------------- puntos para medir el parecido
