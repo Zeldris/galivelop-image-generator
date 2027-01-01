@@ -34,6 +34,10 @@
     {
       "q": "¿Una segunda prueba quieta, con la cabeza aparte y en grande y sin calvas?",
       "a": "Sí (persona, 01-01: «me parece bien»), tras verla junto a la del juego."
+    },
+    {
+      "q": "¿Este aullador quieto pintado vale como base, y se hace el salto con las púas más grandes y separadas y más luz en el cuerpo?",
+      "a": "Sí (persona, 02-01: «apruebo»). Antes de pintar el salto, se enseña su modelo sin pintar."
     }
   ],
   "design": {
@@ -103,7 +107,7 @@
       "sables": "finos, rectos con curva leve, 4,4 veces más largos que anchos el cercano (62 x 14 px) y unas 5 el lejano, marfil claro; en aus3, naranjas y gruesos",
       "hocico": "cuña fina; quijada delgada y labio negro",
       "placas": "franja negra continua desde la frente, entre las orejas, hasta el pincel de la cola",
-      "púas": "cortas, como media placa de alto (20-28 px; una placa cada 45-50 px); en aus3, el triple",
+      "púas": "triángulos anchos, curvos y separados, una por placa, de alto como la placa; en la prueba aprobada salieron pequeñas y juntas (02-01)",
       "patas": "cortas y delgadas; pie pequeño, gris, de dedos largos y separados; en aus3, zarpas de oso",
       "pelo": "corto, liso y peinado hacia atrás, con banda clara en mejilla, cuello y costado; en aus3, lana enredada",
       "cola": "3,2 cabezas de largo (650 px), gruesa en la base, con anillos y pincel negro erizado; en aus3, corta y en gancho"
@@ -172,7 +176,7 @@
       "wins": "cabeza fina del juego, con ojo rasgado ámbar, mejilla clara y sables en su sitio; pelo continuo sin calvas; placas, garras, patas oscuras y cola con mechón negro; cuatro ventanas sin costura a la vista; filtro: seis avisos, todos bordes de placas, colmillo o pelo",
       "loses": "púas más pequeñas y juntas que en el juego, donde son triángulos grandes y separados; cuerpo algo más oscuro y vientre claro más corto; pelos largos sueltos bajo la cola",
       "cause": "las púas vienen así de la maqueta; la luz de la maqueta es más baja que la del juego",
-      "person": null
+      "person": "aprobado como base del salto (02-01)"
     }
   ],
   "result": {},
