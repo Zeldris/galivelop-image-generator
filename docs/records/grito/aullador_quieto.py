@@ -422,9 +422,11 @@ def zones(P):
     c, ln, go = mix(c, hc, wh[:, None]), mix(ln, hl, wh), mix(go, hd, wh[:, None])
     # patas
     rest = np.minimum(d_body(P), d_head(P))
+    pata = np.zeros(n)
     for L in PATAS:
         (a, ra), (b, _), (k, _), (g, _) = L["p"]
         w = step(rest - d_leg(P, L), -.03, .10)
+        pata = np.maximum(pata, w)
         foot = np.min([cone(P, *t[:2], r, r) for t, r in L["t"]] + [cone(P, *t[1:3], r, r) for t, r in L["t"]], 0)
         bare = np.maximum(step(foot, .11, .02), step(cone(P, mix(k, g, L["gris"]), g, .1, .1), .20, .04) * .9)
         lc = mix(mix(RUST, V(.36, .17, .085), step(wob, -.1, .12)[:, None] * .6) * mix(.6, 1, step(P[:, 2], g[2] + .3, a[2]))[:, None], GREY if L["j"][0][2] < 100 else V(.11, .055, .028), bare[:, None])
@@ -432,7 +434,7 @@ def zones(P):
         down = unit(mix(down, ST[i] * .85 + V(0, 0, -.5), step(np.linalg.norm(P - a, axis=1), ra * 1.3, ra * .8)[:, None]))   # el muslo, peinado hacia atrás
         c = c * (1 - .80 * np.exp(-((w - .30) / .24) ** 2) * step(P[:, 2], a[2] + .4, a[2]))[:, None]   # pliegue entre la pata y el cuerpo
         c, ln, go = mix(c, lc, w[:, None]), mix(ln, mix(.24, .085, bare) * mix(.55, 1, step(foot, .0, .05)), w), mix(go, down, w[:, None])
-    return c, ln, unit(go), x, up, F, wh
+    return c, ln, unit(go), x, up, F, wh, pata
 
 
 # ángulo que cubren las placas desde la cima del lomo, para que su borde bajo caiga donde en el banner
@@ -502,7 +504,7 @@ THICK = .0042 if FINE else .010
 for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else (40000, 130000), (.5, 1)):
     if GRIS:
         break
-    tint, flen, fdir, x, up, F, wh = zones(v)
+    tint, flen, fdir, x, up, F, wh, pata = zones(v)
     a_ = o.data.attributes.new("tinte", "FLOAT_COLOR", "POINT")
     a_.data.foreach_set("color", np.c_[tint * step(flen, .09, .0).clip(.45)[:, None], np.ones(len(v))].astype(np.float32).ravel())
     w_ = np.where((flen > .008) & ~corte, np.clip(.10 / np.maximum(flen, .02), .8, 2.6), 0) * ((N * unit(CAM - v)).sum(1) > -.35)
@@ -517,16 +519,16 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
         if p.sum() > 20:
             k = rng.choice(len(v), n if FINE else n // 3, p=p / p.sum())
             fur(v[k] + rng.normal(size=(len(k), 3)) * vox * .5, N[k], unit(dire[k] if dire.ndim > 1 else np.tile(dire, (len(k), 1))), np.full(len(k), largo),
-                tint[k] * color if np.ndim(color) == 0 else np.tile(color, (len(k), 1)), lift, THICK * th * 1.1, clump, 8, .05, ton=ton)
+                tint[k] * color if np.ndim(color) == 0 else np.tile(color, (len(k), 1)), lift, THICK * th * 1.1, clump if FINE else clump // 3, 8, .05, ton=ton)
 
     atras = -HM[0]
     mechones(wh * (linea(F, [(252, 486), (268, 492), (274, 506), (262, 516)]) < 9), 9000, .42, CREAM * 1.5, atras + HM[2] * .25, .32, 90, .45)     # mejilla, que salta al cuello
     mechones(wh * (linea(F, [(236, 440), (246, 458), (268, 468), (294, 462)]) < 6), 7000, .20, RUST * .8, atras + HM[2] * .9, .35, 50, .5)          # tapa la raíz de la oreja
     fuera = 1 - wh
-    mechones(fuera * (x < 350) * (np.abs(up + .15) < .30), 9000, .50, CREAM * 1.3, fdir, .30, 110, .5)
-    mechones(fuera * (flen > .1) * (x < 1300) * (up > -.6), 60000, .46, 1.25, fdir, .30, 160, .75)
-    mechones(fuera * (x > 300) * (x < 1300) * (up < -.72), 16000, .24, RUST * V(1.1, .55, .25), fdir + V(0, 0, -.8), .30, 70, .5)                   # flecos del vientre
-    mechones(fuera * (x > 1290) * (x < 1800) * (up < .3), 24000, .30, 1.2, fdir, .32, 110, .5)
+    mechones(fuera * (x < 350) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 7000, .48, CREAM * 1.1, fdir, .22, 50, .7)
+    mechones(fuera * (flen > .1) * (x < 1300) * (up > -.6) * (flen > .2), 70000, .42, .95, fdir, .20, 34, .62)
+    mechones(fuera * (x > 300) * (x < 1300) * (up < -.78) * (pata < .1), 12000, .15, RUST * V(.9, .40, .2), fdir + V(0, 0, -.5), .22, 30, .5)                   # flecos del vientre
+    mechones(fuera * (x > 1290) * (x < 1800) * (up < .3), 26000, .28, 1.5, fdir, .20, 34, .6)
 
 
 # ---------------------------------------------------------------- orejas: borde izquierdo y derecho medidos en el banner; la cercana abierta hacia aquí
@@ -556,9 +558,9 @@ def ear(izq, der, raiz, lat, bowl, abierta):
     k = rng.integers(0, nv * nw, 26000 if FINE else 9000)
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
     if abierta:                                                                  # mechones blancos curvos: los de este borde, hacia dentro; los del otro, hacia arriba
-        for w0, w1, v1, d, n in ((1, 9, .66, R_ + unit(ax) * .55, 6000), (30, 38, .36, unit(ax) - R_ * .5, 3000)):
+        for w0, w1, v1, d, n in ((1, 9, .66, R_ * .8 + unit(ax) * .7, 2200), (29, 37, .34, unit(ax) - R_ * .35, 1300)):
             k = rng.integers(int(nv * .06), int(nv * v1), n), rng.integers(w0, w1, n)
-            fur(X[k], nrm[k], np.tile(d, (n, 1)), np.full(n, .24), np.tile(CREAM * 1.5, (n, 1)), .45, THICK * .5, 70, 8, .05, True, .25, .5)
+            fur(X[k], nrm[k], np.tile(d, (n, 1)), np.full(n, .20), np.tile(CREAM * 1.2, (n, 1)), .35, THICK * .45, 26 if FINE else 12, 8, .05, True, .25, .8)
     # flecos claros del borde, que a contraluz se encienden
     k = rng.integers(0, int(nv * .8), 1500)
     fur(X[k, 0], np.tile(-R_, (1500, 1)), np.tile(unit(ax), (1500, 1)), np.full(1500, .05), np.tile(CREAM, (1500, 1)), .4, THICK * .4, 20)
@@ -655,7 +657,7 @@ while s < CS[-1] - .12:
         lar = hgt * rng.uniform(1.1, 2.1)
         root, N0, T0 = top[du, nw // 2] - nr[du, nw // 2] * .02, nr[du, nw // 2], along(np.array([s + paso]), CT)[0]
         horn([root, root + N0 * hgt * .30 + T0 * lar * .30, root + N0 * hgt * .68 + T0 * lar * .66, root + N0 * hgt + T0 * lar], .21 * hgt + .010, SPIKE, lambda u: (1 - u) ** 1.25, .35,
-             along(np.array([s]), CL)[0], 22, 12, (V(.20, .008, .004), V(.95, .085, .014)))
+             along(np.array([s]), CL)[0], 22, 12, (V(.20, .008, .004), V(.85, .06, .012)))
     s += paso
 print("PLACAS", len(filo), flush=True)
 # vello rojo entre las púas
