@@ -13,7 +13,7 @@
   ],
   "base": "gorhorn-reposo-1",
   "improve": "Sobre el banner: el mismo animal en escorzo y en movimiento, más oscuro y a contraluz.",
-  "path": "Solo texto, en grande y en una pasada, rasgo a rasgo desde el banner; fondo de polvo liso del color de la tormenta para recortarlo.",
+  "path": "Maqueta 3D propia del animal en su pose (grito/aullador.py), medida contra el banner, y una sola pasada encima; fondo liso para recortarlo.",
   "doubts": [],
   "design": {
     "parts": [
@@ -78,7 +78,21 @@
     ]
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "aus1",
+      "path": "Una pasada solo de texto, rasgo a rasgo",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/aus1/@panorama/attempts/q2463.raw.png",
+      "own": 4,
+      "compared": "aullador-rojo-macho-banner.png del juego",
+      "wins": "cara, ojos ámbar, pelo y luz de contorno; los cuatro pies en el aire",
+      "loses": "colmillos de zorro normal, cuerpo corto, púas sueltas en vez de cresta de placas hasta la cola, punta de la cola blanca, pose sin impulso",
+      "cause": "el texto «zorro» se impone a la anatomía inventada: hace falta una maqueta propia como base",
+      "person": null,
+      "failed": true
+    }
+  ],
   "result": {},
   "closed": false
 }

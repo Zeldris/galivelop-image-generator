@@ -139,6 +139,18 @@
       "loses": "nubes leves arriba a la izquierda",
       "cause": "fondo liso y un solo elemento por imagen",
       "person": null
+    },
+    {
+      "id": "cie1",
+      "path": "Cielo pintado solo, mezclado con el tono de la escena (terreno.py --nubes)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/cie1/@panorama/attempts/q2465.raw.png",
+      "own": 8,
+      "compared": "tarkor-apertura-fondo.png (aprobado) y el cielo liso de inc1",
+      "wins": "claro de atardecer y una banda de nubes real; da profundidad al poblado",
+      "loses": "trajo tierra en el 27 % de abajo y un claro fuerte a la izquierda",
+      "cause": "un paisaje pintado siempre trae suelo: se recorta por el horizonte y se aplana el claro por script",
+      "person": null
     }
   ],
   "result": {},

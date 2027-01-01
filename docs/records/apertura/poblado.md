@@ -39,4 +39,6 @@ Lo que lo hizo bueno, y vale para cualquier animal tallado (`carve` en `poblado.
 
 **Montaje (2027-01-01):** `terreno.py` (tierra de `lla1`, cielo y primer plano aprobados) → `monta_poblado.py` (15 edificios a escala) →
 `incendio.py` (fuego, humo y resplandor en capas). Una llama es luz y se suma, pero contra un cielo claro tiene que tapar lo de detrás o sale rosada;
-sin humo ni interiores encendidos, el fuego parece pegado. Borrador en `pendiente/apertura/hoja-manana.png`, sin aprobar.
+sin humo ni interiores encendidos, el fuego parece pegado. Cielo: `terreno.py SALIDA --nubes` (un cielo
+pintado trae suelo: se recorta por el horizonte). La luz del fuego en el suelo va en charcos sueltos; pareja, parece una alfombra. Borrador, sin aprobar:
+`pendiente/apertura/fondo-antes-y-ahora.png`. **Por decidir con la persona:** está más cerca que en el fondo aprobado (el lore lo pone lejos) y casi en una fila.

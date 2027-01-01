@@ -1,5 +1,5 @@
 """P-hrfeqw: terreno vacío del fondo nuevo: cielo limpio de la escena aprobada, tierra lejana de lla1 (#2458) y primer plano aprobado sin tocar.
-Uso: terreno.py SALIDA   (cielo-sin.png = la base de fondo9.py sin chozas ni humo)"""
+Uso: terreno.py SALIDA [--nubes: el dibujo de cie1 sobre el tono del cielo aprobado]   (cielo-sin.png = la base de fondo9.py sin chozas ni humo)"""
 import glob, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -16,6 +16,11 @@ Z = Z[np.clip(np.arange(H)[:, None] - HZ + hx[None] + 1, 0, H - 1), np.arange(W)
 fila = np.median(C[:HZ - 70, 1800:2600], 1); fila = np.concatenate([fila, np.repeat(fila[-1:], H - len(fila), 0)]); cielo = bl(np.repeat(fila[:, None], W, 1), 14)
 ref = np.maximum.accumulate(bl(Z, 3)[HZ - 110:HZ - 100].mean(0, keepdims=True), 1) * 0 + bl(Z, 3)[HZ - 110:HZ - 100].mean(0, keepdims=True)
 mesa = np.clip(bl(Z, 1) / np.maximum(ref, 1), 0, 1).mean(-1, keepdims=True); mesa = np.clip((mesa - .45) / .4, 0, 1); mesa[:HZ - 90] = 1
+if "--nubes" in sys.argv:       # cie1 trae tierra debajo: solo su cielo, bajado al horizonte; mitad su color, mitad el tono de la escena
+    N = Image.open(sorted(glob.glob(os.path.expanduser("~/.local/share/gvig/projects/tarkor/orders/video/cie1/@panorama/attempts/q*.raw.png")))[-1]).convert("RGB")
+    N = bl(f32(N.crop((0, 0, N.width, int(N.height * .71))).resize((W, HZ + 6), Image.LANCZOS)), 1.2); N = np.concatenate([N, np.repeat(N[-1:], H - len(N), 0)])
+    lu = lambda a: a.mean(-1, keepdims=True); base = bl(N, 150); N = N * (lu(base) + 20) / (lu(base) * 1.9) ; N = N * (lu(cielo)[:HZ].mean() / lu(N)[:HZ].mean())     # aplana su claro de la izquierda
+    cielo = cielo * .45 + N * .55
 L = cielo * (.62 + .38 * mesa)
 # tierra lejana: tono de la escena y bruma hacia el horizonte
 g = Z.mean(-1, keepdims=True); m = bl(np.repeat(g, 3, -1), 60)[..., :1]; col = A[1300:1500, 300:1300].mean((0, 1)) * np.array([.92, .98, .98])     # su dibujo, con la tierra de la escena

@@ -62,7 +62,20 @@
     ]
   },
   "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "tor1",
+      "path": "Una pasada solo de texto",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/tor1/@panorama/attempts/q2464.raw.png",
+      "own": 8,
+      "compared": "tarkor-apertura-fondo.png (aprobado)",
+      "wins": "muro de polvo que cruza el cielo, tierra agrietada, claro rojo al fondo y centro libre",
+      "loses": "la mata de delante sale verde y no seca",
+      "cause": "se corrige por script: solo el tono del pasto",
+      "person": null
+    }
+  ],
   "result": {},
   "closed": false
 }

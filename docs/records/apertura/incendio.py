@@ -45,7 +45,10 @@ def main():
     B = sum(np.exp(-((xx - x) / a) ** 2 - ((yy - y) / h) ** 2 * (yy < y) - ((yy - y) / 5) ** 2 * (yy >= y)) for x, y, a, h in BRASA)[..., None]
     osc = np.clip(1 - bl(L, 2).mean(-1, keepdims=True) / 34, 0, 1) * al          # solo brilla el hueco oscuro de la puerta
     cerca, lejos = bl(g * 1.5, 14) / 255, sum(bl(g * 4, r) for r in (45, 120)) / 2 / 255; suelo = (yy > HZ)[..., None]
-    luz = (cerca * 5 + lejos * (4.5 + 2 * suelo) + B * .9) * cal; aire = (cerca * 9 + lejos * 34 + B * osc * 120) * cal          # la luz enciende el material; el aire, menos
+    # charco de luz delante de cada fuego: aplastado por la cámara baja, más débil si el fuego está detrás; sobre edificios no cae
+    ch = sum(f * m / 6 * (.3 if det else 1) * np.exp(-((xx - x) / (17 * m + 1.1 * np.abs(yy - yb))) ** 2) * np.exp(-(np.clip(yy - yb - 12, 0, None) / 60) ** 1.3) * np.clip((yy - yb + 22) / 44, 0, 1) for x, y, yb, m, an, det, f in FUEGOS)
+    ch = (1 - np.exp(-ch * .8) + .16 * np.exp(-((xx - 850) / 700) ** 2) * np.exp(-((yy - 930) / 90) ** 2))[..., None] * (1 - al)
+    luz = (cerca * 5 + lejos * (4.5 + 2 * suelo) + B * .9 + ch * np.array([1, 1.15, .4], np.float32)) * cal; aire = (cerca * 9 + lejos * 34 + B * osc * 120) * cal          # la luz enciende el material; el aire, menos
     R = np.clip(L * (1 + luz) + aire, 0, 255); tapa = np.clip(F.max(-1, keepdims=True) / 150, 0, 1) * .9
     # humo: gris pardo del anochecer, encendido por debajo cerca de las llamas
     hu, pie = humo(); A = np.zeros((H, W, 1), np.float32); C = np.zeros((H, W, 3), np.float32); cl = (bl(g * 4, 60) * .6 + bl(g * 4, 130) * .9) / 255
