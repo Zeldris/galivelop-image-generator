@@ -1,0 +1,78 @@
+{
+  "category": "fantasia",
+  "type": "serie",
+  "orders": [
+    "alz2"
+  ],
+  "request": "Pose «alzando» de Gorhorn niño, de espaldas y de rodillas, en grande (704x1344): codos doblados y separados, antebrazos subiendo, puños cerrados más o menos a la altura de la cabeza, cabeza entre mirar al suelo e irse atrás; misma figura que las tres poses aprobadas y ningún rasgo de la cara.",
+  "use": "Pose clave entre de-rodillas y grito en la apertura de Tarkor (P-hrfeqw).",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-clave-de-pie-grande.png",
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-clave-de-rodillas-grande.png",
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-clave-grito-grande.png"
+  ],
+  "base": "nino-en-grande-2",
+  "improve": "Una cuarta pose con ropa y medidas iguales por construcción: los huesos se fijan en la guía y la falda, el cinturón y los pies son los aprobados, sin repintar.",
+  "path": "Guía medida con piezas de las poses aprobadas y una sola pasada de Z-Image a 0,38 (alzando.py); falda y pies aprobados encima",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "brazos",
+        "count": 2,
+        "purpose": "la acción: empiezan a subir con rabia",
+        "material": "piel desnuda pardo rojiza",
+        "wear": "polvo",
+        "joint": "salen de debajo del cuello de pelo; codo doblado, puño cerrado; brazo y antebrazo con el largo de de-pie; no son espejo"
+      },
+      {
+        "name": "cabeza y pelo",
+        "count": 1,
+        "purpose": "deja de mirar al suelo y empieza a irse atrás",
+        "material": "pelo negro liso, trenzas finas con cuentas blancas y dos orejas rojizas",
+        "wear": "enredado",
+        "joint": "el pelo cae desde la coronilla sobre la espalda"
+      },
+      {
+        "name": "cuello de pelo",
+        "count": 1,
+        "purpose": "abriga los hombros y tapa el arranque de los brazos",
+        "material": "piel gris parda",
+        "wear": "puntas rotas",
+        "joint": "sube con los hombros"
+      },
+      {
+        "name": "túnica",
+        "count": 1,
+        "purpose": "tapa del todo las piernas",
+        "material": "cuero curtido pardo, sin pelo",
+        "wear": "mancha roja desvaída a la izquierda, bajo en jirones",
+        "joint": "cuerda de una vuelta con nudo a la derecha"
+      },
+      {
+        "name": "pies",
+        "count": 2,
+        "purpose": "dicen que está de rodillas y de espaldas",
+        "material": "piel con polvo",
+        "wear": "plantas sucias",
+        "joint": "asoman bajo la túnica"
+      }
+    ],
+    "build": "Guía montada y medida por script, una pasada de Z-Image y lo aprobado encima de cintura para abajo.",
+    "light": "Tarde fría azul grisácea con contraluz pálido, la de las tres poses.",
+    "detail": "Puños, antebrazos, pelo y cuello.",
+    "calm": "El fondo, liso.",
+    "avoid": [
+      "rasgos de la cara",
+      "huecos o jirones bajo la túnica",
+      "antebrazos largos",
+      "brazos en espejo",
+      "aspecto de CGI"
+    ]
+  },
+  "design_ok": "",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}
