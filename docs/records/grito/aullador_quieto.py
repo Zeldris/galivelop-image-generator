@@ -523,12 +523,12 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
         p = np.where(w_ > 0, peso, 0)
         if p.sum() > 20:
             k = rng.choice(len(v), n if FINE else n // 3, p=p / p.sum())
-            fur(v[k] + rng.normal(size=(len(k), 3)) * vox * .5, N[k], unit(dire[k] if dire.ndim > 1 else np.tile(dire, (len(k), 1))), np.full(len(k), largo),
+            fur(v[k] + rng.normal(size=(len(k), 3)) * vox * .5, N[k], unit(dire[k] if dire.ndim > 1 else np.tile(dire, (len(k), 1))), np.resize(largo, len(k)),
                 tint[k] * color if np.ndim(color) == 0 else np.tile(color, (len(k), 1)), lift, THICK * th * 1.1, clump if FINE else clump // 3, 8, .05, ton=ton)
 
     atras = -HM[0]
-    for pts, n, largo in ((MEJILLA[::2], 550, .15), (MEJILLA[1::2], 300, .21)):      # mejilla: mechones separados, tumbados de la quijada al cuello
-        mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 2.4), n, largo, ROSADO, V(1, -.12, .04), .16, 13, .6)
+    for pts, n, largo in ((MEJILLA[::2], 500, (.06, .10, .14, .18)), (MEJILLA[1::2], 260, (.08, .13, .18, .24))):      # mejilla: mechones separados, tumbados de la quijada al cuello
+        mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 2.4), n, largo, ROSADO, V(1, -.12, .04), .16, 5, .6)
     mechones(wh * (linea(F, [(236, 440), (246, 458), (268, 468), (294, 462)]) < 6), 7000, .20, RUST * .8, atras + HM[2] * .9, .35, 50, .5)          # tapa la raíz de la oreja
     fuera = 1 - wh
     mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
