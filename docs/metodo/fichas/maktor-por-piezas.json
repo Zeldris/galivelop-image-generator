@@ -1,0 +1,97 @@
+{
+  "category": "fantasia",
+  "type": "fondo",
+  "orders": [
+    "lla1",
+    "cie1",
+    "fue1",
+    "fue2",
+    "hum1"
+  ],
+  "request": "Fondo de la apertura rehecho por piezas en grande: el poblado Maktor con sus edificios aprobados, de varios tipos y alturas, a lo lejos; llano con pasto aún vivo; cielo, humo y fuego en capas aparte.",
+  "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; capas para animar, objetivo 03-01. Al juego, solo con aprobación de la persona.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-apertura-fondo.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png",
+    "~/Desktop/Desarrollos/galivelop-image-generator/examples/tarkor/entrega/referencias/choza/choza-llanuras-1.png"
+  ],
+  "base": "fondo-10",
+  "improve": "Sobre el fondo aprobado con un 6: la misma colocación, con edificios del juego y de distinta altura en lugar de chozas iguales, y el terreno a tamaño real.",
+  "path": "Cada elemento pintado solo y en grande (como nino-en-grande-2) y montado a escala con la máscara de su maqueta; humo y fuego, capas.",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "gran salón",
+        "count": 1,
+        "purpose": "centro del poblado, lo más ancho",
+        "material": "hueso, piedra y cuero",
+        "wear": "el techo arde por detrás",
+        "joint": "en la plaza, a la izquierda del centro"
+      },
+      {
+        "name": "gran tótem",
+        "count": 1,
+        "purpose": "insignia del clan; corta el cielo",
+        "material": "madera tallada",
+        "wear": "hollín",
+        "joint": "en la plaza, delante del salón y a su derecha"
+      },
+      {
+        "name": "atalaya",
+        "count": 2,
+        "purpose": "vigilan los dos lados",
+        "material": "troncos y cuero",
+        "wear": "una de ellas arde",
+        "joint": "en los bordes del poblado, a distinta distancia"
+      },
+      {
+        "name": "chozas",
+        "count": 7,
+        "purpose": "una por familia",
+        "material": "costillares y cuero",
+        "wear": "tres, quemadas",
+        "joint": "en dos arcos alrededor de la plaza, con las puertas hacia ella"
+      },
+      {
+        "name": "tiendas",
+        "count": 3,
+        "purpose": "cazadores",
+        "material": "palos y pieles",
+        "wear": "una, caída hacia un lado",
+        "joint": "en la orilla del pasto"
+      },
+      {
+        "name": "llano",
+        "count": 1,
+        "purpose": "apoyo y distancia",
+        "material": "tierra roja pisada y pasto ocre",
+        "wear": "senderos",
+        "joint": "horizonte en y=808"
+      },
+      {
+        "name": "focos de fuego",
+        "count": 4,
+        "purpose": "cuentan lo que pasa",
+        "material": "llama y brasa",
+        "wear": "humo inclinado a la izquierda",
+        "joint": "cada uno en su capa, pegado a un edificio"
+      }
+    ],
+    "build": "Escala por la altura de los pies: px por metro = 1,10 × (y de la base − 808). Del más lejano al más cercano, con bruma según distancia; ninguno en espejo junto a su original.",
+    "light": "La de la escena aprobada: anochecer frío, resplandor bajo a la izquierda; el fuego alumbra solo lo que tiene al lado.",
+    "detail": "Salón, tótem y su fuego.",
+    "calm": "Cielo a la derecha y la tierra del claro: ahí va el niño.",
+    "avoid": [
+      "empalizada",
+      "edificios alineados o iguales",
+      "fuego en todos los edificios",
+      "humo pintado en el fondo"
+    ]
+  },
+  "design_ok": "persona 2026-12-31 (pintar el fondo por piezas) y 2027-01-01 (formas y tamaños)",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

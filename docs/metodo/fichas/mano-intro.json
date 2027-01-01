@@ -1,0 +1,58 @@
+{
+  "category": "marca",
+  "type": "pieza",
+  "orders": [
+    "mano-intro"
+  ],
+  "request": "Boceto 1920x1080: primer plano de una mano detenida justo encima de la tecla Intro, sin tocarla; la tecla en índigo; la mano, en la mitad derecha; el tercio izquierdo, liso.",
+  "use": "Elegir el enfoque de la miniatura del vídeo de GVTerm (P-71kwem, GVV-54); se ve en el móvil a 336 px de ancho.",
+  "approves": "galivelop-video-generator",
+  "references": [
+    "~/Desktop/Desarrollos/Portal-Galivelop/public/proyectos/galivelop-terminal/portada.webp"
+  ],
+  "base": "taller-85-86",
+  "improve": "El mismo grabado a línea, de noche y con un solo acento, y una figura grande que se entienda a 336 px.",
+  "path": "docs/records/taller-85-86/",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "mano",
+        "count": 1,
+        "purpose": "figura única: la decisión antes de pulsar",
+        "material": "línea clara con rayado",
+        "wear": "ninguno: es un grabado",
+        "joint": "entra por arriba a la derecha con un trozo de manga"
+      },
+      {
+        "name": "tecla Intro",
+        "count": 1,
+        "purpose": "el acento y el foco",
+        "material": "índigo liso",
+        "wear": "ninguno",
+        "joint": "bajo la yema, con un hueco visible"
+      },
+      {
+        "name": "teclas vecinas",
+        "count": 4,
+        "purpose": "dicen que es un teclado",
+        "material": "bloques lisos sin letras",
+        "wear": "ninguno",
+        "joint": "alineadas con la Intro"
+      }
+    ],
+    "build": "Una pasada desde texto (no hay base de mano propia) y acabado por script: tintas exactas y tercio liso.",
+    "light": "Tinta clara sobre fondo #0d171e.",
+    "detail": "La yema y la tecla.",
+    "calm": "El tercio izquierdo, liso.",
+    "avoid": [
+      "letras o cifras en las teclas",
+      "cara o persona reconocible",
+      "dedos de más"
+    ]
+  },
+  "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

@@ -1,0 +1,58 @@
+{
+  "category": "marca",
+  "type": "pieza",
+  "orders": [
+    "corte-mar"
+  ],
+  "request": "Boceto 1920x1080: corte del mar visto de lado; la superficie al 35 % de la altura; un monitor sencillo flota encima con la pantalla lisa y vacía; debajo, una zona grande y casi lisa.",
+  "use": "Elegir el enfoque de la miniatura del vídeo de GVTerm (P-71kwem, GVV-54); se ve en el móvil a 336 px de ancho.",
+  "approves": "galivelop-video-generator",
+  "references": [
+    "~/Desktop/Desarrollos/Portal-Galivelop/public/proyectos/galivelop-terminal/portada.webp"
+  ],
+  "base": "taller-85-86",
+  "improve": "El mismo grabado a línea, de noche y con un solo acento, y una figura grande que se entienda a 336 px.",
+  "path": "docs/records/taller-85-86/",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "superficie",
+        "count": 1,
+        "purpose": "parte el cuadro al 35 %",
+        "material": "líneas largas",
+        "wear": "ninguno",
+        "joint": "de borde a borde"
+      },
+      {
+        "name": "monitor",
+        "count": 1,
+        "purpose": "figura única",
+        "material": "línea clara, pantalla índigo lisa",
+        "wear": "ninguno",
+        "joint": "el pie entra en el agua"
+      },
+      {
+        "name": "rayado del agua",
+        "count": 15,
+        "purpose": "dice que es agua y se apaga pronto",
+        "material": "línea fina",
+        "wear": "ninguno",
+        "joint": "paralelo a la superficie"
+      }
+    ],
+    "build": "Base propia dibujada por script con la superficie en su sitio, una pasada a 0,55 y acabado por script.",
+    "light": "Tinta clara sobre fondo #0d171e.",
+    "detail": "El monitor y las ondas de su pie.",
+    "calm": "Todo lo de debajo del agua: ahí montan una captura.",
+    "avoid": [
+      "contenido en la pantalla",
+      "barcos o peces",
+      "líneas en la zona lisa"
+    ]
+  },
+  "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

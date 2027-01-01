@@ -1,6 +1,7 @@
 """Piezas comunes de las maquetas orcas en Blender: hueso, atadura, cuerda tensa, piel, piedra, suelo, luz y render.
 Cada edificio las usa con su propio diseño (docs/metodo/fichas/). Unidades: metros. La cámara mira hacia +y."""
 import math
+import os
 
 import bpy
 import numpy as np
@@ -9,6 +10,7 @@ from mathutils import Matrix, Vector  # noqa: F401
 rng = np.random.default_rng(11)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+MASK = bool(os.environ.get("MASCARA"))    # solo el edificio, sin suelo ni cielo: su canal alfa recorta lo pintado
 
 
 def material(name, dark, light, rough, scale, bump, mid=None, stretch=(1, 1, 1), low=None):
@@ -186,6 +188,8 @@ def stone(c, r, m):
 
 
 def ground(m, k=1.):
+    if MASK:
+        return
     n = 160
     X, Y, h = np.linspace(-16 * k, 16 * k, n), np.linspace(-13 * k, 60, n), field(40, 40, n, n) * .03 + field(110, 110, n, n) * .014
     grid(np.stack([*np.meshgrid(X, Y), h - .02], 2), m, 0)
@@ -216,4 +220,8 @@ def render(path, samples, camera, lens, shift, sky, strength, percent=100, size=
     r.resolution_percentage = percent
     r.resolution_x, r.resolution_y, r.threads_mode, r.threads = *size, "FIXED", 6
     scene.view_settings.view_transform, r.image_settings.file_format, r.filepath = "AgX", "PNG", path
+    big = max(size)
+    px = lens / 36 * big / -camera[1]
+    print("ESCALA", *size, f"{px:.2f} px/m, horizonte {size[1] / 2 + shift * big:.1f}, suelo {size[1] / 2 + shift * big + camera[2] * px:.1f}")
+    r.film_transparent, r.image_settings.color_mode = MASK, "RGBA" if MASK else "RGB"
     bpy.ops.render.render(write_still=True)

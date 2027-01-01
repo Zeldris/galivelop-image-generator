@@ -1,0 +1,84 @@
+{
+  "category": "fantasia",
+  "type": "personaje",
+  "orders": [
+    "aus1"
+  ],
+  "request": "Aullador Rojo entero, en el aire hacia cámara, patas delanteras por delante, boca abierta: la imagen que se queda congelada. Rojo oscuro y a contraluz, fondo transparente, 2688x1536.",
+  "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/fauna/aullador-rojo-macho-banner.png",
+    "examples/tarkor/entrega/referencias/gorhorn/gorhorn-reposo-1.png"
+  ],
+  "base": "gorhorn-reposo-1",
+  "improve": "Sobre el banner: el mismo animal en escorzo y en movimiento, más oscuro y a contraluz.",
+  "path": "Solo texto, en grande y en una pasada, rasgo a rasgo desde el banner; fondo de polvo liso del color de la tormenta para recortarlo.",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "cabeza de zorro",
+        "count": 1,
+        "purpose": "foco: es lo que se echa encima",
+        "material": "pelo rojizo, hocico estrecho, nariz negra",
+        "wear": "cicatrices finas",
+        "joint": "cuello largo"
+      },
+      {
+        "name": "orejas",
+        "count": 2,
+        "purpose": "silueta que lo identifica",
+        "material": "grandes, en punta, dorso negro",
+        "wear": "bordes rotos",
+        "joint": "echadas atrás por el salto"
+      },
+      {
+        "name": "colmillos largos",
+        "count": 2,
+        "purpose": "lo que da miedo",
+        "material": "marfil fino y curvo",
+        "wear": "amarillentos",
+        "joint": "bajan de la mandíbula de arriba"
+      },
+      {
+        "name": "espinazo de placas",
+        "count": 1,
+        "purpose": "lo distingue de un zorro",
+        "material": "cuerno negro con una púa roja por placa",
+        "wear": "gastado",
+        "joint": "de la cabeza a la punta de la cola"
+      },
+      {
+        "name": "patas",
+        "count": 4,
+        "purpose": "delante las dos de delante, abiertas",
+        "material": "cortas y fuertes, dedos grises y garras negras",
+        "wear": "polvo",
+        "joint": "las de detrás, estiradas"
+      },
+      {
+        "name": "cola",
+        "count": 1,
+        "purpose": "da el largo del cuerpo",
+        "material": "gruesa, punta negra",
+        "wear": "pelo áspero",
+        "joint": "sigue la curva del lomo"
+      }
+    ],
+    "build": "Cuerpo larguísimo y bajo; en escorzo, la cabeza grande y cerca y el cuerpo en curva hacia arriba a la derecha.",
+    "light": "Contraluz bajo rojo anaranjado: filo fino y frente en sombra; ojos encendidos.",
+    "detail": "Boca, ojos y garras de delante.",
+    "calm": "El fondo, liso.",
+    "avoid": [
+      "lobo o perro corriente",
+      "patas largas",
+      "púas sueltas que no salgan de una placa",
+      "segundo animal"
+    ]
+  },
+  "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}

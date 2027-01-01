@@ -127,6 +127,18 @@
       "cause": "el pedido decía «parapet», que no obliga a una pared cerrada, y «crossed by», que se entendió como un aspa; ata2 cambia solo esas dos frases",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "ata2",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/ata2/@lateral/attempts/q2451.png",
+      "own": 8,
+      "compared": "su maqueta aprobada y choza-llanuras-1",
+      "wins": "garita cerrada de piel curtida; troncos con corteza, nudos y ataduras; estructura, escalera y tejado como en la maqueta; misma luz que la choza",
+      "loses": "el trapo rojo es la mitad de grande y cuelga de la plataforma; del emblema solo está el colmillo, sin los tres zarpazos",
+      "cause": "a 0,60 lo pequeño se reinterpreta; las dos frases corregidas arreglaron paredes y aspa",
+      "person": null
     }
   ],
   "result": {},

@@ -184,6 +184,19 @@
       "is": "resultado",
       "person": null,
       "failed": true
+    },
+    {
+      "id": "tot2",
+      "path": "La maqueta entera en una sola pasada a 0,42, con el texto sin palabras que se pintan tal cual",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/tot2/@portrait/attempts/q2452.png",
+      "own": 6,
+      "compared": "su maqueta aprobada y choza-llanuras-1",
+      "wins": "cruzavientos muy logrado (pico, cresta de púas, alas de tablas con puntas rojas); madera, luz y color al nivel de la choza; sin hacha ni calavera",
+      "loses": "el corredor de cauce parece una rana (sin orejas, ojos saltones); la cabeza de la gargantúa se deshace, sus colmillos quedan sueltos en la madera y falta media coraza",
+      "cause": "dentro del cuadro entero cada cabeza mide unos 200 px: el modelo la reinterpreta; totg1, totp1 y totc1 pintan cada animal en grande y se montan sobre este con totem_piezas.py",
+      "person": null,
+      "failed": true
     }
   ],
   "result": {},

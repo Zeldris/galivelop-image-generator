@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/mano-intro",
+  "profile": "portada",
+  "seed": 7101,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. Off-white #e6eef3 lines on a very dark blue black #0d171e ground. Close side view of one single human hand hovering just above a computer keyboard, the index finger pointing down and stopped a finger's width above one large wide key, not touching it: a clear gap of dark space between the fingertip and the key. The hand and a short piece of plain sleeve come in from the upper right and fill the right half of the picture, very large, five natural fingers, calm. That one large key is flat indigo violet #6c5ce7, the only colour in the picture; the few other keys beside it are blank plain blocks with straight edges, drawn with a few lines. The whole left third of the picture is empty, flat, very dark blue black #0d171e, with nothing on it. No photographic rendering, no 3D, no text, no letters, no numbers, no signs, no logo, no watermark, full-bleed edge to edge, no frame."
+}

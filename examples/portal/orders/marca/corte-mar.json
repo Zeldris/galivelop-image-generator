@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../gvig/schemas/order.schema.json",
+  "key": "marca/corte-mar",
+  "profile": "portada",
+  "seed": 7102,
+  "count": 1,
+  "prompt": "Fine steel engraving in the manner of an old nautical chart, drawn with a burin: thin parallel hatching lines that model every form, crisp thin outlines, few large shapes, strong contrast. Off-white #e6eef3 lines on a very dark blue black #0d171e ground. Cutaway side view of the sea, like a cross-section in an old atlas. A nearly straight water surface crosses the whole picture a little above the middle, drawn with a few long wave lines. One single simple desktop monitor with straight edges, seen from the front, floats upright on the surface at the centre, its foot in the water, with a few thin ripples around; its screen is one flat plain indigo violet #6c5ce7 rectangle, empty, the only colour in the picture. Above, an empty dark night sky. Under the surface, a few horizontal hatching lines that soon fade, and then one very large calm area of plain very dark blue black #0d171e water, almost smooth, empty, with nothing in it. No photographic rendering, no 3D, no text, no letters, no numbers, no signs, no logo, no watermark, full-bleed edge to edge, no frame.",
+  "initImage": "referencias/corte-mar-base.png",
+  "strength": 0.55
+}

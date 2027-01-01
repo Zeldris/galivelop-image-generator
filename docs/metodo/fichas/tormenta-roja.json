@@ -1,0 +1,68 @@
+{
+  "category": "fantasia",
+  "type": "fondo",
+  "orders": [
+    "tor1"
+  ],
+  "request": "Fondo sin personajes: desierto de Tarkor en plena tormenta de arena roja, casi a oscuras, con un claro de luz bajo al fondo, 2688x1536.",
+  "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",
+  "approves": "persona",
+  "references": [
+    "~/Desktop/Desarrollos/World-Maker-Fantasy/backend/uploads/images/fauna/aullador-rojo-macho-banner.png",
+    "~/Desktop/images-social/galivelop/Tarkor/2027-01/tarkor-3-capa-1-fondo.png"
+  ],
+  "base": "fondo-10",
+  "improve": "Sobre el fondo del banner: la tormenta encima, no a lo lejos, y casi a oscuras.",
+  "path": "Solo texto, una pasada en panorama; el juego no tiene imagen de la tormenta: se parte del desierto rojo del banner.",
+  "doubts": [],
+  "design": {
+    "parts": [
+      {
+        "name": "muros de polvo",
+        "count": 3,
+        "purpose": "la tormenta: cierran el cielo",
+        "material": "polvo rojo oscuro",
+        "wear": "desgarrados por el viento",
+        "joint": "de borde a borde"
+      },
+      {
+        "name": "claro",
+        "count": 1,
+        "purpose": "única luz, da fondo",
+        "material": "luz de brasa",
+        "wear": "ninguno",
+        "joint": "bajo, en el centro del horizonte"
+      },
+      {
+        "name": "suelo",
+        "count": 1,
+        "purpose": "apoyo para los animales",
+        "material": "tierra roja agrietada con arena que corre",
+        "wear": "surcos de viento",
+        "joint": "hasta el horizonte"
+      },
+      {
+        "name": "matas",
+        "count": 6,
+        "purpose": "dicen hacia dónde va el viento",
+        "material": "hierba seca",
+        "wear": "tumbadas a la izquierda",
+        "joint": "en primer plano"
+      }
+    ],
+    "build": "Viento de derecha a izquierda, como el humo de la apertura.",
+    "light": "Solo la del claro, de frente a cámara.",
+    "detail": "El borde del claro y las rachas del suelo.",
+    "calm": "El centro: ahí van el Aullador y Gorhorn.",
+    "avoid": [
+      "sol dibujado",
+      "rayos",
+      "fuego",
+      "animales"
+    ]
+  },
+  "design_ok": "pedido de galivelop-video-generator, aceptado por la persona 2026-12-31",
+  "attempts": [],
+  "result": {},
+  "closed": false
+}
