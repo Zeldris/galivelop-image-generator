@@ -1,5 +1,5 @@
 """P-hrfeqw: pinta la C3 aprobada (ficha maktor-terreno) por piezas, cada una en grande y en una sola pasada.
-Uso: terreno_pinta.py CARPETA_C3 cie2 | lln1 … lln5 | loc1 loc2 | SALIDA.png (montaje)      → init en examples/tarkor/entrega/referencias y pedido en ~/.cache/gvt/gorhorn2
+Uso: terreno_pinta.py CARPETA_C3 cie2 | lln1 … lln5 | hor1 … hor3 | loc1 loc2 | SALIDA.png (montaje)      → init en examples/tarkor/entrega/referencias y pedido en ~/.cache/gvt/gorhorn2
 El llano va en cinco ventanas de 672x384 sin cielo que se solapan 168 px, pintadas al doble y a 0,36. En tres de 1000x571 y a 0,50 (llc1)
 el modelo rehacía la escena: borró caídos y troncos, y «ruts» y «drag marks» dieron rodadas de coche.
 La loma, en dos de 1440x823 que se solapan 192 px, sobre la C3b (la maza nueva). Al montar, siempre con las máscaras C3b."""
@@ -11,6 +11,7 @@ import monta_terreno as mt
 W, H = 2688, 1536; G = Path.home() / ".cache/gvt/gorhorn2"; R = Path(__file__).resolve().parents[3] / "examples/tarkor/entrega/referencias"
 f32 = lambda i: np.asarray(i, np.float32)
 LLANO = {f"lln{i + 1}": (504 * i, 815) for i in range(5)}; VW, VH = 672, 384
+HORI = {f"hor{i + 1}": (844 * i, 440) for i in range(3)}; HW, HH = 1000, 571       # mesetas y horizonte: vale lo de encima del llano, sin el cielo
 LOMA = {"loc1": (0, 713), "loc2": (1248, 713)}
 CINE = ("Live-action film still from a dark fantasy epic, real location, natural textures, high contrast. Dusk in a red desert: the last low sun is far behind and to the left, "
         "raking warm light along the edges of the ground, long deep shadows falling to the right and towards the camera. Muted colours: dark umber, ochre, dried-blood red earth, cold blue grey sky. ")
@@ -22,6 +23,9 @@ P = {
    "gritty trampled soil, pebbles, loose stones, dust, small dry scrub tufts, patches of paler trodden earth. Sharpened rough wooden logs, black and charred, standing crooked or fallen. "
    "Old dark dried red stains soaked deep into the earth with uneven faded edges. Only earth, stone, dry scrub and burnt wood. "
    "No roads, no wheel tracks, no machines, no metal, no cloth, no bright objects, no rubbish, no poles, no houses, no standing people, no animals, no fire, no text."),
+ "hori": (9451, .38, CINE + "Distant view over a wide eroded red desert valley at dusk: far flat-topped mesas and buttes of layered rock in the haze on the horizon, lower broken terraces and dry gullies in front of them, "
+   "crumbling cliffs, scree, scattered boulders, sparse dry scrub. Each farther ridge paler, bluer and softer in the dusty air. Heavy dark slate blue clouds above. Only rock, earth and sky. "
+   "No roads, no buildings, no people, no animals, no poles, no fire, no smoke, no text."),
  "loc1": (9421, .40, CINE + "Low camera close to hard cracked red earth on a bare rise, trodden by a battle: dry polygonal mud plates with crumbling edges, irregular cracks of different widths, dust, grit, small stones, broad bare "
    "footprints pressed into the crust, a few tufts of dry scrub. On the left a broken curved tower shield of dull grey metal half buried in the earth, scratched and dented. Right of it a heavy dark war mace lying on the ground: round head of "
    "pitted cracked brown stone with dried blood in the cracks, thick uneven black iron spikes, a riveted iron collar, a dark wooden shaft wrapped in worn leather. Far behind, out of focus, an eroded red plain. No people, no buildings, no fire, no text."),
@@ -55,17 +59,31 @@ def rellena(c, m):       # tapa cada pieza con la tierra de al lado, a la misma 
             if u == 0: break
         if best: o[z][g] = c[z[0], x0 + best[1]:x1 + best[1]][g]
     k = mt.bl(m.astype(np.float32), 2)[..., None]; return c * (1 - np.clip(k * 2, 0, 1)) + o * np.clip(k * 2, 0, 1)
+# loc1 y loc2 pintaron suelas modernas («footprints»): centro, medios ejes del interior (sin el borde) y giro en grados
+SUELAS = [(718, 1311, 40, 25, -14), (602, 1377, 50, 21, 14), (738, 1436, 55, 29, -14), (918, 1283, 48, 15, -14), (1943, 1432, 55, 27, 36),
+          (2301, 1161, 32, 8, 14), (2300, 1206, 38, 12, 20), (2306, 1257, 40, 11, 14), (2580, 1366, 56, 12, 22), (30, 1284, 40, 14, -10)]
+GRANO = (1085, 1335)       # centro de un trozo de tierra limpia
+def alisa(M):       # deja el hueco y el borde de cada huella y le quita el dibujo de la suela: su luz en bajo, con el grano de la tierra limpia
+    M = M.copy(); S = M.copy()
+    for x, y, a, b, g in SUELAS:
+        r = a + 30; x0, x1, y0, y1 = max(x - r, 0), min(x + r, W), y - r, min(y + r, H); z = (slice(y0, y1), slice(x0, x1)); Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); c, e = np.cos(np.radians(g)), np.sin(np.radians(g))
+        q = np.hypot(((X - x) * c + (Y - y) * e) / a, ((Y - y) * c - (X - x) * e) / b); m = (q < 1.05).astype(np.float32)[..., None]; k = np.clip((1.12 - q) / .24, 0, 1)[..., None]
+        C = S[z]; suave = mt.bl(C * m, 5) / np.maximum(mt.bl(m.repeat(3, 2) * 255, 5) / 255, .02)       # solo con luz de dentro: el borde no se corre
+        t = S[GRANO[1] + y0 - y:GRANO[1] + y1 - y, GRANO[0] + x0 - x:GRANO[0] + x1 - x]; M[z] = M[z] * (1 - k) + k * suave * np.clip(t / np.maximum(mt.bl(t, 5), 1), .7, 1.35)
+    return M
 def monta(d, v="C3b"):       # lo pintado en su sitio, con las máscaras de la maqueta; lo que aún no está pintado se ve en maqueta
     import glob
-    A = f32(base(d, v)); loma, k = alfa(d, v, "loma"), np.clip(alfa(d, v, "caidos") + alfa(d, v, "restos"), 0, 1); M = A.copy()
-    for n, (x, y), w, h, z in [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
+    A = f32(base(d, v)); loma, R0 = alfa(d, v, "loma"), alfa(d, v, "restos"); cerca = R0 * (np.arange(H)[:, None] > 1000); M = A.copy()       # las armas de delante ya van pintadas en loc1 y loc2
+    loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(25))) / 255, 4)); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
+    cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]
+    for n, (x, y), w, h, z in [(n, p, HW, HH, lejos) for n, p in HORI.items()] + [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
         f = sorted(glob.glob(mt.mp.V + f"{n}/@panorama/attempts/q*.raw.png")); h = min(h, H - y)
         if not f: continue
-        I = Image.open(f[-1]).convert("RGB").resize((w, 384 if w == VW else 823), Image.LANCZOS).crop((0, 0, w, h)); g = np.ones((h, w), np.float32); u = np.arange(w, dtype=np.float32); e = 160 if w == VW else 185
+        I = Image.open(f[-1]).convert("RGB").resize((w, {VW: VH, HW: HH}.get(w, 823)), Image.LANCZOS).crop((0, 0, w, h)); g = np.ones((h, w), np.float32); u = np.arange(w, dtype=np.float32); e = 160 if w < 1440 else 185
         if x: g *= np.clip(u / e, 0, 1)
         if w == VW: g *= np.clip(np.arange(h, dtype=np.float32) / 12, 0, 1)[:, None]
         g = (g * z[y:y + h, x:x + w])[..., None]; M[y:y + h, x:x + w] = M[y:y + h, x:x + w] * (1 - g) + f32(I) * g
-    k = (k * (1 - loma))[..., None]; M = M * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.open(d / f"{v}-edificios.png")); return I.convert("RGB")
+    k = (k * (1 - loma))[..., None]; M = alisa(M) * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.open(d / f"{v}-edificios.png")); return I.convert("RGB")
 def base(d, v="C3"):       # la maqueta sin edificios, sobre el cielo; la sangre, a rojo oscuro; la tierra pisada, menos blanca
     a = f32(Image.open(d / f"{v}.png")); m = lambda n: f32(Image.open(d / f"{v}-m-{n}.png"))[..., None]; s, p = m("sangre"), m("senderos"); s, p = s / max(s.max(), 1), p / max(p.max(), 1); p = p * (1 - f32(Image.open(d / f"{v}-m-loma.png").convert("RGBA").getchannel("A"))[..., None] / 255)
     rng = np.random.default_rng(7); q = 0     # la sangre, absorbida a manchas: bordes rotos y huecos de tierra, no una cinta
@@ -79,8 +97,8 @@ if __name__ == "__main__":
     d = Path(sys.argv[1]).expanduser(); B = {}
     for k in sys.argv[2:]:
         if k.endswith('.png'): monta(d).save(k); continue
-        s, f, t = P.get(k) or P["llano"]; o = {"profile": "panorama", "prompt": t, "params": {"steps": 12}, "key": f"video/{k}", "seed": s, "count": 1}
+        s, f, t = P.get(k) or P["hori" if k in HORI else "llano"]; o = {"profile": "panorama", "prompt": t, "params": {"steps": 12}, "key": f"video/{k}", "seed": s, "count": 1}
         if f:
-            v, (x, y), w, h = ("C3b", LOMA[k], 1440, 823) if k in LOMA else ("C3", LLANO[k], VW, VH); B[v] = B.get(v) or base(d, v)
+            v, (x, y), w, h = ("C3b", LOMA[k], 1440, 823) if k in LOMA else ("C3", HORI[k], HW, HH) if k in HORI else ("C3", LLANO[k], VW, VH); B[v] = B.get(v) or base(d, v)
             B[v].crop((x, y, x + w, y + h)).resize((1344, 768), Image.LANCZOS).save(R / f"init-{k}.png"); o |= {"initImage": f"entrega/referencias/init-{k}.png", "strength": f}
         (G / f"{k}.json").write_text(json.dumps(o, ensure_ascii=False)); print(k, "listo")

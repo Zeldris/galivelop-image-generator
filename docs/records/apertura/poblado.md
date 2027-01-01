@@ -92,3 +92,7 @@ C3 calculada sin pintar (01-01), pendiente de la persona: `perspectiva-c3-SIN-PI
 **`lln3` (7,5) funciona:** tierra, troncos y sangre al nivel de las chozas. Los caídos salen como maderos: los otros cuatro trozos se pintan sin ellos (`rellena`) y se montan con su máscara (`terreno_pinta.py CARPETA SALIDA.png`). Por corregir en `lln3`: trastos de colores al fondo y un madero bajo el cuerpo de la derecha.
 
 **Maza nueva aprobada por la persona (01-01, «si apruebo la maza»).** En cola la loma, `loc1` y `loc2`, a 0,40 (a 0,50 el llano perdía las piezas). El cielo `cie2` se le preguntó a la vez y no lo ha contestado: sigue pendiente.
+
+**Loma pintada (`loc1` 8, `loc2` 7,5):** las armas aguantan a 0,40 y se montan las pintadas, no las de la maqueta. «Footprints» pinta suelas de zapatilla: en el texto no se nombran las huellas, las da la maqueta. Se arreglan sin repintar con `alisa`: se queda el hueco y el borde, y el interior pierde el dibujo y toma el grano de la tierra limpia (difuminar también el borde lo deja en mancha). `lln2`, 7,5.
+
+**Horizonte, en cola (`hor1`-`hor3`):** tres ventanas de 1000x571 desde y 440, a 0,38; de ellas solo vale lo que no es cielo y está por encima del llano. Al terminar: montaje entero con fuego y humo, y se enseña.

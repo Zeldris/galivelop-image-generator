@@ -9,7 +9,10 @@
     "lln4",
     "lln5",
     "loc1",
-    "loc2"
+    "loc2",
+    "hor1",
+    "hor2",
+    "hor3"
   ],
   "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla. Caídos (persona, 01-01): sí, todos orcos, porque los goirntes ganaron y recuperaron a los suyos; lejos y sin detalle. Con rastros de sangre y algún charco donde haya varios cadáveres juntos.",
   "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; por capas: cielo, llano del poblado, loma de delante. Sustituye al fondo aprobado con un 6.",
@@ -177,6 +180,42 @@
       "wins": "tierra real con piedras y matas, troncos quemados con madera de verdad, sangre absorbida; al nivel de las chozas",
       "loses": "los caídos salen como maderos (se montan desde la maqueta); trastos de colores al fondo, parecen modernos",
       "cause": "cuerpos de unos 90 px: se pintan sin ellos; en las siguientes, texto sin metal, tela ni objetos",
+      "person": null
+    },
+    {
+      "id": "lln2",
+      "path": "Llano en ventanas de 672x384 sin cielo, al doble y a 0,36",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/lln2/@panorama/attempts/q2476.raw.png",
+      "own": 7.5,
+      "compared": "la maqueta C3b aprobada y las chozas pintadas, montado a tamaño real",
+      "wins": "tierra, estacas quemadas y sangre al nivel de las chozas",
+      "loses": "tablas claras y trozos triangulares junto a la plaza",
+      "cause": "restos pequeños de la maqueta que el modelo lee como madera cortada",
+      "person": null
+    },
+    {
+      "id": "loc1",
+      "path": "Loma en dos ventanas de 1440x823, a 0,40",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/loc1/@panorama/attempts/q2477.raw.png",
+      "own": 8,
+      "compared": "la maqueta C3b aprobada y las chozas pintadas, montado a tamaño real",
+      "wins": "maza, escudo y tierra agrietada con materiales reales; conserva la maza aprobada",
+      "loses": "huellas con suela de zapatilla moderna (corregidas al montar con alisa)",
+      "cause": "«footprints» en el texto y una bota con clavos en la maqueta",
+      "person": null
+    },
+    {
+      "id": "loc2",
+      "path": "Loma en dos ventanas de 1440x823, a 0,40",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/loc2/@panorama/attempts/q2478.raw.png",
+      "own": 7.5,
+      "compared": "la maqueta C3b aprobada y las chozas pintadas, montado a tamaño real",
+      "wins": "pica, lanza de hueso y tierra agrietada con materiales reales",
+      "loses": "huellas con suela moderna (corregidas al montar); la segunda lanza sale como un hueso claro suelto",
+      "cause": "«footprints» en el texto; dos astas cruzadas",
       "person": null
     }
   ],
