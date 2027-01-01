@@ -1,0 +1,20 @@
+# Poblado Maktor: edificios de varios tipos y alturas (P-hrfeqw)
+
+Propuesta del 2027-01-01, **sin aprobar**. Cada edificio tendrá su ficha del ciclo (`docs/metodo/README.md`) con la lista
+de partes antes de modelarlo. Alturas a escala: `esquema_poblado.py SALIDA.png`. Orco de pie, 2,3 m; choza aprobada
+(`cho8`, 7/10), 5,75 m de alto y 8 m de ancho.
+
+| Edificio | Alto × ancho | Para qué | De qué | De dónde sale en el juego |
+|---|---|---|---|---|
+| 1. Tienda | 3 × 4 m | cazadores y visitas; lo más bajo | dos pares de palos cruzados, pieles cosidas, cerco de piedras rojas | `construccion/campamento-base-orco-llanuras-banner.png` |
+| Choza (hecha) | 5,75 × 8 m | una familia | costillares y pieles | `construccion/choza-basica-orco-llanuras-banner.png` |
+| 2. Atalaya | 10 × 4 m | ver venir a quien se acerca | cuatro troncos, aspas, plataforma y techo de piel; cuerda de tendón | receta `torre-vigia`; mapa y estandarte Serhu |
+| 3. Gran tótem | 8 m | insignia del clan; preside la plaza | tronco tallado de ciénaga, aros rojos, plumas con cuentas, colmillos | `lore-mundo/razas.md:95`, `item/totem-maktor-banner.png` |
+| 4. Gran salón | 11 × 15 m | donde el clan se reúne | ocho costillares de gargantúa, zócalo de piedra roja, pieles, corona de colmillos | fondo de `faction/clan-serhu-banner.png`; círculo central de `zona/restos-de-maktor-mapa.png` |
+
+**El juego no describe el poblado Maktor en pie.** Estos edificios son de las llanuras (Serhu) o de sus ruinas; las alturas
+son propuesta de este repo. Serhu tiene empalizada de 4-5 m; en las ruinas de Maktor no se ve rastro de ninguna.
+
+**Dudas para la persona:** 1) ¿estos cuatro y estas alturas?; 2) ¿Maktor con empalizada o sin ella? Recomendado: sin ella.
+
+**Mejoras que heredan de la choza:** huesos más gruesos y de una pieza, techo cerrado, contraluz más fuerte.
