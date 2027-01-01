@@ -174,7 +174,7 @@ def linea(F, pts):
 
 
 BOCA = [(138, 546), (160, 546), (178, 541), (191, 533), (201, 527), (208, 526)]
-PARPADO = [(172, 498), (181, 492), (186, 484), (193, 479), (203, 479), (211, 481)]
+PARPADO = [(172, 497), (181, 490), (190, 484.5), (202, 481), (213, 479)]
 NARIZ = [(h(122, 528, 0), V(.10, .088, .085)), (h(116, 525, 0), V(.06, .075, .06))]
 #       puntos de la cabeza (x, y, lateral, radio) en píxeles: pares que forman conos
 CRANEO = [((236, 462, 0, 46), (205, 458, 0, 37)), ((205, 460, 0, 35), (170, 489, 0, 22)), ((170, 494, 0, 21), (128, 527, 0, 11.5)), ((178, 466, 0, 15), (122, 521, 0, 5))]
@@ -225,8 +225,8 @@ def d_head(P):
     """La cara con la cuenca del ojo, rasgada, abierta entre los dos párpados."""
     Q = to_head(P)
     d = d_cara(Q)
-    S, u = np.c_[Q[:, 0], np.abs(Q[:, 1]), Q[:, 2]], (face(Q) - (194, 485.5)) @ np.array([[.985, .17], [-.17, .985]])
-    return -smin(-d, np.max([(np.hypot(u[:, 0] / 14.5, u[:, 1] / 6.6) - 1) * .06, (-3.9 - u[:, 1]) / 100, np.linalg.norm(S - EYE, axis=1) - .22], 0), .010)
+    S, u = np.c_[Q[:, 0], np.abs(Q[:, 1]), Q[:, 2]], (face(Q) - (194, 485.5)) @ np.array([[.96, .28], [-.28, .96]])
+    return -smin(-d, np.max([(np.hypot(u[:, 0] / 14.5, u[:, 1] / 6.6) - 1) * .06, (-2.9 - u[:, 1]) / 100, np.linalg.norm(S - EYE, axis=1) - .22], 0), .010)
 
 
 def reach(P):
@@ -314,7 +314,7 @@ def material(name, color=None, rough=.6, bump=0., scale=30., stretch=(1, 1, 1), 
 
 
 SKIN = material("piel", None, .6, .4, 60, spec=.3)
-HORN = material("cuerno", None, .55, .6, 14, (1, 4, 4), spec=.16)
+HORN = material("cuerno", None, .8, .6, 14, (1, 4, 4), spec=.03)
 SPIKE = material("pua", None, .6, .2, 20, glow=.10, sss=.2, spec=.05)
 IVORY = material("marfil", (.40, .33, .26), .62, .45, 18, (4, 4, .5), vary=.25, spec=.2)
 CLAW = material("garra", (.012, .010, .010), .65, .3, 30, spec=.12)
@@ -363,13 +363,16 @@ RUST, DEEP, CREAM, GREY, BLACK = V(.34, .100, .030), V(.17, .038, .010), V(.78, 
 # cara: (línea en píxeles, grosor, color, fuerza)
 TRAZOS = [([(128, 516), (158, 497), (178, 478)], 12, V(.085, .036, .018), .75),                         # dorso del hocico, pardo
           ([(146, 538), (172, 530), (196, 520), (215, 514)], 8.5, CREAM * 1.1, .95), ([(215, 524), (250, 519), (275, 515)], 6, CREAM, .45),
-          ([(222, 505), (250, 501), (292, 500)], 12, CREAM * 1.7, 1), ([(255, 490), (280, 492), (305, 497)], 7, CREAM * 1.7, 1), ([(278, 474), (302, 481)], 3.5, CREAM * 1.3, .9),
+          ([(218, 505), (245, 501), (272, 499)], 9, CREAM * 1.25, .9), ([(255, 490), (280, 490), (305, 496)], 5, CREAM * 1.25, .9), ([(278, 474), (302, 481)], 3.5, CREAM * 1.3, .9),
           ([(198, 498), (210, 494), (217, 487)], 3, CREAM, .75), ([(193, 469), (203, 468), (212, 474)], 4, CREAM, .6),
           ([(181, 477), (184, 466), (187, 458)], 1.6, BLACK, .9), ([(122, 517), (142, 499), (153, 485), (160, 467), (172, 450), (190, 435)], 1.8, BLACK, .8),
           ([(226, 513), (238, 512)], 1.3, BLACK, .8), ([(238, 403), (214, 418), (190, 435)], 8, BLACK * 1.5, 1), ([(190, 435), (170, 462), (150, 488)], 2.2, BLACK, .8),
-          (PARPADO, 3.6, BLACK, 1), ([(178, 496), (166, 502), (154, 510)], 1.8, BLACK, .75), ([(186, 495), (196, 497), (206, 491), (209, 481)], 2.2, BLACK, 1),
-          (BOCA, 1.5, BLACK, 1)]
+          (PARPADO, 4.2, BLACK, 1), ([(178, 496), (166, 502), (154, 510)], 1.8, BLACK, .75), ([(186, 495), (196, 497), (206, 491), (209, 481)], 2.2, BLACK, 1),
+          ([*BOCA, (214, 523)], 2.2, BLACK, 1)]
 BIGOTES = np.array([(148, 526), (153, 523), (158, 521), (163, 520), (144, 532), (150, 530), (156, 528), (162, 526), (168, 525), (147, 538), (153, 536), (159, 534), (165, 532), (170, 530)], float)
+
+MEJILLA = np.array([(224, 501), (236, 505), (233, 496), (247, 499), (246, 506), (258, 490), (258, 503), (270, 489), (270, 497), (283, 493), (280, 473), (288, 478), (276, 508), (285, 502)], float)
+ROSADO = V(.62, .36, .24)
 
 
 def tramo(P):
@@ -397,8 +400,8 @@ def zones(P):
     c = c * mix(1, .45, step(up, -.15, -.5) * step(x, 560, 420))[:, None] * mix(1, .28, step(x, 322, 304) * step(up, .45, .1))[:, None]   # sombra del cuello y de la quijada
     # cola: cada vez más parda y gris, con anillos claros y oscuros
     t = step(x, 1290, 1500)
-    ring = .5 + .5 * np.sin((x - 1500 - up * 16 + 20 * np.sin(x * .023) + wob * 90) * 2 * np.pi / 58) * (.55 + .45 * np.sin(x * .041 + up * 4))
-    c = mix(c, mix(V(.130, .062, .036), V(1.3, .74, .45), ((-.05 + .95 * ring + wob * 2.2) * step(up, .6, -.1)).clip(0, 1)[:, None]), (t * .88)[:, None])
+    ring = .5 + .5 * np.sin((x - 1500 - up * 16 + 5 * np.sin(x * .05) + veta * 7) * 2 * np.pi / 60)
+    c = mix(c, mix(V(.110, .052, .032), V(1.35, .78, .48), ((-.10 + 1.0 * ring + wob * 1.5) * step(up, .6, -.1)).clip(0, 1)[:, None]), (t * .88)[:, None])
     c = mix(c, BLACK * 1.5, (t * step(up, .25, .62) * .9)[:, None])
     c = mix(c, V(.34, .030, .012), (t * step(up, -.72, -.95) * .8)[:, None])
     c = mix(c, BLACK, (step(x, 1755, 1800) * step(up, -.7, .0))[:, None])
@@ -420,6 +423,7 @@ def zones(P):
     crown = (np.abs(Q[:, 1]) < .085) & (F[:, 0] > 186) & (Q[:, 2] > .1)
     hc[crown], hl[crown] = BLACK, 0
     hd = unit(V(-1, 0, 0) + V(0, .25, 0) * np.sign(Q[:, 1:2]) + V(0, 0, .22) * step(F[:, 1], 500, 460)[:, None]) @ HM
+    hd = unit(mix(hd, V(1, -.1, -.08), (step(F[:, 0], 215, 245) * step(F[:, 1], 462, 486) * .85)[:, None]))         # la quijada, peinada hacia el cuello
     c, ln, go = mix(c, hc, wh[:, None]), mix(ln, hl, wh), mix(go, hd, wh[:, None])
     # patas
     rest = np.minimum(d_body(P), d_head(P))
@@ -498,7 +502,6 @@ def fur(P, N, D, LN, C, lift=.22, thick=.006, clump=18, pts=6, stray=.09, all_si
     t.data.foreach_set("color", np.dstack([np.clip((C * shade)[:, None] * np.linspace(.22, 1.7, pts)[None, :, None], 0, 1), np.ones((n, pts))]).astype(np.float32).ravel())   # raíz oscura
     o.materials.append(HAIR)
     scene.collection.objects.link(bpy.data.objects.new("pelo", o))
-    print("PELO", n, flush=True)
 
 
 THICK = .0042 if FINE else .010
@@ -523,13 +526,14 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
                 tint[k] * color if np.ndim(color) == 0 else np.tile(color, (len(k), 1)), lift, THICK * th * 1.1, clump if FINE else clump // 3, 8, .05, ton=ton)
 
     atras = -HM[0]
-    mechones(wh * (linea(F, [(222, 506), (245, 497), (268, 494), (266, 508)]) < 7), 9000, .40, CREAM * 1.5, atras + HM[1] * .25 + HM[2] * .12, .28, 45, .6)     # mejilla, que salta al cuello
+    for pts, n, largo in ((MEJILLA[::2], 1500, .17), (MEJILLA[1::2], 1100, .28)):      # mejilla: mechones separados, tumbados de la quijada al cuello
+        mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 3.2), n, largo, ROSADO, V(1, -.12, -.10), .16, 24, .6)
     mechones(wh * (linea(F, [(236, 440), (246, 458), (268, 468), (294, 462)]) < 6), 7000, .20, RUST * .8, atras + HM[2] * .9, .35, 50, .5)          # tapa la raíz de la oreja
     fuera = 1 - wh
     mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
     mechones(fuera * (flen > .1) * (x < 1300) * (up > -.15) * (flen > .2), 70000, .42, .95, fdir, .13, 26, .55)
     mechones(fuera * (x > 300) * (x < 1300) * (up < -.78) * (pata < .1), 9000, .06, RUST * V(.9, .40, .2), fdir + V(0, 0, -.2), .12, 24, .5)                   # flecos del vientre
-    mechones(fuera * (x > 1290) * (x < 1800) * (up < .3) * (up > -.3), 22000, .28, 1.7, fdir, .15, 30, .6)
+    mechones(fuera * (x > 1290) * (x < 1800) * (up < .3) * (up > -.3), 16000, .17, 1.35, fdir, .15, 24, .4)
 
 
 # ---------------------------------------------------------------- orejas: borde izquierdo y derecho medidos en el banner; la cercana abierta hacia aquí
@@ -547,7 +551,7 @@ def ear(izq, der, raiz, lat, bowl, abierta):
     vv, ww = np.broadcast_to(v, (nv, nw)).ravel(), np.broadcast_to(w, (nv, nw)).ravel()
     if abierta:
         c = mix(V(.022, .008, .005), V(.20, .050, .018), step(vv, .15, .7)[:, None])
-        c = mix(c, BLACK, (step(np.abs(ww), .93, .99) * step(vv, .5, .75) + step(vv, .84, .93)).clip(0, 1)[:, None])
+        c = mix(c, BLACK, (step(np.abs(ww), .93, .99) * step(vv, .5, .75) + step(vv, .70, .86)).clip(0, 1)[:, None])
         ln = mix(.20, .05, step(vv, .45, .8)) * step(np.abs(ww), .35, .70) + .012
         go = unit(ax) + R_ * (step(ww, .1, -.3) * 1.3 - step(ww, .2, .5) * .5)[:, None]
         pie = step(vv, .22, .08)[:, None]                                         # la raíz se pierde en el pelo de la cabeza
@@ -558,13 +562,13 @@ def ear(izq, der, raiz, lat, bowl, abierta):
     lamina("oreja", X, low, SKIN, np.vstack([c * .7, c * .6]))
     k = rng.integers(0, nv * nw, 26000 if FINE else 9000)
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
-    if abierta:                                                                  # mechones blancos curvos: los de este borde, hacia dentro; los del otro, hacia arriba
-        for w0, w1, v1, d, n in ((1, 9, .66, R_ * .8 + unit(ax) * .7, 3600), (29, 37, .34, unit(ax) - R_ * .35, 2000)):
-            k = rng.integers(int(nv * .06), int(nv * v1), n), rng.integers(w0, w1, n)
-            fur(X[k], nrm[k], np.tile(d, (n, 1)), np.full(n, .20), np.tile(CREAM * 1.5, (n, 1)), .35, THICK * .45, 26 if FINE else 12, 8, .05, True, .25, .8)
+    if abierta:                                                                  # pelo fino pardo claro: el de este borde, hacia dentro; el del otro, hacia arriba
+        for w0, ancho, v1, d, n in ((1, 12, .80, R_ * .8 + unit(ax) * .8, 5200), (39, -9, .45, unit(ax) - R_ * .5, 2200)):
+            k = rng.integers(int(nv * .06), int(nv * v1), n), (w0 + ancho * rng.random(n) ** 1.6).astype(int)
+            fur(X[k], nrm[k], np.tile(d, (n, 1)), np.full(n, .17), np.tile(V(.40, .185, .095), (n, 1)) * (1.1 - .7 * k[0] / nv)[:, None], .20, THICK * .34, 9, 8, .12, True, .15, .6)
     # flecos claros del borde, que a contraluz se encienden
     k = rng.integers(0, int(nv * .8), 1500)
-    fur(X[k, 0], np.tile(-R_, (1500, 1)), np.tile(unit(ax), (1500, 1)), np.full(1500, .05), np.tile(CREAM, (1500, 1)), .4, THICK * .4, 20)
+    fur(X[k, 0], np.tile(-R_, (1500, 1)), np.tile(unit(ax), (1500, 1)), np.full(1500, .04), np.tile(RUST, (1500, 1)), .4, THICK * .4, 20)
 
 
 ear([(262, 466), (240, 449), (233, 424), (243, 397), (259, 368), (279, 344)], [(280, 468), (299, 452), (303, 424), (298, 395), (289, 365), (281, 343)], 104, 84, .34, True)
@@ -599,7 +603,7 @@ def piel(x, y, s):
 
 
 for s in (1, -1):                                                                # raya del labio y puntos de los bigotes, por encima del pelo corto
-    horn([piel(x, y, s) for x, y in BOCA[2:]], .013, CLAW, lambda u: np.sin(np.pi * (.12 + .80 * u)), .6, HL)
+    horn([piel(x, y, s) for x, y in [*BOCA[2:], (214, 523)]], .019, CLAW, lambda u: np.sin(np.pi * (.12 + .80 * u)), .6, HL)
     for x, y in BIGOTES:
         p = piel(x, y, s)
         horn([p - HL * s * .01, p + HL * s * .018, p + HL * s * .030], .012, CLAW, lambda u: 1 - .5 * u, 1., HU, 6, 8)
@@ -663,16 +667,15 @@ while s < CS[-1] - .12:
     c = mix(V(.020, .022, .027) * rng.uniform(.6, 1.35), V(.14, .095, .070), canto) * raya * np.exp(rng.normal(size=(nu, nw, 1)) * .18)
     lamina("placa", top, top - nr * .030 * gr, HORN, np.tile(c.reshape(-1, 3), (2, 1)))
     filo.append((x0, px(top[6, [0, -1]])[np.argmin(top[6, [0, -1], 1])].tolist()))
-    # la púa nace de la quilla de su placa y se vence hacia la cola; detrás, otra menor
-    for alto, du in ((1., 7), (rng.uniform(.25, .6), rng.integers(9, 13))):
-        if x0 < 198 or GRIS or (x0 > 1250 and alto < 1 and rng.random() < .6):
-            break
-        g_ = alto * rng.uniform(.6, 1.15)
-        hgt = g_ * np.interp(x0, [198, 240, 330, 600, 720, 900, 1100, 1300, 1500, 1800], [.07, .15, .23, .26, .27, .22, .17, .14, .11, .09])
-        lar = hgt * rng.uniform(1.1, 2.1)
-        root, N0, T0 = top[du, nw // 2] - nr[du, nw // 2] * .02, nr[du, nw // 2], along(np.array([s + paso]), CT)[0]
-        horn([root, root + N0 * hgt * .30 + T0 * lar * .30, root + N0 * hgt * .68 + T0 * lar * .66, root + N0 * hgt + T0 * lar], .21 * hgt + .010, SPIKE, lambda u: (1 - u) ** 1.25, .35,
-             along(np.array([s]), CL)[0], 22, 12, (V(.20, .008, .004), V(.85, .06, .012)))
+    # púas de la quilla, vencidas hacia la cola y montadas unas sobre otras, con vello rojo al pie
+    for du in () if x0 < 198 or GRIS else range(rng.integers(0, 2), nu - 3, 3 if x0 < 1500 else 4):
+        hgt = rng.uniform(.45, 1.15) * np.interp(x0, [198, 240, 330, 600, 720, 900, 1100, 1300, 1500, 1800], [.07, .15, .22, .25, .25, .21, .18, .16, .13, .10])
+        lar, N0, T0 = hgt * rng.uniform(1.5, 2.7), nr[du, nw // 2], along(np.array([s + paso * du / nu]), CT)[0]
+        root = top[du, nw // 2] - N0 * .02
+        horn([root, root + N0 * hgt * .42 + T0 * lar * .25, root + N0 * hgt * .80 + T0 * lar * .60, root + N0 * hgt + T0 * lar], .15 * hgt + .012, SPIKE, lambda u: (1 - u) ** 1.1, .35,
+             along(np.array([s]), CL)[0], 22, 12, (V(.20, .008, .004), V(.62, .030, .008)))
+        fur(root + T0 * rng.uniform(0, .16, (70, 1)) + along(np.array([s]), CL)[0] * rng.normal(size=(70, 1)) * .018, np.tile(N0, (70, 1)), np.tile(T0 + N0 * .35, (70, 1)), np.full(70, .5 * hgt + .05),
+            np.tile(V(.42, .022, .008), (70, 1)), .35, THICK * .7, 9, 6, .15, True, .0)
     s += paso
 print("PLACAS", len(filo), flush=True)
 # vello rojo entre las púas

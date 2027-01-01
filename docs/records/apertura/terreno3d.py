@@ -71,7 +71,7 @@ def guerra(X, D):
 def caidos():
     """Los caídos, todos orcos del poblado: cinco en el charco de la brecha, tres en la plaza, tres al final de un arrastre y tres sueltos. Devuelve (montón o −1, x, y, hacia dónde cae)."""
     bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    return [(0, bx + a, bd + b, c) for a, b, c in ((-5.3, -5.6, .15), (-1.7, -7.2, 3.3), (2.7, -5.9, -.2), (-3.2, -1.4, 2.9), (4.6, -2.2, .45))] + [(1, px + a, pd + b, c) for a, b, c in ((-4.5, -11, .2), (-.6, -13, 3.0), (3.4, -10.5, -.3))] + [(-1, *m(x, d), a) for x, d, a in ((1215, 105, .2), (1462, 107, 2.9), (2085, 99, .3), (1010, 121, 3.3), (1355, 192, .4), (760, 139, 2.8))]
+    return [(0, bx + a, bd + b, c) for a, b, c in ((-5.3, -5.6, .15), (-1.7, -7.2, 3.3), (2.7, -5.9, -.2), (-3.2, -1.4, 2.9), (4.6, -2.2, .45))] + [(1, px + a, pd + b, c) for a, b, c in ((-4.5, -11, .2), (-.6, -13, 3.0), (3.4, -10.5, -.3))] + [(-1, *m(x, d), a) for x, d, a in ((1215, 105, .2), (1462, 107, 2.9), (2085, 99, .3), (1010, 121, 3.3), (2235, 110, .4), (880, 127, 2.8))]
 @functools.cache
 def rastros():
     """Rastros de sangre: (arrastre o goteo, puntos en metros, ancho). Cada arrastre va seguido hasta un cuerpo."""
@@ -94,8 +94,10 @@ def costra(X, D):
     """Tierra dura de la loma: placas agrietadas a distinta altura, algunas levantadas o saltadas. Devuelve el relieve (m) y la grieta (0-1)."""
     f = D[:, 0] < BORDE + 3; x, d = (X[f] + .10 * ruido(X[f], D[f], .5, 3, 45)) / .36, (D[f] + .10 * ruido(X[f], D[f], .5, 3, 46)) / .36; i, j = np.floor(x).astype(int), np.floor(d).astype(int); A = np.full(x.shape, 9., np.float32); B = A.copy(); pl = np.zeros_like(A); az = lambda a, b, k: RET[(b * 7 + k * 31) & 255, (a * 5 + k * 17) & 255] * .5 + .5
     for a in range(-1, 2):
-        for b in range(-1, 2): c, e = i + a, j + b; u, v = x - c - .1 - .8 * az(c, e, 1), d - e - .1 - .8 * az(c, e, 2); q = np.hypot(u, v); n = q < A; B = np.where(n, A, np.minimum(B, q)); A = np.where(n, q, A); pl = np.where(n, (az(c, e, 3) - .5) * .016 + .022 * ((az(c, e, 4) - .5) * u + (az(c, e, 5) - .5) * v) - .016 * (az(c, e, 6) > .86), pl)
-    zo = s((ruido(X[f], D[f], 1.5, 3, 47) + .75) / .5) * s((BORDE + 2.5 - D[f]) / 2); g = s((.07 * (.3 + .7 * zo) * (1 + .6 * ruido(x, d, .6, 2, 49)) - B + A) / .05) * zo; Z, G = np.zeros(X.shape, np.float32), np.zeros(X.shape, np.float32); Z[f] = pl * zo - .015 * g; G[f] = g; return Z, G
+        for b in range(-1, 2): c, e = i + a, j + b; u, v = x - c - .1 - .8 * az(c, e, 1), d - e - .1 - .8 * az(c, e, 2); q = np.hypot(u, v); n = q < A; B = np.where(n, A, np.minimum(B, q)); A = np.where(n, q, A); pl = np.where(n, (az(c, e, 3) - .5) * .012 + .022 * ((az(c, e, 4) - .5) * u + (az(c, e, 5) - .5) * v) - .016 * (az(c, e, 6) > .86), pl)
+    zo = s((ruido(X[f], D[f], 1.5, 3, 47) + .75) / .5) * s((BORDE + 2.5 - D[f]) / 2)
+    for _, c, _, _ in pisadas(): w = franja(D[f], c[1] - .35, c[1] + .35); zo[w] *= .12 + .88 * s((np.hypot(X[f][w] - c[0], D[f][w] - c[1]) - .14) / .2)        # la huella manda sobre la grieta
+    g = s((.07 * (.3 + .7 * zo) * (1 + .6 * ruido(x, d, .6, 2, 49)) - B + A) / .05) * zo; Z, G = np.zeros(X.shape, np.float32), np.zeros(X.shape, np.float32); Z[f] = pl * zo - .015 * g; G[f] = g; return Z, G
 def marcas(X, D):
     """Lo que la batalla hizo en el suelo: relieve en metros y cuánto hay de hollín, ceniza, tierra removida y sangre seca."""
     r = np.random.default_rng(31); G = guerra(X, D); Z, ho, re, sa, cl = (np.zeros(X.shape, np.float32) for _ in range(5)); S = np.array([[*m(x, d), RADIO[n]] for _, n, x, d, _ in SITIOS]); K = caidos(); V = np.array([c[1:3] for c in K])
@@ -154,10 +156,10 @@ def color(X, D, Z, M):
     ho, ce, re, sa, cl = (v[..., None] for v in M); T = lambda *c: np.array(c, np.float32); v = s(ruido(X, D, 11, 4, 1) * .5 + .5)[..., None]; C = T(.155, .060, .035) * (1 - v) + T(.33, .145, .080) * v; ma = s((ruido(X, D, 24, 3, 12) - .25) / .5)[..., None] * .4 * (D > 40)[..., None]; C = C * (1 - ma) + T(.150, .115, .050) * ma
     gy, gx = np.gradient(Z); pe = np.hypot(gx / np.gradient(X, axis=1), gy / np.gradient(D, axis=0)); r = s((pe - .42) / .35)[..., None] * (D > 30)[..., None]; est = (.62 + .3 * np.sin(Z * 9 + ruido(X, D, 6) * 2) + .25 * ruido(X, D, 1.6, 2, 33))[..., None]; C = C * (1 - r) + T(.215, .075, .046) * est * r; q = np.zeros(X.shape)
     for i, P in enumerate(caminos()): an = np.interp(D, [0, 6, 30, 60], [.25, .3, 1, 3.6 if i == 0 else 2.7]) * (1 + .25 * ruido(X, D, 3.5, 2, 13) + .8 * ruido(X, D, .55, 3, 40) * s((20 - D) / 8)); q = np.maximum(q, s((an - dist(X, D, P)) / (an * .6) + .5) * .95)
-    q = q * (.5 + .5 * s((ruido(X, D, 8, 2, 29) + .55 - guerra(X, D) * .25) / .35)); q = q * (1 - .75 * s((ruido(X, D, .8, 3, 41) + .1) / .4) * s((20 - D) / 8)) * (1 - .45 * re[..., 0]); cam = q; px, pd = m(*PLAZA[:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 5, 2, 14) * .9; pla = s((PLAZA[2] - rp) / 1.6) * (.78 + .22 * s((rp - PLAZA[2] + 4) / 2)); q = np.maximum(q, pla * (1 - .25 * re[..., 0]))       # a trozos; la plaza, un disco con el borde más claro
+    q = q * (.62 + .38 * s((ruido(X, D, 8, 2, 29) + .55 - guerra(X, D) * .25) / .35)); q = q * (1 - .75 * s((ruido(X, D, .8, 3, 41) + .1) / .4) * s((20 - D) / 8)) * (1 - .45 * re[..., 0]); cam = q; px, pd = m(*PLAZA[:2]); rp = np.hypot(X - px, D - pd) + ruido(X, D, 5, 2, 14) * .9; pla = s((PLAZA[2] - rp) / 1.6) * (.85 + .15 * s((rp - PLAZA[2] + 4) / 2)); q = np.maximum(q, pla * (1 - .25 * re[..., 0]))       # a trozos; la plaza, un disco con el borde más claro
     for _, n, x, d, _ in SITIOS: sx, sd = m(x, d); q = np.maximum(q, .5 * s((RADIO[n] * 1.6 - np.hypot(X - sx, D - sd)) / RADIO[n]))
-    q = np.maximum(q, cl[..., 0] * (.52 + .2 * ruido(X, D, 3, 3, 48)))[..., None] * (1 - .7 * r); mez = lambda C, c, k: C * (1 - k) + c * k; C = mez(C, T(.70, .47, .33) * (.85 + .3 * v), q * np.interp(D, [7, 20], [.45, 1])[..., None]); C = mez(C, T(.17, .074, .045), .5 * re); C = mez(C, T(.25, .225, .205), .6 * ce * (1 - r)); C = mez(C, T(.030, .024, .022), .75 * ho); fu = .8 * s((5 - rp) / 3)[..., None]; C = mez(C, T(.045, .04, .038), fu); C = mez(C, T(.135, .008, .007), .95 * sa)
-    return np.dstack([C * np.interp(D, [0, 3, 8, 70], [.36, .38, .52, 1])[..., None], .95 - .68 * sa]), np.maximum.reduce([q, re, ho, ce, fu, sa])[..., 0], r[..., 0], np.dstack([cam, pla])       # cerca, tan oscuro como el niño
+    q = np.maximum(q, cl[..., 0] * (.52 + .2 * ruido(X, D, 3, 3, 48)))[..., None] * (1 - .7 * r); mez = lambda C, c, k: C * (1 - k) + c * k; C = mez(C, T(.82, .57, .42) * (.85 + .3 * v), q * np.interp(D, [7, 20], [.45, 1])[..., None]); C = mez(C, T(.17, .074, .045), .5 * re); C = mez(C, T(.25, .225, .205), .6 * ce * (1 - r)); C = mez(C, T(.030, .024, .022), .75 * ho); fu = .8 * s((5 - rp) / 3)[..., None]; C = mez(C, T(.045, .04, .038), fu); C = mez(C, T(.17, .008, .005), .95 * sa)
+    return np.dstack([C * np.interp(D, [0, 3, 8, 70], [.36, .38, .52, 1])[..., None], .95 - .5 * sa]), np.maximum.reduce([q, re, ho, ce, fu, sa])[..., 0], r[..., 0], np.dstack([cam, pla])       # cerca, tan oscuro como el niño
 def gris(sal):
     """Vista rápida sin Blender: el terreno con luz rasante, el muro en rayas y los caídos en puntos."""
     from PIL import Image, ImageDraw
@@ -169,7 +171,7 @@ def gris(sal):
     for _, x, q, _ in caidos(): u, w = W / 2 + F * x / q, HZ + F * (OJO - zs(X, Y, Z, x, q)) / q; d.ellipse((u - 1.1 * F / q, w - .4 * F / q, u + 1.1 * F / q, w), fill=(70, 80, 60))
     I.save(sal + "-gris.png"); Image.fromarray(np.where(v, Y[:, 0][k], 0).clip(0, 1000) / 1000 * 65535).convert("I").resize((W, H), Image.NEAREST).convert("I;16").save(sal + "-fondo.png")
 # --- piezas: cada una devuelve una Pila en torno al origen, tendida a lo largo de x. Color: rojo, verde, azul, aspereza y sangre
-MAD, QUE, TOC = (.14, .075, .042, .9, 0), (.022, .018, .016, .95, 0), (.27, .16, .09, .95, 0); HUE, HIE, ALE, CUE, FIB, PIEL, SAN = (.46, .38, .27, .75, 0), (.035, .033, .034, .5, 0), (.20, .205, .22, .42, 0), (.075, .038, .024, .9, 0), (.30, .22, .12, .95, 0), (.17, .17, .10, .8, 0), (.11, .008, .006, .35, 1)
+MAD, QUE, TOC = (.14, .075, .042, .9, 0), (.022, .018, .016, .95, 0), (.27, .16, .09, .95, 0); HUE, HIE, ALE, CUE, FIB, PIEL, SAN = (.46, .38, .27, .75, 0), (.035, .033, .034, .5, 0), (.20, .205, .22, .42, 0), (.075, .038, .024, .9, 0), (.30, .22, .12, .95, 0), (.20, .21, .12, .8, 0), (.11, .008, .006, .35, 1)
 class Pila:
     """Mallas de cuadriláteros que se juntan en una."""
     def __init__(o): o.V, o.Q, o.C, o.n = [], [], [], 0
@@ -249,7 +251,7 @@ def muro(r, z):
 def restos(r, z):
     """Armas: en la loma, cuatro piezas a los lados, medio enterradas; lejos, en grupos donde se luchó. Casi todo es orco; lo goirnte, poco y roto."""
     o = Pila(); bx, bd = cerco()[0]; px, pd = m(*PLAZA[:2])
-    for f, x, d, rz, ry, rx, h in ((escudo, 330, 5.7, 1.15, -.10, .12, -.10), (maza, 1120, 6.1, 2.5, .05, .3, -.03), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
+    for f, x, d, rz, ry, rx, h in ((escudo, 350, 5.7, .75, -.2, .2, -.07), (maza, 1090, 6.1, 2.6, .05, .3, .03), (functools.partial(lanza, l=1), 2480, 6.9, 2.7, -.05, 0, .05), (pica, 2400, 6.1, 4.4, .02, 0, .04)): x, d = m(x, d); o.mete(f(r), (x, d, z(x, d) + h), rz, ry, rx)
     for cx, cd, R, n in ((bx - 5, bd - 8, 5, 9), (bx - 1, bd + 11, 6, 11), (*m(1365, 194), 4, 8), (px + 3, pd - 12, 7, 10), (*m(640, 138), 5, 5), (*m(2230, 128), 5, 6)):       # brecha por fuera y por dentro, sendero, plaza y los dos flancos del muro
         for i in range(n):
             x, d = np.array([cx, cd]) + r.normal(size=2) * R * .6; u = r.uniform()
