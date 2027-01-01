@@ -12,7 +12,8 @@ LIGHT = ("Live-action film still from a dark fantasy epic, shot on 35mm film wit
          "dark umber, ochre, dried-blood red, dirty ivory, cold grey sky. High contrast, fine film grain. ")
 HIDE = ("real thick old hide, dry, stiff, matte and dusty, dark brown, umber and faded blood red, with visible grain, deep creases, scuffs, holes, torn "
         "curling edges and patches of short coarse fur, crudely stitched together with thick cord")
-MARK = "a large curved orc tusk crossed by three claw slashes, painted flat by hand in pale ash pigment, worn and cracked"
+MARK = ("one single simple mark: a pale crescent shaped like a curved tusk with three short parallel claw scratches beside it, a flat faded stain of ash "
+        "pigment rubbed into the hide by hand, cracked and worn, nothing sewn or tied onto it")
 END = (" Bare cracked brown earth, dust, a few dry grass tufts. Behind it only a plain dark grey sky and a flat dark plain. No visible fire, no people, "
        "no skulls, no other buildings, no text.")
 WHAT = {
@@ -22,11 +23,12 @@ WHAT = {
                + HIDE + ", overlapping, pulled tight to the ground, where a row of heavy red desert stones pins down the edge. Twisted sinew ropes run from the "
                "poles to the ground. The front is open and black inside, with two hide flaps pulled aside. From the crossed poles hang a few yellowed fangs, long "
                "grey feathers and pale blue beads. In front, a small ring of red stones with cold charred firewood."),
-    "atalaya": ("ata1", "lateral", 8812, "real logs and real hide",
+    "atalaya": ("ata2", "lateral", 8812, "real logs and real hide",
                 "One single tall orc watchtower, alone, seen whole from a low camera, heavy, crude and slightly crooked. Four thick axe-hewn logs, each one a single "
                 "trunk from the ground to the platform, lean inwards, braced by crossed poles and horizontal beams, every joint bound with many turns of "
-                "blackened sinew cord. On top a platform of round poles with a parapet of " + HIDE + ". Above it a low four-sided roof of overlapping ragged hides "
-                "on rough rafters that cross at the top. A rough ladder of poles leans on the front. A blood-red hide banner hangs from the parapet with "
+                "blackened sinew cord. On top, on a platform of round poles, stands a closed "
+                "lookout cabin: all its sides are solid walls, chest-high, without gaps, made of " + HIDE + ", with only a narrow dark slit under the eaves. Above it a low four-sided roof of overlapping ragged hides "
+                "on rough rafters that cross at the top. A rough ladder of poles leans on the front. One narrow blood-red hide banner hangs from the front wall with "
                 + MARK + ". Bunches of long grey feathers with pale blue beads hang from a corner. Earth and stones are piled around the foot of every log."),
     "salon": ("sal1", "panorama", 8813, "real bone, real stone and real hide",
               "One single gigantic orc great hall, alone, seen from a low camera, massive, heavy and imposing, crude and asymmetrical. Its frame is eight colossal "

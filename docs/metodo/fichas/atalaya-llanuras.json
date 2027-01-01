@@ -2,7 +2,8 @@
   "category": "fantasia",
   "type": "edificio",
   "orders": [
-    "ata1"
+    "ata1",
+    "ata2"
   ],
   "request": "Torre de vigía de 10 m de alto y 4 m de lado. A escala con la choza aprobada.",
   "use": "Fondo de la apertura de Tarkor (P-hrfeqw) y, si se aprueba, el juego.",
@@ -113,7 +114,20 @@
     ]
   },
   "design_ok": "persona 2027-01-01",
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "ata1",
+      "path": "La misma maqueta 3D con la luz y el color de Gorhorn sentado (presencia.py) y una sola pasada pedida como fotograma de película, no como CGI (choza_llanuras_pedido.py)",
+      "is": "resultado",
+      "file": "~/.local/share/gvig/projects/tarkor/orders/video/ata1/@lateral/attempts/q2448.png",
+      "own": 6,
+      "compared": "choza-llanuras-1 y su maqueta",
+      "wins": "madera, ataduras, luz y color al nivel de la choza; patas, escalera y tejado como en la maqueta",
+      "loses": "sin las paredes de piel de la garita; el emblema es un aspa de huesos",
+      "cause": "el pedido decía «parapet», que no obliga a una pared cerrada, y «crossed by», que se entendió como un aspa; ata2 cambia solo esas dos frases",
+      "person": ""
+    }
+  ],
   "result": {},
   "closed": false
 }
