@@ -28,7 +28,8 @@ def humo():
     """hum1 sobre cielo claro liso: la opacidad es lo que oscurece; el volumen, su dibujo. Devuelve también el pie de la columna."""
     a = f32(Image.open(sorted(glob.glob(f"{V}hum1/@panorama/attempts/q*.raw.png"))[-1]).convert("RGB"))[:736]; g = a.mean(-1); h, w = g.shape
     cielo = np.median(g[:, :int(.1 * w)], 1)[:, None] * 0 + np.percentile(g, 88); al = np.clip((cielo - g - 12) / 62, 0, 1)
-    al = al * np.clip(np.arange(w) / (.3 * w), 0, 1)[None] * np.clip(np.arange(h) / (.22 * h), 0, 1)[:, None]; pie = int((al[-40:].sum(0) * np.arange(w)).sum() / al[-40:].sum())
+    al = al * np.clip(np.arange(w) / (.3 * w), 0, 1)[None] * np.clip(np.arange(h) / (.22 * h), 0, 1)[:, None]; r = .32 * np.clip(np.arange(h) / h * 2 - .6, 0, 1)[:, None]; al = np.clip((al - r) / (1 - r), 0, 1)      # sin el velo del cielo junto al pie
+    pie = int(np.convolve(al[-40:].sum(0), np.ones(60), "same").argmax())       # el centro de la columna; la media de todo el ancho la ponía 180 px a la izquierda
     return np.dstack([g, al * 255, al * 255]), pie
 def main():
     b, s = sys.argv[1:3]; L = f32(Image.open(b + ".png").convert("RGB")); al = f32(Image.open(b + "-edificios.png"))[..., 3:] / 255; F = np.zeros((H, W, 3), np.float32); ll = llamas()
@@ -61,4 +62,4 @@ def main():
     C = C + A * cl * cal * 74
     R = R * (1 - A) + C; R = R * (1 - tapa) + F; o = np.dstack([C / np.maximum(A, 1e-3), A * 255]); Image.fromarray(np.clip(o, 0, 255).astype(np.uint8), "RGBA").save(s + "-humo.png")
     im(R).save(s + ".png"); im(F).save(s + "-fuego.png"); im(aire + L * luz).save(s + "-luz.png")
-main()
+if __name__ == "__main__": main()

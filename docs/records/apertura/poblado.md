@@ -112,3 +112,12 @@ alrededor; bajo las tiendas queda una raya fina que tapa la tela. Con esa base v
 hecho) y luego `terreno_pinta.py CARPETA SALIDA.png` (30 s). El filtro vio dos parches de borde duro, junto a la maza y
 la espinillera: el difuminado se hacía sobre valores de 0 a 1 y `bl` trabaja en 8 bits; arreglado. El corte en x = 2184 es la
 ventana `lln5`, sin pintar. Lo demás que marca son estacas y roca estriada de la maqueta: mirarlo otra vez ya pintado.
+
+**Suelo repetido (02-01): `lln1b`-`lln4b` y `loc2b`.** `turno.sh` se salta toda clave que ya tenga un intento, así que de la tanda
+del suelo limpio solo se pintaron `lln5` y `hor2`. Repetir una pieza pide clave nueva (sufijo `b`): `monta` usa la `b` si existe, y
+`turno.sh` ahora avisa cuando no pinta.
+
+**Remate (02-01): `remate.py MONTAJE.png …/c3/C3c SALIDA` (25 s).** Sombra al pie de edificios y caídos, piel de los caídos casada
+con la tierra, y fuego y humo que salen de cada edificio de `C3c-sitios.json`, en metros. El humo salía corrido 180 px y con el
+pie cortado: su centro se sacaba de la media de todo el ancho y el velo del cielo la arrastraba; ahora, del pico (`incendio.py`).
+Orden al terminar el suelo: `terreno_pinta.py …/c3 M.png`, `remate.py`, `coherencia.py imagen`, mirar junto a Gorhorn y enseñar.

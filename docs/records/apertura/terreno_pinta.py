@@ -57,7 +57,7 @@ def monta(d, v="C3c"):       # lo pintado en su sitio, con las máscaras de la m
     loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(35))), 8) / 255); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
     cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]
     for n, (x, y), w, h, z in [(n, p, HW, HH, lejos) for n, p in HORI.items()] + [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
-        f = sorted(glob.glob(mt.mp.V + f"{n}/@panorama/attempts/q*.raw.png")); h = min(h, H - y)
+        f = sorted(glob.glob(mt.mp.V + f"{n}/@panorama/attempts/q*.raw.png")) + sorted(glob.glob(mt.mp.V + f"{n}b/@panorama/attempts/q*.raw.png")); h = min(h, H - y)       # «b»: repetida sobre el suelo limpio
         if not f: continue
         I = Image.open(f[-1]).convert("RGB").resize((w, {VW: VH, HW: HH}.get(w, 823)), Image.LANCZOS).crop((0, 0, w, h)); g = np.ones((h, w), np.float32); u = np.arange(w, dtype=np.float32); e = 160 if w < 1440 else 185
         if x: g *= np.clip(u / e, 0, 1)

@@ -12,7 +12,12 @@
     "loc2",
     "hor1",
     "hor2",
-    "hor3"
+    "hor3",
+    "lln1b",
+    "lln2b",
+    "lln3b",
+    "lln4b",
+    "loc2b"
   ],
   "request": "Fondo nuevo de la apertura, pensado desde el principio para colocar el poblado: lejos, con chozas y tiendas a distintas distancias y más espacio entre ellas; nada de vista frontal sobre un plano plano. Los edificios ya pintados se quedan. Elegida la C (01-01), con cambios: menos espacio entre edificios, 2 o 3 chozas y tiendas más, suelo terraformado en el que se note que hubo una guerra (huellas y restos de batalla), un muro bajo de troncos casi destruido del todo que cerca el poblado, y caminos entre los edificios casi borrados por la batalla. Caídos (persona, 01-01): sí, todos orcos, porque los goirntes ganaron y recuperaron a los suyos; lejos y sin detalle. Con rastros de sangre y algún charco donde haya varios cadáveres juntos.",
   "use": "Apertura de Tarkor (P-hrfeqw), 2688x1536; por capas: cielo, llano del poblado, loma de delante. Sustituye al fondo aprobado con un 6.",
