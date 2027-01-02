@@ -1,0 +1,38 @@
+"""P-ehs9ay: pintura del aullador en salto (maqueta salto.json; postura aprobada por la persona el 2027-01-02, Q-131). Una pasada por ventana, como el quieto (auq4, 8).
+La cabeza y las garras de delante, juntas a 0,28: es el foco y va en grande; lomo, cuartos traseros y cola, a 0,34. El mismo texto de pelo, placas y luz que el quieto, con púas grandes y separadas.
+Uso: pinta_salto.py → init-aus4*.png y los pedidos aus4a…aus4d; pinta_salto.py SALIDA.png → los monta; pinta_salto.py --mira HOJA.png → solo las ventanas."""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+G = Path.home() / ".cache/gvt/gorhorn2"; R = Path(__file__).resolve().parents[3] / "examples/tarkor/entrega/referencias"; O = Path.home() / ".local/share/gvig/projects/tarkor/orders/video"; BASE = G / "salto/salto.png"
+CINE = "Live-action film still from a dark fantasy epic, shot on 35mm film, real living creature, natural textures, high contrast. Frozen in the middle of a leap towards the camera, high in the air, nothing under it. "
+PELO = ("Thick healthy coarse fur covers all of it without a gap, dark rusty red and brown, fine single hairs combed backwards along the body, a long pale cream band along the flank. Along its back a continuous ridge of overlapping "
+        "matte black horn plates, and on them one single row of large curved dark red thorns, well apart from each other, all leaning backwards. ")
+LUZ = "Strong low backlight from behind: a thin orange-red rim along the fur and the thorns, the body in warm deep red shadow where the texture still shows. All around it only plain smooth very dark red, empty and soft."
+P = {"aus4a": ((0, 570, 1568, 896), .28, 9211, CINE + "The head, neck and two open front paws of one long red beast lunging at the camera from the right: slender tapering muzzle with a small black nose, mouth wide open in a snarl, dark red tongue, "
+               "small sharp teeth, two very long slim curved ivory sabre fangs hanging from the upper jaw, one small narrow slanted amber eye with a vertical slit pupil under a heavy frowning brow, soft pale cream fur on the cheek and the jaw, "
+               "tall pointed ears with black tips laid back. Broad dark grey paws with spread toes and long black claws, one on each side of the head. Fine short fur on the face, longer on the neck. " + LUZ),
+     "aus4b": ((760, 20, 1120, 640), .34, 9212, CINE + "The long neck and back of one single very long red beast, arching up and away from the camera, its head out of the picture below on the left. " + PELO + LUZ),
+     "aus4c": ((1160, 60, 1008, 576), .34, 9212, CINE + "The flank and hindquarters of one single very long red beast, seen from below, its two strong furry hind legs stretched out behind it, dark grey paws with spread toes and long black claws. " + PELO + LUZ),
+     "aus4d": ((1680, 20, 1008, 576), .34, 9212, CINE + "The very long thick tail of one single red beast, stretched out straight to the right, with soft dark rings across the brown fur and a tuft of long black hair at the tip. " + PELO + LUZ)}
+f32 = lambda i: np.asarray(i, np.float32)
+
+
+def monta():       # de la cola a la cabeza; bordes difuminados salvo donde la ventana toca el borde del lienzo
+    S = f32(Image.open(BASE).convert("RGB")); H, W = S.shape[:2]; lejos = lambda n: np.full(n, 9e3)
+    for k in reversed(P):
+        (x, y, w, h), *_ = P[k]; q = sorted((O / k).glob("@*/attempts/q*.raw.png"))[-1]; im = f32(Image.open(q).convert("RGB").resize((w, h), Image.LANCZOS)); u, v = np.arange(w) + .5, np.arange(h) + .5
+        dx = np.minimum(u if x else lejos(w), w - u if x + w < W else lejos(w)); dy = np.minimum(v if y else lejos(h), h - v if y + h < H else lejos(h)); m = np.minimum(dx[None] / 110, dy[:, None] / 70).clip(0, 1); m = (m * m * (3 - 2 * m))[..., None]
+        S[y:y + h, x:x + w] = S[y:y + h, x:x + w] * (1 - m) + im * m
+    return Image.fromarray(S.clip(0, 255).astype(np.uint8))
+
+
+if sys.argv[1:2] == ["--mira"]:
+    I = Image.open(BASE).convert("RGB"); D = ImageDraw.Draw(I); [D.rectangle((x, y, x + w, y + h), outline=c, width=6) for ((x, y, w, h), *_), c in zip(P.values(), ("white", "cyan", "yellow", "lime"))]; I.resize((1344, 768)).save(sys.argv[2]); sys.exit()
+if len(sys.argv) > 1: monta().save(sys.argv[1]); sys.exit()
+I = Image.open(BASE).convert("RGB")
+for k, ((x, y, w, h), f, s, t) in P.items():
+    assert x + w <= I.width and y + h <= I.height, k
+    I.crop((x, y, x + w, y + h)).resize((1344, 768), Image.LANCZOS).save(R / f"init-{k}.png")
+    (G / f"{k}.json").write_text(json.dumps({"profile": "panorama", "prompt": t, "params": {"steps": 14}, "key": f"video/{k}", "seed": s, "count": 1, "initImage": f"entrega/referencias/init-{k}.png", "strength": f}, ensure_ascii=False))

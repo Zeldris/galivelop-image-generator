@@ -1176,7 +1176,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-131
 - Refs: P-ehs9ay
-- Status: open
+- Status: answered
 - Asked: 2027-01-02
 - Question: ¿Apruebas la postura del salto (pendiente/grito/aullador-salto-2-SIN-PINTAR.png) para pintarla, corrigiendo antes la oreja cercana?
 - Recommendation: sí: la postura vale; estrechar y echar atrás la oreja cercana antes de pintar
+- Answer: sí
+- Answered: 2027-01-02

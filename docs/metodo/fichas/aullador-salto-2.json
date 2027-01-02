@@ -38,6 +38,10 @@
     {
       "q": "¿Este aullador quieto pintado vale como base, y se hace el salto con las púas más grandes y separadas y más luz en el cuerpo?",
       "a": "Sí (persona, 02-01: «apruebo»). Antes de pintar el salto, se enseña su modelo sin pintar."
+    },
+    {
+      "q": "¿Vale la postura de auq-salto-2 para pintarla, corrigiendo antes la oreja cercana?",
+      "a": "Sí (persona, 02-01: «si», Q-131)."
     }
   ],
   "design": {
@@ -200,7 +204,7 @@
       "wins": "salta hacia cámara; patas delanteras abiertas con garras, traseras estiradas; púas separadas hasta la nuca; franja continua; 61 medidas iguales al quieto",
       "loses": "oreja cercana ancha y caída de lado, no estrecha y en punta como en el juego; un solo ojo a la vista; patas traseras pequeñas; los 111 avisos de corte del filtro, sin revisar uno a uno (es un solo render)",
       "cause": "con la cabeza de tres cuartos la oreja enseña toda su cara interior",
-      "person": null
+      "person": "postura aprobada para pintar, con la oreja cercana corregida (02-01, Q-131)"
     }
   ],
   "result": {},
