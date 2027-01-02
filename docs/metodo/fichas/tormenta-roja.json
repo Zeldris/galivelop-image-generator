@@ -74,9 +74,19 @@
       "wins": "muro de polvo que cruza el cielo, tierra agrietada, claro rojo al fondo y centro libre",
       "loses": "la mata de delante sale verde y no seca",
       "cause": "se corrige por script: solo el tono del pasto",
-      "person": null
+      "person": "aprobada sin número (02-01, Q-133): «aunque no estoy muy contento pero bueno esto al final se irá mejorando en el futuro! pero entrégalo»"
     }
   ],
-  "result": {},
-  "closed": false
+  "result": {
+    "status": "aprobada",
+    "comments": [
+      {
+        "text": "«no estoy muy contento pero bueno esto al final se irá mejorando en el futuro» (dicho del salto y la tormenta a la vez)",
+        "scope": "pieza"
+      }
+    ],
+    "learned": "Un fondo sin construcciones ni personajes sale en una pasada solo de texto; el tono que se desvía (pasto verde) se corrige por script. Se juzga con la figura puesta encima.",
+    "next": "Mata de pasto seca desde el texto."
+  },
+  "closed": true
 }

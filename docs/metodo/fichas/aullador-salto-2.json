@@ -245,9 +245,33 @@
       "wins": "rojo oscuro (luz media de 68 a 38) con el filo encendido desde atrás; transparente a 2688x1536, una sola pieza, sin halo sobre tormenta-roja; ojo aparte en el mismo lienzo",
       "loses": "patas traseras pequeñas y con garras cortas; un solo ojo a la vista; la punta de la cola, menos suelta que en la pintura",
       "cause": "las garras traseras salieron más cortas que en la maqueta y el recorte sigue lo pintado; los pelos sueltos de la cola apenas se separan del fondo oscuro",
-      "person": null
+      "person": "aprobado sin número (02-01, Q-133): «aunque no estoy muy contento pero bueno esto al final se irá mejorando en el futuro! pero entrégalo»"
     }
   ],
-  "result": {},
-  "closed": false
+  "result": {
+    "status": "aprobada",
+    "comments": [
+      {
+        "text": "«ese aullador hay que darle unas vueltas... hay incostencias y lo hiciste que no se parece nada al original»",
+        "scope": "tipo",
+        "rule": "parecido-antes-que-pose"
+      },
+      {
+        "text": "«todo tiene que ser conexo»; las incoherencias, con un prefiltro determinista antes de mirarlas",
+        "scope": "general",
+        "rule": "todo-conexo"
+      },
+      {
+        "text": "púas más grandes y separadas y más luz en el cuerpo (aceptado el 02-01)",
+        "scope": "pieza"
+      },
+      {
+        "text": "«no estoy muy contento pero bueno esto al final se irá mejorando en el futuro»",
+        "scope": "pieza"
+      }
+    ],
+    "learned": "El parecido se gana en la maqueta: primero quieto y medido contra la imagen del juego, y luego la pose. Pintado por ventanas a 0,28-0,34, conserva la forma y da pelo real, pero también conserva la luz de la maqueta: si el pedido es a contraluz, la maqueta tiene que estar ya a contraluz. El recorte sigue lo pintado, no la máscara de la maqueta, porque las garras cambian de largo; conviene pintar sobre un fondo que contraste con el pelo.",
+    "next": "Repetirlo con la maqueta ya a contraluz, patas traseras más grandes y de garras largas, y la cabeza girada para que se vean los dos ojos. Preguntar antes a la persona qué no le convence."
+  },
+  "closed": true
 }

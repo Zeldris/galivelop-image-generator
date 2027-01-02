@@ -1194,7 +1194,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-133
 - Refs: P-ehs9ay
-- Status: open
+- Status: answered
 - Asked: 2027-01-02
 - Question: ¿Entrego el salto recortado y la tormenta roja al vídeo?
 - Recommendation: sí: el recorte cumple el pedido y la tormenta casa con él
+- Answer: sí, aunque no estoy muy contento; se irá mejorando en el futuro, pero entrégalo
+- Answered: 2027-01-02
