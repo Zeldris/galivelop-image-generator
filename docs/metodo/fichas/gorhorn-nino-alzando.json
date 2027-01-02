@@ -97,9 +97,19 @@
       "wins": "se lee que lanza los brazos: codos a la altura de los hombros, puños por encima de la cabeza y el derecho 75 px más alto; antebrazos sin motas; raya, trenzas y cuentas de grito; brazo y antebrazo a ±2 % de de-pie, medidos a ojo sobre rejilla con el hombro supuesto bajo el cuello de pelo",
       "loses": "la cabeza se inclina poco, menos que a medio camino de grito; el brazo izquierdo sale casi horizontal; el cuello de pelo es más liso y más claro que el de grito y los hombros quedan anchos; la cuerda no enseña el nudo",
       "cause": "el contorno de la cabeza viene de una vista sin inclinar: la inclinación la cuentan solo la raya y la altura",
-      "person": null
+      "person": "aprobada, sin nota (02-01)"
     }
   ],
-  "result": {},
-  "closed": false
+  "result": {
+    "comments": [
+      {
+        "text": "aprobada en la hoja de las cuatro poses sobre el fondo nuevo",
+        "scope": "pieza"
+      }
+    ],
+    "status": "aprobada",
+    "learned": "Una pose intermedia sale coherente si se pinta una vez desde guía medida y se le ponen encima las piezas ya aprobadas (espalda, falda, pies, pelo y cuentas). Se revisa siempre al lado de sus vecinas y sobre el fondo definitivo: ahí se vio que el recorte colocado era el de una versión vieja.",
+    "next": "Inclinar algo más la cabeza desde la guía."
+  },
+  "closed": true
 }

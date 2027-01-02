@@ -1167,7 +1167,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-130
 - Refs: P-hrfeqw
-- Status: open
+- Status: answered
 - Asked: 2027-01-02
 - Question: ¿Apruebas la pose alzando (tercera de pendiente/apertura/secuencia-cuatro-poses-fondo-nuevo.png) para entregarla a galivelop-anime-generator?
 - Recommendation: sí: 8 de cumplimiento; túnica, cinturón, mancha, cuentas y pies iguales que en las vecinas
+- Answer: sí
+- Answered: 2027-01-02

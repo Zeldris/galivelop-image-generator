@@ -484,7 +484,7 @@ def zones(P):
     ln = mix(mix(.24, .42, step(x, 380, 640)), .30, step(x, 1200, 1350))
     ln = ln * mix(1, mix(mix(.80, .28, step(x, 620, 800)) if OTRA else .28, .85, step(x, 1400, 1600)), step(up, -.15, -.55))                                  # corto en el vientre: no cuelga del contorno
     down = np.interp(x, [300, 450, 620, 760, 1000, 1180, 1400], [.15, .22, .55, .75, .62, .30, .16])
-    go = ST[i] - SU[i] * (down * step(up, -.6, -.1))[:, None]
+    go = ST[i] - SU[i] * (down * (.35 if OTRA else 1) * step(up, -.6, -.1))[:, None]      # en el salto el pelo va con el viento, a lo largo del cuerpo
     bare = (np.arccos(np.clip(((P - SC[i]) * SU[i]).sum(1) / np.linalg.norm(P - SC[i], axis=1), -1, 1)) < PHI[i] * .88)
     c[bare], ln[bare] = BLACK, 0                                                 # bajo las placas no hay pelo
     # cabeza
@@ -495,7 +495,8 @@ def zones(P):
     hc = mix(hc, BLACK, .95 * step(np.min(np.linalg.norm(F[:, None] - BIGOTES[None], axis=2), 1), 1.9, .9)[:, None])
     nose = np.minimum(ell(Q, *NARIZ[0]), ell(Q, *NARIZ[1])) < .012
     hl = np.interp(F[:, 0], [125, 170, 215, 250, 290], [.026, .055, .09, .17, .30]) * mix(1, .35, step(np.linalg.norm(F - (194, 486), axis=1), 24, 12))
-    hl[nose | (linea(F, LABIO) < 3.4) | (linea(F, PARPADO) < 3.2) | (dentro < .05)] = 0
+    ojo = np.linalg.norm(Q * V(1, 0, 1) + np.abs(Q) * V(0, 1, 0) - EYE, axis=1) < (.20 if OTRA else 9)      # lo que se ve desde arriba de la ceja no es párpado, aunque caiga en su píxel
+    hl[nose | (linea(F, LABIO) < 3.4) | ((linea(F, PARPADO) < 3.2) & ojo) | (dentro < .05)] = 0
     crown = (np.abs(Q[:, 1]) < .085) & (F[:, 0] > 186) & (Q[:, 2] > .1)
     hc[crown], hl[crown] = BLACK, 0
     labio, fondo = dentro < .040, dentro < .012                                  # borde negro del labio, y encías más oscuras hacia la garganta
@@ -624,7 +625,7 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
     mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
     mechones(fuera * (flen > .1) * (x < 1300) * (up > -.15) * (flen > .2), 70000, .42, .95, fdir, .13, 26, .55)
     if OTRA:
-        mechones(fuera * (banda(x, up + .06 * np.sin(x * .05), .42, .18) ** 2) * (1 - pata), 26000, .34, CREAM * .95, fdir, .13, 20, .22)                     # la franja, por encima del pelo que le cae del lomo
+        mechones(fuera * (banda(x, up + .06 * np.sin(x * .05), .42, .18) ** 2) * (1 - pata), 34000, .38, CREAM * 1.5, fdir, .17, 20, .22)                     # la franja, por encima del pelo que le cae del lomo
         mechones(fuera * (x > 300) * (x < 760) * (up < -.1) * (pata < .1), 40000, .30, 1., fdir, .16, 26, .55)                             # garganta y pecho
     mechones(fuera * (x > (640 if OTRA else 300)) * (x < 1300) * (up < -.78) * (pata < .1), 9000, .06, RUST * V(.9, .40, .2), fdir + V(0, 0, -.2), .12, 24, .5)                   # flecos del vientre
     mechones(fuera * (x > 1290) * (x < 1800) * (up < .3) * (up > -.3), 16000, .17, 1.35, fdir, .15, 24, .4)
@@ -785,7 +786,7 @@ def skin(c, d):
 
 
 along = lambda x, A: np.stack([np.interp(x, CS, a) for a in A.T], -1)
-s, filo = .02, []
+s, filo, ultima = .02, [], None
 while s < CS[-1] - .12:
     x0 = np.interp(s, CS, CX_)
     paso = np.interp(x0, [185, 260, 320, 600, 900, 1200, 1500, 1800], [.14, .24, .38, .46, .42, .36, .30, .22]) * rng.uniform(.78, 1.22)
@@ -818,6 +819,11 @@ while s < CS[-1] - .12:
         hgt = POSE["puas"] * rng.uniform(.88, 1.12) * np.interp(x0, [198, 240, 330, 600, 900, 1200, 1500, 1800], [.07, .13, .24, .30, .30, .24, .19, .11])
         pa, pb = (along(np.array([q]), CC)[0] + along(np.array([q]), CU)[0] * (hgt + .5) for q in (s, s + paso))
         hondo = min(1, np.linalg.norm(pb - pa) / paso)                           # donde el lomo se hunde las púas se juntan: más estrechas
+        a_, b_ = px(np.stack([root, root + N0 * hgt]))
+        if ultima is not None and np.linalg.norm(a_ - ultima) < .75 * np.linalg.norm(b_ - a_):      # donde el lomo viene de frente, las púas se taparían: se salta una placa
+            s += paso
+            continue
+        ultima = a_
         horn([root - N0 * .06, root + N0 * hgt * .40 + T0 * hgt * .22, root + N0 * hgt * .76 + T0 * hgt * .62, root + N0 * hgt + T0 * hgt * 1.15], min(.36 * paso * hondo, .68 * hgt), SPIKE, lambda u: 1 - u, .16,
              L0, 24, 16, (V(.20, .008, .004), V(.62, .030, .008)))
     for du in () if x0 < 198 or GRIS or "puas" in POSE else range(rng.integers(0, 2), nu - 3, 3 if x0 < 1500 else 4):
