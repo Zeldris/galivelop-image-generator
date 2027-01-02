@@ -1146,3 +1146,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) aceptar por partes: primero la prueba de la luz de noche y 2-3 diseños del enemigo, sin fecha asegurada; el resto, tras verlos
 - Answer: a
 - Answered: 2027-01-01
+
+## Q-128
+- Refs: P-hrfeqw
+- Status: open
+- Asked: 2027-01-02
+- Question: ¿Vale el poblado montado (pendiente/apertura/poblado-nuevo-con-el-nino.png) como fondo definitivo de la apertura?
+- Recommendation: sí: 8, cumple el pedido; los senderos se marcan si los quiere
+
+## Q-129
+- Refs: P-ehs9ay
+- Status: open
+- Asked: 2027-01-02
+- Question: ¿Se corrige la postura del salto (pendiente/grito/aullador-salto-SIN-PINTAR.png) antes de pintarlo?
+- Recommendation: sí: girarlo más hacia cámara, patas delanteras estiradas y abiertas, orejas atrás; luego enseñarlo otra vez sin pintar

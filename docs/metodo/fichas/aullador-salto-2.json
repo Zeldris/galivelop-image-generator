@@ -177,6 +177,18 @@
       "loses": "púas más pequeñas y juntas que en el juego, donde son triángulos grandes y separados; cuerpo algo más oscuro y vientre claro más corto; pelos largos sueltos bajo la cola",
       "cause": "las púas vienen así de la maqueta; la luz de la maqueta es más baja que la del juego",
       "person": "aprobado como base del salto (02-01)"
+    },
+    {
+      "id": "auq-salto-1",
+      "path": "Maqueta propia del quieto aprobado, puesta en el aire con salto.json",
+      "is": "maqueta sin pintar",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-salto-SIN-PINTAR.png",
+      "own": null,
+      "compared": "el estandarte del juego y el quieto aprobado (auq4c-f)",
+      "wins": "misma cabeza, sables y placas; púas mayores y separadas; más luz en el cuerpo; 61 medidas iguales al quieto",
+      "loses": "patas delanteras recogidas, no por delante; casi de perfil, no hacia cámara; orejas erguidas; patas traseras pequeñas; púas apretadas en la nuca",
+      "cause": "se priorizó ver el cuerpo entero sobre el escorzo",
+      "person": null
     }
   ],
   "result": {},

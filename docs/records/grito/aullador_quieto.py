@@ -236,7 +236,7 @@ def hueco(Q):
     (xu, zu), (xl, zl) = en_boca(Q), en_boca(cierra(Q))
     y, t = np.abs(Q[:, 1]), np.clip(np.arctan2(-zu, xu) / ABRE, 0, 1)
     w = mix(ANCHO(xu, False), ANCHO(xl, True), t)
-    return np.max([zu - .085 + .05 * (y / .15) ** 2, -.045 * step(xl, 1.10, .75) - .01 + .045 * (y / .10) ** 2 - zl, y - w, .26 - np.hypot(xu, zu)], 0)
+    return np.max([zu - mix(.085, -.005, step(xu, .95, 1.15)) + .05 * (y / .15) ** 2, -.045 * step(xl, 1.10, .75) - .01 + .045 * (y / .10) ** 2 - zl, y - w, .26 - np.hypot(xu, zu)], 0)
 
 
 def d_cara(Q):
