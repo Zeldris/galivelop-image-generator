@@ -100,6 +100,14 @@ class Metodo(unittest.TestCase):
         self.assertIn("no dice si es", self.close(9.5, comments=[{"text": "c"}])[0])
         self.assertEqual(self.close(9.5, comments=[{"text": "c", "scope": "categoria", "rule": "r1"}]), [])
 
+    def test_approval_without_a_number_closes_and_leaves_the_base(self):
+        result = {"status": "aprobada", "learned": "x", "comments": []}
+        attempts = [{"id": "1", "person": "aprobado, sin nota", "path": "B"}]
+        self.put("k", clear_sheet(attempts=attempts, result=result))
+        before = (self.root / "bases.json").read_text()
+        self.assertEqual(metodo.close(self.root, "k"), [])
+        self.assertEqual((self.root / "bases.json").read_text(), before)
+
     def test_closing_needs_the_lesson(self):
         self.assertEqual(self.close(9.5, learned=""), ["result.learned: qué se aprendió"])
 

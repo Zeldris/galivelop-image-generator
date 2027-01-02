@@ -484,5 +484,18 @@
       "2027-01-01"
     ],
     "check": "agente"
+  },
+  {
+    "id": "fondo-con-desniveles",
+    "category": "fantasia",
+    "type": "fondo",
+    "when": "disenar",
+    "text": "Un fondo con construcciones se diseña con ellas ya colocadas: terreno con desniveles y perspectiva, grupos a distintas distancias y alturas. Nunca una fila vista de frente sobre un plano liso.",
+    "why": "Con la cámara a 0,91 m y el suelo plano, todo lo que está a más de 100 m cae junto al horizonte: los edificios eran buenos y el fondo los estropeaba.",
+    "dates": [
+      "2027-01-01",
+      "2027-01-02"
+    ],
+    "check": "agente"
   }
 ]

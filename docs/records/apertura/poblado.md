@@ -126,3 +126,8 @@ Orden al terminar el suelo: `terreno_pinta.py …/c3 M.png`, `remate.py`, `coher
 fantasma en el filo de las mesetas (la máscara pasa 6 px del filo), rayado en diagonal de Z-Image (`sin_trama`: quita solo esa
 dirección; la mediana lo emborronaba), sangre azulada, postes de la atalaya bajo el suelo (`edificios`) y umbral con filo recto
 (una sombra por puerta). La sombra del niño, en capa aparte: `sombra_nino.py`.
+
+**Aprobado (persona, 02-01, Q-128) y en capas con `capas.py`** (1 min): cielo, terreno, luz (sumar), 6 humos, 7 fuegos, suelo, suelo-pasos y
+una sombra por pose; el script apila y mide la diferencia con el aprobado. Huellas: el relieve copiado de otra imagen daba una mancha;
+valen **calculadas** (planta de pie en metros, misma cámara y mismo sol). Filo del terreno: se suma a la máscara solo lo más oscuro o más
+rojo que el cielo; sumar todo lo distinto arrastraba un ribete claro.

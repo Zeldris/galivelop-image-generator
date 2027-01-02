@@ -358,9 +358,41 @@
       "wins": "poblado lejano y separado a distintas alturas, muro roto, caídos y sangre legibles; filtro: 34 avisos en 15 sitios, mirados uno a uno, todos bordes reales",
       "loses": "senderos y huellas apenas se leen; los caídos son algo lisos de cerca",
       "cause": "senderos aclarados menos para que no salieran blancos",
-      "person": null
+      "person": "aprobado como fondo definitivo, sin nota (02-01)"
     }
   ],
-  "result": {},
-  "closed": false
+  "result": {
+    "comments": [
+      {
+        "text": "los edificios gustan; lo que falla es el fondo: pensarlo ya con el poblado colocado, lejos y con más espacio, sin vista frontal de un plano plano",
+        "scope": "tipo",
+        "rule": "fondo-con-desniveles"
+      },
+      {
+        "text": "suelo de batalla: huellas, restos, muro bajo de troncos casi destruido y caminos casi borrados",
+        "scope": "pieza"
+      },
+      {
+        "text": "cuerpos y sangre sí: orcos, lejanos y sin detalle, con regueros y charcos",
+        "scope": "pieza"
+      },
+      {
+        "text": "la maza parece un mamporro",
+        "scope": "pieza"
+      },
+      {
+        "text": "una lanza parece flotar; revisar incoherencias con un filtro determinista antes de mirar",
+        "scope": "general",
+        "rule": "todo-conexo"
+      },
+      {
+        "text": "aprobado como fondo definitivo",
+        "scope": "pieza"
+      }
+    ],
+    "status": "aprobada",
+    "learned": "Terreno en maqueta 3D con desniveles, sin objetos, pintado en ventanas pequeñas a 0,36-0,40; edificios, caídos y armas se montan después y el fuego sale de la posición de cada edificio. Así las capas para animar salen solas (capas.py).",
+    "next": "Senderos y huellas de batalla con más contraste ya en la maqueta; caídos pintados en grande si alguna vez se ven de cerca."
+  },
+  "closed": true
 }

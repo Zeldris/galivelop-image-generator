@@ -160,7 +160,8 @@ def close(root, key):
     lacks = unclosed(root, sheet)
     if lacks:
         return lacks
-    scored = [t for t in sheet.get("attempts", []) if t.get("person") is not None]
+    # aprobada sin número ("aprobado, sin nota"): cierra, pero no compite con la nota del punto de partida
+    scored = [t for t in sheet.get("attempts", []) if isinstance(t.get("person"), (int, float))]
     best = max(scored, key=lambda t: t["person"], default=None)
     bases = load(root, "bases.json")
     base = next((b for b in bases if (b["category"], b["type"]) == (sheet["category"], sheet["type"])), None)

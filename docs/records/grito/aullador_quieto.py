@@ -440,6 +440,7 @@ def tramo(P):
 
 
 FRANJA = POSE.get("franja", (660, 730, 1000, 1060))
+banda = lambda x, up, borde, lleno: step(np.abs(up), borde, lleno) * step(x, *FRANJA[:2]) * step(x, *FRANJA[:1:-1])      # la franja clara del costado
 
 
 def alto(P, L):
@@ -466,7 +467,7 @@ def zones(P):
     c = c * (np.interp(x, [300, 430, 560, 1300], [.50, .55, .72, .82]) * np.exp(.50 * veta))[:, None]       # mechones oscuros y claros, tumbados hacia atrás
     c = mix(c, RUST * V(1.15, .62, .30), step(up, -.40, -.8)[:, None])
     alta, (borde, lleno) = (0, (.50, .22)) if "franja" in POSE else (.17, (.30, .08))                         # la franja pedida, más ancha y por encima del pelo que cae
-    flank = step(np.abs(up + alta + wob), borde, lleno) * step(x, *FRANJA[:2]) * step(x, *FRANJA[:1:-1]) * step(np.sin(x * .085 + up * 2), -.9, .3)
+    flank = banda(x, up + alta + wob, borde, lleno) * (1 if "franja" in POSE else step(np.sin(x * .085 + up * 2), -.9, .3))
     if OTRA:                                                                     # de frente se ven la garganta y el pecho, que son claros
         c = mix(c, CREAM * .55, (step(up + wob, -.35, -.85) * step(x, 1300, 1000) * (.50 + .25 * veta).clip(0, 1))[:, None])
     neck = step(np.abs(up + .22 - (x - 300) * .0011 + wob), .26, .06) * step(x, 290, 305) * step(x, 420, 350)
@@ -623,6 +624,7 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
     mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
     mechones(fuera * (flen > .1) * (x < 1300) * (up > -.15) * (flen > .2), 70000, .42, .95, fdir, .13, 26, .55)
     if OTRA:
+        mechones(fuera * (banda(x, up + .06 * np.sin(x * .05), .42, .18) ** 2) * (1 - pata), 26000, .34, CREAM * .95, fdir, .13, 20, .22)                     # la franja, por encima del pelo que le cae del lomo
         mechones(fuera * (x > 300) * (x < 760) * (up < -.1) * (pata < .1), 40000, .30, 1., fdir, .16, 26, .55)                             # garganta y pecho
     mechones(fuera * (x > (640 if OTRA else 300)) * (x < 1300) * (up < -.78) * (pata < .1), 9000, .06, RUST * V(.9, .40, .2), fdir + V(0, 0, -.2), .12, 24, .5)                   # flecos del vientre
     mechones(fuera * (x > 1290) * (x < 1800) * (up < .3) * (up > -.3), 16000, .17, 1.35, fdir, .15, 24, .4)
@@ -664,8 +666,8 @@ def ear(izq, der, raiz, lat, bowl, abierta, lado=0):
     k = rng.integers(0, nv * nw, 26000 if FINE else 9000)
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
     if lado:                                                                     # el dorso, que en la lejana queda a la vista: pelo rojizo y punta negra
-        fur(low.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, -nrm.reshape(-1, 3)[k], np.tile(unit(ax), (len(k), 1)), mix(.15, .06, step(vv, 0, .7))[k],
-            mix(RUST * .9, BLACK, step(vv, .68, .88)[:, None])[k], .20, THICK * .5, 26)
+        fur(low.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, -nrm.reshape(-1, 3)[k], np.tile(unit(ax), (len(k), 1)), mix(.17, .07, step(vv, 0, .8))[k],
+            mix(RUST * .8, BLACK, step(vv, .62, .90)[:, None])[k], .07, THICK * .36, 4, stray=.05, ton=.12)
     if abierta:                                                                  # pelo fino pardo claro: el de este borde, hacia dentro; el del otro, hacia arriba
         for w0, ancho, v1, d, n in ((1, 12, .80, R * .8 + unit(ax) * .8, 5200), (39, -9, .45, unit(ax) - R * .5, 2200)):
             k = rng.integers(int(nv * .06), int(nv * v1), n), (w0 + ancho * rng.random(n) ** 1.6).astype(int)
@@ -686,7 +688,7 @@ else:
 
 # ---------------------------------------------------------------- ojos, sables y garras
 def eyeball(s):
-    c, n = head(EYE * V(1, s, 1)), 90
+    c, n = head(EYE * V(1, s, 1)), 420 if OTRA else 90                           # de cerca, la pupila se pinta vértice a vértice: con 90 sale dentada
     g = unit(unit(CAM - c) + (V(.35, 0, 0) @ HM)) if s > 0 else unit(V(.6, -1, 0) @ HM)
     if OTRA:                                                                     # miran a la cámara sin salirse de la cuenca
         g = unit(unit(CAM - c) + V(.5, s * .8, 0) @ HM)
