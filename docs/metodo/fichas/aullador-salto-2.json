@@ -189,6 +189,18 @@
       "loses": "patas delanteras recogidas, no por delante; casi de perfil, no hacia cámara; orejas erguidas; patas traseras pequeñas; púas apretadas en la nuca",
       "cause": "se priorizó ver el cuerpo entero sobre el escorzo",
       "person": null
+    },
+    {
+      "id": "auq-salto-2",
+      "path": "El mismo modelo con otra postura en salto.json: cabeza cerca de la cámara y cuerpo que se aleja en arco (ocho posturas en borrador)",
+      "is": "maqueta sin pintar",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-salto-2-SIN-PINTAR.png",
+      "own": null,
+      "compared": "el estandarte del juego, el quieto aprobado (auq4c-f) y auq-salto-1",
+      "wins": "salta hacia cámara; patas delanteras abiertas con garras, traseras estiradas; púas separadas hasta la nuca; franja continua; 61 medidas iguales al quieto",
+      "loses": "oreja cercana ancha y caída de lado, no estrecha y en punta como en el juego; un solo ojo a la vista; patas traseras pequeñas; los 111 avisos de corte del filtro, sin revisar uno a uno (es un solo render)",
+      "cause": "con la cabeza de tres cuartos la oreja enseña toda su cara interior",
+      "person": null
     }
   ],
   "result": {},

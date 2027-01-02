@@ -1173,3 +1173,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí: 8 de cumplimiento; túnica, cinturón, mancha, cuentas y pies iguales que en las vecinas
 - Answer: sí
 - Answered: 2027-01-02
+
+## Q-131
+- Refs: P-ehs9ay
+- Status: open
+- Asked: 2027-01-02
+- Question: ¿Apruebas la postura del salto (pendiente/grito/aullador-salto-2-SIN-PINTAR.png) para pintarla, corrigiendo antes la oreja cercana?
+- Recommendation: sí: la postura vale; estrechar y echar atrás la oreja cercana antes de pintar

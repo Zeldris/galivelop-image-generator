@@ -67,7 +67,7 @@ REPOSO = dict(
 POSE = {**REPOSO, **(json.load(open(POSE_JSON[0])) if POSE_JSON else {})}        # otra postura: un JSON con las claves que cambien
 OTRA = bool(POSE_JSON)
 # claves que solo tienen otras posturas. vista: encuadre, como VISTA. luces: (sitio, potencia, color, tamaño, a dónde mira). ambiente: fuerza del cielo
-# puas: alto de las púas, una por placa. franja: en qué x empieza y acaba la franja clara del costado. orejas: la cercana y la lejana, en grados hacia atrás, hacia fuera y de giro al frente
+# puas: alto de las púas, una por placa, salvo donde se taparían unas a otras. franja: en qué x empieza y acaba la franja clara del costado. orejas: la cercana y la lejana, en grados hacia atrás, hacia fuera y de giro al frente
 # y en cada pata, modelo (la de REPOSO de la que copia los largos) y dorso (hacia dónde mira el empeine: las garras se curvan al otro lado)
 VISTA = POSE.get("vista", VISTA)
 
@@ -461,6 +461,8 @@ def zones(P):
         Q = np.where((conos(cierra(Q), QUIJADA) < conos(Q, CRANEO + CARA))[:, None], cierra(Q), Q)
     F = face(Q)
     wh = step(d_body(P) - d_head(P), -.06, .06)                                  # 1 en la cabeza
+    if OTRA:                                                                     # lejos del cuerpo su distancia se satura, y los pies pasarían por cabeza
+        wh = wh * step(d_head(P), .6, .4)
     i, up, x, veta = tramo(P)
     wob = .10 * np.sin(x * .11 + P[:, 2] * 3) + .07 * np.sin(x * .31 + P[:, 2] * 7)
     c = mix(DEEP, RUST, step(up + wob, .95, .45)[:, None])
@@ -494,7 +496,8 @@ def zones(P):
         hc = mix(hc, col, (step(linea(F, pts) + (wob * 8 if w > 3 else 0), w * 1.25, w * .45) * k)[:, None])
     hc = mix(hc, BLACK, .95 * step(np.min(np.linalg.norm(F[:, None] - BIGOTES[None], axis=2), 1), 1.9, .9)[:, None])
     nose = np.minimum(ell(Q, *NARIZ[0]), ell(Q, *NARIZ[1])) < .012
-    ojo = np.linalg.norm(Q * V(1, 0, 1) + np.abs(Q) * V(0, 1, 0) - EYE, axis=1) < (.20 if OTRA else 9)      # lo que se ve desde arriba de la ceja no es párpado, aunque caiga en su píxel
+    ojo = np.linalg.norm(Q * V(1, 0, 1) + np.abs(Q) * V(0, 1, 0) - EYE, axis=1) < (.20 if OTRA else 9)
+    ojo &= (Q[:, 2] - EYE[2] < .09) | (not OTRA)                                 # lo que se ve desde arriba de la ceja no es párpado, aunque caiga en su píxel
     hl = np.interp(F[:, 0], [125, 170, 215, 250, 290], [.026, .055, .09, .17, .30]) * mix(1, .35, ojo * step(np.linalg.norm(F - (194, 486), axis=1), 24, 12))
     hl[nose | (linea(F, LABIO) < 3.4) | ((linea(F, PARPADO) < 3.2) & ojo) | (dentro < .05)] = 0
     crown = (np.abs(Q[:, 1]) < .085) & (F[:, 0] > 186) & (Q[:, 2] > .1)
@@ -507,7 +510,7 @@ def zones(P):
     c, ln, go = mix(c, hc, wh[:, None]), mix(ln, hl, wh), mix(go, hd, wh[:, None])
     # patas
     rest = np.minimum(d_body(P), d_head(P))
-    pata = np.zeros(n)
+    pata, dl = np.zeros(n), [d_leg(P, L) for L in PATAS] if OTRA else None
     for L in PATAS:
         (a, ra), (b, _), (k, _), (g, _) = L["p"]
         w = step(rest - d_leg(P, L), -.03, .10)
@@ -519,6 +522,8 @@ def zones(P):
         down = unit(mix(np.tile(unit(b - a), (n, 1)), np.tile(unit(g - k), (n, 1)), step(cone(P, b, k, .2, .2), .25, .0)[:, None]) + ST[i] * .35)
         down = unit(mix(down, ST[i] * .85 - (SU[i] if OTRA else V(0, 0, 1)) * .5, step(np.linalg.norm(P - a, axis=1), ra * 1.3, ra * .8)[:, None]))   # el muslo, peinado hacia atrás
         c = c * (1 - .80 * np.exp(-((w - .30) / .24) ** 2) * step(z, z0 + .4, z0))[:, None]   # pliegue entre la pata y el cuerpo
+        if OTRA:                                                                 # cada pie, con el pelo de su pata y no con el de la siguiente de la lista
+            w = w * step(d_leg(P, L) - np.min(dl, 0), .12, .0)
         c, ln, go = mix(c, lc, w[:, None]), mix(ln, mix(.24, .085, bare) * mix(.55, 1, step(foot, .0, .05)), w), mix(go, down, w[:, None])
     return c, ln, unit(go), x, up, F, wh, pata
 
@@ -616,13 +621,19 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
                 tint[k] * color if np.ndim(color) == 0 else np.tile(color, (len(k), 1)), lift, THICK * th * 1.1, clump if FINE else clump // 3, 8, .05, ton=ton)
 
     atras, gira = -HM[0], lambda q: V(*q) @ REST[1].T @ HM                       # gira: del animal quieto a esta postura de la cabeza
-    for pts, n, largo in ((MEJILLA[::2], 500, (.06, .10, .14, .18)), (MEJILLA[1::2], 260, (.08, .13, .18, .24))):      # mejilla: mechones separados, tumbados de la quijada al cuello
+    suelta = MEJILLA[MEJILLA[:, 0] < (252 if OTRA else 999)]                     # vistos de frente, los de detrás de la quijada se levantan como escobas
+    for pts, n, largo in ((suelta[::2], 500, (.06, .10, .14, .18)), (suelta[1::2], 260, (.08, .13, .18, .24))):      # mejilla: mechones separados, tumbados de la quijada al cuello
         mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 2.4), n, largo, ROSADO, gira((1, -.12, .04)), .16, 5, .6)
     mechones(wh * (linea(F, [(236, 440), (246, 458), (268, 468), (294, 462)]) < 6), 7000, .20, RUST * .8, atras + HM[2] * .9, .35, 50, .5)          # tapa la raíz de la oreja
     if OTRA:
         mechones(wh * (np.linalg.norm(np.abs(to_head(v) - RAIZ * V(1, 0, 1)) - RAIZ * V(0, 1, 0), axis=1) < .26), 5000, .17, RUST * .8, atras + HM[2] * .6, .35, 40, .5)
     fuera = 1 - wh
-    mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
+    if OTRA:
+        mechones(fuera * step(x, 305, 335) * step(x, 430, 350) * step(np.abs(up + .15), .55, .15), 7000, .36, CREAM * .55, fdir, .14, 24, .5)
+        k = rng.choice(len(v), 90000 if FINE else 20000, p=(lambda q: q / q.sum())((w_ > 0) * (wh > .5) * (F[:, 0] < 225) + 1e-12))                  # el pelo corto del hocico y la ceja, más tupido
+        fur(v[k] + rng.normal(size=(len(k), 3)) * vox * .5, N[k], fdir[k], flen[k] * 1.25, tint[k], .16, THICK * th * .8, 8, ton=.2)
+    else:
+        mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
     mechones(fuera * (flen > .1) * (x < 1300) * (up > -.15) * (flen > .2), 70000, .42, .95, fdir, .13, 26, .55)
     if OTRA:
         mechones(fuera * (banda(x, up + .06 * np.sin(x * .05), .42, .18) ** 2) * (1 - pata), 34000, .38, CREAM * 1.5, fdir, .17, 20, .22)                     # la franja, por encima del pelo que le cae del lomo
@@ -664,7 +675,11 @@ def ear(izq, der, raiz, lat, bowl, abierta, lado=0):
         c = mix(V(.20, .050, .017), V(.030, .014, .011), step(vv, .35, .95)[:, None])
         ln, go = mix(.14, .035, step(vv, 0, .7)), np.tile(unit(ax), (nv * nw, 1))
     lamina("oreja", X, low, SKIN, np.vstack([c * .7, c * .6]))
-    k = rng.integers(0, nv * nw, 26000 if FINE else 9000)
+    if lado:                                                                     # de frente se ve el fondo de la oreja: con pelo corto, no moteado
+        ln, tupe = np.maximum(ln, .07), 3
+    else:
+        tupe = 1
+    k = rng.integers(0, nv * nw, (26000 if FINE else 9000) * tupe)
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
     if lado:                                                                     # el dorso, que en la lejana queda a la vista: pelo rojizo y punta negra
         fur(low.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, -nrm.reshape(-1, 3)[k], np.tile(unit(ax), (len(k), 1)), mix(.17, .07, step(vv, 0, .8))[k],
@@ -691,8 +706,8 @@ else:
 def eyeball(s):
     c, n = head(EYE * V(1, s, 1)), 420 if OTRA else 90                           # de cerca, la pupila se pinta vértice a vértice: con 90 sale dentada
     g = unit(unit(CAM - c) + (V(.35, 0, 0) @ HM)) if s > 0 else unit(V(.6, -1, 0) @ HM)
-    if OTRA:                                                                     # miran a la cámara sin salirse de la cuenca
-        g = unit(unit(CAM - c) + V(.5, s * .8, 0) @ HM)
+    if OTRA:                                                                     # casi a la cámara: de frente, la mitad de dentro la tapa el párpado
+        g = unit(unit(CAM - c) + V(-.2, s * .9, 0) @ HM)
     a, b = np.meshgrid(np.linspace(0, np.pi, n), np.linspace(0, 2 * np.pi, n), indexing="ij")
     D = np.stack([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)], -1).reshape(-1, 3)
     u = unit(HU - g * (HU @ g))
@@ -850,7 +865,7 @@ D = unit(D - ST[k] * (D * ST[k]).sum(1)[:, None])
 e = (D * SU[k]).sum(1)
 f_ = (k - len(SC) + 11) / 10
 fur(SC[k] + D * SR[k][:, None] * .9, D, ST[k] + SU[k] * (.14 + .05 * e[:, None]), mix(.35, 1.45, f_ ** 1.5) * rng.uniform(.45, 1, n) * np.where(e < -.6, .6, 1),
-    np.where((e < -.7)[:, None], V(.30, .022, .008), mix(BLACK * 1.8, V(.22, .185, .17), (rng.random((n, 1)) < .15) * 1.)), .07, .0085, 60, 8, .08, True, .22)
+    np.where((e < -.7)[:, None], V(.30, .022, .008), mix(BLACK * 1.8, V(.22, .185, .17), (rng.random((n, 1)) < .15) * 1.)), .07, .0110 if OTRA else .0085, 60, 8, .08, True, .22)
 
 # ---------------------------------------------------------------- puntos para medir el parecido
 F_ = np.array([f[1] for f in filo])
