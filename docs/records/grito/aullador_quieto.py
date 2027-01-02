@@ -198,7 +198,7 @@ PARPADO = [(172, 497), (181, 490), (190, 484.5), (202, 481), (213, 479)]
 NARIZ = [(h(122, 528, 0), V(.10, .088, .085)), (h(116, 525, 0), V(.06, .075, .06))]
 #       puntos de la cabeza (x, y, lateral, radio) en píxeles: pares que forman conos
 CRANEO = [((236, 462, 0, 46), (205, 458, 0, 37)), ((205, 460, 0, 35), (170, 489, 0, 22)), ((170, 494, 0, 21), (128, 527, 0, 11.5)), ((178, 466, 0, 15), (122, 521, 0, 5))]
-CARA = [((256, 492, 24, 31), (215, 502, 23, 23)), ((215, 503, 22, 21), (176, 520, 14, 15)), ((184, 475, 27, 8), (222, 466, 32, 11)),     # carrillo, pómulo, ceja
+CARA = [((256, 492, 24, 31), (215, 502, 23, 23)), ((215, 503, 22, 21), (176, 520, 14, 15)), ((184, 475, 23 if OTRA else 27, 8), (222, 466, 32, 11)),     # carrillo, pómulo, ceja
         ((178, 524, 16, 15), (140, 535, 10, 10))]                                                                                       # belfos
 QUIJADA = [((262, 503, 12, 26), (205, 524, 8, 13)), ((205, 525, 7, 12), (172, 536, 4, 7))]
 BISAGRA, ABRE = h(246, 500, 0), math.radians(POSE["mandibula"])
@@ -494,8 +494,8 @@ def zones(P):
         hc = mix(hc, col, (step(linea(F, pts) + (wob * 8 if w > 3 else 0), w * 1.25, w * .45) * k)[:, None])
     hc = mix(hc, BLACK, .95 * step(np.min(np.linalg.norm(F[:, None] - BIGOTES[None], axis=2), 1), 1.9, .9)[:, None])
     nose = np.minimum(ell(Q, *NARIZ[0]), ell(Q, *NARIZ[1])) < .012
-    hl = np.interp(F[:, 0], [125, 170, 215, 250, 290], [.026, .055, .09, .17, .30]) * mix(1, .35, step(np.linalg.norm(F - (194, 486), axis=1), 24, 12))
     ojo = np.linalg.norm(Q * V(1, 0, 1) + np.abs(Q) * V(0, 1, 0) - EYE, axis=1) < (.20 if OTRA else 9)      # lo que se ve desde arriba de la ceja no es párpado, aunque caiga en su píxel
+    hl = np.interp(F[:, 0], [125, 170, 215, 250, 290], [.026, .055, .09, .17, .30]) * mix(1, .35, ojo * step(np.linalg.norm(F - (194, 486), axis=1), 24, 12))
     hl[nose | (linea(F, LABIO) < 3.4) | ((linea(F, PARPADO) < 3.2) & ojo) | (dentro < .05)] = 0
     crown = (np.abs(Q[:, 1]) < .085) & (F[:, 0] > 186) & (Q[:, 2] > .1)
     hc[crown], hl[crown] = BLACK, 0
