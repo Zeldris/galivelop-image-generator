@@ -5,6 +5,7 @@ import json, sys
 import numpy as np
 from PIL import Image
 import terreno3d as t3
+from terreno_pinta import edificios
 from incendio import W, H, bl, f32, humo, im, llamas
 # edificio (grupo, clase, orden dentro del grupo), desvío a lo ancho y altura del pie en metros, alto y ancho de la llama en metros, ¿detrás?, fuerza
 FUEGOS = [("centro", "salon", 0, 4.5, 3, 7, 6, 1, 1), ("centro", "salon", 0, -5, 1, 4.5, 4, 1, .9), ("g2", "choza", 1, 0, 2, 7, 6, 1, 1), ("g3", "choza", 0, 1, 2, 7.5, 7, 1, 1), ("g3", "choza", 0, -3.2, 0, 2.6, 3, 0, .9),
@@ -13,12 +14,20 @@ FUEGOS = [("centro", "salon", 0, 4.5, 3, 7, 6, 1, 1), ("centro", "salon", 0, -5,
 HUMOS = [("g5", "choza", 1, 75, .5), ("g3", "choza", 0, 85, .7), ("torre1", "atalaya", 0, 45, .5), ("g2", "choza", 1, 75, .65), ("g4", "choza", 1, 60, .65), ("centro", "salon", 0, 62, .8)]
 CALOR = np.array([1, .46, .15], np.float32)
 def sitio(D, g, e, i): return [s for s in D["edificios"] if (s["grupo"], s["edificio"]) == (g, e)][i]
-def apoya(L, D, al, lo, ter):       # sombra pegada al pie de cada edificio y de cada caído; la piel, con el polvo y la luz de la tierra
+def apoya(L, D, al, lo, ter, E):       # sombra pegada al pie de cada edificio y de cada caído; la piel, con el polvo y la luz de la tierra
     yy, xx = np.mgrid[:H, :W].astype(np.float32); s = np.zeros((H, W), np.float32)
     for e in D["edificios"]:
         a = t3.RADIO[e["edificio"]] * e["px_m"]; b = max(a * .13, 2.5); s = np.maximum(s, .62 * np.exp(-(((xx - e["x"] - .12 * a) / (1.05 * a)) ** 4) - ((yy - e["y"]) / b) ** 2))
     k = f32(Image.open(ter + "-m-caidos.png").convert("RGBA").getchannel("A")) / 255 * (1 - lo) * (1 - al[..., 0])
     s = np.maximum(s * (1 - k), .5 * np.roll(bl(k * 255, 2.5) / 255, (2, 2), (0, 1)) * (1 - k)) * (1 - al[..., 0]) * (1 - .8 * lo)
+    u = np.zeros((H, W), np.float32); osc = (al[..., 0] > .9) & (E[..., :3].max(-1) < 48)       # umbral: lo oscuro de la puerta sale al suelo y se apaga, sin filo recto
+    for e in D["edificios"]:
+        p = e["px_m"]; Y, q, n = round(e["y"]), round(t3.RADIO[e["edificio"]] * p * .5), max(round(.9 * p), 4); xs = np.arange(max(round(e["x"]) - q, 0), min(round(e["x"]) + q, W))
+        v = osc[Y - 2 * n:Y + n, xs]; v = v.sum(0) > n; t = [z for z in np.split(np.arange(len(xs)), np.nonzero(np.diff(v.astype(int)))[0] + 1) if v[z[0]]]
+        if not t: continue
+        z = xs[max(t, key=len)]; b = Y - 2 * n + int(np.median([np.nonzero(osc[Y - 2 * n:Y + n, x])[0][-1] for x in z])); m = len(z) / 2       # una sombra por puerta, tan ancha como su hueco
+        u = np.maximum(u, .93 * np.exp(-(np.abs(xx - z.mean()) / (1.15 * m)) ** 6) * np.exp(-(np.clip(yy - b, 0, None) / (.9 * n)) ** 1.6) * (yy > b - 2 * n))
+    u = u * (1 - al[..., 0]) * (1 - .8 * lo); s = np.maximum(s, u)
     g = L @ np.array([.3, .59, .11], np.float32); piel = .62 * L * np.array([.95, .80, .70]) + .38 * g[..., None] * np.array([1.05, .70, .52]); k = .85 * k[..., None]
     return (L * (1 - k) + piel * k) * (1 - s[..., None] * np.array([.9, 1, 1]))
 def enciende(L, D, al, lo):
@@ -40,5 +49,5 @@ def enciende(L, D, al, lo):
     C += A * cl * CALOR * 74; k = np.clip(F.max(-1, keepdims=True) / 150, 0, 1) * .9; R = np.clip(L * (1 + luz) + aire, 0, 255) * (1 - A) + C
     return {"": R * (1 - k) + F, "-fondo": L, "-humo": np.dstack([C / np.maximum(A, 1e-3), A * 255]), "-fuego": F, "-luz": aire + L * luz}
 if __name__ == "__main__":
-    mon, ter, sal = sys.argv[1:4]; L = f32(Image.open(mon).convert("RGB")); D = json.load(open(ter + "-sitios.json")); al = f32(Image.open(ter + "-edificios.png"))[..., 3:] / 255; lo = f32(Image.open(ter + "-m-loma.png").convert("RGBA").getchannel("A")) / 255
-    for n, a in enciende(apoya(L, D, al, lo, ter), D, al, lo).items(): im(a).save(f"{sal}{n}.png")
+    mon, ter, sal = sys.argv[1:4]; L = f32(Image.open(mon).convert("RGB")); D = json.load(open(ter + "-sitios.json")); E = edificios(ter); al = E[..., 3:] / 255; lo = f32(Image.open(ter + "-m-loma.png").convert("RGBA").getchannel("A")) / 255
+    for n, a in enciende(apoya(L, D, al, lo, ter, E), D, al, lo).items(): im(a).save(f"{sal}{n}.png")

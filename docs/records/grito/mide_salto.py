@@ -144,7 +144,7 @@ def mide_mascara(path):
     y, x = np.nonzero(m)
     libre = min(x.min(), y.min(), m.shape[1] - 1 - x.max(), m.shape[0] - 1 - y.max()) * k
     filas = [("margen libre alrededor del animal", f"{libre:.0f} px", f">= {MARGEN} px", libre >= MARGEN)]
-    im, trozos = Image.fromarray(m.astype(np.uint8) * 255), []
+    im, trozos = Image.fromarray(m.astype(np.uint8) * 255).copy(), []      # la copia, para poder escribir en ella
     while True:                                                  # se borra pieza a pieza
         a = np.array(im)
         q = np.nonzero(a)

@@ -67,7 +67,7 @@ REPOSO = dict(
 POSE = {**REPOSO, **(json.load(open(POSE_JSON[0])) if POSE_JSON else {})}        # otra postura: un JSON con las claves que cambien
 OTRA = bool(POSE_JSON)
 # claves que solo tienen otras posturas. vista: encuadre, como VISTA. luces: (sitio, potencia, color, tamaño, a dónde mira). ambiente: fuerza del cielo
-# puas: alto de las púas, una por placa. franja: en qué x empieza y acaba la franja clara del costado. orejas: grados hacia atrás, hacia fuera y de giro al frente
+# puas: alto de las púas, una por placa. franja: en qué x empieza y acaba la franja clara del costado. orejas: la cercana y la lejana, en grados hacia atrás, hacia fuera y de giro al frente
 # y en cada pata, modelo (la de REPOSO de la que copia los largos) y dorso (hacia dónde mira el empeine: las garras se curvan al otro lado)
 VISTA = POSE.get("vista", VISTA)
 
@@ -465,9 +465,12 @@ def zones(P):
     c = mix(DEEP, RUST, step(up + wob, .95, .45)[:, None])
     c = c * (np.interp(x, [300, 430, 560, 1300], [.50, .55, .72, .82]) * np.exp(.50 * veta))[:, None]       # mechones oscuros y claros, tumbados hacia atrás
     c = mix(c, RUST * V(1.15, .62, .30), step(up, -.40, -.8)[:, None])
-    flank = step(np.abs(up + .17 + wob), .30, .08) * step(x, *FRANJA[:2]) * step(x, *FRANJA[:1:-1]) * step(np.sin(x * .085 + up * 2), -.9, .3)
+    alta, (borde, lleno) = (0, (.50, .22)) if "franja" in POSE else (.17, (.30, .08))                         # la franja pedida, más ancha y por encima del pelo que cae
+    flank = step(np.abs(up + alta + wob), borde, lleno) * step(x, *FRANJA[:2]) * step(x, *FRANJA[:1:-1]) * step(np.sin(x * .085 + up * 2), -.9, .3)
+    if OTRA:                                                                     # de frente se ven la garganta y el pecho, que son claros
+        c = mix(c, CREAM * .55, (step(up + wob, -.35, -.85) * step(x, 1300, 1000) * (.50 + .25 * veta).clip(0, 1))[:, None])
     neck = step(np.abs(up + .22 - (x - 300) * .0011 + wob), .26, .06) * step(x, 290, 305) * step(x, 420, 350)
-    c = mix(c, CREAM * 1.45, (np.maximum(flank * .9, neck) * (.72 + .28 * veta))[:, None])
+    c = mix(c, CREAM * (2.1 if "franja" in POSE else 1.45), (np.maximum(flank * .9, neck) * (.72 + .28 * veta))[:, None])
     s = POSE.get("sombra", 1)
     c = c * mix(1, .45, s * step(up, -.15, -.5) * step(x, 560, 420))[:, None] * mix(1, .28, s * step(x, 322, 304) * step(up, .45, .1))[:, None]   # sombra del cuello y de la quijada
     # cola: cada vez más parda y gris, con anillos claros y oscuros
@@ -478,7 +481,7 @@ def zones(P):
     c = mix(c, V(.34, .030, .012), (t * step(up, -.72, -.95) * .8)[:, None])
     c = mix(c, BLACK, (step(x, 1755, 1800) * step(up, -.7, .0))[:, None])
     ln = mix(mix(.24, .42, step(x, 380, 640)), .30, step(x, 1200, 1350))
-    ln = ln * mix(1, mix(.28, .85, step(x, 1400, 1600)), step(up, -.15, -.55))                                  # corto en el vientre: no cuelga del contorno
+    ln = ln * mix(1, mix(mix(.80, .28, step(x, 620, 800)) if OTRA else .28, .85, step(x, 1400, 1600)), step(up, -.15, -.55))                                  # corto en el vientre: no cuelga del contorno
     down = np.interp(x, [300, 450, 620, 760, 1000, 1180, 1400], [.15, .22, .55, .75, .62, .30, .16])
     go = ST[i] - SU[i] * (down * step(up, -.6, -.1))[:, None]
     bare = (np.arccos(np.clip(((P - SC[i]) * SU[i]).sum(1) / np.linalg.norm(P - SC[i], axis=1), -1, 1)) < PHI[i] * .88)
@@ -619,7 +622,9 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
     fuera = 1 - wh
     mechones(fuera * (x > 312) * (x < 355) * (np.abs(up + .15 + .06 * np.sin(x * .5)) < .24), 4500, .40, CREAM * .75, fdir, .18, 32, .8)
     mechones(fuera * (flen > .1) * (x < 1300) * (up > -.15) * (flen > .2), 70000, .42, .95, fdir, .13, 26, .55)
-    mechones(fuera * (x > 300) * (x < 1300) * (up < -.78) * (pata < .1), 9000, .06, RUST * V(.9, .40, .2), fdir + V(0, 0, -.2), .12, 24, .5)                   # flecos del vientre
+    if OTRA:
+        mechones(fuera * (x > 300) * (x < 760) * (up < -.1) * (pata < .1), 40000, .30, 1., fdir, .16, 26, .55)                             # garganta y pecho
+    mechones(fuera * (x > (640 if OTRA else 300)) * (x < 1300) * (up < -.78) * (pata < .1), 9000, .06, RUST * V(.9, .40, .2), fdir + V(0, 0, -.2), .12, 24, .5)                   # flecos del vientre
     mechones(fuera * (x > 1290) * (x < 1800) * (up < .3) * (up > -.3), 16000, .17, 1.35, fdir, .15, 24, .4)
 
 
@@ -637,7 +642,7 @@ def ear(izq, der, raiz, lat, bowl, abierta, lado=0):
     nrm *= np.sign((nrm * C).sum(2).mean())
     ax = h(*A[-1], lat) - pie
     if lado:
-        a, f, g = np.radians(POSE["orejas"])
+        a, f, g = np.radians(POSE["orejas"][lado < 0])
         giro = np.array(Matrix.Rotation(-g, 3, "Z") @ Matrix.Rotation(-a, 3, "Y") @ Matrix.Rotation(-f, 3, "X")).T @ (V(1, lado, 1)[:, None] * HM)
         X = HO + RAIZ * V(1, lado, 1) @ HM + (X - pie) @ giro
     else:
@@ -658,6 +663,9 @@ def ear(izq, der, raiz, lat, bowl, abierta, lado=0):
     lamina("oreja", X, low, SKIN, np.vstack([c * .7, c * .6]))
     k = rng.integers(0, nv * nw, 26000 if FINE else 9000)
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
+    if lado:                                                                     # el dorso, que en la lejana queda a la vista: pelo rojizo y punta negra
+        fur(low.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, -nrm.reshape(-1, 3)[k], np.tile(unit(ax), (len(k), 1)), mix(.15, .06, step(vv, 0, .7))[k],
+            mix(RUST * .9, BLACK, step(vv, .68, .88)[:, None])[k], .20, THICK * .5, 26)
     if abierta:                                                                  # pelo fino pardo claro: el de este borde, hacia dentro; el del otro, hacia arriba
         for w0, ancho, v1, d, n in ((1, 12, .80, R * .8 + unit(ax) * .8, 5200), (39, -9, .45, unit(ax) - R * .5, 2200)):
             k = rng.integers(int(nv * .06), int(nv * v1), n), (w0 + ancho * rng.random(n) ** 1.6).astype(int)
@@ -806,7 +814,9 @@ while s < CS[-1] - .12:
         T0, root = unit(T0), top[nu // 2 - 1, nw // 2]
         N0 = unit(N0 - T0 * (N0 @ T0))
         hgt = POSE["puas"] * rng.uniform(.88, 1.12) * np.interp(x0, [198, 240, 330, 600, 900, 1200, 1500, 1800], [.07, .13, .24, .30, .30, .24, .19, .11])
-        horn([root - N0 * .06, root + N0 * hgt * .40 + T0 * hgt * .22, root + N0 * hgt * .76 + T0 * hgt * .62, root + N0 * hgt + T0 * hgt * 1.15], min(.36 * paso, .68 * hgt), SPIKE, lambda u: 1 - u, .16,
+        pa, pb = (along(np.array([q]), CC)[0] + along(np.array([q]), CU)[0] * (hgt + .5) for q in (s, s + paso))
+        hondo = min(1, np.linalg.norm(pb - pa) / paso)                           # donde el lomo se hunde las púas se juntan: más estrechas
+        horn([root - N0 * .06, root + N0 * hgt * .40 + T0 * hgt * .22, root + N0 * hgt * .76 + T0 * hgt * .62, root + N0 * hgt + T0 * hgt * 1.15], min(.36 * paso * hondo, .68 * hgt), SPIKE, lambda u: 1 - u, .16,
              L0, 24, 16, (V(.20, .008, .004), V(.62, .030, .008)))
     for du in () if x0 < 198 or GRIS or "puas" in POSE else range(rng.integers(0, 2), nu - 3, 3 if x0 < 1500 else 4):
         hgt = rng.uniform(.32, 1.02) * np.interp(x0, [198, 240, 330, 600, 720, 900, 1100, 1300, 1500, 1800], [.05, .09, .18, .21, .21, .18, .15, .13, .11, .09])

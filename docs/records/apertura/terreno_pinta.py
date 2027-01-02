@@ -51,19 +51,30 @@ def alisa(M):       # deja el hueco y el borde de cada huella y le quita el dibu
         C = S[z]; suave = mt.bl(C * m, 5) / np.maximum(mt.bl(m.repeat(3, 2) * 255, 5) / 255, .02)       # solo con luz de dentro: el borde no se corre
         t = S[GRANO[1] + y0 - y:GRANO[1] + y1 - y, GRANO[0] + x0 - x:GRANO[0] + x1 - x]; M[z] = M[z] * (1 - k) + k * suave * np.clip(t / np.maximum(mt.bl(t, 5), 1), .7, 1.35)
     return M
+def edificios(ter):       # los postes de las atalayas siguen bajo sus zapatas: lo que queda por debajo del suelo se quita, que parecía un resto suelto
+    a = f32(Image.open(ter + "-edificios.png").convert("RGBA"))
+    for e in json.load(open(ter + "-sitios.json"))["edificios"]:
+        if e["edificio"] != "atalaya": continue
+        x, y, q = round(e["x"]), round(e["y"]), round(5 * e["px_m"]); a[y:y + q, max(x - q, 0):x + q, 3] *= np.clip((e["y"] + 4 - np.arange(y, y + q)) / 2, 0, 1)[:, None]
+    return a
+def sin_trama(I, y):       # Z-Image dejó un rayado en diagonal en el llano del fondo: se quita solo esa dirección (5 a 50 grados, de 3 a 11 px); la mediana lo emborronaba todo
+    a = f32(I); h, w = a.shape[:2]; e = np.pad(a, ((h, 0), (w, 0), (0, 0)), "symmetric"); fy, fx = np.fft.fftfreq(2 * h)[:, None], np.fft.fftfreq(2 * w)[None]; r = np.hypot(fy, fx); g = np.degrees(np.arctan2(fy, fx)) % 180
+    q = np.clip((r - .075) / .03, 0, 1) * np.clip((58 - g) / 10, 0, 1) * np.clip((g + 2) / 6, 0, 1); b = np.fft.ifft2(np.fft.fft2(e, axes=(0, 1)) * (1 - .9 * q)[..., None], axes=(0, 1)).real[h:, w:].clip(0, 255)
+    k = np.clip((np.arange(h) + y - 752) / 10, 0, 1)[:, None, None]; return (a * (1 - k) + b * k).astype(np.float32)
 def monta(d, v="C3c"):       # lo pintado en su sitio, con las máscaras de la maqueta; lo que aún no está pintado se ve en maqueta
     import glob
     A = f32(base(d, v, False)); loma, R0 = alfa(d, v, "loma"), alfa(d, v, "restos"); cerca = R0 * (np.arange(H)[:, None] > 1000); M = A.copy()       # las armas de delante ya van pintadas en loc1 y loc2
     loma = np.maximum(loma, mt.bl(f32(Image.fromarray((cerca > .05).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(35))), 8) / 255); k = np.clip(alfa(d, v, "caidos") + R0 - cerca, 0, 1)
-    cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]
+    cielo = f32(Image.open(d / f"{v}.png").convert("RGBA").getchannel("A")) / 255; lejos = cielo * np.clip((835 - np.arange(H, dtype=np.float32)) / 20, 0, 1)[:, None]; lejos = np.clip(mt.bl(f32(Image.fromarray((lejos * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13))), 2) / 255, 0, 1)       # 6 px más allá del filo: si no, el de la maqueta asoma como una línea
     for n, (x, y), w, h, z in [(n, p, HW, HH, lejos) for n, p in HORI.items()] + [(n, p, VW, VH, 1 - loma) for n, p in LLANO.items()] + [(n, p, 1440, 823, loma) for n, p in LOMA.items()]:
         f = sorted(glob.glob(mt.mp.V + f"{n}/@panorama/attempts/q*.raw.png")) + sorted(glob.glob(mt.mp.V + f"{n}b/@panorama/attempts/q*.raw.png")); h = min(h, H - y)       # «b»: repetida sobre el suelo limpio
         if not f: continue
         I = Image.open(f[-1]).convert("RGB").resize((w, {VW: VH, HW: HH}.get(w, 823)), Image.LANCZOS).crop((0, 0, w, h)); g = np.ones((h, w), np.float32); u = np.arange(w, dtype=np.float32); e = 160 if w < 1440 else 185
         if x: g *= np.clip(u / e, 0, 1)
         if w == VW: g *= np.clip(np.arange(h, dtype=np.float32) / 12, 0, 1)[:, None]
-        g = (g * z[y:y + h, x:x + w])[..., None]; M[y:y + h, x:x + w] = M[y:y + h, x:x + w] * (1 - g) + f32(I) * g
-    k = (k * (1 - loma))[..., None]; M = alisa(M) * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.open(d / f"{v}-edificios.png")); return I.convert("RGB")
+        g = (g * z[y:y + h, x:x + w])[..., None]; M[y:y + h, x:x + w] = M[y:y + h, x:x + w] * (1 - g) + (sin_trama(I, y) if n in HORI else f32(I)) * g
+    M = alisa(M); azul = np.clip(M[..., 2] - .72 * M[..., 0], 0, None) * (1 - loma) * (1 - np.clip((825 - np.arange(H)) / 12, 0, 1)[:, None]); M[..., 2] -= azul; M[..., 1] -= .35 * azul; M[..., 0] += .25 * azul       # sangre azulada en el llano: a tierra
+    k = (k * (1 - loma))[..., None]; M = M * (1 - k) + A * k; I = Image.fromarray(M.clip(0, 255).astype(np.uint8)).convert("RGBA"); I.alpha_composite(Image.fromarray(edificios(str(d / v)).astype(np.uint8))); return I.convert("RGB")
 def sin_pozos(c, d, v, tope=3):       # el bloque que da la sombra de cada edificio no se ve, pero deja sin luz el suelo que encierra: parecía un pozo bajo las puertas. Ahí va la tierra de alrededor
     c = c.copy()
     for e in json.load(open(d / f"{v}-sitios.json"))["edificios"]:

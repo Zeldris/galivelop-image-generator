@@ -121,3 +121,8 @@ del suelo limpio solo se pintaron `lln5` y `hor2`. Repetir una pieza pide clave 
 con la tierra, y fuego y humo que salen de cada edificio de `C3c-sitios.json`, en metros. El humo salía corrido 180 px y con el
 pie cortado: su centro se sacaba de la media de todo el ancho y el velo del cielo la arrastraba; ahora, del pico (`incendio.py`).
 Orden al terminar el suelo: `terreno_pinta.py …/c3 M.png`, `remate.py`, `coherencia.py imagen`, mirar junto a Gorhorn y enseñar.
+
+**Montaje entero (02-01), nota 8, enseñado a la persona.** Cinco fallos vistos de cerca y arreglados al montar, sin repintar: línea
+fantasma en el filo de las mesetas (la máscara pasa 6 px del filo), rayado en diagonal de Z-Image (`sin_trama`: quita solo esa
+dirección; la mediana lo emborronaba), sangre azulada, postes de la atalaya bajo el suelo (`edificios`) y umbral con filo recto
+(una sombra por puerta). La sombra del niño, en capa aparte: `sombra_nino.py`.
