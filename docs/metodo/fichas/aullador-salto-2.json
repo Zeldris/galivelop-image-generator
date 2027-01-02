@@ -10,7 +10,11 @@
     "auq4c",
     "auq4d",
     "auq4e",
-    "auq4f"
+    "auq4f",
+    "aus4a",
+    "aus4b",
+    "aus4c",
+    "aus4d"
   ],
   "request": "Aullador Rojo entero, en el aire hacia cámara, patas delanteras por delante, boca abierta: la imagen que se queda congelada. Rojo oscuro y a contraluz, fondo transparente, 2688x1536.",
   "use": "Vídeo «Grito mi nombre» (P-ehs9ay, GVV-33), escena 7; muestra para la persona, objetivo 4-01.",
@@ -205,6 +209,18 @@
       "loses": "oreja cercana ancha y caída de lado, no estrecha y en punta como en el juego; un solo ojo a la vista; patas traseras pequeñas; los 111 avisos de corte del filtro, sin revisar uno a uno (es un solo render)",
       "cause": "con la cabeza de tres cuartos la oreja enseña toda su cara interior",
       "person": "postura aprobada para pintar, con la oreja cercana corregida (02-01, Q-131)"
+    },
+    {
+      "id": "auq-salto-3",
+      "path": "auq-salto-2 con las orejas giradas: solo cambian ángulos",
+      "is": "maqueta sin pintar",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-salto-3-SIN-PINTAR.png",
+      "own": null,
+      "compared": "el estandarte del juego y auq-salto-2",
+      "wins": "oreja cercana estrecha, en punta negra y tumbada hacia atrás; la lejana casa; sin pelillos sueltos en la nuca; 61 medidas sin fallos; fuera de la cabeza cambia el 0,064 % de los píxeles",
+      "loses": "un mechón tieso en la quijada; bordes de placas en escalera tras la oreja; 112 avisos de corte sin revisar uno a uno",
+      "cause": "de tres cuartos, la oreja abierta enseñaba la cara interior",
+      "person": null
     }
   ],
   "result": {},

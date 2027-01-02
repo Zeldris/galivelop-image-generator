@@ -67,7 +67,7 @@ REPOSO = dict(
 POSE = {**REPOSO, **(json.load(open(POSE_JSON[0])) if POSE_JSON else {})}        # otra postura: un JSON con las claves que cambien
 OTRA = bool(POSE_JSON)
 # claves que solo tienen otras posturas. vista: encuadre, como VISTA. luces: (sitio, potencia, color, tamaño, a dónde mira). ambiente: fuerza del cielo
-# puas: alto de las púas, una por placa, salvo donde se taparían unas a otras. franja: en qué x empieza y acaba la franja clara del costado. orejas: la cercana y la lejana, en grados hacia atrás, hacia fuera y de giro al frente
+# puas: alto de las púas, una por placa, salvo donde se taparían unas a otras. franja: en qué x empieza y acaba la franja clara del costado. orejas: la cercana y la lejana, en grados hacia atrás, hacia fuera y de giro al frente; azar: el del pelo tras las orejas
 # y en cada pata, modelo (la de REPOSO de la que copia los largos) y dorso (hacia dónde mira el empeine: las garras se curvan al otro lado)
 VISTA = POSE.get("vista", VISTA)
 
@@ -683,13 +683,13 @@ def ear(izq, der, raiz, lat, bowl, abierta, lado=0):
     fur(X.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, nrm.reshape(-1, 3)[k], go[k], ln[k], c[k], .25, THICK * .4, 30)
     if lado:                                                                     # el dorso, que en la lejana queda a la vista: pelo rojizo y punta negra
         fur(low.reshape(-1, 3)[k] + rng.normal(size=(len(k), 3)) * .005, -nrm.reshape(-1, 3)[k], np.tile(unit(ax), (len(k), 1)), mix(.17, .07, step(vv, 0, .8))[k],
-            mix(RUST * .8, BLACK, step(vv, .62, .90)[:, None])[k], .07, THICK * .36, 4, stray=.05, ton=.12)
+            mix(RUST * .8, BLACK, step(vv, .56, .76)[:, None])[k], .07, THICK * .36, 4, stray=.05, ton=.12)
     if abierta:                                                                  # pelo fino pardo claro: el de este borde, hacia dentro; el del otro, hacia arriba
-        for w0, ancho, v1, d, n in ((1, 12, .80, R * .8 + unit(ax) * .8, 5200), (39, -9, .45, unit(ax) - R * .5, 2200)):
+        for w0, ancho, v1, d, n in ((1, 12, .55 if lado else .80, R * .8 + unit(ax) * .8, 5200), (39, -9, .45, unit(ax) - R * .5, 2200)):
             k = rng.integers(int(nv * .06), int(nv * v1), n), (w0 + ancho * rng.random(n) ** 1.6).astype(int)
             fur(X[k], nrm[k], np.tile(d, (n, 1)), np.full(n, .21), np.tile(V(.80, .42, .24), (n, 1)) * (1.1 - .6 * k[0] / nv)[:, None], .24, THICK * .42, 12, 8, .12, True, .15, .6)
     # flecos claros del borde, que a contraluz se encienden
-    k = rng.integers(0, int(nv * .8), 1500)
+    k = rng.integers(0, int(nv * (.6 if lado else .8)), 1500)                    # en el salto, la punta se queda negra
     fur(X[k, 0], np.tile(-R, (1500, 1)), np.tile(unit(ax), (1500, 1)), np.full(1500, .04), np.tile(RUST, (1500, 1)), .4, THICK * .4, 20)
 
 
