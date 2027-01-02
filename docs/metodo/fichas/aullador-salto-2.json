@@ -222,6 +222,18 @@
       "loses": "un mechón tieso en la quijada; bordes de placas en escalera tras la oreja; 112 avisos de corte sin revisar uno a uno",
       "cause": "de tres cuartos, la oreja abierta enseñaba la cara interior",
       "person": null
+    },
+    {
+      "id": "aus4a-e",
+      "path": "auq-salto-3 por ventanas: cabeza y garras a 0,28; lomo, cuartos traseros, cola y quijada a 0,34; montadas con pinta_salto.py",
+      "is": "resultado",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-salto-PINTADO-1.png",
+      "own": 7.5,
+      "compared": "aullador-rojo-macho-banner.png del juego",
+      "wins": "pelo real en cara y cuerpo; ojo ámbar, nariz, sables y boca intactos; garras en las cuatro patas; placas y púas grandes y separadas; cola anillada",
+      "loses": "más anaranjado e iluminado de frente que «rojo oscuro y a contraluz»; un solo ojo a la vista; patas traseras pequeñas y de pelo corto; sin recortar todavía; 62 avisos de corte del filtro sin revisar uno a uno",
+      "cause": "la maqueta lleva más luz de frente, pedida el 02-01 para el cuerpo; a esta fuerza la pintura conserva su luz",
+      "person": null
     }
   ],
   "result": {},

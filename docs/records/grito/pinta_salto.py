@@ -20,7 +20,7 @@ P = {"aus4a": ((0, 570, 1568, 896), .28, 9211, CINE + "The head, neck and two op
      "aus4d": ((1680, 20, 1008, 576), .34, 9212, CINE + "The very long thick tail of one single red beast, stretched out straight to the right, with soft dark rings across the brown fur and a tuft of long black hair at the tip. " + PELO + LUZ),
      "aus4e": ((400, 800, 1008, 576), .34, 9213, CINE + "Close view of the cheek, the corner of the jaw and the throat of one long red beast, its mouth open on the left: continuous soft dense fur, pale cream on the jaw blending into rusty red on the neck, all combed backwards to the right, smooth rounded jaw line. " + LUZ)}
 ORDEN = {"aus4d": (1900, 9999), "aus4b": (0, 1420), "aus4c": (1240, 9999), "aus4a": (0, 9999)}      # de abajo arriba, y entre qué x se usa cada una
-MOTAS = ((1408, 217, 30, 10, 62), (2400, 322, 30, -66, 0))       # una mancha amarilla en la cadera y un gancho negro bajo la cola: lo de al lado encima
+MOTAS = ((1408, 217, 30, 10, 62), (2400, 322, 30, -66, 0), (872, 905, 22, 62, 50), (868, 945, 24, 62, 40), (725, 970, 13, 0, 42), (757, 973, 13, 0, 42), (790, 982, 13, 0, 42))       # de la cadera a la mejilla: una mancha amarilla en la cadera un gancho negro bajo la cola, el resto del pliegue y una hebra amarilla: lo de al lado encima
 f32 = lambda i: np.asarray(i, np.float32)
 
 
@@ -36,7 +36,7 @@ def monta():       # de la cola a la cabeza; bordes difuminados salvo donde la v
         (x, y, w, h), *_ = P[k]; q = sorted((O / k).glob("@*/attempts/q*.raw.png"))[-1]; im = f32(Image.open(q).convert("RGB").resize((w, h), Image.LANCZOS)); u, v = np.arange(w) + .5, np.arange(h) + .5
         dx = np.minimum(u if x else lejos(w), w - u if x + w < W else lejos(w)); dy = np.minimum(v if y else lejos(h), h - v if y + h < H else lejos(h)); m = np.minimum(dx[None] / 110, dy[:, None] / 70).clip(0, 1)
         if k in ORDEN: a, b = ORDEN[k]; m = np.minimum(m, np.clip(np.minimum((x + u - a) / 110 if a else lejos(w), (b - x - u) / 110), 0, 1)[None])
-        else: m = np.clip((1 - np.hypot((x + u[None] - 745) / 165, (y + v[:, None] - 1060) / 150)) * 2.5, 0, 1)
+        else: im = im * np.float32([.86, .84, .84]); m = np.clip((1 - np.hypot((x + u[None] - 745) / 165, (y + v[:, None] - 1060) / 150)) * 1.7, 0, 1)
         m = (m * m * (3 - 2 * m))[..., None]
         S[y:y + h, x:x + w] = S[y:y + h, x:x + w] * (1 - m) + im * m
     tapa(S, MOTAS); return Image.fromarray(S.clip(0, 255).astype(np.uint8))
