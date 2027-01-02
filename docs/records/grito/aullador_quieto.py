@@ -623,7 +623,7 @@ for (v, N, vox, o, corte), count, th in zip(skins, (150000, 620000) if FINE else
     atras, gira = -HM[0], lambda q: V(*q) @ REST[1].T @ HM                       # gira: del animal quieto a esta postura de la cabeza
     suelta = MEJILLA[MEJILLA[:, 0] < (252 if OTRA else 999)]                     # vistos de frente, los de detrás de la quijada se levantan como escobas
     for pts, n, largo in ((suelta[::2], 500, (.06, .10, .14, .18)), (suelta[1::2], 260, (.08, .13, .18, .24))):      # mejilla: mechones separados, tumbados de la quijada al cuello
-        mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 2.4), n, largo, ROSADO, gira((1, -.12, .04)), .16, 5, .6)
+        mechones(wh * (np.linalg.norm(F[:, None] - pts, axis=2).min(1) < 2.4), n, np.multiply(largo, .4 if OTRA else 1), ROSADO, gira((1, -.12, .04)), .06 if OTRA else .16, 5, .6)
     mechones(wh * (linea(F, [(236, 440), (246, 458), (268, 468), (294, 462)]) < 6), 7000, .20, RUST * .8, atras + HM[2] * .9, .35, 50, .5)          # tapa la raíz de la oreja
     if OTRA:
         mechones(wh * (np.linalg.norm(np.abs(to_head(v) - RAIZ * V(1, 0, 1)) - RAIZ * V(0, 1, 0), axis=1) < .26), 5000, .17, RUST * .8, atras + HM[2] * .6, .35, 40, .5)
@@ -697,6 +697,8 @@ CERCA = ([(262, 466), (240, 449), (233, 424), (243, 397), (259, 368), (279, 344)
 if OTRA:
     ear(*CERCA, 1)
     ear(*CERCA, -1)
+    if FINE and "azar" in POSE:                                                  # así las placas y las púas no cambian al girar las orejas
+        rng.bit_generator.state = {"bit_generator": "PCG64", "state": {k: int(v) for k, v in zip(("state", "inc"), POSE["azar"])}, "has_uint32": POSE["azar"][2], "uinteger": POSE["azar"][3]}
 else:
     ear(*CERCA)
     ear([(178, 430), (182, 402), (186, 372), (185, 345), (181, 312)], [(236, 415), (231, 390), (219, 364), (203, 340), (182, 312)], -30, -42, -.22, False)
@@ -855,7 +857,8 @@ print("PLACAS", len(filo), flush=True)
 k = rng.integers(np.searchsorted(CS, .5), len(CS) - 120, 2600 if FINE else 1000)
 k = k[(CX_[k] < 1250) | (rng.random(len(k)) < .2)]
 U = unit(CU[k] + CL[k] * rng.normal(size=(len(k), 1)) * .12)
-fur(CC[k] + U * (skin(CC[k], U) + .03)[:, None], U, CT[k], rng.uniform(.06, .18, len(k)), np.tile(V(.42, .020, .007), (len(k), 1)), .9, .0040, 12, all_sides=True)
+hondo = .03 - .15 * (OTRA & (CX_[k] < 900))                                       # en la nuca, de frente, se ven sueltos: bajo la piel
+fur(CC[k] + U * (skin(CC[k], U) + hondo)[:, None], U, CT[k], rng.uniform(.06, .18, len(k)) * np.where(hondo < 0, .2, 1), np.tile(V(.42, .020, .007), (len(k), 1)), .9, .0040, 12, all_sides=True)
 # pincel negro erizado de la cola, con el vientre rojo
 rng = np.random.default_rng(7)                               # semilla propia: la punta de la cola no cambia al tocar lo demás
 n = 30000 if FINE else 9000
