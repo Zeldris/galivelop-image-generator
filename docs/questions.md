@@ -1185,7 +1185,16 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-132
 - Refs: P-ehs9ay
-- Status: open
+- Status: answered
 - Asked: 2027-01-02
 - Question: ¿Apruebas el salto pintado (pendiente/grito/aullador-salto-PINTADO-1.png), oscureciéndolo hacia rojo y a contraluz al recortarlo?
 - Recommendation: sí, oscureciendo al recortar hacia rojo oscuro y a contraluz, sin repintar
+- Answer: sí
+- Answered: 2027-01-02
+
+## Q-133
+- Refs: P-ehs9ay
+- Status: open
+- Asked: 2027-01-02
+- Question: ¿Entrego el salto recortado y la tormenta roja al vídeo?
+- Recommendation: sí: el recorte cumple el pedido y la tormenta casa con él

@@ -231,8 +231,20 @@
       "own": 7.5,
       "compared": "aullador-rojo-macho-banner.png del juego",
       "wins": "pelo real en cara y cuerpo; ojo ámbar, nariz, sables y boca intactos; garras en las cuatro patas; placas y púas grandes y separadas; cola anillada",
-      "loses": "más anaranjado e iluminado de frente que «rojo oscuro y a contraluz»; un solo ojo a la vista; patas traseras pequeñas y de pelo corto; sin recortar todavía; 62 avisos de corte del filtro sin revisar uno a uno",
+      "loses": "más anaranjado e iluminado de frente que «rojo oscuro y a contraluz»; un solo ojo a la vista; patas traseras pequeñas y de pelo corto; sin recortar todavía; 62 avisos de corte del filtro: los 12 nuevos, mirados uno a uno, son bordes normales; los 50 de la maqueta, sin revisar",
       "cause": "la maqueta lleva más luz de frente, pedida el 02-01 para el cuerpo; a esta fuerza la pintura conserva su luz",
+      "person": "aprobado (02-01, Q-132), oscureciéndolo hacia rojo y a contraluz al recortarlo"
+    },
+    {
+      "id": "aus4-recorte",
+      "path": "aus4a-e recortado y oscurecido con recorta_salto.py, sin volver a pintar",
+      "is": "resultado",
+      "file": "~/Desktop/images-social/galivelop/Tarkor/2027-01/pendiente/grito/aullador-salto-RECORTADO-1.png",
+      "own": 8,
+      "compared": "aullador-rojo-macho-banner.png del juego",
+      "wins": "rojo oscuro (luz media de 68 a 38) con el filo encendido desde atrás; transparente a 2688x1536, una sola pieza, sin halo sobre tormenta-roja; ojo aparte en el mismo lienzo",
+      "loses": "patas traseras pequeñas y con garras cortas; un solo ojo a la vista; la punta de la cola, menos suelta que en la pintura",
+      "cause": "las garras traseras salieron más cortas que en la maqueta y el recorte sigue lo pintado; los pelos sueltos de la cola apenas se separan del fondo oscuro",
       "person": null
     }
   ],
